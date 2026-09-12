@@ -10,6 +10,10 @@ Three KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the c
 
 `epd_panel.kicad_sch` is shared by both board projects. Edit it once.
 
+**Never re-annotate the shared sheet.** The panel connector is `J3` in `main` and `J2` in `half-b`, out of one file. That works because KiCad stores reference designators per sheet instance, but a blanket re-annotate in either project rewrites them, and the golden netlist then fails looking like a wiring mistake rather than an annotation one. Annotate new symbols individually.
+
+Net names inside that sheet must stay instance-neutral for the same reason: nothing local to it can be called `EPD_A_GDR`. See `docs/schematic.md` §3.3.
+
 ## Capture order
 
 1. `epd_panel` (shared, and checkable against the bench DESPI-C02 boards)

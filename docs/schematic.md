@@ -1,7 +1,7 @@
 # Diptynch Rev A: Schematic Capture Spec
 
 **Version:** 0.1 (draft)
-**Derived from:** `spec.md` v0.25
+**Derived from:** `spec.md` v0.27
 **Target:** KiCad 10, captured with kicad-forge
 **Test:** `hardware/tests/golden-netlist.yaml` (§8)
 
@@ -143,7 +143,9 @@ Panel connector pin map (datasheet §5 and §8.2):
 | 23 | VGL | `PREVGL` (D1 anode), 4.7 µF |
 | 24 | VCOM | 1 µF to GND |
 
-Booster topology per datasheet §8.2: L1 from 3V3 to the Q1 drain (switch node); D3 from the switch node to PREVGH; C3 from the switch node to the D1/D2 junction; D2 from the junction to GND; D1 to PREVGL.
+Booster topology per datasheet §8.2: L1 from 3V3 to the Q1 drain (`EPD_SW`); D3 from `EPD_SW` to `PREVGH`; C3 from `EPD_SW` to the D1/D2 junction (`EPD_CP`); D2 from `EPD_CP` to GND; D1 from `PREVGL` to `EPD_CP`.
+
+**Net names inside this sheet must be instance-neutral.** The same file is instantiated in `main` as panel A and in `half-b` as panel B, so nothing local to it can be called `EPD_A_GDR`: that name would appear on both boards. `GDR`, `RESE`, `EPD_SW`, `EPD_CP`, `PREVGH` and `PREVGL` are sheet-local and show up in the netlist path-prefixed, as `/Panel A/PREVGH`. The A/B distinction is carried by the hierarchical pins (`EPD_CS`, `EPD_BUSY`) and by `3V3_EPD_A` / `3V3_EPD_B`, whose ferrite (FB1) sits on the parent sheet rather than in here, per DSP-18.
 
 ### 3.4 Frontlight (`frontlight.kicad_sch`)
 
@@ -290,6 +292,10 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 8. The panel FPC contact side (bottom or top).
 9. USB-C and microSD part numbers with JLCPCB stock.
 10. The AO3400A's gate charge against the SSD1677 GDR drive.
+11. That the BQ25180's `/INT` and the MAX17048's `ALRT` are both open-drain. `PWR_INT` wired-ORs them under one 100 kΩ pull-up (§3.1), which is only safe if neither can drive the net high.
+12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
+13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
+14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
 
 ---
 
@@ -308,6 +314,17 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 
 `hardware/tests/golden-netlist.yaml` lists every required net and its member pins, per board. It's the executable version of this document.
 
-1. **Export:** `kicad-cli sch export netlist --format kicadxml`.
-2. **Check:** kicad-forge's netcheck asserts that every golden net exists with at least the listed members, and that no two golden nets are shorted together.
-3. **Extend netcheck to read the YAML,** rather than adding a separate script.
+It is checked by **SCH-GOLDEN**, a gate in kicad-forge. The gate exports the netlist itself, so nothing here shells out to `kicad-cli sch export netlist`. Run it through `scripts/check.sh`, or directly:
+
+```sh
+forge gate --stage sch --repo . --sch hardware/main/main.kicad_sch
+```
+
+What it asserts:
+
+1. Every golden net exists and contains **at least** the listed members. A net with some of its members is reported **partial**, not failed, so a half-captured board can still go green. Nearly every net here spans sheets, so per-sheet capture would otherwise have nothing to turn green until the last sheet landed.
+2. **No member sits on a net it isn't listed for.** This is the short and mis-wire check, and it fails during capture, not only at the end.
+3. Pins in `no_connect` are genuinely unconnected.
+4. `forge gate --stage fab` demands every net **complete**. That is the gate before ordering; capture-stage runs do not.
+
+Members are `REF:PIN`, matched against the pin number first and then the pin name. Net names match exactly, or on the last path segment for nets local to a hierarchical sheet.
