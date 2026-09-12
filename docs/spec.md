@@ -1,0 +1,514 @@
+# Diptynch: Dual-Panel E-Ink Reader
+
+**Spec version:** 0.27 (draft)
+**Date:** 10 September 2026
+**Scope:** Version 1 prototype
+**Repos:**
+- `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
+- `diptynch-firmware`: fork of CrossPoint Reader.
+
+---
+
+## 1. Overview
+
+Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
+
+- **Controls:** physical buttons only.
+- **Case:** brushed aluminium, with recesses for leather.
+- **Design language:** inspired by the Polaroid SX-70: a bright, finely brushed metal frame with inset brown leather panels, folding like a book.
+- **MCU:** ESP32-S3.
+- **Firmware:** fork of CrossPoint Reader.
+
+### 1.1 Goals
+
+- Read EPUBs as a two-page spread, with page-turn latency comparable to commercial readers.
+- Show the book cover and user-chosen status information on the outside while closed, at negligible power.
+- Stay readable in direct sunlight without the page fading.
+- Read in the dark, with an adjustable cool/warm frontlight on both panels.
+- Get weeks of normal reading from one charge.
+- Load books from microSD, over WiFi, or over USB.
+- Keep the firmware close enough to upstream CrossPoint that merging upstream releases stays cheap.
+
+### 1.2 Non-goals (v1)
+
+- Touch input.
+- Bluetooth features.
+- PDF, audio, and other non-reflowable formats.
+- Water resistance.
+- Radio certification or UKCA marking (personal prototype).
+
+---
+
+## 2. Key decisions
+
+| Area | Decision | Rationale |
+|---|---|---|
+| Main panels | 2× Good Display GDEQ0426T82-FL01C, 800×480, SSD1677, SPI, integrated cool/warm frontlight | ~220 ppi, 4-level grey, fast partial refresh, same panel family as the Xteink X4 so the CrossPoint driver can be reused; frontlight bonded at the factory |
+| Cover display | Sharp LS032B7DD02 memory LCD, 3.16", 336×536 | Portrait aspect suits book covers, ~200 ppi, 0.7 mm thick, µA-level static draw |
+| MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
+| Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
+| Timekeeping | RV-3028 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
+| Sunlight | Opaque shielding of the panel driver area, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
+| Hinge | 180°, friction hold at any angle | Tent or flat use |
+| Battery | ~1,500 mAh 1S LiPo | Balance between thickness and runtime |
+| Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
+| Finish | Brushed, clear anodised 6061; leather recesses | Raw brushed look that resists marking |
+| Firmware | Fork of CrossPoint Reader (MIT) | Mature EPUB engine, HAL-based, ESP32-S3 support |
+| Fabrication | JLCPCB (PCB and FPC), JLC3DP (fit checks), JLCCNC (case) | One ecosystem; shipments can be batched |
+
+---
+
+## 3. Physical
+
+| ID | Requirement | Target |
+|---|---|---|
+| PHY-01 | Size per half | ≈75 × 118 mm; confirm against the panel outline drawing |
+| PHY-02 | Closed thickness | ≤17 mm body; ≤20 mm over the grip lips (MEC-20) |
+| PHY-03 | Mass | ≤250 g (goal) |
+| PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
+| PHY-05 | Hinge life | ≥10,000 open/close cycles without flex failure |
+| PHY-06 | Operating temperature | 0 to 50 °C (panel limit) |
+
+### 3.1 Layout
+
+Opened like a book, **Half A** is on the left and **Half B** on the right. Closed, the outer face of Half A is the front cover.
+
+**Half A**
+- Main board, panel A.
+- Cover display, centred in the outer face.
+- USB-C, microSD and pinhole reset on the bottom edge.
+- L-PREV and L-NEXT on the outer edge; MENU on the top edge, near the outer corner (§3.2).
+- Antenna window.
+
+**Half B**
+- Daughterboard, panel B, battery.
+- R-PREV and R-NEXT on the outer edge; SELECT on the top edge, near the outer corner (§3.2).
+
+**Hinge flex:** carries power, panel B logic, the battery and Half B's buttons.
+
+### 3.2 Button ergonomics
+
+Page buttons and function buttons are on different edges, so reaching for a page turn can't press MENU or SELECT by accident.
+
+| ID | Requirement |
+|---|---|
+| ERG-01 | The page pairs (PREV above NEXT) sit on the two outer edges. MENU is on Half A's top edge and SELECT on Half B's top edge, following back-left, forward-right. |
+| ERG-02 | Each page pair is centred about 60% of the way down its edge, where the fingers rest in a normal grip. MENU and SELECT sit 10 to 15 mm in from their outer top corners, reached by the index finger and clear of the spine and the antenna window. |
+| ERG-03 | Round caps for MENU and SELECT, elongated caps for the page buttons, so they can be told apart by touch. |
+| ERG-04 | Both page pairs behave identically, so either hand can turn pages. |
+| ERG-05 | Validate positions and actuation force on the printed prototype before CNC. |
+
+### 3.3 Stack per half (target)
+
+| Layer | Half A (module area) | Half A (under cover display) | Half B |
+|---|---|---|---|
+| Inner cover | 0.7 mm | 0.7 mm | 0.7 mm |
+| Panel with frontlight | 1.8 mm | 1.8 mm | 1.8 mm |
+| Clearance | 0.3 mm | 0.3 mm | 0.3 mm |
+| Electronics | 0.8 mm PCB + 3.2 mm module | 0.8 mm PCB + ≤1.0 mm parts | ~4 mm cell |
+| Outer | 1.0 mm floor + 0.6 mm leather recess | 0.7 mm LCD + 0.3 mm tape + 0.7 mm cover | 1.0 mm floor + 0.6 mm recess |
+| **Total** | **≈8.5 mm** | **≈6.3 mm** | **≈8.5 mm** |
+
+Layout rule: the ESP32-S3 module and any other tall parts sit outside the cover display's footprint. Under the display (47.0 × 76.0 mm, cable tail folded behind), only parts 1 mm or lower are allowed. Before schematic capture is finished, a rough KiCad placement confirms that the module, USB-C, microSD socket and inductors fit in the roughly 30 mm strip below the display.
+
+---
+
+## 4. Electrical
+
+### 4.1 Block summary
+
+```
+USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (always on)
+               │                                        │
+             LiPo ◄── MAX17048 fuel gauge               ├─ ESP32-S3 module
+             (Half B)                                   ├─ RV-3028 RTC ──CLKOUT 1 Hz──► cover display EXTCOMIN
+                                                        ├─ Panel A + boost circuit
+                                                        ├─ Panel B + boost circuit (Half B, via hinge flex)
+                                                        ├─ Cover display (LS032B7DD02)
+                                                        ├─ Hall sensor
+                                                        └─ TPS22917 ─► microSD (switched)
+```
+
+### 4.2 Displays
+
+| ID | Requirement |
+|---|---|
+| DSP-01 | Each e-ink panel has its own SSD1677 booster circuit on the board in its half, following the Good Display reference design. |
+| DSP-02 | The panels share SCLK, MOSI, DC and RST. Each has its own CS and BUSY. |
+| DSP-03 | The panels are not load-switched. They use SSD1677 deep sleep, because the ULP drives the shared SPI lines during sleep and an unpowered panel on those lines risks being back-powered. Datasheet: 2 µA typical and 6 µA maximum per panel in deep sleep, so ≤12 µA for both. Panel RAM is not retained in deep sleep, so the first update after a wake is a fast refresh of the re-rendered page, and partial updates resume after that. |
+| DSP-04 | Both panels are GDEQ0426T82-FL01C, with the frontlight bonded by Good Display (it isn't sold separately). Pockets, FPC routing and the frontlight's LED FPC follow the GDEQ0426T82-FL01C and FL0426-S01C drawings. Datasheet figures: outline 105.33 × 62.37 × 1.8 mm; active area 92.8 × 55.68 mm; 20.7 g; VCI 2.2 to 3.6 V (4.0 V absolute maximum); SPI write up to 20 MHz, read up to 2.5 MHz; typical 8 mA during an update; update times of 3.5 s full, 1.5 s fast and 0.42 s partial; 35% white reflectivity typical. |
+| DSP-15 | 24-pin panel FPC, per datasheet §5: tie BS1 (pin 8) to VSS for 4-wire SPI with D/C#; take VDDIO (pin 15) and VCI (pin 16) from the same filtered 3V3; leave VPP (pin 19) for OTP programming only, as in the Good Display reference circuit; fit the booster MOSFET on GDR (pin 2) with its current-sense resistor on RESE (pin 3). The panel connector carries no frontlight pins; the LEDs are on a separate FPC. The host only writes to the panel, so no MISO line is needed. |
+| DSP-16 | Booster per panel, per datasheet §8.2: L1 47 µH, ≥500 mA (NR3015 class) from 3V3 with 4.7 µF input; Q1 N-MOSFET with VDS ≥30 V, Vgs(th) ≤1.5 V and Rds(on) ≤400 mΩ (Si1308EDL, or AO3400A as a JLCPCB basic part after checking gate charge), gate on GDR with a 1 MΩ pull-down; R2 2.2 Ω 1% source sense to RESE; D1 to D3 MBR0530 (≥30 V, ≥500 mA, VF ≤430 mV) forming PREVGH and PREVGL. |
+| DSP-17 | Panel pin capacitors, per §8.2: 4.7 µF on VSH2 (5), VSH1 (20), VGH/PREVGH (21), VSL (22), VGL/PREVGL (23), C3 and C5; 1 µF on VCI/VDDIO (15, 16), VDD (18) and VCOM (24). X5R/X7R, 0603 or 0805. Use 50 V parts on the ±15 to ±20 V rails, even though the datasheet minimum is 25 V, to limit DC-bias capacitance loss. TSCL and TSDA (6, 7) are unused; the internal temperature sensor is used. |
+| DSP-18 | The booster's 3V3 input and the panel's VCI/VDDIO are separate branches from the 3V3 rail, so booster switching noise stays out of the ferrite-filtered VCI supply (DSP-14). Both panels may refresh at once, so the 3V3 regulator must carry two booster peaks of up to 500 mA each alongside WiFi. |
+| DSP-14 | The datasheet forbids ripple and noise on VCI. Feed each panel's VCI through a ferrite bead with 10 µF and 100 nF local decoupling, and measure ripple at the panel during WiFi bursts and refreshes on the bench. |
+| DSP-05 | Cover display: LS032B7DD02, 336×536, 1-bit, 0.127 mm pitch (200 ppi), active area 42.672 × 68.072 mm, outline 47.02 × 76.00 × 0.705 mm. Operating temperature −20 to 70 °C. Reflectivity is 14% typical, so the cover display will look noticeably darker than the e-ink panels. Source: Sharp spec LD-2023X13. |
+| DSP-06 | The cover display shares the SPI bus. Its EXTCOMIN is driven by the RTC's 1 Hz CLKOUT. |
+| DSP-07 | The cover display's SCS and DISP pins, and the shared SCLK and MOSI, are on RTC GPIOs so the ULP can drive them. |
+| DSP-08 | The cover display needs a 5 V supply (4.8 to 5.5 V on VDD and VDDA). Logic inputs run at 3 V, which the datasheet recommends. A low-Iq 5 V boost (TPS61099) feeds only the cover display. VDD must never be below VDDA, so tie both to the same 5 V rail. Decoupling: 1 µF on VDD, 1 µF on VDDA, and 560 pF on DISP. |
+| DSP-09 | Cover display SPI clock is 1 MHz (datasheet maximum 2 MHz); re-clock the shared bus for each transaction. SCS is active high. The display's inputs must never float: SCLK, SI and SCS are held low whenever the display isn't being written, including in deep sleep (RTC GPIO hold). Add pull-downs on SCLK, MOSI, SCS and DISP so they stay low through reset and boot too. |
+| DSP-10 | Tie EXTMODE to VDD (EXTCOMIN mode). EXTCOMIN must be a constant-period square wave between 1 and 10 Hz, so the RTC's 1 Hz CLKOUT is suitable. DISP stays low until the display has been initialised and CLKOUT has been set to 1 Hz and saved to the RV-3028's EEPROM. Check the RTC's factory default: it is believed to be 32.768 kHz. |
+| DSP-11 | Cover display FPC: 10 pins at 0.5 mm pitch. Use one of Sharp's recommended connectors (Hirose FH34SRJ-10S-0.5SH or FH28-10S-0.5SH, Molex 503480-1000, Panasonic AYF531035). Bend it only 0.8 to 6.0 mm from the glass edge, with an inner radius of at least 0.45 mm, never towards the front polariser, and at most 3 times. |
+| DSP-12 | Never put adhesive or tape on the cover display's front polariser, and never apply constant pressure to its back. Keep a small air gap to the cover glass, with no optical lamination. Fix the module by the rear glass perimeter only. |
+| DSP-13 | The outer edge of the cover display's FPC carries exposed plated leads. Line the pocket so the FPC can't touch the aluminium. |
+
+### 4.3 MCU and RF
+
+| ID | Requirement |
+|---|---|
+| MCU-01 | ESP32-S3-WROOM-1U-N16R8. |
+| MCU-02 | 2.4 GHz flexible adhesive antenna on a U.FL cable (e.g. Molex 146153), mounted behind the POM window. |
+| MCU-03 | No metal within 10 mm of the antenna face; the window is at least 25 × 8 mm. |
+| MCU-04 | UART0 (GPIO43/44) on test pads. USB MSC takes the USB PHY away from USB-Serial-JTAG, so UART0 is the console while MSC is active. |
+| MCU-05 | MENU is wired to GPIO0, keeping the strapping pin on Half A's board rather than across the hinge. Holding MENU while pressing the pinhole reset (EN) enters download mode. |
+
+### 4.4 Power
+
+| ID | Requirement |
+|---|---|
+| PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. |
+| PWR-02 | BQ25180 linear charger with power path; 750 mA charge current; NTC on the TS input. |
+| PWR-03 | TPS63802 buck-boost, or an equivalent with ≤15 µA quiescent current, giving a 3V3 rail across the full 3.0 to 4.2 V cell range. |
+| PWR-04 | MAX17048 fuel gauge. Its ALRT is wired-OR with the charger's INT onto PWR_INT. |
+| PWR-05 | USB-C sink only: 5.1 kΩ pull-downs on CC1 and CC2, ESD protection on VBUS and D+/D−. |
+| PWR-06 | Charge current crosses the hinge, so VBAT and GND use doubled conductors on the flex. |
+
+### 4.5 Storage
+
+| ID | Requirement |
+|---|---|
+| STO-01 | Non-ejecting microSD socket with card detect, recessed flush with the case edge. |
+| STO-02 | CLK, CMD, D0 and D3 are all wired, so the card works in SPI mode (CMD = MOSI, D0 = MISO, D3 = CS) or SDMMC 1-bit mode. |
+| STO-03 | Card VDD through a TPS22917 load switch (SD_EN), powered only while the card is in use. |
+| STO-04 | TPD4E05U06 ESD protection on the card lines; 10 kΩ pull-ups on CMD and D0. |
+| STO-05 | Card lines are set to high impedance whenever SD_EN is off. |
+
+### 4.6 Inputs and sensors
+
+| ID | Requirement |
+|---|---|
+| INP-01 | Six buttons: L-PREV, L-NEXT, R-PREV, R-NEXT, MENU and SELECT. Side-actuated SMD tactile switches under machined aluminium caps. |
+| INP-02 | All buttons are active-low on RTC GPIOs, for ext1 (ANY_LOW) wake from deep sleep. |
+| INP-03 | DRV5032 hall sensor in Half A, triggered by a dedicated small magnet in Half B. Half A has no magnet within 20 mm of the sensor, so its own closure magnets can't hold it permanently triggered. Choose the sensor's threshold variant on the printed prototype. |
+| INP-04 | "Closed" is reported only when fully closed; no false triggers at intermediate hinge angles. |
+
+### 4.7 Hinge flex
+
+Single-layer FPC, 0.5 mm pitch, made by JLCPCB, with a service loop sized for 0 to 180°.
+
+| Signal | Conductors |
+|---|---|
+| 3V3, GND | 2+ |
+| VBAT, GND (doubled) | 4 |
+| NTC | 1 |
+| SCLK, MOSI, DC, RST | 4 |
+| EPD_B_CS, EPD_B_BUSY | 2 |
+| R-PREV, R-NEXT, SELECT | 3 |
+| Frontlight cool and warm chains (out to panel B and back) | 4 |
+
+### 4.8 Sunlight protection
+
+**Background**
+- Xteink X4 owners report page fading only in bright, direct sun, and shading part of the screen stops that part fading.
+- The leading community theory is that the SSD1677 is a bare "gold bump" die with no resin packaging, which makes it sensitive to light.
+- Light-induced leakage in bare driver dies is a known LCD failure mode. The usual fix is an opaque light-shielding tape over the driver.
+- The root cause isn't confirmed; leakage in the panel's own backplane may contribute. Either way it is a light-sensitivity problem, not the ink fading.
+- Silicon also responds to visible light, so a UV filter alone is unlikely to fix it. The design therefore layers three mitigations and tests each one.
+
+| ID | Requirement |
+|---|---|
+| SUN-01 | Opaque shielding over each panel's driver die and FPC bond ledge from every direction: black polyimide or foam tape directly on the die, and a black-printed border on the inner cover covering the ledge. |
+| SUN-02 | No light paths to the panel edges or driver area. The aluminium pockets enclose each panel fully, with no translucent parts next to the panels. |
+| SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: 0.7 mm chemically strengthened AG-etched glass with UV blocking, per MEC-23. |
+| SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
+| SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
+| SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. Its window gets the same black-printed border and UV filtering as the inner covers, and its pocket walls cover the panel edges. |
+| SUN-05 | A/B test in direct sun at M1: shield on and off, UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
+
+### 4.8a Frontlight
+
+The frontlight drawing (dated 2025-09-25) shows two LED strings per panel, cool and warm, each of 5 LEDs in series at VF ≤15 V and IF ≤15 mA. They come out on a separate 6-pin FL FPC:
+
+| Pin | Signal |
+|---|---|
+| 1 | LED C+ (cool anode) |
+| 2 | LED C− (cool cathode) |
+| 3, 4 | NC |
+| 5 | LED W+ (warm anode) |
+| 6 | LED W− (warm cathode) |
+
+Stack: AG film over a 0.40 mm light guide plate, fully bonded. The panel with frontlight is 1.8 mm overall.
+
+| ID | Requirement |
+|---|---|
+| FLT-01 | The cool strings of both panels are wired in series as one 10-LED chain (≤30 V), and the warm strings likewise. Series wiring guarantees both panels match. |
+| FLT-02 | Two TPS61161 boost LED drivers (WSON-6, 2×2 mm), one per chain, each with 38 V open-LED protection and a 40 V switch. LED current is set by RSET at 200 mV / RSET; 14.0 Ω gives 14.3 mA, under the 15 mA string limit. Dimming uses PWM on CTRL at 5 to 100 kHz, which the driver converts to a DC current, so there's no flicker or audible noise. Shutdown current is under 1 µA when CTRL is held low for more than 2.5 ms. Inputs come from SYS. The LM3697 was rejected: its fixed I²C address (0x36) clashes with the MAX17048, and it only comes in a 0.4 mm-pitch WLCSP. |
+| FLT-03 | Each chain crosses the hinge to panel B and back, so 4 flex conductors in total. |
+| FLT-04 | Firmware mixes warmth rather than adding it: cool plus warm current stays at or below one string's maximum at any setting, so full warmth costs no more power than full cool. |
+| FLT-05 | The frontlight is off whenever the lid is closed and during sleep. |
+| FLT-06 | Dimming reaches a usable night-reading level, with no visible flicker or audible noise. |
+| FLT-07 | The black-printed border on the inner covers also hides the LED edge of each light guide. |
+| FLT-08 | The FL FPC connector (6 pins) is chosen from the FL0426-S01C drawing's pitch and contact side. |
+
+### 4.9 Pin allocation (draft)
+
+Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at schematic capture. GPIO26 to 37 are used by the module's flash and PSRAM.
+
+| GPIO | Signal | Notes |
+|---|---|---|
+| 0 | MENU | Strapping pin; 10 kΩ external pull-up; download mode |
+| 1 | SELECT | RTC, via the hinge flex |
+| 2 | L-PREV | RTC |
+| 4 | L-NEXT | RTC |
+| 5 | R-PREV | RTC, via the hinge flex |
+| 6 | R-NEXT | RTC, via the hinge flex |
+| 7 | LID | RTC, hall sensor |
+| 8 | RTC_INT | RTC; minute interrupt wakes the ULP |
+| 9 | SPI_SCLK | RTC; shared by both panels and the cover display |
+| 10 | SPI_MOSI | RTC; shared |
+| 11 | LCD_SCS | RTC; active high |
+| 12 | LCD_DISP | RTC |
+| 13 | EPD_A_CS | |
+| 14 | EPD_B_CS | |
+| 15 | EPD_DC | Shared by both panels |
+| 16 | EPD_RST | Shared by both panels |
+| 17 | EPD_A_BUSY | |
+| 18 | EPD_B_BUSY | |
+| 21 | PWR_INT | RTC; charger INT and fuel gauge ALRT wired-OR; wakes on USB insertion |
+| 38 | I2C_SDA | RTC, charger and fuel gauge |
+| 39 | I2C_SCL | |
+| 40 | SD_CLK | SPI3 |
+| 41 | SD_CMD / MOSI | |
+| 42 | SD_D0 / MISO | |
+| 47 | SD_D3 / CS | |
+| 48 | SD_CD | |
+| 3 | SD_EN | 100 kΩ external pull-down |
+| 43, 44 | UART0 TX / RX | Test pads |
+| 19, 20 | USB D− / D+ | Native USB |
+| 45 | FL_COOL_PWM | Cool chain CTRL (TPS61161); 100 kΩ pull-down holds the driver off and keeps the VDD_SPI strap at 3.3 V |
+| 46 | FL_WARM_PWM | Warm chain CTRL (TPS61161); 100 kΩ pull-down holds the driver off and keeps the boot-mode strap at its default |
+
+### 4.10 Board requirements
+
+- Test points on every power rail, the SPI buses, I²C and UART0.
+- A 0 Ω or jumper link in series with the 3V3 rail for PPK2 measurements.
+- JLCPCB assembly parts wherever possible. The panels, cover display, cell and buttons are fitted by hand.
+- EDA is KiCad 10 with kicad-forge, the in-house KiCad toolkit. JLCPCB/LCSC symbols and footprints come from easyeda2kicad, and each is checked against its datasheet before layout review.
+
+---
+
+## 5. Mechanical
+
+| ID | Requirement |
+|---|---|
+| MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
+| MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
+| MEC-03 | POM antenna window insert, forming part of Half A's top edge. Position set in CAD. |
+| MEC-04 | Two off-the-shelf cylindrical constant-torque friction cartridges, pressed into the machined knuckles at the ends of the spine (MEC-15), with the flex passing between them. Target 0.05 to 0.1 N·m; tune on the printed prototype. |
+| MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
+| MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
+| MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. |
+| MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. |
+| MEC-09 | Every mechanical revision fit-checked in JLC3DP SLA or MJF PA12 before CNC. |
+| MEC-10 | Leather recesses on both outer faces. Half A's recess surrounds the cover display window; Half B's covers the whole back. |
+| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm. Leave recess floors as-machined, not brushed, for adhesion. |
+| MEC-12 | Without leather fitted, the recesses must read as deliberate machined panels. |
+| MEC-14 | Covering. Prototype (M2 and M3): Bambu Lab Pebbled PU Leatherette in brown, 0.5 mm, blade-cut on the H2D with the StrongGrip mat. Final: real bookbinding goatskin from an established tannery, pared to an even 0.5 mm. The H2D blade's 0.5 mm limit makes real leather marginal, so cut it with the laser module or a knife and printed template. Never laser PU leatherette, because it gives off toxic fumes. Pieces fill the recess with no visible gap, with an aperture 0.3 to 0.5 mm clear of the cover display window. Seal real leather edges. The metal border around each recess protects the edges from lifting. |
+| MEC-15 | The hinge knuckles are machined as part of each half and brushed along the spine with the case faces, forming one continuous metal barrel. The friction cartridges are hidden inside them, so their outside finish doesn't matter. |
+| MEC-16 | Leather recess corner radii follow the case's outer corner radii, reduced by the border width, so the panels read as inset. |
+| MEC-17 | Closure: two pairs of N52 neodymium disc magnets near the fore-edge corners, one magnet of each pair per half, with opposite poles facing. They sit in blind pockets machined from inside the rim, leaving a 0.3 to 0.5 mm aluminium skin, so they're invisible and pull through the metal. Bond them with epoxy. |
+| MEC-18 | Size the magnets on the printed prototype for an opening force of about 3 to 5 N, testing 5×2, 6×2 and 8×2 mm discs. Keep them at least 10 mm from the booster inductors and the LED driver's inductor. |
+| MEC-19 | When closed, only the metal rims touch. Recess the inner covers about 0.2 mm below the rim so the covers never meet glass to glass. |
+| MEC-20 | Grip lip: each outer face has a raised lip along its fore-edge, where the fingers wrap round behind the device when it's held open. Start at 1.2 mm high and 6 mm wide, running the full edge length, with a radius of at least 1 mm on every transition and ends that blend into the corners. Machined from the solid as part of the brushed border, not added on. Tune height and width on the printed prototype (ERG-05). |
+| MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
+| MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips and the hinge barrel, so fingers can get under the outer edges to lift it. |
+| MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
+| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking, and the black border printed on the inner face. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
+
+---
+
+## 6. Firmware
+
+### 6.1 Basis
+
+- **Repo:** `diptynch-firmware`, a GitHub fork of `crosspoint-reader/crosspoint-reader` (MIT). Keep the licence notice.
+- **PlatformIO environments:** `diptynch` for the device, `native` for host tests.
+- **Isolation:** device-specific code sits behind the HAL, in its own board directory.
+- **Upstream:** merge on a fixed cadence (every release or weekly), and push generic improvements upstream.
+- **Links:** the hardware repo is the source of truth for this spec; the firmware repo links to it.
+
+### 6.2 Scope (MoSCoW)
+
+**Must**
+- **FW-01 Existing features:** everything CrossPoint already does works on this hardware. KOReader progress sync points at the self-hosted kosync server.
+- **FW-02 Spread mode:** pagination stays single-page (480×800). A spread presenter renders page N on panel A and N+1 on panel B, turns advance by two, and both panels refresh in parallel.
+- **FW-03 Menus:** menus and the library render on panel A; panel B shows context for the current selection.
+- **FW-04 Cover display layouts,** chosen in settings:
+  - Cover + clock band (default)
+  - Cover only
+  - Clock (large) with battery and progress
+  - Book info: title, author, progress, time
+  - Custom image from the SD card
+- **FW-05 Configurable elements:** within a layout, each element can be turned on or off: clock, battery, charging indicator, progress. Clock format is 12 or 24 h.
+- **FW-06 Cover rendering:** extract the cover from the EPUB, scale it to 336×536 (fit or fill), dither to 1-bit with error diffusion, and cache it per book in `.crosspoint`.
+- **FW-07 ULP clock:**
+  - The RV-3028 minute interrupt wakes the ULP, which updates the time in RTC memory and rewrites only the clock band rows.
+  - The clock band is a solid strip, so the ULP never composites over the cover.
+  - The glyph atlas lives in RTC slow memory.
+  - For layouts without a clock, the ULP is not started.
+- **FW-08 Buttons and lid:** button map (§6.3), wake on lid open, sleep on lid close.
+- **FW-09 Battery:** battery and charging status, and a low-battery warning. Clean shutdown includes the cover display's power-off sequence: clear the pixel memory, drive every input low, wait at least 30 µs, then remove 5 V.
+- **FW-10 Storage:** microSD in SPI mode through the existing HalStorage.
+- **FW-20 Frontlight:** brightness and warmth control (mixed per FLT-04), persisted across sleep, off when the lid closes. Set from the quick panel, with hold-SELECT to toggle it while reading.
+- **FW-19 Cover refresh:** rewrite the full cover display frame at least hourly, on a scheduled main-core wake. The datasheet requires static images to be refreshed within 2 hours to avoid image sticking.
+
+**Should**
+- **FW-11 USB mass storage** via TinyUSB. The card is unmounted while the host has it, and the library is rescanned on eject.
+- **FW-12 Single-page mode:** page on panel B, chapter information on panel A.
+- **FW-13 Sleep screens** on both panels.
+- **FW-14 NTP time sync** whenever WiFi is active.
+- **FW-15 Sunlight fix:** tune CrossPoint's sunlight fading fix for the GDEQ0426T82 and expose it in settings.
+- **FW-16 Layout preview:** set the cover display layout from the web UI, with a preview.
+
+**Could**
+- **FW-17** SDMMC 1-bit backend.
+- **FW-18** Reading statistics layout.
+
+**Won't (v1):** touch, BLE, PDF, audio.
+
+**Defaults:** 24-hour clock, the Cover + clock band layout, UK English hyphenation, and the frontlight off.
+
+### 6.3 Button map
+
+| Context | Button | Action |
+|---|---|---|
+| Reading | L-NEXT / R-NEXT | Next spread |
+| Reading | L-PREV / R-PREV | Previous spread |
+| Reading | Long-press NEXT or PREV | Next or previous chapter |
+| Reading | MENU | Reader menu (panel A) |
+| Reading | Hold SELECT | Frontlight on or off |
+| Menus | PREV / NEXT | Up / down |
+| Menus | SELECT | Confirm |
+| Menus | MENU | Back |
+| Any | Hold MENU + SELECT for 3 s | Quick panel: frontlight brightness and warmth, WiFi transfer, USB storage, cover display layout, sleep |
+| Hung | Pinhole reset | Hardware reset |
+| Recovery | Hold MENU + pinhole reset | Download mode |
+
+### 6.4 HAL additions
+
+Each interface has a fake for host tests. New code receives upstream singletons through injected wrappers rather than calling them directly.
+
+| Interface | Responsibility |
+|---|---|
+| HalDisplay (extended) | Display ID for panels A and B; parallel refresh |
+| HalCoverDisplay | Writing lines and frames; handing the bus and pins to the ULP |
+| HalRtc | Get and set time, minute interrupt, CLKOUT |
+| HalPower | Fuel gauge, charger state, USB presence |
+| HalLid | Open or closed state, wake source |
+| HalFrontlight | Brightness and warmth, on and off |
+
+### 6.5 Quality
+
+- New code is written test-first. Domain logic runs in the `native` environment: spread presenter, cover dither and scaler, cover display layout engine, button mapper, power policy.
+- Upstream modules get characterisation tests before they are modified, wherever their coverage is thin.
+- CI runs the host tests and a `diptynch` build on every push.
+- Trunk-based development with atomic conventional commits, in both repos.
+
+---
+
+## 7. Power targets
+
+| ID | Metric | Target | Estimate |
+|---|---|---|---|
+| POW-01 | Standby current, clock running | ≤75 µA | 40 to 70 µA typical |
+| POW-02 | Energy per spread turn | ≤60 mAs | ~50 mAs |
+| POW-03 | Reading life at one spread per minute | ≥100 h | Several hundred hours |
+| POW-04 | Charge time, 0 to 100% | ≤3 h | ~2.5 h |
+| POW-05 | Reading life with the frontlight at about 20% | ≥40 h | ~55 h |
+| POW-06 | Frontlight at maximum, both panels | ≤150 mA from the battery | Up to about 0.45 W of LED power plus driver losses |
+
+Estimated standby contributions:
+
+| Component | Estimate |
+|---|---|
+| ESP32-S3 deep sleep, including ULP minute wakes | 10 to 20 µA |
+| Buck-boost quiescent | ~11 µA |
+| Fuel gauge | ~4 µA |
+| Charger (battery only) | A few µA |
+| Cover display (hold mode) and 5 V boost | ~12 µA typical; up to ~120 µA worst case (30 µW typical, 330 µW maximum at 5 V) |
+| Both panels in deep sleep | 4 µA typical, 12 µA maximum |
+| RTC and hall sensor | ~2 µA |
+
+Everything above is verified with a Nordic PPK2 at M0 and M1.
+
+---
+
+## 8. Verification
+
+| Group | Method |
+|---|---|
+| FW domain logic | Host unit tests in CI |
+| DSP, STO, INP | Rev A bring-up checklist |
+| SUN-01 to 05 | Direct-sun A/B test at M1, with results logged in the hardware repo |
+| POW | PPK2 measurements, logged in the hardware repo |
+| MCU-02, 03 | RSSI at 5 m against a bare dev kit; pass if within 6 dB |
+| PHY-04, 05 | Hinge cycle test on the printed prototype |
+| MEC | Fit check on the printed case, then first-article inspection of the CNC parts |
+
+---
+
+## 9. Milestones
+
+| Milestone | Content | Exit criteria |
+|---|---|---|
+| M0 Bench | Dev kit, two panels on adapters, LS032B7DD02 on an FPC breakout, RTC and SD breakouts | Fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured |
+| M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; sunlight A/B test done; a full book read in the printed case |
+| M2 Case | JLCCNC halves (brushed, clear anodised), POM window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
+| M3 Daily driver | Two weeks of real use; leather fitted | POW targets met; defects feed Rev B |
+
+---
+
+## 10. Key parts and cost
+
+| Function | Part |
+|---|---|
+| MCU | ESP32-S3-WROOM-1U-N16R8 |
+| Main panels | 2× GDEQ0426T82-FL01C |
+| Frontlight drivers | 2× TPS61161DRVR (LCSC C324075) |
+| Cover display | LS032B7DD02 |
+| RTC | RV-3028-C7 |
+| Charger | BQ25180 |
+| Regulator | TPS63802 |
+| Cover display 5 V | TPS61099 |
+| Cover display connector | Hirose FH34SRJ-10S-0.5SH |
+| Fuel gauge | MAX17048 |
+| SD load switch | TPS22917 |
+| SD ESD | TPD4E05U06 |
+| Hall sensor | DRV5032 |
+| Antenna | 2.4 GHz FPC antenna on U.FL |
+| Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC |
+| Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
+| Light shield | Black polyimide or foam tape |
+
+**Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
+
+---
+
+## 11. Risks and open questions
+
+### Risks
+
+| Risk | Mitigation |
+|---|---|
+| Sunlight fading persists after shielding | Layered mitigations (§4.8), tested at M1 |
+| Hinge flex fatigue | Service loop, cycle test at M1, spare FPCs in the first order |
+| RF performance through the POM window | U.FL antenna can be moved; RSSI check at M2 |
+| Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
+| Frontlight stack pushes past PHY-02 | The panel is confirmed at 1.8 mm, so the closed stack is about 17 mm with no margin; hold every other layer to its budget |
+| Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |
+| ULP and main cores contend for the SPI bus | Ownership changes only at sleep and wake transitions, covered by a test |
+| Cover display draws toward its 330 µW maximum | Measure the actual module at M0; if needed, allow the clock band to be switched off to cut update energy |
+
+### Open questions
+
+1. Final leather supplier, chosen from samples after M3. Colour is a tan or brown goatskin in the spirit of the SX-70.
