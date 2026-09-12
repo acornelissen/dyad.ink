@@ -11,7 +11,12 @@ on:
 jobs:
   hardware:
     runs-on: ubuntu-latest
-    container: ghcr.io/kicad/kicad:10.0
+    container:
+      image: ghcr.io/kicad/kicad:10.0
+      # The image runs as a non-root "kicad" user, but the runner mounts the
+      # workspace and its _temp directory owned by root, so actions/checkout
+      # cannot even write its own state file (EACCES) without this.
+      options: --user root
     steps:
       - uses: actions/checkout@v4
 
