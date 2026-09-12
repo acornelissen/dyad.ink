@@ -1,0 +1,78 @@
+"""The golden netlist has to be right about itself before it can be right
+about a board.
+
+These run from day one, with no schematic captured, so an authoring mistake in
+the file surfaces when it is written rather than when the first sheet fails to
+match it. forge's SCH-GOLDEN checks the file against a board; this checks the
+file against itself.
+"""
+
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import pytest
+from forge.golden import load_golden
+
+GOLDEN = Path(__file__).resolve().parents[1] / "tests" / "golden-netlist.yaml"
+
+
+@pytest.fixture(scope="module")
+def golden():
+    return load_golden(GOLDEN)
+
+
+def test_it_covers_the_three_kicad_projects(golden):
+    assert set(golden.boards) == {"main", "half-b", "hinge-flex"}
+
+
+def test_no_pin_is_claimed_by_two_nets(golden):
+    """A pin on two golden nets is a short the file itself declares, and no
+    schematic could ever satisfy both."""
+    for name, board in golden.boards.items():
+        owners = defaultdict(list)
+        for net, members in board.nets.items():
+            for m in members:
+                owners[m].append(net)
+        clashes = {m: nets for m, nets in owners.items() if len(nets) > 1}
+        assert not clashes, f"{name}: {clashes}"
+
+
+def test_no_pin_is_both_wired_and_declared_no_connect(golden):
+    for name, board in golden.boards.items():
+        wired = {m for members in board.nets.values() for m in members}
+        both = wired & set(board.no_connect)
+        assert not both, f"{name}: {sorted(both)}"
+
+
+def test_no_two_nets_share_a_leaf_name(golden):
+    """SCH-GOLDEN resolves a sheet-local net like PREVGH by its last path
+    segment. Two golden nets whose names collide on that segment would be
+    unresolvable on the board."""
+    for name, board in golden.boards.items():
+        leaves = Counter(n.rsplit("/", 1)[-1] for n in board.nets)
+        dupes = {leaf: n for leaf, n in leaves.items() if n > 1}
+        assert not dupes, f"{name}: {dupes}"
+
+
+def test_every_hinge_signal_appears_on_both_sides(golden):
+    """The hinge flex is straight through, so a net on J6 pin n of main must
+    be on J1 pin n of half-b. A pinout that drifts between the two documents
+    is invisible until the flex is made."""
+    main = golden.boards["main"].nets
+    half_b = golden.boards["half-b"].nets
+
+    def pins(nets, ref):
+        out = {}
+        for net, members in nets.items():
+            for m in members:
+                r, _, pin = m.partition(":")
+                if r == ref:
+                    out[pin] = net
+        return out
+
+    a = pins(main, "J6")
+    b = pins(half_b, "J1")
+    shared = set(a) & set(b)
+    mismatched = {p: (a[p], b[p]) for p in shared if a[p] != b[p]}
+    assert not mismatched, f"hinge pin nets disagree: {mismatched}"
+    assert len(shared) == 24, f"only {len(shared)} of 24 hinge pins on both sides"
