@@ -5,13 +5,49 @@ on:
     branches: [main]
   pull_request:
 
+# Two jobs, because the two halves of the check need incompatible
+# environments. See the dependency groups in pyproject.toml.
+
 jobs:
-  check:
+  hardware:
     runs-on: ubuntu-latest
     container: ghcr.io/kicad/kicad:10.0
     steps:
       - uses: actions/checkout@v4
-      - name: Install Python dependencies
-        run: pip install --break-system-packages pytest pyyaml build123d
-      - name: Run checks
-        run: scripts/check.sh
+
+      - uses: astral-sh/setup-uv@v6
+
+      # kicad-forge is private. Rewriting the URL lets uv honour the SHA pinned
+      # in pyproject.toml, rather than checking out whatever its branch holds.
+      # FORGE_TOKEN: a fine-grained PAT with read-only Contents access to
+      # acornelissen/kicad-forge.
+      - name: Authorise the kicad-forge dependency
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+        run: |
+          if [ -z "$FORGE_TOKEN" ]; then
+            echo "::error::FORGE_TOKEN secret is not set; kicad-forge cannot be installed"
+            exit 1
+          fi
+          git config --global url."https://x-access-token:${FORGE_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      # uv fetches its own Python 3.13: forge needs it, and the KiCad image
+      # ships an older system interpreter.
+      - name: Install hardware dependencies
+        run: uv sync --only-group hardware
+
+      - name: Check hardware
+        run: scripts/check.sh hardware
+
+  mechanical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install mechanical dependencies
+        run: uv sync --only-group mechanical
+
+      - name: Check mechanical model
+        run: scripts/check.sh mechanical
