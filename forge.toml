@@ -1,0 +1,8 @@
+# kicad-forge configuration for this repo.
+
+[golden]
+# The executable form of docs/schematic.md, checked by SCH-GOLDEN at every
+# stage and by FAB-GOLDEN before anything is ordered. The board key comes from
+# each KiCad project's directory name - hardware/main -> "main" - so the three
+# projects need no further mapping.
+file = "hardware/tests/golden-netlist.yaml"
