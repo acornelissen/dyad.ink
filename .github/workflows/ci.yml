@@ -1,0 +1,17 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: ghcr.io/kicad/kicad:10.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python dependencies
+        run: pip install --break-system-packages pytest pyyaml build123d
+      - name: Run checks
+        run: scripts/check.sh
