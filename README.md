@@ -46,4 +46,4 @@ Runs the netlist export and check for each KiCad project, then the mechanical mo
 
 ## Status
 
-Pre-M0. The spec is settled enough for schematic capture. Bench parts are on order; see the buy list.
+Rev A schematic capture. There is no separate bench build: Rev A is the first hardware and doubles as the bench (spec §9). Parts from the original bench buy list are still useful for firmware work.

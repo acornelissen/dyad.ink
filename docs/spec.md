@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.27 (draft)
-**Date:** 10 September 2026
+**Spec version:** 0.28 (draft)
+**Date:** 24 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -439,7 +439,7 @@ Estimated standby contributions:
 | Both panels in deep sleep | 4 µA typical, 12 µA maximum |
 | RTC and hall sensor | ~2 µA |
 
-Everything above is verified with a Nordic PPK2 at M0 and M1.
+Everything above is verified with a Nordic PPK2 at M1.
 
 ---
 
@@ -461,10 +461,11 @@ Everything above is verified with a Nordic PPK2 at M0 and M1.
 
 | Milestone | Content | Exit criteria |
 |---|---|---|
-| M0 Bench | Dev kit, two panels on adapters, LS032B7DD02 on an FPC breakout, RTC and SD breakouts | Fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured |
-| M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; sunlight A/B test done; a full book read in the printed case |
+| M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured; sunlight A/B test done; a full book read in the printed case |
 | M2 Case | JLCCNC halves (brushed, clear anodised), POM window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
 | M3 Daily driver | Two weeks of real use; leather fitted | POW targets met; defects feed Rev B |
+
+There is no separate bench milestone. Rev A is the first hardware and doubles as the bench, so it carries isolation links, test points and a logic analyser header that Rev B drops (`schematic.md` §3.8).
 
 ---
 
@@ -507,7 +508,8 @@ Everything above is verified with a Nordic PPK2 at M0 and M1.
 | Frontlight stack pushes past PHY-02 | The panel is confirmed at 1.8 mm, so the closed stack is about 17 mm with no margin; hold every other layer to its budget |
 | Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |
 | ULP and main cores contend for the SPI bus | Ownership changes only at sleep and wake transitions, covered by a test |
-| Cover display draws toward its 330 µW maximum | Measure the actual module at M0; if needed, allow the clock band to be switched off to cut update energy |
+| Cover display draws toward its 330 µW maximum | Measure the actual module at M1; if needed, allow the clock band to be switched off to cut update energy |
+| No bench build, so a Rev A fault is harder to isolate | Rev A bring-up provisions: each panel, the cover display and the SD card can be powered alone and measured through 0 Ω links; test points on the booster rails; a header on the ULP-driven lines |
 
 ### Open questions
 
