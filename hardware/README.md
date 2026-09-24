@@ -8,11 +8,9 @@ Three KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the c
 | `half-b/` | Half B daughterboard | 2 | Panel B, battery, three buttons |
 | `hinge-flex/` | Hinge FPC | 1 | 24 way, 0.5 mm, straight through |
 
-`epd_panel.kicad_sch` is shared by both board projects. Edit it once.
+Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts chosen once in `circuits/parts.py`), and `mise run capture` builds each board's netlist and draws it with `forge sch render`, which refuses any drawing whose re-exported netlist differs from the circuit. Never edit a `.kicad_sch` by hand: `tests/test_capture_is_current.py` fails if the committed sheets differ from what the circuits render to.
 
-**Never re-annotate the shared sheet.** The panel connector is `J3` in `main` and `J2` in `half-b`, out of one file. That works because KiCad stores reference designators per sheet instance, but a blanket re-annotate in either project rewrites them, and the golden netlist then fails looking like a wiring mistake rather than an annotation one. Annotate new symbols individually.
-
-Net names inside that sheet must stay instance-neutral for the same reason: nothing local to it can be called `EPD_A_GDR`. See `docs/schematic.md` §3.3.
+`epd_panel` is one Python function called by both boards, so there is no shared sheet file to re-annotate. Its net names stay instance-neutral (`GDR`, not `EPD_A_GDR`); only the connector reference differs (J3 on `main`, J2 on `half-b`).
 
 ## Capture order
 
