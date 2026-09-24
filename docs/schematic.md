@@ -108,7 +108,7 @@ Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO sup
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
-| J3 | FPC, 24-pin, 0.5 mm, bottom contact | VERIFY contact side | Panel connector |
+| J3 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | 24-pin, 0.5 mm, top and bottom contact | Panel connector. Pin 1 placement per VERIFY 8. On `half-b` this instance is J2 |
 | L1 | Inductor | 47 µH, ≥500 mA, NR3015 class | From `3V3_BST` |
 | Q1 | N-MOSFET | AO3400A (or Si1308EDL) | VERIFY gate charge. Rev A: one footprint that takes either (§3.8, VERIFY 15) |
 | R9 | Resistor | 1 MΩ | Q1 gate pull-down |
@@ -167,7 +167,7 @@ Booster topology per datasheet §8.2: L1 from `3V3_BST` to the Q1 drain (`EPD_SW
 | D4, D5 | Schottky | ≥40 V, ≥0.5 A, SOD-123 | VERIFY part |
 | R11, R12 | RSET | 14.0 Ω 1% 0402 | 14.3 mA |
 | C | VIN 1 µF; VOUT 1 µF 50 V; COMP per datasheet | | VERIFY COMP value |
-| J4 | FPC, 6-pin | Pitch and contact side per FL0426-S01C drawing (FLT-08) | Panel A LEDs |
+| J4 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | 6-pin, 0.5 mm, top and bottom contact (FLT-08, VERIFY 7) | Panel A LEDs |
 
 Chain connections:
 
@@ -190,7 +190,7 @@ J4 pins 3 and 4 are NC.
 |---|---|---|---|
 | U11 | TPS61099 (adjustable) | 5.0 V out via FB divider | VERIFY a fixed-5 V variant; Iq ~1 µA |
 | L5 | Inductor | Per TPS61099 datasheet | |
-| J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH | |
+| J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH(50), LCSC C324723 | Top and bottom contact. Pin 1 placement per VERIFY 6 |
 | C | 1 µF VDD, 1 µF VDDA, 560 pF DISP | | Per LS032 spec |
 | R13 to R16 | 100 kΩ pull-downs | SCLK, SI, SCS, DISP at J5 | DSP-09 |
 
@@ -238,7 +238,13 @@ Pin numbers come from the LS032B7DD02 spec sheet. **VERIFY** the pin order again
 
 ### 3.7 Hinge connector (`hinge.kicad_sch`)
 
-J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. The flex maps pin 1 to pin 1 (same-side contacts at both ends); **VERIFY** when drawing the FPC.
+J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel connector, with its twin (J1) on `half-b`. The flex maps pin 1 to pin 1; **VERIFY** when drawing the FPC. Because the connectors take contacts on either face, what matters is that each end's pin 1 lands on its connector's pin 1 after the flex is routed through the hinge.
+
+**Flex ends** (`hinge-flex` project), per Hirose's recommended FPC dimensions for FH34SRJ:
+
+- Total thickness **0.3 mm** at each connector end, made up by a polyimide stiffener on the side opposite the contacts. Choose the stiffener thickness from JLCPCB's FPC options to reach 0.3 mm over the base flex; check their current stackup at order time.
+- Stiffener only at the two ends. The section through the hinge stays bare flex, because it flexes on every open and close (PHY-05, ≥10,000 cycles) and a stiffener there would move the bend onto its edge.
+- Contact pads and coverlay opening per the Hirose drawing, not estimated.
 
 | Pin | Net | Pin | Net |
 |---|---|---|---|
@@ -302,9 +308,9 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 
 | Ref | Part | Notes |
 |---|---|---|
-| J1 | 24-pin 0.5 mm FPC | Hinge, pinout as §3.7 |
+| J1 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | Hinge, pinout as §3.7 |
 | (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY` |
-| J3 | FPC 6-pin | Panel B LEDs, as J4 on main |
+| J3 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | Panel B LEDs, as J4 on main |
 | J4 | JST SH 3-pin | Battery: VBAT, NTC, GND |
 | SW1 | SELECT | Top edge, round cap; to GND, 100 kΩ pull-up to 3V3 |
 | SW2, SW3 | R-PREV, R-NEXT | Outer edge; to GND, 100 kΩ pull-ups to 3V3 |
