@@ -1,7 +1,7 @@
 # Diptynch Rev A: Schematic Capture Spec
 
 **Version:** 0.1 (draft)
-**Derived from:** `spec.md` v0.28
+**Derived from:** `spec.md` v0.29
 **Target:** KiCad 10, captured with kicad-forge
 **Test:** `hardware/tests/golden-netlist.yaml` (§8)
 
@@ -88,7 +88,7 @@ Connections:
 | U4 | CTG and QSTRT to GND |
 | U3 | EN to SYS (always on; neither EN nor MODE may float). MODE to GND for automatic PFM/PWM power save. PG unconnected |
 
-**NTC ground.** TI requires the NTC's ground to be Kelvin-connected to the BQ25180's GND (§9.2.2.2), because the charger reads a few hundred millivolts across it: 0.185 V is the 45 °C warm threshold and 0.115 V the 60 °C hot one. Here the NTC sits in the pack in Half B, and its return shares the hinge GND conductors that carry charge current. At 750 mA, tens of milliohms of flex and connector put tens of millivolts on the reading. That offset makes a hot cell read cooler, so charging could continue past 60 °C. **Open decision (VERIFY 17).**
+**NTC ground.** TI requires the NTC's ground to be Kelvin-connected to the BQ25180's GND (§9.2.2.2), because the charger reads a few hundred millivolts across it: 0.185 V is the 45 °C warm threshold and 0.115 V the 60 °C hot one. Here the NTC sits in the pack in Half B, and its return shares the hinge GND conductors that carry charge current. At 750 mA, tens of milliohms of flex and connector put tens of millivolts on the reading. That offset makes a hot cell read cooler, so charging could continue past 60 °C. **Resolved (PWR-07):** the NTC gets its own return across the hinge (§3.7).
 
 ### 3.2 MCU (`mcu.kicad_sch`)
 
@@ -113,7 +113,7 @@ Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO sup
 |---|---|---|---|
 | J3 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | 24-pin, 0.5 mm, top and bottom contact | Panel connector. Pin 1 placement per VERIFY 8. On `half-b` this instance is J2 |
 | L1 | Inductor | 47 µH, ≥500 mA, NR3015 class | From `3V3_BST` |
-| Q1 | N-MOSFET | AO3400A (or Si1308EDL) | VERIFY gate charge. Rev A: one footprint that takes either (§3.8, VERIFY 15) |
+| Q1 | N-MOSFET | Si1308EDL-T1-GE3, LCSC C469327 | Good Display's reference part, decided for Rev A 2026-09-24. The footprint still takes AO3400A (§3.8) |
 | R9 | Resistor | 1 MΩ | Q1 gate pull-down |
 | R10 | Resistor | 2.2 Ω 1% | Q1 source sense to RESE |
 | D1, D2, D3 | MBR0530 | SOD-123 | |
@@ -193,7 +193,7 @@ J4 pins 3 and 4 are NC.
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
-| U11 | TPS61099, variant open (VERIFY 3) | 5.0 V | Fixed 5 V exists only as TPS610997YFFR, DSBGA-6 (LCSC C2072359). The WSON-6 part is adjustable, TPS61099DRVR (C2842395), with a divider on a 1.0 V reference. Iq 0.4 µA typ into VIN plus 0.6 µA into VOUT |
+| U11 | TPS610997YFFR, DSBGA-6, LCSC C2072359 | Fixed 5.0 V | Decided 2026-09-24. FB to GND, as the fixed version requires. EN to SYS: no GPIO is free to switch it (§4.9 is full), so FW-09's "remove 5 V" step is the BQ25180 entering ship mode, which drops SYS. That also meets TI's rule that EN stays low for ≥400 µs on any off-on cycle. Iq 0.4 µA typ into VIN plus 0.6 µA into VOUT |
 | L5 | Inductor | 2.2 µH for VOUT above 3 V (e.g. Würth 74404024022, Murata LQH2HPN2R2MJR). 10 µF in, 2 × 10 µF out | |
 | J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH(50), LCSC C324723 | Top and bottom contact. Pin 1 placement per VERIFY 6 |
 | C | 1 µF VDD, 1 µF VDDA, 560 pF DISP | | Per LS032 spec |
@@ -261,7 +261,7 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 | 2 | VBAT | 14 | EPD_RST |
 | 3 | VBAT | 15 | EPD_B_CS |
 | 4 | VBAT | 16 | EPD_B_BUSY |
-| 5 | GND | 17 | BTN_SELECT |
+| 5 | BAT_NTC_RET | 17 | BTN_SELECT |
 | 6 | BAT_NTC | 18 | BTN_R_PREV |
 | 7 | 3V3 | 19 | BTN_R_NEXT |
 | 8 | 3V3 | 20 | GND |
@@ -270,7 +270,8 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 | 11 | GND | 23 | FL_WARM_MID |
 | 12 | SPI_MOSI | 24 | FL_WARM_RET |
 
-- **Current:** three VBAT pins carry the charge and system current.
+- **Current:** three VBAT pins carry the charge and system current; four GND pins (1, 9, 11, 20) return it.
+- **NTC return (PWR-07):** pin 5, beside the NTC on pin 6, is the NTC's own return. It joins GND only through a net tie at each end: NT1 at U2's GND on `main`, and NT1 at the battery connector's GND on `half-b`. The charge current never flows in it.
 - **Guarding:** SCLK is guarded by GND on both sides.
 - **LED voltages:** the LED chain's highest voltage (~30 V) stays on the main board; the hinge only carries the chain midpoints (~15 V) and returns (~0.2 V).
 
@@ -313,6 +314,20 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 
 **Placement.** Any link under the cover display footprint must be 0402, to stay within the 1 mm height limit (spec §3.3). Test pads are flat.
 
+### 3.9 Test points (spec §4.10)
+
+Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 for Rev A, and UART0 is on TP1 and TP2.
+
+| Ref | Net | Ref | Net |
+|---|---|---|---|
+| TP7 | `VBUS` | TP12 | `5V_LCD` |
+| TP8 | `VBAT` | TP13 | `SD_VDD` |
+| TP9 | `SYS` | TP14 | GND |
+| TP10 | `3V3` | TP15 | `I2C_SDA` |
+| TP11 | `3V3_EPD_A` | TP16 | `I2C_SCL` |
+
+**Net tie at the charger:** NT1 joins `BAT_NTC_RET` to GND directly at U2's GND ball (PWR-07), so the NTC reading excludes every drop in the board and the flex.
+
 ## 4. `half-b` board
 
 | Ref | Part | Notes |
@@ -321,9 +336,11 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 | (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY` |
 | J3 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | Panel B LEDs, as J4 on main |
 | J4 | JST SH 3-pin | Battery: VBAT, NTC, GND |
+| NT1 | Net tie, 2-pin | Joins `BAT_NTC_RET` to GND at J4's GND pin only (PWR-07) |
 | SW1 | SELECT | Top edge, round cap; to GND, 100 kΩ pull-up to 3V3 |
 | SW2, SW3 | R-PREV, R-NEXT | Outer edge; to GND, 100 kΩ pull-ups to 3V3 |
 | C | 10 µF + 100 nF | 3V3 at the hinge connector |
+| TP1, TP2, TP3, TP7 | Test pads | `VBAT`, `3V3`, `3V3_EPD_B`, GND (spec §4.10). TP4 to TP6 are the panel's |
 | R26, R27, FB1 | Per-panel supply links and ferrite | Rev A provisions, §3.8 |
 
 | Net | Members |
@@ -348,21 +365,21 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 
 1. **Resolved 2026-09-24:** one pin, TS/MR (ball D1), with an internal bias, so the NTC goes straight to GND (§3.1). Its thresholds fit a 10 kΩ NTC, but TI names no B value, so confirm the pack's NTC curve. The ground question is split out as VERIFY 17.
 2. **Resolved 2026-09-24:** R3 511 kΩ and R4 91 kΩ; MODE to GND for power save (§3.1).
-3. **Decision needed.** The fixed 5 V TPS610997YFFR comes only in DSBGA-6. The adjustable TPS61099DRVR in WSON-6 needs a divider. Both are in JLCPCB stock. Inductor 2.2 µH (§3.5).
+3. **Resolved 2026-09-24:** TPS610997YFFR, fixed 5 V, FB to GND, EN to SYS (§3.5).
 4. **Resolved 2026-09-24:** COMP 220 nF; MBR0540, C77337 (§3.4).
 5. **Resolved 2026-09-24:** 0x52; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6).
 6. The LS032 FPC pin order: order now known from Sharp LD-29205C Table 4-1 (§3.5). The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
 7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`).
 8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50).
 9. USB-C and microSD part numbers with JLCPCB stock.
-10. The AO3400A's gate charge against the SSD1677 GDR drive. AO3400A Qg is 6 to 7 nC at 4.5 V, against Si1308EDL's 1.4 to 2.1 nC, the reference part. The GDR drive strength has been asked of Good Display. Si1308EDL is stocked at JLCPCB (C469327), so fitting it on Rev A takes this off the critical path.
+10. The AO3400A's gate charge against the SSD1677 GDR drive. AO3400A Qg is 6 to 7 nC at 4.5 V, against Si1308EDL's 1.4 to 2.1 nC, the reference part. The GDR drive strength has been asked of Good Display. Si1308EDL is stocked at JLCPCB (C469327). **Resolved for Rev A 2026-09-24 by fitting Si1308EDL**; AO3400A stays a footprint option pending Good Display's answer.
 11. **Resolved 2026-09-24:** both are open-drain, so the wired-OR is safe. The pull-up is now 10 kΩ (R33), inside TI's range. **Open for firmware:** /INT is a 128 µs pulse, so confirm ESP32-S3 ext1 wake catches it at bring-up.
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
 13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
 14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
 15. **Resolved 2026-09-24:** both are pin 1 G, 2 S, 3 D, so nothing swaps (AOS Rev 3.1, Vishay 63399 Rev C). Whether one overlapping land takes both 0.95 and 0.65 mm pitch is a layout check.
 16. **Resolved 2026-09-24:** jumpers are rated 1 A at 0402 and 0603 and 2 A at 0805 (Yageo RC_L V.14, UNI-ROYAL V.7). R26 to R29 in 0402 (C17168) and R30 in 0805 (C17477) are both inside their ratings.
-17. **Decision needed: the battery NTC ground across the hinge** (§3.1). One option is to dedicate one of the hinge's five GND pins as an NTC return, joined to GND only at U2 and at the battery connector. That removes the flex and board drop, leaving only the JST pin and the pack wiring.
+17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7). Superseded note: One option is to dedicate one of the hinge's five GND pins as an NTC return, joined to GND only at U2 and at the battery connector. That removes the flex and board drop, leaving only the JST pin and the pack wiring.
 
 ---
 
