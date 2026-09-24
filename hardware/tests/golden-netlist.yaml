@@ -17,7 +17,7 @@
 # and TPS61099 switch nodes and feedback dividers, and the TPS61161 switch nodes
 # and COMP. Add each one in the same commit as the symbol it needs.
 #
-# Source of truth: docs/schematic.md v0.1, docs/spec.md v0.27.
+# Source of truth: docs/schematic.md v0.1, docs/spec.md v0.28.
 
 version: 1
 
@@ -29,13 +29,20 @@ boards:
       SYS:         [U2:SYS, U3:VIN, U9:VIN, U10:VIN, U11:VIN]
       VBAT:        [U2:BAT, U4:CELL, U4:VDD, J6:2, J6:3, J6:4]
       BAT_NTC:     [U2:TS, J6:6]
-      # FB1:1 is the booster/VCI split of DSP-18: the ferrite sits on the parent
-      # sheet so 3V3_EPD_A and 3V3_EPD_B stay distinct board nets while
-      # epd_panel.kicad_sch stays instance-neutral. L1:1 is the booster branch.
-      3V3:         [U3:VOUT, U1:3V3, U6:VIN, FB1:1, L1:1, J6:7, J6:8]
-      5V_LCD:      [U11:VOUT, J5:VDD, J5:VDDA, J5:EXTMODE]
-      SD_VDD:      [U6:VOUT, J2:VDD, R18:1, R19:1]
-      GND:         [J1:GND, U1:GND, U2:GND, U3:GND, U4:GND, U4:CTG, U4:QSTRT, D2:K, R9:2, J3:8, J3:17, J6:1, J6:5, J6:9, J6:11, J6:20]
+      # R26/R27 split the panel supply into the booster and VCI branches of
+      # DSP-18, on the parent sheet, so 3V3_EPD_A and 3V3_EPD_B stay distinct
+      # board nets while epd_panel.kicad_sch stays instance-neutral.
+      3V3:         [U3:VOUT, U1:3V3, U6:VIN, R26:1, R27:1, J6:7, J6:8]
+
+      # Rev A bring-up links (docs/schematic.md 3.8). The load side keeps the
+      # spec's rail name; the side between regulator and link takes _SRC.
+      3V3_BST_A:     [R26:2, L1:1]
+      3V3_EPD_A_SRC: [R27:2, FB1:1]
+      5V_LCD_SRC:  [U11:VOUT, R28:1]
+      5V_LCD:      [R28:2, J5:VDD, J5:VDDA, J5:EXTMODE]
+      SD_VDD_SRC:  [U6:VOUT, R29:1]
+      SD_VDD:      [R29:2, J2:VDD, R18:1, R19:1]
+      GND:         [J1:GND, U1:GND, U2:GND, U3:GND, U4:GND, U4:CTG, U4:QSTRT, D2:K, R9:2, J3:8, J3:17, J7:4, J6:1, J6:5, J6:9, J6:11, J6:20]
 
       # USB
       USB_DP:      [J1:DP1, J1:DP2, U1:IO20]
@@ -56,15 +63,15 @@ boards:
       # displays and the ULP.
       SPI_SCLK_MCU: [U1:IO9, R24:1]
       SPI_MOSI_MCU: [U1:IO10, R25:1]
-      SPI_SCLK:    [R24:2, J3:13, J5:SCLK, J6:10]
-      SPI_MOSI:    [R25:2, J3:14, J5:SI, J6:12]
+      SPI_SCLK:    [R24:2, J3:13, J5:SCLK, J6:10, J7:1]
+      SPI_MOSI:    [R25:2, J3:14, J5:SI, J6:12, J7:2]
       EPD_DC:      [U1:IO15, J3:11, J6:13]
       EPD_RST:     [U1:IO16, J3:10, J6:14]
       EPD_A_CS:    [U1:IO13, J3:12]
       EPD_A_BUSY:  [U1:IO17, J3:9]
       EPD_B_CS:    [U1:IO14, J6:15]
       EPD_B_BUSY:  [U1:IO18, J6:16]
-      LCD_SCS:     [U1:IO11, J5:SCS]
+      LCD_SCS:     [U1:IO11, J5:SCS, J7:3]
       LCD_DISP:    [U1:IO12, J5:DISP]
 
       # microSD
@@ -110,10 +117,10 @@ boards:
       # project. VERIFY 14 settles the real refs.
       GDR:         [J3:2, Q1:G, R9:1]
       RESE:        [J3:3, Q1:S, R10:1]
-      EPD_SW:      [L1:2, Q1:D, D3:A]
+      EPD_SW:      [L1:2, Q1:D, D3:A, TP4:1]
       EPD_CP:      [D2:A, D1:K]
-      PREVGH:      [D3:K, J3:21]
-      PREVGL:      [D1:A, J3:23]
+      PREVGH:      [D3:K, J3:21, TP5:1]
+      PREVGL:      [D1:A, J3:23, TP6:1]
       3V3_EPD_A:   [FB1:2, J3:15, J3:16]
 
   half-b:
@@ -121,7 +128,9 @@ boards:
       VBAT:        [J1:2, J1:3, J1:4, J4:1]
       BAT_NTC:     [J1:6, J4:2]
       GND:         [J1:1, J1:5, J1:9, J1:11, J1:20, J4:3, J2:8, J2:17, D2:K, R9:2]
-      3V3:         [J1:7, J1:8, FB1:1, L1:1]
+      3V3:         [J1:7, J1:8, R26:1, R27:1]
+      3V3_BST_B:     [R26:2, L1:1]
+      3V3_EPD_B_SRC: [R27:2, FB1:1]
       3V3_EPD_B:   [FB1:2, J2:15, J2:16]
       SPI_SCLK:    [J1:10, J2:13]
       SPI_MOSI:    [J1:12, J2:14]
@@ -139,10 +148,10 @@ boards:
       # Same shared sheet as main, so the same instance-neutral local names.
       GDR:         [J2:2, Q1:G, R9:1]
       RESE:        [J2:3, Q1:S, R10:1]
-      EPD_SW:      [L1:2, Q1:D, D3:A]
+      EPD_SW:      [L1:2, Q1:D, D3:A, TP4:1]
       EPD_CP:      [D2:A, D1:K]
-      PREVGH:      [D3:K, J2:21]
-      PREVGL:      [D1:A, J2:23]
+      PREVGH:      [D3:K, J2:21, TP5:1]
+      PREVGL:      [D1:A, J2:23, TP6:1]
 
   hinge-flex:
     # Straight-through: end A pin n connects to end B pin n.

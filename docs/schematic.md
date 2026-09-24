@@ -1,7 +1,7 @@
 # Diptynch Rev A: Schematic Capture Spec
 
 **Version:** 0.1 (draft)
-**Derived from:** `spec.md` v0.27
+**Derived from:** `spec.md` v0.28
 **Target:** KiCad 10, captured with kicad-forge
 **Test:** `hardware/tests/golden-netlist.yaml` (§8)
 
@@ -102,17 +102,16 @@ GPIO assignment is spec §4.9, with IO45 = `FL_COOL_PWM` and IO46 = `FL_WARM_PWM
 
 ### 3.3 Panel (`epd_panel.kicad_sch`, shared)
 
-Hierarchical pins: `3V3`, `GND`, `SPI_SCLK`, `SPI_MOSI`, `EPD_DC`, `EPD_RST`, `EPD_CS`, `EPD_BUSY`.
+Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO supply), `GND`, `SPI_SCLK`, `SPI_MOSI`, `EPD_DC`, `EPD_RST`, `EPD_CS`, `EPD_BUSY`.
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
 | J3 | FPC, 24-pin, 0.5 mm, bottom contact | VERIFY contact side | Panel connector |
-| L1 | Inductor | 47 µH, ≥500 mA, NR3015 class | |
-| Q1 | N-MOSFET | AO3400A (or Si1308EDL) | VERIFY gate charge |
+| L1 | Inductor | 47 µH, ≥500 mA, NR3015 class | From `3V3_BST` |
+| Q1 | N-MOSFET | AO3400A (or Si1308EDL) | VERIFY gate charge. Rev A: one footprint that takes either (§3.8, VERIFY 15) |
 | R9 | Resistor | 1 MΩ | Q1 gate pull-down |
 | R10 | Resistor | 2.2 Ω 1% | Q1 source sense to RESE |
 | D1, D2, D3 | MBR0530 | SOD-123 | |
-| FB1 | Ferrite | 220 Ω @ 100 MHz, 0603 | 3V3 to `3V3_EPD` |
 | C | 4.7 µF 50 V 0805 X7R | ×7 | C2, C3, C5, C9, C10, C11 per reference, plus L1 input |
 | C | 1 µF 25 V 0603 X7R | ×3 | VCI/VDDIO, VDD, VCOM |
 | C | 10 µF + 100 nF | | `3V3_EPD` local |
@@ -143,7 +142,7 @@ Panel connector pin map (datasheet §5 and §8.2):
 | 23 | VGL | `PREVGL` (D1 anode), 4.7 µF |
 | 24 | VCOM | 1 µF to GND |
 
-Booster topology per datasheet §8.2: L1 from 3V3 to the Q1 drain (`EPD_SW`); D3 from `EPD_SW` to `PREVGH`; C3 from `EPD_SW` to the D1/D2 junction (`EPD_CP`); D2 from `EPD_CP` to GND; D1 from `PREVGL` to `EPD_CP`.
+Booster topology per datasheet §8.2: L1 from `3V3_BST` to the Q1 drain (`EPD_SW`); D3 from `EPD_SW` to `PREVGH`; C3 from `EPD_SW` to the D1/D2 junction (`EPD_CP`); D2 from `EPD_CP` to GND; D1 from `PREVGL` to `EPD_CP`.
 
 **Net names inside this sheet must be instance-neutral.** The same file is instantiated in `main` as panel A and in `half-b` as panel B, so nothing local to it can be called `EPD_A_GDR`: that name would appear on both boards. `GDR`, `RESE`, `EPD_SW`, `EPD_CP`, `PREVGH` and `PREVGL` are sheet-local and show up in the netlist path-prefixed, as `/Panel A/PREVGH`. The A/B distinction is carried by the hierarchical pins (`EPD_CS`, `EPD_BUSY`) and by `3V3_EPD_A` / `3V3_EPD_B`, whose ferrite (FB1) sits on the parent sheet rather than in here, per DSP-18.
 
@@ -250,6 +249,43 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 
 ---
 
+### 3.8 Rev A bring-up provisions
+
+Rev A is also the bench (spec §9), so each subsystem the bench would have proven can be powered on its own, measured and probed. **Rev A only.** Rev B drops these parts, replacing each link with copper.
+
+**Net naming.** Where a link splits a rail, the load side keeps the spec's name and the side between the regulator and the link takes `_SRC`. Loads, pull-ups and load decoupling stay on the named rail. Each regulator's own output capacitor stays on the `_SRC` side, so lifting a link never leaves a regulator without it.
+
+**Per-panel supply.** On the sheet that instantiates `epd_panel`: `power.kicad_sch` on `main` (A), `half_b.kicad_sch` on `half-b` (B).
+
+| Ref | Part | From | To | Purpose |
+|---|---|---|---|---|
+| R26 | 0 Ω 0402 | `3V3` | `3V3_BST_A` / `_B` | Booster input. Lift to isolate or measure the booster |
+| R27 | 0 Ω 0402 | `3V3` | `3V3_EPD_A_SRC` / `_B_SRC` | VCI branch, ahead of the ferrite |
+| FB1 | Ferrite, 220 Ω @ 100 MHz, 0603 | `3V3_EPD_A_SRC` / `_B_SRC` | `3V3_EPD_A` / `_B` | DSP-14 filter. On the parent sheet, not inside `epd_panel` |
+
+`3V3_BST_x` feeds the sheet's `3V3_BST` pin and `3V3_EPD_x` its `3V3_EPD` pin. The two branches now stay separate all the way back to the rail, which makes DSP-18 explicit.
+
+**Inside `epd_panel.kicad_sch`** (shared, so both panels get them):
+
+| Ref | Part | Net | Notes |
+|---|---|---|---|
+| TP4 | Test pad | `EPD_SW` | Booster switch node. Pulses to about 20 V: scope only, no clip leads |
+| TP5 | Test pad | `PREVGH` | About +20 V |
+| TP6 | Test pad | `PREVGL` | About −20 V |
+| Q1 | Dual footprint | | Takes AO3400A (SOT-23) or Si1308EDL (SC-70), so an unproven MOSFET does not cost a respin. VERIFY 15 |
+
+**`main` only:**
+
+| Ref | Part | From | To | Purpose |
+|---|---|---|---|---|
+| R28 | 0 Ω 0402 | `5V_LCD_SRC` (U11 VOUT) | `5V_LCD` | Cover display supply |
+| R29 | 0 Ω 0402 | `SD_VDD_SRC` (U6 VOUT) | `SD_VDD` | microSD supply |
+| J7 | 4-pad row, 1.27 mm, not fitted by JLCPCB | pads: `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS`, GND | | Logic analyser on the ULP-driven lines, fitted by hand for bring-up |
+
+J7 has four pads rather than the two first proposed: clock and data can't be decoded without the chip select and a ground reference. It sits on the bus side of R24/R25, so it sees what the displays see.
+
+**Placement.** Any link under the cover display footprint must be 0402, to stay within the 1 mm height limit (spec §3.3). Test pads are flat.
+
 ## 4. `half-b` board
 
 | Ref | Part | Notes |
@@ -261,6 +297,7 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 | SW1 | SELECT | Top edge, round cap; to GND, 100 kΩ pull-up to 3V3 |
 | SW2, SW3 | R-PREV, R-NEXT | Outer edge; to GND, 100 kΩ pull-ups to 3V3 |
 | C | 10 µF + 100 nF | 3V3 at the hinge connector |
+| R26, R27, FB1 | Per-panel supply links and ferrite | Rev A provisions, §3.8 |
 
 | Net | Members |
 |---|---|
@@ -296,13 +333,15 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
 13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
 14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
+15. That AO3400A (SOT-23) and Si1308EDL (SC-70) share a pin order, gate, source and drain, before drawing one Q1 footprint for both. If they don't, fit two footprints and populate one.
+16. The current rating of the 0 Ω 0402 links. R26 carries booster peaks of up to 500 mA (DSP-18); confirm the chosen part's jumper rating covers it, or use 0603 where the height limit allows.
 
 ---
 
 ## 7. Capture order
 
 1. **Write the golden netlist first** (done, §8), and run it against an empty project to see it fail.
-2. **Capture `epd_panel`,** because it's shared and validated against the bench DESPI-C02.
+2. **Capture `epd_panel`,** because it's shared and can be checked against the Good Display reference circuit on the DESPI-C02.
 3. **Capture `power`, then `mcu`.**
 4. **Capture `peripherals`, `cover_display`, `frontlight`, then `hinge`.**
 5. **Capture the `half-b` board.**
