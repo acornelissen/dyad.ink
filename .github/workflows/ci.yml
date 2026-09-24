@@ -41,6 +41,21 @@ jobs:
       - name: Install hardware dependencies
         run: uv sync --only-group hardware
 
+      # A fresh KiCad install has no global library tables until the GUI first
+      # runs, so ERC cannot resolve KiCad's own libraries (Device, Resistor_SMD
+      # and so on). KiCad ships the defaults in its template directory.
+      - name: Install KiCad's default library tables
+        run: |
+          set -eu
+          cfg="${HOME}/.config/kicad/10.0"
+          mkdir -p "$cfg"
+          for table in sym-lib-table fp-lib-table; do
+            src=$(find /usr/share/kicad -name "$table" -path '*template*' | head -1)
+            test -n "$src" || { echo "::error::no default $table in /usr/share/kicad"; exit 1; }
+            cp "$src" "$cfg/$table"
+          done
+          ls -l "$cfg"
+
       - name: Check hardware
         # SKiDL and forge sch render read KiCad's symbol libraries from here;
         # on macOS mise.toml points it inside KiCad.app instead.
