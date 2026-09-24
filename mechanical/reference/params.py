@@ -11,8 +11,25 @@ update both places.
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
 # --------------------------------------------------------------------------
 
+PANEL_WIDTH = 62.37  # README panel table: EPD outline 62.37 ±0.15
+PANEL_WIDTH_TOL = 0.15  # README panel table
+PANEL_LENGTH = 105.33  # README panel table: EPD outline 105.33 ±0.2
+PANEL_LENGTH_TOL = 0.2  # README panel table
 PANEL_THICKNESS = 1.8  # README panel table: thickness 1.8 ±0.1
 PANEL_THICKNESS_TOL = 0.1  # README panel table: thickness 1.8 ±0.1
+
+# FPCs leave the glass's bottom edge. x from the glass's left edge, in the
+# panel's front view (display face towards the viewer, FPC edge at the bottom).
+PANEL_FPC_X = (17.83, 41.34)  # README panel table: panel FPC, wide section
+FL_FPC_X = (10.00, 13.50)  # README panel table: frontlight FPC tail
+
+# --------------------------------------------------------------------------
+# Cover display: LS032B7DD02 (DSP-05)
+# --------------------------------------------------------------------------
+
+COVER_DISPLAY_WIDTH = 47.02  # DSP-05 outline
+COVER_DISPLAY_LENGTH = 76.00  # DSP-05 outline
+COVER_DISPLAY_THICKNESS = 0.705  # DSP-05 outline
 
 # --------------------------------------------------------------------------
 # Stack per half, spec 3.3. Listed from the inner face outwards.
@@ -54,3 +71,37 @@ STACK_HALF_B = {
 
 COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 LIP_HEIGHT = 1.2  # MEC-20: start at 1.2 mm high
+LIP_WIDTH = 6.0  # MEC-20: start at 6 mm wide
+
+# --------------------------------------------------------------------------
+# Outline and layout of each half
+#
+# Local frame of a half: x from the spine, y up from the bottom edge, z from
+# the outer face towards the inner cover.
+# --------------------------------------------------------------------------
+
+# PLACEHOLDER: PHY-01 says "approximately 75 x 118"; final size set with the case in Fusion.
+HALF_WIDTH = 75.0
+# PLACEHOLDER: PHY-01 says "approximately 75 x 118"; final size set with the case in Fusion.
+HALF_LENGTH = 118.0
+
+MIN_WALL = 1.2  # MEC-07: minimum wall thickness
+
+# PLACEHOLDER: the spec does not split the width beyond the panel between spine and fore-edge; centred until the hinge is designed.
+PANEL_HINGE_MARGIN = (HALF_WIDTH - PANEL_WIDTH) / 2
+# PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the FPC bend radius is known.
+PANEL_BOTTOM_MARGIN = (HALF_LENGTH - PANEL_LENGTH) / 2
+# PLACEHOLDER: the spec does not say which edge the panel FPCs exit; both at the bottom edge, as in the panel's front view.
+PANEL_FPC_EDGE = "bottom"
+
+# PLACEHOLDER: minimum bend radius not published (MEC-06); Good Display has been asked.
+FPC_BEND_RADIUS = 1.0
+# PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the FH34SRJ contact thickness from the README.
+FPC_THICKNESS = 0.3
+
+# PLACEHOLDER: MCU-03 minimum length; final window size and position set in CAD (MEC-03).
+ANTENNA_WINDOW_LENGTH = 25.0
+# PLACEHOLDER: MCU-03 minimum height; final window size set in CAD (MEC-03).
+ANTENNA_WINDOW_HEIGHT = 8.0
+# PLACEHOLDER: MEC-03 sets the position in CAD; centred on the top edge for now.
+ANTENNA_WINDOW_CENTRE_X = HALF_WIDTH / 2
