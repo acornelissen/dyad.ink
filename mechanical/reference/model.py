@@ -4,7 +4,16 @@ Not the case design. This builds the few solids and outlines that KiCad and
 Fusion both need, from the numbers in params.py.
 """
 
-from build123d import Align, Box, Compound, Location, Plane
+from build123d import (
+    Align,
+    Box,
+    Circle,
+    Compound,
+    Location,
+    Plane,
+    Rectangle,
+    RectangleRounded,
+)
 
 import params as p
 
@@ -185,3 +194,97 @@ def envelope_outer_body():
     closed = closed_body_thickness()
     half_a = (half_body() + lip()).mirror(Plane.XY).moved(Location((0, 0, closed)))
     return half_body() + lip() + half_a
+
+
+# --------------------------------------------------------------------------
+# Boards, in 2D
+#
+# Board view: seen from the half's outer face, which is the component side
+# (3.3 puts the parts between the PCB and the floor). Origin at the bottom
+# left of the half's outline. In this view Half A's spine is on the left and
+# Half B's is on the right, so Half B's x runs from the other side.
+# --------------------------------------------------------------------------
+
+
+def to_board_x(half, x_local):
+    """Map x from the spine to x in the board view."""
+    return x_local if half == "A" else p.HALF_WIDTH - x_local
+
+
+def rect_between(x0, x1, y0, y1):
+    """A rectangle face from its corner coordinates, in either x order."""
+    x0, x1 = sorted((x0, x1))
+    return Rectangle(x1 - x0, y1 - y0, align=(Align.MIN, Align.MIN)).moved(
+        Location((x0, y0))
+    )
+
+
+def board_outline(half):
+    """The board inside the MEC-07 wall, with a PLACEHOLDER clearance."""
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    return RectangleRounded(
+        p.HALF_WIDTH - 2 * inset,
+        p.HALF_LENGTH - 2 * inset,
+        p.BOARD_CORNER_RADIUS,
+        align=(Align.MIN, Align.MIN),
+    ).moved(Location((inset, inset)))
+
+
+def board_layers(half):
+    """Keep-outs for one board, each on its own DXF layer."""
+    layers = {}
+
+    # The FPC folds reach through the PCB's height (3.3), see fpc_fold_zones.
+    layers["KEEPOUT_FPC_FOLD"] = []
+    for zone in fpc_fold_zones(half):
+        bb = zone.bounding_box()
+        layers["KEEPOUT_FPC_FOLD"].append(
+            rect_between(
+                to_board_x(half, bb.min.X), to_board_x(half, bb.max.X), bb.min.Y, bb.max.Y
+            )
+        )
+
+    # MEC-17 magnets near the fore-edge corners; MEC-18 keeps the
+    # inductors 10 mm away. A circle of magnet radius plus that distance.
+    radius = p.MAGNET_DIAMETER / 2 + p.MAGNET_TO_INDUCTOR
+    x = to_board_x(half, p.HALF_WIDTH - p.MAGNET_INSET)
+    layers["KEEPOUT_MAGNET"] = [
+        Circle(radius).moved(Location((x, y)))
+        for y in (p.MAGNET_INSET, p.HALF_LENGTH - p.MAGNET_INSET)
+    ]
+
+    if half == "A":
+        # 3.3 layout rule: only parts 1 mm or lower under the cover display.
+        display = cover_display().bounding_box()
+        layers["KEEPOUT_COVER_DISPLAY"] = [
+            rect_between(display.min.X, display.max.X, display.min.Y, display.max.Y)
+        ]
+
+        # MCU-03: no metal within 10 mm of the antenna face, which is the
+        # inside of the window in the top wall.
+        window = antenna_window().bounding_box()
+        face_y = p.HALF_LENGTH - p.MIN_WALL
+        layers["KEEPOUT_ANTENNA"] = [
+            rect_between(
+                window.min.X - p.ANTENNA_CLEARANCE,
+                window.max.X + p.ANTENNA_CLEARANCE,
+                face_y - p.ANTENNA_CLEARANCE,
+                face_y,
+            )
+        ]
+
+    return layers
+
+
+def button_positions(half):
+    """Where each button meets the case edge, in the board view (ERG-01, 02).
+
+    A page pair is given by its centre; the spacing of PREV and NEXT waits
+    for the switch part (README placeholders).
+    """
+    page_y = p.HALF_LENGTH * (1 - p.PAGE_PAIR_FRACTION_DOWN)
+    fore_edge_x = to_board_x(half, p.HALF_WIDTH)
+    function_x = to_board_x(half, p.HALF_WIDTH - p.FUNCTION_BUTTON_FROM_CORNER)
+    if half == "A":
+        return {"L-PAGE": (fore_edge_x, page_y), "MENU": (function_x, p.HALF_LENGTH)}
+    return {"R-PAGE": (fore_edge_x, page_y), "SELECT": (function_x, p.HALF_LENGTH)}
