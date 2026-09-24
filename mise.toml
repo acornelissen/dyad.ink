@@ -80,6 +80,13 @@ done
 exit $rc
 '''
 
+[tasks.model]
+description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs)"
+# ezdxf writes the DXF objects section in set order, which follows Python's
+# per-run hash seed. A fixed seed makes an unchanged model an unchanged file.
+env = { PYTHONHASHSEED = "0" }
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build.py"
+
 [tasks."test:mech"]
 description = "Parametric reference model tests"
 run = "scripts/check.sh mechanical"
