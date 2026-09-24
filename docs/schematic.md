@@ -25,7 +25,7 @@ There are three KiCad projects in `diptynch-hardware/hardware/`:
 |---|---|
 | `power.kicad_sch` | USB-C, VBUS protection, BQ25180, TPS63802, MAX17048 |
 | `mcu.kicad_sch` | ESP32-S3-WROOM-1U, EN/reset, UART pads, USB data, strapping |
-| `epd_panel.kicad_sch` | Panel connector, booster and decoupling. **Shared file**, also used by `half-b` |
+| `epd_panel.kicad_sch` | Panel connector, booster and decoupling. Generated from `hardware/circuits/epd_panel.py`, which both boards call |
 | `frontlight.kicad_sch` | 2× TPS61161, panel A LED connector |
 | `cover_display.kicad_sch` | TPS61099 5 V boost, LS032B7DD02 connector |
 | `peripherals.kicad_sch` | RV-3028, microSD, DRV5032, buttons, I²C pull-ups |
@@ -376,10 +376,11 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 11. **Resolved 2026-09-24:** both are open-drain, so the wired-OR is safe. The pull-up is now 10 kΩ (R33), inside TI's range. **Open for firmware:** /INT is a 128 µs pulse, so confirm ESP32-S3 ext1 wake catches it at bring-up.
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
 13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
-14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
+14. **Resolved 2026-09-24:** C10 to C21, the same on both boards: C10 booster input, C11 VSH2, C12 VSH1, C13 PREVGH, C14 VSL, C15 PREVGL, C16 flying cap, C17 VCI/VDDIO, C18 VDD, C19 VCOM, C20 10 µF and C21 100 nF local.
 15. **Resolved 2026-09-24:** both are pin 1 G, 2 S, 3 D, so nothing swaps (AOS Rev 3.1, Vishay 63399 Rev C). Whether one overlapping land takes both 0.95 and 0.65 mm pitch is a layout check.
 16. **Resolved 2026-09-24:** jumpers are rated 1 A at 0402 and 0603 and 2 A at 0805 (Yageo RC_L V.14, UNI-ROYAL V.7). R26 to R29 in 0402 (C17168) and R30 in 0805 (C17477) are both inside their ratings.
-17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7). Superseded note: One option is to dedicate one of the hinge's five GND pins as an NTC return, joined to GND only at U2 and at the battery connector. That removes the flex and board drop, leaving only the JST pin and the pack wiring.
+17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7).
+18. **L1's current rating.** DSP-16 asks for 47 µH, ≥500 mA, "NR3015 class", but every stocked NR3015-size 47 µH part is rated 280 to 350 mA. 47 µH parts that reach 500 mA are 5 × 5 × 4 mm or unshielded, which breaks the 3.2 mm height budget. The real requirement is the SSD1677's peak current, set by its RESE threshold across R10's 2.2 Ω. Find that threshold (SSD1677 datasheet), then choose the part. L1 is captured with the NR3015 footprint meanwhile.
 
 ---
 
