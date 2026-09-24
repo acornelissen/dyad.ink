@@ -120,6 +120,16 @@ Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO sup
 
 Panel connector pin map (datasheet §5 and §8.2):
 
+**Checked** against the GDEQ0426T82-FL01C specification, rev 1.0 dated 2025-10-05, §5 (pin table, p. 6) and §8.2 (reference circuit, p. 11):
+
+- The pin map below, including BS1 low for 4-wire SPI. The reference circuit labels pins 6 and 7 TSCL/TSDA; the pin table calls them NC. Both agree they stay unconnected here.
+- The booster topology and every diode orientation: D3 anode on the switch node, D2 from the junction to GND, D1 anode on PREVGL.
+- Seven 4.7 µF and three 1 µF capacitors, rated 25 V or more. The reference numbers them C2 to C12, which is why they clash with `mcu.kicad_sch` (VERIFY 14).
+- Q1 requirements (VDS ≥ 30 V, Vgs(th) ≤ 1.5 V, Rds(on) ≤ 400 mΩ) and the 0.5 mm connector pitch.
+- VGH/VGL are ±20 V (19.5 to 20.5), VSH/VSL ±15 V: the 50 V capacitor choice stands.
+
+Not settled by that document: the FPC contact side (VERIFY 8) and AO3400A gate charge (VERIFY 10).
+
 | Pin | Name | Connection |
 |---|---|---|
 | 1, 4, 6, 7 | NC | NC |
