@@ -11,16 +11,63 @@ A parametric model of the Diptynch envelope, written in build123d. It is not the
 | `mechanical/exports/board-half-b.dxf` | KiCad board outline, Half B |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
 
+## Build
+
+```sh
+mise run model       # rewrite the four exports
+mise run test:mech   # the tests, as CI runs them
+```
+
+The exports are checked in. `tests/test_exports.py` fails when they no longer match `params.py`, so change a number, run `mise run model`, and commit both. The build is deterministic: an unchanged model leaves the files byte for byte unchanged.
+
+| File | What |
+|---|---|
+| `params.py` | Every number, each citing its requirement ID or panel table row |
+| `model.py` | The solids and board outlines, built from `params.py` |
+| `build.py` | Writes the exports |
+| `tests/` | The spec, asserted |
+
+## Frames
+
+- **Half, local:** x from the spine, y up from the bottom edge, z from the outer face towards the inner cover. Half A reads the panel drawing mirrored, because its inside faces the other way when the book is closed.
+- **STEP:** the closed book seen from the front cover. Spine on the left, z up from Half B's outer face. Each body is labelled (`half A`, `panel B`, `panel FPC fold A`, `cover display`, and so on).
+- **Board DXFs:** each board seen from its half's outer face, which is the component side (the 3.3 stack puts the parts between the PCB and the floor). Origin at the bottom-left corner of the half's outline, in mm. Half A's spine is on the left, Half B's on the right.
+
+DXF layers: `OUTLINE`, `KEEPOUT_COVER_DISPLAY` (main board only; the 3.3 layout rule), `KEEPOUT_FPC_FOLD` (the folds reach through the PCB's height), `KEEPOUT_ANTENNA` (main board only; MCU-03), `KEEPOUT_MAGNET` (MEC-18), `BUTTONS` (a cross where each button meets the case edge; a page pair is marked at its centre).
+
 ## Practice
 
-Every dimension that the spec constrains is asserted in `tests/`. Write the assertion first, watch it fail, then change the model. Parameters that are not yet confirmed are marked `PLACEHOLDER` in `params.py` and listed below.
+Every dimension that the spec constrains is asserted in `tests/`. Write the assertion first, watch it fail, then change the model. Parameters that are not yet confirmed are marked `PLACEHOLDER` in `params.py` and listed below. `tests/test_placeholders.py` fails if the two lists differ.
 
 ## Placeholders
 
-- Cover display FPC exit position
-- Hinge cartridge part and bore
-- Side-actuated switch part and bore
-- Cell dimensions
+Neutral, provisional values so the exports build. None of them is decided.
+
+- `HALF_WIDTH` = 75.0: PHY-01 says approximately 75 mm.
+- `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
+- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge.
+- `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
+- `PANEL_FPC_EDGE` = bottom: both panels' FPCs exit at the bottom edge of their half.
+- `FPC_BEND_RADIUS` = 1.0: the minimum bend radius is unpublished (MEC-06); Good Display has been asked. The FPC fold zones and their board keep-outs follow from it.
+- `FPC_THICKNESS` = 0.3: not stated at the fold; the FH34SRJ mating thickness, so it errs thick.
+- `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
+- `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
+- `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD.
+- `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm.
+- `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
+- `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
+- `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.
+- `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
+- `COVER_DISPLAY_FPC_EXIT`: not modelled; the keep-out covers the whole display footprint.
+- `HINGE_CARTRIDGE`: part and bore not chosen (MEC-04); no knuckles, so the boards have no spine notches.
+- `BUTTON_SWITCH`: part and bore not chosen (INP-01); buttons are marked as points only.
+- `CELL_SIZE`: cell not chosen (PWR-01); Half B's board has no cell cut-out.
+
+## Known conflicts
+
+Recorded as strict xfails in `tests/test_stack.py`, so CI stays green but a change that resolves them will fail loudly until the marker is removed.
+
+- **PHY-02 against MEC-19.** The 3.3 stack is 8.4 mm per half, so it closes at 16.8 mm, and at 17.0 mm with the panel at +0.1 mm. MEC-19 recesses each inner cover about 0.2 mm below the rim, which the stack table leaves out. With it the closed body is 17.2 mm nominal and 17.4 mm worst case, over the 17 mm limit.
 
 ## Panel geometry (confirmed)
 

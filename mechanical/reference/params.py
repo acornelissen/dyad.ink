@@ -96,7 +96,7 @@ PANEL_FPC_EDGE = "bottom"
 
 # PLACEHOLDER: minimum bend radius not published (MEC-06); Good Display has been asked.
 FPC_BEND_RADIUS = 1.0
-# PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the FH34SRJ contact thickness from the README.
+# PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the FH34SRJ mating thickness with stiffener, so it errs thick.
 FPC_THICKNESS = 0.3
 
 # PLACEHOLDER: MCU-03 minimum length; final window size and position set in CAD (MEC-03).
@@ -133,3 +133,17 @@ MAGNET_TO_INDUCTOR = 10.0  # MEC-18: at least 10 mm from the inductors
 BOARD_TO_WALL = 0.5
 # PLACEHOLDER: board corner radius not in the spec.
 BOARD_CORNER_RADIUS = 1.0
+
+# --------------------------------------------------------------------------
+# Parts not chosen yet. Nothing is modelled for these; they are listed so
+# the gap stays visible.
+# --------------------------------------------------------------------------
+
+# PLACEHOLDER: exit position not fixed (DSP-11); the keep-out covers the whole display footprint instead.
+COVER_DISPLAY_FPC_EXIT = None
+# PLACEHOLDER: cartridge part and bore not chosen (MEC-04); no knuckles, so the boards have no spine notches.
+HINGE_CARTRIDGE = None
+# PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
+BUTTON_SWITCH = None
+# PLACEHOLDER: cell not chosen (PWR-01); Half B's board outline has no cell cut-out.
+CELL_SIZE = None
