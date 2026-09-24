@@ -17,7 +17,7 @@ Every dimension that the spec constrains is asserted in `tests/`. Write the asse
 
 ## Placeholders
 
-- Panel FPC exit position and bend, from the GDEQ0426T82-FL01C mechanical drawing (page 4)
+- Panel FPC exit position and bend. The drawing is §4, page 5, of the GDEQ0426T82-FL01C specification rev 1.0 (2025-10-05), but it is a raster image and its FPC dimensions are too small to read. Needs Good Display's STEP or DXF, or calipers on a real panel
 - Cover display FPC exit position
 - Hinge cartridge part and bore
 - Side-actuated switch part and bore
