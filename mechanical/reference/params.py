@@ -105,3 +105,31 @@ ANTENNA_WINDOW_LENGTH = 25.0
 ANTENNA_WINDOW_HEIGHT = 8.0
 # PLACEHOLDER: MEC-03 sets the position in CAD; centred on the top edge for now.
 ANTENNA_WINDOW_CENTRE_X = HALF_WIDTH / 2
+ANTENNA_CLEARANCE = 10.0  # MCU-03: no metal within 10 mm of the antenna face
+
+# --------------------------------------------------------------------------
+# Buttons (ERG-01, ERG-02)
+# --------------------------------------------------------------------------
+
+PAGE_PAIR_FRACTION_DOWN = 0.60  # ERG-02: pair centred about 60% down the edge
+# PLACEHOLDER: ERG-02 allows 10 to 15 mm from the outer top corner; midpoint until the prototype (ERG-05).
+FUNCTION_BUTTON_FROM_CORNER = 12.5
+
+# --------------------------------------------------------------------------
+# Closure magnets (MEC-17, MEC-18)
+# --------------------------------------------------------------------------
+
+# PLACEHOLDER: MEC-18 tests 5, 6 and 8 mm discs; the largest, so the keep-out is conservative.
+MAGNET_DIAMETER = 8.0
+# PLACEHOLDER: MEC-17 says near the fore-edge corners; centre this far from the fore-edge and the end edge.
+MAGNET_INSET = 6.0
+MAGNET_TO_INDUCTOR = 10.0  # MEC-18: at least 10 mm from the inductors
+
+# --------------------------------------------------------------------------
+# Boards
+# --------------------------------------------------------------------------
+
+# PLACEHOLDER: board-to-wall clearance not in the spec.
+BOARD_TO_WALL = 0.5
+# PLACEHOLDER: board corner radius not in the spec.
+BOARD_CORNER_RADIUS = 1.0
