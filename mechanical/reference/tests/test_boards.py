@@ -32,10 +32,11 @@ def test_board_outline_clears_the_mec07_wall(half):
 
 def test_main_board_has_the_cover_display_keep_out():
     # 3.3 layout rule: only parts 1 mm or lower under the 47.0 x 76.0 mm
-    # display. DSP-05 gives the outline as 47.02 x 76.00. Centred (3.1).
+    # display. DSP-05 gives the outline as 47.02 x 76.00. 3.1 (v0.29): centred
+    # across, bottom edge 30 mm up, leaving the strip below it.
     (keep_out,) = model.board_layers("A")["KEEPOUT_COVER_DISPLAY"]
     x0 = (p.HALF_WIDTH - 47.02) / 2
-    y0 = (p.HALF_LENGTH - 76.00) / 2
+    y0 = 30.0
     assert bounds(keep_out) == pytest.approx((x0, y0, x0 + 47.02, y0 + 76.00))
 
 

@@ -132,7 +132,7 @@ def fpc_fold_zones(half):
 
 
 def cover_display():
-    """LS032B7DD02 on Half A, centred in the outer face (3.1, DSP-05).
+    """LS032B7DD02 on Half A: centred across, set towards the top (3.1, DSP-05).
 
     The window is flush with the outer face (MEC-13), so the display sits
     behind the 0.7 mm window and the 0.3 mm tape of the 3.3 stack.
@@ -140,7 +140,7 @@ def cover_display():
     stack = p.STACK_HALF_A_UNDER_DISPLAY
     z0 = stack["cover window"] + stack["tape"]
     x0 = (p.HALF_WIDTH - p.COVER_DISPLAY_WIDTH) / 2
-    y0 = (p.HALF_LENGTH - p.COVER_DISPLAY_LENGTH) / 2
+    y0 = p.COVER_DISPLAY_BOTTOM_STRIP
     return box_between(
         x0, x0 + p.COVER_DISPLAY_WIDTH, y0, y0 + p.COVER_DISPLAY_LENGTH,
         z0, z0 + p.COVER_DISPLAY_THICKNESS, "cover display",

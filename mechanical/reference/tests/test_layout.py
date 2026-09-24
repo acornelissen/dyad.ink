@@ -97,12 +97,24 @@ def test_fpc_fold_zones_start_at_the_glass_edge():
             assert zone.bounding_box().max.Y == pytest.approx(glass_bottom)
 
 
-def test_cover_display_is_centred_in_half_a_outer_face():
-    # 3.1: centred in the outer face. DSP-05: 47.02 x 76.00 x 0.705.
+def test_cover_display_is_centred_across_half_a_outer_face():
+    # 3.1 (v0.29): centred across the outer face. DSP-05: 47.02 x 76.00 x 0.705.
     display = model.cover_display()
     assert size(display) == pytest.approx((47.02, 76.00, 0.705))
-    centre = display.bounding_box().center()
-    assert (centre.X, centre.Y) == pytest.approx((p.HALF_WIDTH / 2, p.HALF_LENGTH / 2))
+    assert display.bounding_box().center().X == pytest.approx(p.HALF_WIDTH / 2)
+
+
+def test_cover_display_leaves_the_bottom_strip():
+    # 3.1 (v0.29) and the 3.3 layout rule: about 30 mm below the display for
+    # the module, USB-C, microSD and inductors.
+    assert model.cover_display().bounding_box().min.Y == pytest.approx(30.0)
+
+
+def test_cover_display_clears_the_antenna_window():
+    # 3.1 (v0.29) and MCU-03: the display's top edge at least 10 mm from the
+    # antenna window in Half A's top edge.
+    top = model.cover_display().bounding_box().max.Y
+    assert p.HALF_LENGTH - top >= 10.0
 
 
 def test_cover_display_sits_behind_a_flush_window():
