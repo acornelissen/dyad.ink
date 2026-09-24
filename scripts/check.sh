@@ -5,11 +5,11 @@
 #   scripts/check.sh hardware     ERC, forge gates, golden netlist tests
 #   scripts/check.sh mechanical   parametric reference model tests
 #
-# Two things run here that ERC cannot do. forge's SCH-GOLDEN asserts the
-# exported netlist against hardware/tests/golden-netlist.yaml, because ERC
-# passing proves a net exists, not that the right pins are on it. The hardware
-# pytest run asserts the golden file against itself, so an authoring mistake
-# in it surfaces before any sheet is drawn.
+# forge's schematic gates run ERC (SCH-ERC) and assert the exported netlist
+# against hardware/tests/golden-netlist.yaml (SCH-GOLDEN), because ERC passing
+# proves a net exists, not that the right pins are on it. The hardware pytest
+# run asserts the golden file against itself, and checks the committed
+# schematics are what the circuits in hardware/circuits/ render to.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,10 +18,6 @@ case "$scope" in
   all | hardware | mechanical) ;;
   *) echo "usage: $0 [all|hardware|mechanical]" >&2; exit 2 ;;
 esac
-
-# macOS installs nothing on PATH; mise.toml sets KICAD_CLI to the binary inside
-# KiCad.app. The CI container has it on PATH.
-KICAD_CLI="${KICAD_CLI:-kicad-cli}"
 
 fail=0
 
@@ -38,20 +34,11 @@ check_hardware() {
     fi
     captured=$((captured + 1))
 
-    echo "erc: $proj"
-    # forge has no ERC gate, so this stays a direct kicad-cli call. The exit
-    # status is taken from kicad-cli itself, never from a pipe: filtering the
-    # macOS fontconfig chatter through grep would report a clean ERC with no
-    # other output as a failure, since grep exits 1 when it prints nothing.
-    local log="/tmp/erc-$(basename "$proj").log"
-    "$KICAD_CLI" sch erc --exit-code-violations -o "/tmp/erc-$(basename "$proj").rpt" \
-      "$sch" >"$log" 2>&1 || fail=1
-    grep -vi fontconfig "$log" || true
-
     echo "gate: $proj"
-    # SCH-GOLDEN exports its own netlist, so nothing is exported here first.
-    # It refuses wrong connections but tolerates nets not captured yet;
-    # FAB-GOLDEN demands completeness, and only at --stage fab.
+    # The sch stage runs KiCad's ERC (SCH-ERC) and the golden netlist
+    # (SCH-GOLDEN). Both refuse anything wrong but tolerate what partial
+    # capture looks like: a net whose other end is on a sheet not drawn yet.
+    # FAB-ERC and FAB-GOLDEN refuse that too, at --stage fab.
     "${run[@]}" forge gate --stage sch --repo . --sch "$sch" || fail=1
   done
 

@@ -36,3 +36,6 @@ docs/datasheets/*.jpg
 
 # Agent worktrees (Claude Code isolation), never committed.
 .claude/worktrees/
+
+# SKiDL netlists and logs; the rendered .kicad_sch files are what is committed.
+hardware/build/

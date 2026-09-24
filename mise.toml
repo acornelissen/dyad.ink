@@ -16,6 +16,9 @@ _.python.venv = { path = ".venv", create = false }
 # mise-managed interpreter cannot import it.
 KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 KICAD_PY = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3"
+# SKiDL and forge sch render both read this. CI sets its own (the KiCad container
+# keeps the libraries elsewhere).
+KICAD10_SYMBOL_DIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 
 # One repo, three KiCad projects. Every forge invocation is per-board, so the
 # paths live here once rather than being retyped in each task.
@@ -86,6 +89,10 @@ description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs)"
 # per-run hash seed. A fixed seed makes an unchanged model an unchanged file.
 env = { PYTHONHASHSEED = "0" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build.py"
+
+[tasks.capture]
+description = "Build each board's SKiDL circuit and render its schematic"
+run = "scripts/capture.sh"
 
 [tasks."test:mech"]
 description = "Parametric reference model tests"
