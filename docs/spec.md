@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.28 (draft)
+**Spec version:** 0.29 (draft)
 **Date:** 24 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -63,7 +63,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | ID | Requirement | Target |
 |---|---|---|
 | PHY-01 | Size per half | ≈75 × 118 mm; confirm against the panel outline drawing |
-| PHY-02 | Closed thickness | ≤17 mm body; ≤20 mm over the grip lips (MEC-20) |
+| PHY-02 | Closed thickness | ≤17.5 mm body; ≤20 mm over the grip lips (MEC-20). The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
 | PHY-05 | Hinge life | ≥10,000 open/close cycles without flex failure |
@@ -75,7 +75,7 @@ Opened like a book, **Half A** is on the left and **Half B** on the right. Close
 
 **Half A**
 - Main board, panel A.
-- Cover display, centred in the outer face.
+- Cover display, centred across the outer face and set towards the top edge, so that about 30 mm of board is left below it (§3.3 layout rule) while its top edge stays at least 10 mm from the antenna window (MCU-03).
 - USB-C, microSD and pinhole reset on the bottom edge.
 - L-PREV and L-NEXT on the outer edge; MENU on the top edge, near the outer corner (§3.2).
 - Antenna window.
@@ -172,6 +172,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | PWR-04 | MAX17048 fuel gauge. Its ALRT is wired-OR with the charger's INT onto PWR_INT. |
 | PWR-05 | USB-C sink only: 5.1 kΩ pull-downs on CC1 and CC2, ESD protection on VBUS and D+/D−. |
 | PWR-06 | Charge current crosses the hinge, so VBAT and GND use doubled conductors on the flex. |
+| PWR-07 | The battery NTC has its own return conductor across the hinge, joined to GND only at the charger and at the battery connector. The charger reads the NTC in tens of millivolts at its hot threshold, and a return shared with charge current would make a hot cell read cooler. |
 
 ### 4.5 Storage
 
@@ -200,7 +201,7 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB, with a service loop sized for 0 
 |---|---|
 | 3V3, GND | 2+ |
 | VBAT, GND (doubled) | 4 |
-| NTC | 1 |
+| NTC and its dedicated return (Kelvin to the charger's GND, PWR-07) | 2 |
 | SCLK, MOSI, DC, RST | 4 |
 | EPD_B_CS, EPD_B_BUSY | 2 |
 | R-PREV, R-NEXT, SELECT | 3 |
@@ -505,7 +506,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Hinge flex fatigue | Service loop, cycle test at M1, spare FPCs in the first order |
 | RF performance through the POM window | U.FL antenna can be moved; RSSI check at M2 |
 | Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
-| Frontlight stack pushes past PHY-02 | The panel is confirmed at 1.8 mm, so the closed stack is about 17 mm with no margin; hold every other layer to its budget |
+| Frontlight stack pushes past PHY-02 | The body is 17.2 mm nominal and 17.4 mm at worst-case panel tolerance, against 17.5 mm: 0.1 mm of margin. Hold every other layer to its budget; the reference model asserts it |
 | Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |
 | ULP and main cores contend for the SPI bus | Ownership changes only at sleep and wake transitions, covered by a test |
 | Cover display draws toward its 330 µW maximum | Measure the actual module at M1; if needed, allow the clock band to be switched off to cut update energy |
