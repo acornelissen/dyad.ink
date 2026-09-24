@@ -39,3 +39,5 @@ docs/datasheets/*.jpg
 
 # SKiDL netlists and logs; the rendered .kicad_sch files are what is committed.
 hardware/build/
+# SKiDL logs from interactive runs
+skidl_REPL.*
