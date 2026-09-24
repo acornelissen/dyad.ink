@@ -1,4 +1,5 @@
 [tools]
+"pipx:easyeda2kicad" = "1.0.1"
 # forge requires >=3.13; build123d and its OCP wheels are the other constraint.
 python = "3.13"
 uv = "latest"
