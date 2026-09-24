@@ -65,9 +65,12 @@ Neutral, provisional values so the exports build. None of them is decided.
 
 ## Known conflicts
 
-Recorded as strict xfails in `tests/test_stack.py`, so CI stays green but a change that resolves them will fail loudly until the marker is removed.
+Resolved in spec v0.29 (2026-09-24):
 
-- **PHY-02 against MEC-19.** The 3.3 stack is 8.4 mm per half, so it closes at 16.8 mm, and at 17.0 mm with the panel at +0.1 mm. MEC-19 recesses each inner cover about 0.2 mm below the rim, which the stack table leaves out. With it the closed body is 17.2 mm nominal and 17.4 mm worst case, over the 17 mm limit.
+- **PHY-02 against MEC-19.** PHY-02 is now 17.5 mm. With MEC-19's rim step the body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, so 0.1 mm of margin remains. `tests/test_stack.py` asserts both.
+- **The strip below the cover display.** 3.1 now sets the display towards the top edge. Its bottom edge is 30 mm up (`COVER_DISPLAY_BOTTOM_STRIP`) and its top edge stays at least 10 mm clear of the antenna window (MCU-03). Both are asserted in `tests/test_layout.py`.
+
+Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, Half B's board beside the cell, the FPC fold through the PCB's height, and the magnet keep-outs in the bottom strip.
 
 ## Panel geometry (confirmed)
 

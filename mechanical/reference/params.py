@@ -30,6 +30,9 @@ FL_FPC_X = (10.00, 13.50)  # README panel table: frontlight FPC tail
 COVER_DISPLAY_WIDTH = 47.02  # DSP-05 outline
 COVER_DISPLAY_LENGTH = 76.00  # DSP-05 outline
 COVER_DISPLAY_THICKNESS = 0.705  # DSP-05 outline
+# 3.1 (v0.29): set towards the top edge. Decided 2026-09-24: the display's
+# bottom edge 30 mm from Half A's bottom edge, for the 3.3 layout rule's strip.
+COVER_DISPLAY_BOTTOM_STRIP = 30.0
 
 # --------------------------------------------------------------------------
 # Stack per half, spec 3.3. Listed from the inner face outwards.

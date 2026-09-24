@@ -31,38 +31,24 @@ def test_outer_layers_match_mec11():
 
 def test_stack_table_closed_meets_phy02_at_nominal_panel():
     closed = 2 * model.stack_half_thickness(params.PANEL_THICKNESS)
-    assert closed <= 17.0 + EPS  # PHY-02
+    assert closed <= 17.5 + EPS  # PHY-02
 
 
 def test_stack_table_closed_meets_phy02_at_worst_case_panel():
-    # README panel table: thickness 1.8 +0.1. Lands exactly on 17.0.
+    # README panel table: thickness 1.8 +0.1.
     worst = params.PANEL_THICKNESS + params.PANEL_THICKNESS_TOL
     closed = 2 * model.stack_half_thickness(worst)
-    assert closed <= 17.0 + EPS  # PHY-02
+    assert closed <= 17.5 + EPS  # PHY-02
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "PHY-02 vs MEC-19: the 3.3 stack is 8.4 mm per half, and MEC-19 "
-        "recesses each inner cover about 0.2 mm below the rim, which the "
-        "stack table does not include. 2 x (8.4 + 0.2) = 17.2 mm > 17 mm."
-    ),
-)
 def test_closed_body_with_mec19_rim_meets_phy02_at_nominal_panel():
-    assert model.closed_body_thickness(params.PANEL_THICKNESS) <= 17.0 + EPS
+    # PHY-02 v0.29: 17.5 mm, raised from 17 mm so MEC-19's rim step fits.
+    assert model.closed_body_thickness(params.PANEL_THICKNESS) <= 17.5 + EPS
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "PHY-02 vs MEC-19 at the panel's +0.1 mm tolerance: "
-        "2 x (8.5 + 0.2) = 17.4 mm > 17 mm."
-    ),
-)
 def test_closed_body_with_mec19_rim_meets_phy02_at_worst_case_panel():
     worst = params.PANEL_THICKNESS + params.PANEL_THICKNESS_TOL
-    assert model.closed_body_thickness(worst) <= 17.0 + EPS
+    assert model.closed_body_thickness(worst) <= 17.5 + EPS
 
 
 def test_closed_over_lips_meets_phy02_at_worst_case_panel():
