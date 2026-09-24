@@ -128,7 +128,7 @@ Panel connector pin map (datasheet §5 and §8.2):
 - Q1 requirements (VDS ≥ 30 V, Vgs(th) ≤ 1.5 V, Rds(on) ≤ 400 mΩ) and the 0.5 mm connector pitch.
 - VGH/VGL are ±20 V (19.5 to 20.5), VSH/VSL ±15 V: the 50 V capacitor choice stands.
 
-Not settled by that document: the FPC contact side (VERIFY 8) and AO3400A gate charge (VERIFY 10).
+Not settled by that document: AO3400A gate charge (VERIFY 10). The FPC contact side is now reduced to a pin 1 rule (VERIFY 8).
 
 | Pin | Name | Connection |
 |---|---|---|
@@ -336,9 +336,9 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 3. The TPS61099 variant (fixed 5 V or adjustable) and its inductor.
 4. The TPS61161 COMP capacitor, and a Schottky part rated 40 V or more.
 5. The RV-3028 I²C address, CLKOUT drive type, and VBACKUP handling with no backup cell.
-6. The LS032 FPC pin order against the connector's contact side.
-7. The FL01C LED FPC pitch and contact side (FLT-08).
-8. The panel FPC contact side (bottom or top).
+6. The LS032 FPC pin order. The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
+7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`).
+8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50).
 9. USB-C and microSD part numbers with JLCPCB stock.
 10. The AO3400A's gate charge against the SSD1677 GDR drive.
 11. That the BQ25180's `/INT` and the MAX17048's `ALRT` are both open-drain. `PWR_INT` wired-ORs them under one 100 kΩ pull-up (§3.1), which is only safe if neither can drive the net high.
