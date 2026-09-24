@@ -32,7 +32,10 @@ boards:
       # R26/R27 split the panel supply into the booster and VCI branches of
       # DSP-18, on the parent sheet, so 3V3_EPD_A and 3V3_EPD_B stay distinct
       # board nets while epd_panel.kicad_sch stays instance-neutral.
-      3V3:         [U3:VOUT, U1:3V3, U6:VIN, R26:1, R27:1, J6:7, J6:8]
+      # R30 is the PPK2 link of spec 4.10. The regulator side is 3V3_SRC, and the
+      # TPS63802 feedback divider must sense it (its pin names are still VERIFY).
+      3V3_SRC:     [U3:VOUT, R30:1]
+      3V3:         [R30:2, U1:3V3, U6:VIN, R26:1, R27:1, J6:7, J6:8]
 
       # Rev A bring-up links (docs/schematic.md 3.8). The load side keeps the
       # spec's rail name; the side between regulator and link takes _SRC.

@@ -65,7 +65,8 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 | U2 | BQ25180YBGR | DSBGA-8 | VERIFY | I²C 0x6A |
 | U3 | TPS63802DLAR | VSON-10 | VERIFY | 3V3 buck-boost |
 | L2 | Inductor | 0.47 µH, ≥2.5 A sat, per TPS63802 datasheet | | |
-| R3, R4 | FB divider | Set VOUT = 3.3 V per TPS63802 datasheet | | VERIFY values |
+| R3, R4 | FB divider | Set VOUT = 3.3 V per TPS63802 datasheet | | VERIFY values. Senses `3V3_SRC`, never `3V3` |
+| R30 | Resistor | 0 Ω 0805 | | PPK2 link (spec §4.10): `3V3_SRC` to `3V3`. Lift it and wire the PPK2 across the pads to measure the whole rail. 0805 so wires solder easily; not under the cover display |
 | U4 | MAX17048G+T10 | TDFN-8 2×2 | VERIFY | I²C 0x36 |
 | C* | Decoupling | Per datasheets: BQ25180 IN/SYS/BAT, TPS63802 VIN/VOUT, MAX17048 VDD | | |
 
@@ -79,7 +80,8 @@ Connections:
 | `SYS` | U2.SYS, U3.VIN, U9.VIN, U10.VIN, U11.VIN |
 | `VBAT` | U2.BAT, U4.CELL, U4.VDD, J6 VBAT pins |
 | `BAT_NTC` | U2.TS (VERIFY TS/MR pin naming), J6.NTC |
-| `3V3` | U3.VOUT, all 3V3 loads |
+| `3V3_SRC` | U3.VOUT, U3 output capacitors, R3 (FB divider top), R30 |
+| `3V3` | R30, all 3V3 loads |
 | `I2C_SDA`, `I2C_SCL` | U2, U4, U5, U1.IO38 / U1.IO39 |
 | `PWR_INT` | U2./INT, U4.ALRT, R pull-up 100 kΩ to 3V3, U1.IO21 |
 | U4 | CTG and QSTRT to GND |
@@ -253,7 +255,7 @@ J6 is a 24-pin, 0.5 mm FPC connector, the same family as the panel connector. Th
 
 Rev A is also the bench (spec §9), so each subsystem the bench would have proven can be powered on its own, measured and probed. **Rev A only.** Rev B drops these parts, replacing each link with copper.
 
-**Net naming.** Where a link splits a rail, the load side keeps the spec's name and the side between the regulator and the link takes `_SRC`. Loads, pull-ups and load decoupling stay on the named rail. Each regulator's own output capacitor stays on the `_SRC` side, so lifting a link never leaves a regulator without it.
+**Net naming.** Where a link splits a rail, the load side keeps the spec's name and the side between the regulator and the link takes `_SRC`. Loads, pull-ups and load decoupling stay on the named rail. Each regulator's own output capacitor and feedback divider stay on the `_SRC` side, so lifting a link never leaves a regulator without its capacitor or opens its control loop. A divider sensing the far side of a lifted link would see 0 V and drive the output to its limit. The same rule applies to R30 on 3V3 (§3.1).
 
 **Per-panel supply.** On the sheet that instantiates `epd_panel`: `power.kicad_sch` on `main` (A), `half_b.kicad_sch` on `half-b` (B).
 
@@ -334,7 +336,7 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
 14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
 15. That AO3400A (SOT-23) and Si1308EDL (SC-70) share a pin order, gate, source and drain, before drawing one Q1 footprint for both. If they don't, fit two footprints and populate one.
-16. The current rating of the 0 Ω 0402 links. R26 carries booster peaks of up to 500 mA (DSP-18); confirm the chosen part's jumper rating covers it, or use 0603 where the height limit allows.
+16. The current rating of the 0 Ω links. R26 carries booster peaks of up to 500 mA (DSP-18); R30 carries the whole 3V3 rail, WiFi bursts plus two booster peaks at once. Confirm each chosen part's jumper rating, or go up a size where the height limit allows.
 
 ---
 
