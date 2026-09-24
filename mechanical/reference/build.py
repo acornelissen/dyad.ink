@@ -1,0 +1,52 @@
+"""Write the four reference exports into mechanical/exports.
+
+Run with `mise run model`. The outputs are checked in, and
+tests/test_exports.py fails if they fall behind params.py.
+"""
+
+from pathlib import Path
+
+import ezdxf
+from build123d import ExportDXF, Line, export_step, export_stl
+
+import model
+
+# ezdxf stamps each DXF with the time and a fresh GUID. Fixed metadata means
+# an unchanged model writes an unchanged file, so a diff shows real changes.
+ezdxf.options.write_fixed_meta_data_for_testing = True
+
+EXPORTS = Path(__file__).resolve().parents[1] / "exports"
+
+# Half length of each arm of a button marker cross. A drawing aid only: it
+# marks a point and is not a dimension of anything.
+MARKER = 1.0
+
+# Fixed, so an unchanged model writes an unchanged STEP file.
+STEP_TIMESTAMP = "2026-01-01T00:00:00"
+
+
+def write_board(half, path):
+    dxf = ExportDXF()
+    dxf.add_layer("OUTLINE")
+    dxf.add_shape(model.board_outline(half), layer="OUTLINE")
+    for layer, shapes in model.board_layers(half).items():
+        dxf.add_layer(layer)
+        dxf.add_shape(shapes, layer=layer)
+    dxf.add_layer("BUTTONS")
+    for x, y in model.button_positions(half).values():
+        dxf.add_shape(Line((x - MARKER, y), (x + MARKER, y)), layer="BUTTONS")
+        dxf.add_shape(Line((x, y - MARKER), (x, y + MARKER)), layer="BUTTONS")
+    dxf.write(path)
+
+
+def main():
+    EXPORTS.mkdir(exist_ok=True)
+    write_board("A", EXPORTS / "board-main.dxf")
+    write_board("B", EXPORTS / "board-half-b.dxf")
+    export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
+    export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
+    print(f"wrote {sorted(p.name for p in EXPORTS.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()

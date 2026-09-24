@@ -1,0 +1,66 @@
+"""The checked-in exports match the model.
+
+KiCad and Fusion read the files in mechanical/exports, not this code. These
+tests fail when params.py changes and `mise run model` has not been re-run.
+"""
+
+from pathlib import Path
+
+import ezdxf
+import pytest
+from build123d import Compound, import_step, import_stl
+from ezdxf import bbox
+
+import model
+
+EXPORTS = Path(__file__).resolve().parents[2] / "exports"
+BOARD_FILES = {"A": "board-main.dxf", "B": "board-half-b.dxf"}
+
+
+def layer_bounds(doc, layer):
+    extents = bbox.extents(doc.modelspace().query(f'*[layer=="{layer}"]'))
+    return (extents.extmin.x, extents.extmin.y, extents.extmax.x, extents.extmax.y)
+
+
+def shape_bounds(shapes):
+    bb = Compound(children=list(shapes)).bounding_box()
+    return (bb.min.X, bb.min.Y, bb.max.X, bb.max.Y)
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_board_dxf_matches_the_model(half):
+    doc = ezdxf.readfile(EXPORTS / BOARD_FILES[half])
+    assert layer_bounds(doc, "OUTLINE") == pytest.approx(
+        shape_bounds([model.board_outline(half)])
+    )
+    for layer, shapes in model.board_layers(half).items():
+        assert layer_bounds(doc, layer) == pytest.approx(shape_bounds(shapes)), layer
+
+
+def test_main_board_dxf_keeps_the_cover_display_on_its_own_layer():
+    # README outputs: the keep-out under the cover display on a separate layer.
+    layers = {e.dxf.layer for e in ezdxf.readfile(EXPORTS / "board-main.dxf").modelspace()}
+    assert {"OUTLINE", "KEEPOUT_COVER_DISPLAY"} <= layers
+
+
+def test_half_b_dxf_has_no_cover_display_layer():
+    layers = {e.dxf.layer for e in ezdxf.readfile(EXPORTS / "board-half-b.dxf").modelspace()}
+    assert "KEEPOUT_COVER_DISPLAY" not in layers
+
+
+def test_step_matches_the_envelope():
+    imported = import_step(EXPORTS / "envelope.step")
+    expected = model.envelope()
+    assert len(imported.solids()) == len(expected.solids())
+    got, want = imported.bounding_box(), expected.bounding_box()
+    assert (got.size.X, got.size.Y, got.size.Z) == pytest.approx(
+        (want.size.X, want.size.Y, want.size.Z), abs=1e-3
+    )
+
+
+def test_stl_matches_the_outer_body():
+    got = import_stl(EXPORTS / "envelope.stl").bounding_box()
+    want = model.envelope_outer_body().bounding_box()
+    assert (got.size.X, got.size.Y, got.size.Z) == pytest.approx(
+        (want.size.X, want.size.Y, want.size.Z), abs=1e-3
+    )
