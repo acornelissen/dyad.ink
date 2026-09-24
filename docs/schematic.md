@@ -62,12 +62,13 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 | R1, R2 | Resistor | 5.1 kΩ 1% 0402 | | CC1, CC2 to GND |
 | D6 | TVS | 5 V standoff, SOD-323 | VERIFY | VBUS to GND |
 | U12 | USBLC6-2SC6 | SOT-23-6 | | D+/D− ESD |
-| U2 | BQ25180YBGR | DSBGA-8 | VERIFY | I²C 0x6A |
-| U3 | TPS63802DLAR | VSON-10 | VERIFY | 3V3 buck-boost |
-| L2 | Inductor | 0.47 µH, ≥2.5 A sat, per TPS63802 datasheet | | |
-| R3, R4 | FB divider | Set VOUT = 3.3 V per TPS63802 datasheet | | VERIFY values. Senses `3V3_SRC`, never `3V3` |
+| U2 | BQ25180YBGR | DSBGA-8 | VERIFY | I²C 0x6A (confirmed, TI SLUSE99C §8.4). Balls: A1 /INT, A2 IN, B1 SCL, B2 SYS, C1 SDA, C2 BAT, D1 TS/MR, D2 GND |
+| U3 | TPS63802DLAR | VSON-10 | VERIFY | 3V3 buck-boost. Pins (TI SLVSEU9D Table 7-1): 1 EN, 2 MODE, 3 AGND, 4 FB, 5 PG, 6 VOUT, 7 L2, 8 GND, 9 L1, 10 VIN. 10 µF in, 22 µF out (≥7 µF effective above 2.3 V) |
+| L2 | Inductor | 0.47 µH (0.37 to 0.57 effective). Saturation at least 20 % above the peak from TPS63802 Eq. 2; the boost current limit reaches 5.75 A, and TI's listed parts are 5.4 to 5.5 A (XFL4015-471ME, DFE201612E) | | Between U3.L1 and U3.L2. The old "≥2.5 A" was too low |
+| R3, R4 | FB divider | R3 511 kΩ (`3V3_SRC` to FB), R4 91 kΩ (FB to GND), 1 %: 3.308 V nominal, TI Table 10-5. VFB 500 mV; R4 must stay under 100 kΩ | | Senses `3V3_SRC`, never `3V3` |
 | R30 | Resistor | 0 Ω 0805 | | PPK2 link (spec §4.10): `3V3_SRC` to `3V3`. Lift it and wire the PPK2 across the pads to measure the whole rail. 0805 so wires solder easily; not under the cover display |
-| U4 | MAX17048G+T10 | TDFN-8 2×2 | VERIFY | I²C 0x36 |
+| U4 | MAX17048G+T10 | TDFN-8 2×2 | VERIFY | I²C 0x36 (confirmed, Maxim 19-6171 Rev 7). Pins: 1 CTG, 2 CELL, 3 VDD, 4 GND, 5 ALRT, 6 QSTRT, 7 SCL, 8 SDA, EP GND. 0.1 µF on VDD |
+| R33 | Resistor | 10 kΩ 0402 | | `PWR_INT` pull-up to 3V3. TI allows 1 to 20 kΩ on /INT, so the earlier 100 kΩ was out of range. Costs 330 µA only while ALRT is latched low, until firmware clears it |
 | C* | Decoupling | Per datasheets: BQ25180 IN/SYS/BAT, TPS63802 VIN/VOUT, MAX17048 VDD | | |
 
 Connections:
@@ -79,13 +80,15 @@ Connections:
 | `USB_DN` | J1.DN1, J1.DN2, U12 channel, U1.IO19 |
 | `SYS` | U2.SYS, U3.VIN, U9.VIN, U10.VIN, U11.VIN |
 | `VBAT` | U2.BAT, U4.CELL, U4.VDD, J6 VBAT pins |
-| `BAT_NTC` | U2.TS (VERIFY TS/MR pin naming), J6.NTC |
+| `BAT_NTC` | U2.TS/MR (ball D1), J6.NTC. No bias network: an internal 38 µA source biases the pin and the NTC goes straight to GND. TS/MR is also the BQ25180's pushbutton input, so a shorted NTC line held below 90 mV for 5 to 20 s puts the charger into ship mode. See the NTC ground note below |
 | `3V3_SRC` | U3.VOUT, U3 output capacitors, R3 (FB divider top), R30 |
 | `3V3` | R30, all 3V3 loads |
 | `I2C_SDA`, `I2C_SCL` | U2, U4, U5, U1.IO38 / U1.IO39 |
-| `PWR_INT` | U2./INT, U4.ALRT, R pull-up 100 kΩ to 3V3, U1.IO21 |
+| `PWR_INT` | U2./INT, U4.ALRT, R33, U1.IO21. Both outputs are open-drain, so the wired-OR is safe. The BQ25180's /INT is a 128 µs low pulse, not a level; the MAX17048's ALRT is latched |
 | U4 | CTG and QSTRT to GND |
-| U3 | EN to SYS (always on); MODE per datasheet (power-save mode enabled for light load) VERIFY |
+| U3 | EN to SYS (always on; neither EN nor MODE may float). MODE to GND for automatic PFM/PWM power save. PG unconnected |
+
+**NTC ground.** TI requires the NTC's ground to be Kelvin-connected to the BQ25180's GND (§9.2.2.2), because the charger reads a few hundred millivolts across it: 0.185 V is the 45 °C warm threshold and 0.115 V the 60 °C hot one. Here the NTC sits in the pack in Half B, and its return shares the hinge GND conductors that carry charge current. At 750 mA, tens of milliohms of flex and connector put tens of millivolts on the reading. That offset makes a hot cell read cooler, so charging could continue past 60 °C. **Open decision (VERIFY 17).**
 
 ### 3.2 MCU (`mcu.kicad_sch`)
 
@@ -162,21 +165,23 @@ Booster topology per datasheet §8.2: L1 from `3V3_BST` to the Q1 drain (`EPD_SW
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
-| U9, U10 | TPS61161DRVR | WSON-6 | LCSC C324075; U9 = cool chain, U10 = warm chain |
+| U9, U10 | TPS61161DRVR | WSON-6 | LCSC C324075; U9 = cool chain, U10 = warm chain. Pins (TI SLVS791E): 1 FB, 2 COMP, 3 GND, 4 SW, 5 CTRL, 6 VIN, thermal pad GND. OVP 37 to 39 V, sensed on SW; there is no OVP pin |
 | L3, L4 | Inductor | 22 µH, ≥0.7 A sat | Per TI 10-LED example |
-| D4, D5 | Schottky | ≥40 V, ≥0.5 A, SOD-123 | VERIFY part |
+| D4, D5 | MBR0540 | 40 V, 0.5 A, SOD-123, LCSC C77337 | One of TI's two named diodes for this part. Its 40 V rating sits just above OVP's 39 V maximum; that is TI's own pairing |
 | R11, R12 | RSET | 14.0 Ω 1% 0402 | 14.3 mA |
-| C | VIN 1 µF; VOUT 1 µF 50 V; COMP per datasheet | | VERIFY COMP value |
+| C | VIN 1 µF; VOUT 1 µF 50 V 0805 X7R (TI's example part GRM21BR71H105K; DC bias at 30 V takes it toward the 0.47 µF minimum); COMP 220 nF to GND | | |
 | J4 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | 6-pin, 0.5 mm, top and bottom contact (FLT-08, VERIFY 7) | Panel A LEDs |
 
 Chain connections:
 
 | Net | Members |
 |---|---|
-| `FL_COOL_OUT` | D4 cathode, U9 OVP sense per datasheet, J4.1 (LED C+ A) |
+| `FL_COOL_SW` | U9.SW, L3, D4 anode |
+| `FL_COOL_OUT` | D4 cathode, U9 output capacitor, J4.1 (LED C+ A) |
 | `FL_COOL_MID` | J4.2 (LED C− A), J6.21 |
 | `FL_COOL_RET` | J6.22, U9.FB, R11 to GND |
-| `FL_WARM_OUT` | D5 cathode, J4.5 (LED W+ A) |
+| `FL_WARM_SW` | U10.SW, L4, D5 anode |
+| `FL_WARM_OUT` | D5 cathode, U10 output capacitor, J4.5 (LED W+ A) |
 | `FL_WARM_MID` | J4.6 (LED W− A), J6.23 |
 | `FL_WARM_RET` | J6.24, U10.FB, R12 to GND |
 | `FL_COOL_PWM` | U1.IO45, U9.CTRL, R7 |
@@ -188,8 +193,8 @@ J4 pins 3 and 4 are NC.
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
-| U11 | TPS61099 (adjustable) | 5.0 V out via FB divider | VERIFY a fixed-5 V variant; Iq ~1 µA |
-| L5 | Inductor | Per TPS61099 datasheet | |
+| U11 | TPS61099, variant open (VERIFY 3) | 5.0 V | Fixed 5 V exists only as TPS610997YFFR, DSBGA-6 (LCSC C2072359). The WSON-6 part is adjustable, TPS61099DRVR (C2842395), with a divider on a 1.0 V reference. Iq 0.4 µA typ into VIN plus 0.6 µA into VOUT |
+| L5 | Inductor | 2.2 µH for VOUT above 3 V (e.g. Würth 74404024022, Murata LQH2HPN2R2MJR). 10 µF in, 2 × 10 µF out | |
 | J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH(50), LCSC C324723 | Top and bottom contact. Pin 1 placement per VERIFY 6 |
 | C | 1 µF VDD, 1 µF VDDA, 560 pF DISP | | Per LS032 spec |
 | R13 to R16 | 100 kΩ pull-downs | SCLK, SI, SCS, DISP at J5 | DSP-09 |
@@ -205,13 +210,17 @@ J4 pins 3 and 4 are NC.
 | VDD, VDDA | `5V_LCD` |
 | VSS, VSSA | GND |
 
-Pin numbers come from the LS032B7DD02 spec sheet. **VERIFY** the pin order against the connector's contact side.
+FPC pin order, from Sharp LD-29205C Table 4-1, with the same table in LD-27Z55A: 1 SCLK, 2 SI, 3 SCS, 4 EXTCOMIN, 5 DISP, 6 VDDA, 7 VDD, 8 EXTMODE, 9 VSS, 10 VSSA. LD-29205C's Table 4-2 numbers some pins differently and looks like an error in that table; use Table 4-1. The spec cites LD-2023X13, which I have not found. The golden netlist assumes FPC pin *n* lands on J5 pin *n*; if the fold mirrors it (VERIFY 6), every J5 entry mirrors too.
+
+Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DISP and EXTCOMIN. EXTCOMIN needs 1 to 10 Hz with edges of 50 ns or less. The RV-3028's CLKOUT guarantees VOL only to 0.3 V at 1 mA. Into this CMOS input it will sit far lower, but no datasheet guarantees 0.15 V, so measure it at bring-up.
 
 ### 3.6 Peripherals (`peripherals.kicad_sch`)
 
 | Ref | Part | Notes |
 |---|---|---|
-| U5 | RV-3028-C7 | I²C address VERIFY (believed 0x52); VBACKUP per datasheet (no backup cell) |
+| U5 | RV-3028-C7 | I²C 0x52 (confirmed, Micro Crystal app manual Rev 1.4 §5.6). CLKOUT push-pull to VDD, factory default 32.768 kHz enabled. INT open-drain. Firmware sets 1 Hz via EEPROM Clkout (35h) FD = 101 and stores it with EECMD |
+| R31 | 10 kΩ | U5 EVI to GND. EVI must not float (§7.1) |
+| R32 | 10 kΩ | U5 VBACKUP to GND. No backup cell; switchover stays disabled (factory default BSM = 00) |
 | R17 | 100 kΩ | RTC INT pull-up to 3V3 |
 | U6 | TPS22917DBVR | 3V3 to `SD_VDD`; ON = `SD_EN` (U1.IO3); QOD per datasheet |
 | J2 | microSD, push-pull, card detect | VERIFY part |
@@ -337,22 +346,23 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 
 ## 6. Open VERIFY list
 
-1. The BQ25180 pin naming for TS/MR, and the recommended TS bias for a 10 kΩ NTC.
-2. The TPS63802 feedback resistors for 3.3 V, and the MODE pin setting.
-3. The TPS61099 variant (fixed 5 V or adjustable) and its inductor.
-4. The TPS61161 COMP capacitor, and a Schottky part rated 40 V or more.
-5. The RV-3028 I²C address, CLKOUT drive type, and VBACKUP handling with no backup cell.
-6. The LS032 FPC pin order. The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
+1. **Resolved 2026-09-24:** one pin, TS/MR (ball D1), with an internal bias, so the NTC goes straight to GND (§3.1). Its thresholds fit a 10 kΩ NTC, but TI names no B value, so confirm the pack's NTC curve. The ground question is split out as VERIFY 17.
+2. **Resolved 2026-09-24:** R3 511 kΩ and R4 91 kΩ; MODE to GND for power save (§3.1).
+3. **Decision needed.** The fixed 5 V TPS610997YFFR comes only in DSBGA-6. The adjustable TPS61099DRVR in WSON-6 needs a divider. Both are in JLCPCB stock. Inductor 2.2 µH (§3.5).
+4. **Resolved 2026-09-24:** COMP 220 nF; MBR0540, C77337 (§3.4).
+5. **Resolved 2026-09-24:** 0x52; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6).
+6. The LS032 FPC pin order: order now known from Sharp LD-29205C Table 4-1 (§3.5). The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
 7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`).
 8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50).
 9. USB-C and microSD part numbers with JLCPCB stock.
-10. The AO3400A's gate charge against the SSD1677 GDR drive.
-11. That the BQ25180's `/INT` and the MAX17048's `ALRT` are both open-drain. `PWR_INT` wired-ORs them under one 100 kΩ pull-up (§3.1), which is only safe if neither can drive the net high.
+10. The AO3400A's gate charge against the SSD1677 GDR drive. AO3400A Qg is 6 to 7 nC at 4.5 V, against Si1308EDL's 1.4 to 2.1 nC, the reference part. The GDR drive strength has been asked of Good Display. Si1308EDL is stocked at JLCPCB (C469327), so fitting it on Rev A takes this off the critical path.
+11. **Resolved 2026-09-24:** both are open-drain, so the wired-OR is safe. The pull-up is now 10 kΩ (R33), inside TI's range. **Open for firmware:** /INT is a 128 µs pulse, so confirm ESP32-S3 ext1 wake catches it at bring-up.
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
 13. The tactile switch symbol's pin count. The golden netlist asserts `SW*:1` only; if the part is the usual 4-pin SMD tactile rather than a 2-pin symbol, the ground side needs its real pin numbers before it can be asserted.
 14. The capacitor designators on the `epd_panel` sheet. §3.3 lists "C2, C3, C5, C9, C10, C11 per reference", which are the Good Display reference design's numbers, and C2/C3 are already taken by `mcu.kicad_sch` in the same project. Assign real refs when drawing the sheet, then assert the flying cap on `EPD_SW`/`EPD_CP` in the golden netlist.
-15. That AO3400A (SOT-23) and Si1308EDL (SC-70) share a pin order, gate, source and drain, before drawing one Q1 footprint for both. If they don't, fit two footprints and populate one.
-16. The current rating of the 0 Ω links. R26 carries booster peaks of up to 500 mA (DSP-18); R30 carries the whole 3V3 rail, WiFi bursts plus two booster peaks at once. Confirm each chosen part's jumper rating, or go up a size where the height limit allows.
+15. **Resolved 2026-09-24:** both are pin 1 G, 2 S, 3 D, so nothing swaps (AOS Rev 3.1, Vishay 63399 Rev C). Whether one overlapping land takes both 0.95 and 0.65 mm pitch is a layout check.
+16. **Resolved 2026-09-24:** jumpers are rated 1 A at 0402 and 0603 and 2 A at 0805 (Yageo RC_L V.14, UNI-ROYAL V.7). R26 to R29 in 0402 (C17168) and R30 in 0805 (C17477) are both inside their ratings.
+17. **Decision needed: the battery NTC ground across the hinge** (§3.1). One option is to dedicate one of the hinge's five GND pins as an NTC return, joined to GND only at U2 and at the battery connector. That removes the flex and board drop, leaving only the JST pin and the pack wiring.
 
 ---
 
