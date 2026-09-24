@@ -82,11 +82,11 @@ def test_fpc_fold_zones_are_under_the_fpcs_seen_from_inside():
         "A": [(m + w - 41.34, m + w - 17.83), (m + w - 13.50, m + w - 10.00)],
     }
     for half, expected in spans.items():
-        got = [
-            (z.bounding_box().min.X, z.bounding_box().max.X)
-            for z in model.fpc_fold_zones(half)
-        ]
-        assert got == pytest.approx(expected)
+        got = []
+        for zone in model.fpc_fold_zones(half):
+            got += [zone.bounding_box().min.X, zone.bounding_box().max.X]
+        # approx compares flat sequences only.
+        assert got == pytest.approx([v for span in expected for v in span])
 
 
 def test_fpc_fold_zones_start_at_the_glass_edge():
