@@ -16,7 +16,7 @@ Net names inside that sheet must stay instance-neutral for the same reason: noth
 
 ## Capture order
 
-1. `epd_panel` (shared, and checkable against the bench DESPI-C02 boards)
+1. `epd_panel` (shared, and checkable against the Good Display reference circuit on the DESPI-C02)
 2. `power`, then `mcu`
 3. `peripherals`, `cover_display`, `frontlight`, `hinge`
 4. `half-b`
