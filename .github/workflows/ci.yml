@@ -42,6 +42,10 @@ jobs:
         run: uv sync --only-group hardware
 
       - name: Check hardware
+        # SKiDL and forge sch render read KiCad's symbol libraries from here;
+        # on macOS mise.toml points it inside KiCad.app instead.
+        env:
+          KICAD10_SYMBOL_DIR: /usr/share/kicad/symbols
         run: scripts/check.sh hardware
 
   mechanical:
