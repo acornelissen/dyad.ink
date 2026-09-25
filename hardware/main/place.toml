@@ -1,0 +1,636 @@
+# Rough placement for the spec 3.3 fit check, in the DXF frame of
+# mechanical/exports/board-main.dxf: mm, y up, spine on the left.
+# Parts over 1.0 mm are placed by hand in the strip below the cover display
+# and its side margins; everything else is packed under the display (x 15 to
+# 60, y 31 to 105), where only parts 1.0 mm or lower may go.
+# Generated once, then edited by hand; not a layout.
+
+[place.J1]  # USB-C, mid-mount, in a board-edge notch
+x = 10.0
+y = 5.6
+rot = 0
+
+[place.SW4]  # pinhole reset
+x = 22.5
+y = 3.6
+rot = 0
+
+[place.U12]  # USB ESD, by J1
+x = 18.5
+y = 6.8
+rot = 0
+
+[place.D6]  # VBUS TVS
+x = 25.0
+y = 9.5
+rot = 0
+
+[place.U1]  # WROOM-1U; U.FL cable to the antenna window
+x = 12.5
+y = 19.2
+rot = 0
+
+[place.L2]
+x = 26.0
+y = 14.0
+rot = 0
+
+[place.C8]
+x = 26.0
+y = 17.5
+rot = 0
+
+[place.R30]  # PPK2 link, 0805 for wires
+x = 26.0
+y = 21.0
+rot = 0
+
+[place.J3]  # panel A FPC, over its fold
+x = 39.0
+y = 9.0
+rot = 0
+
+[place.L1]
+x = 35.0
+y = 15.0
+rot = 0
+
+[place.Q1]
+x = 39.5
+y = 14.0
+rot = 0
+
+[place.D1]
+x = 44.5
+y = 13.0
+rot = 0
+
+[place.D2]
+x = 44.5
+y = 16.0
+rot = 0
+
+[place.D3]
+x = 44.5
+y = 19.0
+rot = 0
+
+[place.C10]
+x = 35.0
+y = 20.0
+rot = 0
+
+[place.C11]
+x = 51.0
+y = 13.0
+rot = 0
+
+[place.C12]
+x = 51.0
+y = 16.0
+rot = 0
+
+[place.C13]
+x = 51.0
+y = 19.0
+rot = 0
+
+[place.C14]
+x = 51.0
+y = 22.0
+rot = 0
+
+[place.C15]
+x = 51.0
+y = 25.0
+rot = 0
+
+[place.C16]
+x = 44.5
+y = 22.0
+rot = 0
+
+[place.J4]  # panel A LED FPC, over its fold
+x = 57.0
+y = 9.0
+rot = 0
+
+[place.U6]  # microSD load switch
+x = 57.8
+y = 15.0
+rot = 0
+
+[place.J2]  # microSD; card stands 4 mm proud, socket 4 mm in
+x = 65.5
+y = 11.4
+rot = 0
+
+[place.L3]
+x = 62.5
+y = 25.0
+rot = 0
+
+[place.L4]
+x = 68.5
+y = 25.0
+rot = 0
+
+[place.D4]
+x = 63.5
+y = 34.0
+rot = 90
+
+[place.D5]
+x = 67.5
+y = 34.0
+rot = 90
+
+[place.C23]
+x = 63.5
+y = 40.0
+rot = 90
+
+[place.C26]
+x = 67.5
+y = 40.0
+rot = 90
+
+[place.SW2]  # L-PREV, above L-NEXT (ERG-01)
+x = 71.3
+y = 51.0
+rot = 90
+
+[place.SW3]  # L-NEXT
+x = 71.3
+y = 43.4
+rot = 90
+
+[place.U8]  # lid sensor; final spot set with the magnet (INP-03)
+x = 68.0
+y = 70.0
+rot = 0
+
+[place.SW1]  # MENU
+x = 62.5
+y = 114.4
+rot = 180
+
+[place.J5]  # cover display FPC; exit position not fixed (DSP-11)
+x = 37.5
+y = 33.5
+rot = 0
+
+[place.J7]  # SPI probe row, not fitted (3.8)
+x = 31.0
+y = 27.0
+rot = 90
+
+[place.J6]  # hinge FPC at the spine
+x = 4.5
+y = 45.0
+rot = 90
+
+[place.C1]
+x = 18.1
+y = 103.5
+rot = 0
+
+[place.C17]
+x = 21.9
+y = 103.5
+rot = 0
+
+[place.C18]
+x = 25.7
+y = 103.5
+rot = 0
+
+[place.C19]
+x = 29.5
+y = 103.5
+rot = 0
+
+[place.C2]
+x = 33.3
+y = 103.5
+rot = 0
+
+[place.C20]
+x = 37.1
+y = 103.5
+rot = 0
+
+[place.C21]
+x = 40.4
+y = 103.5
+rot = 0
+
+[place.C22]
+x = 43.7
+y = 103.5
+rot = 0
+
+[place.C24]
+x = 47.0
+y = 103.5
+rot = 0
+
+[place.C25]
+x = 50.3
+y = 103.5
+rot = 0
+
+[place.C27]
+x = 53.6
+y = 103.5
+rot = 0
+
+[place.C28]
+x = 56.9
+y = 103.5
+rot = 0
+
+[place.C29]
+x = 18.1
+y = 99.0
+rot = 0
+
+[place.C3]
+x = 21.4
+y = 99.0
+rot = 0
+
+[place.C30]
+x = 24.7
+y = 99.0
+rot = 0
+
+[place.C31]
+x = 28.5
+y = 99.0
+rot = 0
+
+[place.C32]
+x = 32.3
+y = 99.0
+rot = 0
+
+[place.C33]
+x = 35.6
+y = 99.0
+rot = 0
+
+[place.C34]
+x = 38.9
+y = 99.0
+rot = 0
+
+[place.C35]
+x = 42.7
+y = 99.0
+rot = 0
+
+[place.C36]
+x = 46.0
+y = 99.0
+rot = 0
+
+[place.C37]
+x = 48.8
+y = 99.0
+rot = 0
+
+[place.C4]
+x = 52.1
+y = 99.0
+rot = 0
+
+[place.C5]
+x = 55.9
+y = 99.0
+rot = 0
+
+[place.C6]
+x = 18.1
+y = 94.5
+rot = 0
+
+[place.C7]
+x = 21.9
+y = 94.5
+rot = 0
+
+[place.C9]
+x = 25.2
+y = 94.5
+rot = 0
+
+[place.FB1]
+x = 28.5
+y = 94.5
+rot = 0
+
+[place.L5]
+x = 32.95
+y = 94.5
+rot = 0
+
+[place.NT1]
+x = 38.05
+y = 94.5
+rot = 0
+
+[place.R1]
+x = 42.0
+y = 94.5
+rot = 0
+
+[place.R10]
+x = 45.3
+y = 94.5
+rot = 0
+
+[place.R11]
+x = 48.6
+y = 94.5
+rot = 0
+
+[place.R12]
+x = 51.4
+y = 94.5
+rot = 0
+
+[place.R13]
+x = 54.2
+y = 94.5
+rot = 0
+
+[place.R14]
+x = 57.0
+y = 94.5
+rot = 0
+
+[place.R15]
+x = 17.6
+y = 90.0
+rot = 0
+
+[place.R16]
+x = 20.4
+y = 90.0
+rot = 0
+
+[place.R17]
+x = 23.2
+y = 90.0
+rot = 0
+
+[place.R18]
+x = 26.0
+y = 90.0
+rot = 0
+
+[place.R19]
+x = 28.8
+y = 90.0
+rot = 0
+
+[place.R2]
+x = 31.6
+y = 90.0
+rot = 0
+
+[place.R20]
+x = 34.4
+y = 90.0
+rot = 0
+
+[place.R21]
+x = 37.2
+y = 90.0
+rot = 0
+
+[place.R22]
+x = 40.0
+y = 90.0
+rot = 0
+
+[place.R23]
+x = 42.8
+y = 90.0
+rot = 0
+
+[place.R24]
+x = 45.6
+y = 90.0
+rot = 0
+
+[place.R25]
+x = 48.4
+y = 90.0
+rot = 0
+
+[place.R26]
+x = 51.2
+y = 90.0
+rot = 0
+
+[place.R27]
+x = 54.0
+y = 90.0
+rot = 0
+
+[place.R28]
+x = 56.8
+y = 90.0
+rot = 0
+
+[place.R29]
+x = 17.6
+y = 85.5
+rot = 0
+
+[place.R3]
+x = 20.4
+y = 85.5
+rot = 0
+
+[place.R31]
+x = 23.2
+y = 85.5
+rot = 0
+
+[place.R32]
+x = 26.0
+y = 85.5
+rot = 0
+
+[place.R33]
+x = 28.8
+y = 85.5
+rot = 0
+
+[place.R34]
+x = 31.6
+y = 85.5
+rot = 0
+
+[place.R35]
+x = 34.4
+y = 85.5
+rot = 0
+
+[place.R36]
+x = 37.2
+y = 85.5
+rot = 0
+
+[place.R4]
+x = 40.0
+y = 85.5
+rot = 0
+
+[place.R5]
+x = 42.8
+y = 85.5
+rot = 0
+
+[place.R6]
+x = 45.6
+y = 85.5
+rot = 0
+
+[place.R7]
+x = 48.4
+y = 85.5
+rot = 0
+
+[place.R8]
+x = 51.2
+y = 85.5
+rot = 0
+
+[place.R9]
+x = 54.5
+y = 85.5
+rot = 0
+
+[place.TP1]
+x = 57.7
+y = 85.5
+rot = 0
+
+[place.TP10]
+x = 17.5
+y = 81.0
+rot = 0
+
+[place.TP11]
+x = 20.1
+y = 81.0
+rot = 0
+
+[place.TP12]
+x = 22.7
+y = 81.0
+rot = 0
+
+[place.TP13]
+x = 25.3
+y = 81.0
+rot = 0
+
+[place.TP14]
+x = 27.9
+y = 81.0
+rot = 0
+
+[place.TP15]
+x = 30.5
+y = 81.0
+rot = 0
+
+[place.TP16]
+x = 33.1
+y = 81.0
+rot = 0
+
+[place.TP2]
+x = 35.7
+y = 81.0
+rot = 0
+
+[place.TP3]
+x = 38.3
+y = 81.0
+rot = 0
+
+[place.TP4]
+x = 40.9
+y = 81.0
+rot = 0
+
+[place.TP5]
+x = 43.5
+y = 81.0
+rot = 0
+
+[place.TP6]
+x = 46.1
+y = 81.0
+rot = 0
+
+[place.TP7]
+x = 48.7
+y = 81.0
+rot = 0
+
+[place.TP8]
+x = 51.3
+y = 81.0
+rot = 0
+
+[place.TP9]
+x = 53.9
+y = 81.0
+rot = 0
+
+[place.U10]
+x = 18.75
+y = 76.5
+rot = 0
+
+[place.U11]
+x = 23.85
+y = 76.5
+rot = 0
+
+[place.U2]
+x = 28.95
+y = 76.5
+rot = 0
+
+[place.U3]
+x = 34.05
+y = 76.5
+rot = 0
+
+[place.U4]
+x = 39.15
+y = 76.5
+rot = 0
+
+[place.U5]
+x = 44.25
+y = 76.5
+rot = 0
+
+[place.U7]
+x = 49.35
+y = 76.5
+rot = 0
+
+[place.U9]
+x = 54.45
+y = 76.5
+rot = 0
