@@ -96,7 +96,7 @@ Connections:
 |---|---|---|
 | U1 | ESP32-S3-WROOM-1U-N16R8 | U.FL antenna connector on the module |
 | R5, C1 | 10 kΩ + 1 µF | EN RC delay |
-| SW4 | Tactile switch, recessed | Pinhole reset: EN to GND |
+| SW4 | Panasonic EVQP7J01P, LCSC C2828254 | Pinhole reset: EN to GND. Side-actuated, 1.35 mm tall, 1.6 N, pressed through the bottom edge; the knob stands 0.65 mm proud of the body. Pins 1/1' and 2/2' are joined inside, and all four are wired. Decided 2026-09-25 |
 | C2, C3 | 10 µF + 100 nF | 3V3 at the module |
 | TP1, TP2 | Test pads | UART0 TX (IO43), RX (IO44) |
 | TP3 | Test pad | EN |
