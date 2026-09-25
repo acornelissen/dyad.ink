@@ -1,5 +1,7 @@
 # KiCad
 *-backups/
+# KiCad 10's local history, a git repo per project
+.history/
 *.kicad_prl
 *.kicad_sch-bak
 *.kicad_pcb-bak
