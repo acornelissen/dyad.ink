@@ -58,9 +58,9 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 
 | Ref | Part | Value / package | LCSC | Notes |
 |---|---|---|---|---|
-| J1 | USB-C receptacle, 16-pin, USB 2.0 | Mid-mount if the stack allows | VERIFY | Sink only |
+| J1 | SHOU HAN TYPE-C 16P CB0.8 073 | 16-pin USB 2.0, mid-mount for a 0.8 mm board | C2906289 | Sink only. 2.36 mm above the PCB, inside the 3.2 mm budget (top-mount parts are 3.26 mm). Needs a 9.24 mm notch in the board edge; 4 plated shell slots. Decided 2026-09-25 |
 | R1, R2 | Resistor | 5.1 kΩ 1% 0402 | | CC1, CC2 to GND |
-| D6 | TVS | 5 V standoff, SOD-323 | VERIFY | VBUS to GND |
+| D6 | MCC ESD5V0D3-TP | 5 V standoff, SOD-323 | C668924 | VBUS to GND. VBR 6.2 V min, so it stays off below the BQ25180's 5.5 to 5.9 V OVP; clamps 9.8 V at 5 A, 15.5 V at 15 A, under IN's 25 V abs max. Decided 2026-09-25 |
 | U12 | USBLC6-2SC6 | SOT-23-6 | | D+/D− ESD |
 | U2 | BQ25180YBGR | DSBGA-8 | VERIFY | I²C 0x6A (confirmed, TI SLUSE99C §8.4). Balls: A1 /INT, A2 IN, B1 SCL, B2 SYS, C1 SDA, C2 BAT, D1 TS/MR, D2 GND |
 | U3 | TPS63802DLAR | VSON-10 | VERIFY | 3V3 buck-boost. Pins (TI SLVSEU9D Table 7-1): 1 EN, 2 MODE, 3 AGND, 4 FB, 5 PG, 6 VOUT, 7 L2, 8 GND, 9 L1, 10 VIN. 10 µF in, 22 µF out (≥7 µF effective above 2.3 V) |
@@ -379,7 +379,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 6. The LS032 FPC pin order: order now known from Sharp LD-29205C Table 4-1 (§3.5). The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
 7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`).
 8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50).
-9. USB-C and microSD part numbers with JLCPCB stock.
+9. USB-C and microSD part numbers with JLCPCB stock. **USB-C resolved 2026-09-25:** J1 is C2906289 (§3.1). microSD still open.
 10. The AO3400A's gate charge against the SSD1677 GDR drive. AO3400A Qg is 6 to 7 nC at 4.5 V, against Si1308EDL's 1.4 to 2.1 nC, the reference part. The GDR drive strength has been asked of Good Display. Si1308EDL is stocked at JLCPCB (C469327). **Resolved for Rev A 2026-09-24 by fitting Si1308EDL**; AO3400A stays a footprint option pending Good Display's answer.
 11. **Resolved 2026-09-24:** both are open-drain, so the wired-OR is safe. The pull-up is now 10 kΩ (R33), inside TI's range. **Open for firmware:** /INT is a 128 µs pulse, so confirm ESP32-S3 ext1 wake catches it at bring-up.
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
