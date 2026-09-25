@@ -164,45 +164,52 @@
 			)
 		)
 	)
-	(pad "1" smd oval
-		(at -1.03 -0.65 270)
-		(size 0.364 0.607)
+	(pad "1" smd roundrect
+		(at -0.975 -0.65)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "6687dd6f-49c7-4550-9e2e-96cafe3b2800")
 	)
-	(pad "2" smd oval
-		(at -1.03 0 270)
-		(size 0.364 0.607)
+	(pad "2" smd roundrect
+		(at -0.975 0)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "a62ff979-4d15-4743-894b-4416295cd016")
 	)
-	(pad "3" smd oval
-		(at -1.03 0.65 270)
-		(size 0.364 0.607)
+	(pad "3" smd roundrect
+		(at -0.975 0.65)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "65115b24-5bf3-4014-81b3-a9da48ffabbe")
 	)
-	(pad "4" smd oval
-		(at 1.03 0.65 270)
-		(size 0.364 0.607)
+	(pad "4" smd roundrect
+		(at 0.975 0.65)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "5c4630d3-9052-429d-a3be-d205aefc8ca3")
 	)
-	(pad "5" smd oval
-		(at 1.03 0 270)
-		(size 0.364 0.607)
+	(pad "5" smd roundrect
+		(at 0.975 0)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "450f0698-0c88-4680-b740-f4f315de55c2")
 	)
-	(pad "6" smd oval
-		(at 1.03 -0.65 270)
-		(size 0.364 0.607)
+	(pad "6" smd roundrect
+		(at 0.975 -0.65)
+		(size 0.45 0.3)
+		(roundrect_rratio 0.1667)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "4c4da066-0681-4324-9af0-d82f6f785188")
 	)
-	(pad "7" smd rect
+	(pad "7" smd roundrect
 		(at 0 0)
 		(size 1 1.6)
+		(roundrect_rratio 0.0500)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "69420211-b654-4614-b328-b58342af94f1")
 	)
