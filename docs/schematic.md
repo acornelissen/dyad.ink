@@ -176,10 +176,10 @@ Booster topology per datasheet §8.2: L1 from `3V3_BST` to the Q1 drain (`EPD_SW
 | Ref | Part | Value | Notes |
 |---|---|---|---|
 | U9, U10 | TPS61161DRVR | WSON-6 | LCSC C324075; U9 = cool chain, U10 = warm chain. Pins (TI SLVS791E): 1 FB, 2 COMP, 3 GND, 4 SW, 5 CTRL, 6 VIN, thermal pad GND. OVP 37 to 39 V, sensed on SW; there is no OVP pin |
-| L3, L4 | Inductor | 22 µH, ≥0.7 A sat | Per TI 10-LED example |
+| L3, L4 | Sunlord SWPA5020S220MT, C96915 | 22 µH, 1.15 A sat, 5 × 5 × 2.0 mm | Saturates above the TPS61161's 0.84 A maximum switch limit; TI's example part (VLCF5020T, 0.75 A) does not. Strip only, not under the cover display |
 | D4, D5 | MBR0540 | 40 V, 0.5 A, SOD-123, LCSC C77337 | One of TI's two named diodes for this part. Its 40 V rating sits just above OVP's 39 V maximum; that is TI's own pairing |
-| R11, R12 | RSET | 14.0 Ω 1% 0402 | 14.3 mA |
-| C | VIN 1 µF; VOUT 1 µF 50 V 0805 X7R (TI's example part GRM21BR71H105K; DC bias at 30 V takes it toward the 0.47 µF minimum); COMP 220 nF to GND | | |
+| R11, R12 | RSET | 14.0 Ω 1% 0402, C423238 | 14.3 mA |
+| C22 to C27 | Per chain (C22 to C24 cool, C25 to C27 warm): VIN 1 µF 25 V (C106858); VOUT 1 µF 50 V 0805 X7R, Samsung CL21B105KBFNNNE, C28323 (TI's example part is GRM21BR71H105K; DC bias at 30 V takes it toward the 0.47 µF minimum); COMP 220 nF 16 V X7R 0402, C16772 | | |
 | J4 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | 6-pin, 0.5 mm, top and bottom contact (FLT-08, VERIFY 7) | Panel A LEDs |
 
 Chain connections:
@@ -204,9 +204,9 @@ J4 pins 3 and 4 are NC.
 | Ref | Part | Value | Notes |
 |---|---|---|---|
 | U11 | TPS610997YFFR, DSBGA-6, LCSC C2072359 | Fixed 5.0 V | Decided 2026-09-24. FB to GND, as the fixed version requires. EN to SYS: no GPIO is free to switch it (§4.9 is full), so FW-09's "remove 5 V" step is the BQ25180 entering ship mode, which drops SYS. That also meets TI's rule that EN stays low for ≥400 µs on any off-on cycle. Iq 0.4 µA typ into VIN plus 0.6 µA into VOUT |
-| L5 | Inductor | 2.2 µH for VOUT above 3 V (e.g. Würth 74404024022, Murata LQH2HPN2R2MJR). 10 µF in, 2 × 10 µF out | |
+| L5 | TDK VLS201610CX-2R2M-1, C2041554 | 2.2 µH, 1.31 A sat, 2.0 × 1.6 × 1.0 mm. Covers the TPS610997's 1.25 A maximum current limit; TI lists the family for VOUT above 3 V. C28 10 µF in, C29 and C30 10 µF out (TI's minimum is 20 µF nominal) | |
 | J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH(50), LCSC C324723 | Top and bottom contact. Pin 1 placement per VERIFY 6 |
-| C | 1 µF VDD, 1 µF VDDA, 560 pF DISP | | Per LS032 spec |
+| C31, C32, C33 | 1 µF VDD, 1 µF VDDA, 560 pF DISP (C107029) | | Confirmed, LD-29205C Figure 10-1: 560 pF is Sharp's recommended minimum. DISP rise time is VERIFY 20 |
 | R13 to R16 | 100 kΩ pull-downs | SCLK, SI, SCS, DISP at J5 | DSP-09 |
 
 | LS032 pin | Connection |
@@ -393,6 +393,8 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 18. **L1's current rating.** DSP-16 asks for 47 µH, ≥500 mA, "NR3015 class", but every stocked NR3015-size 47 µH part is rated 280 to 350 mA. 47 µH parts that reach 500 mA are 5 × 5 × 4 mm or unshielded, which breaks the 3.2 mm height budget. The real requirement is the SSD1677's peak current, set by its RESE threshold across R10's 2.2 Ω. Find that threshold (SSD1677 datasheet), then choose the part. L1 is captured with the NR3015 footprint meanwhile.
 
 19. **Capacitance under DC bias** for the power sheet (§3.1): C4 must keep ≥1 µF at 5 V, C5/C7 ≥4 µF at 4.5 V, C8 ≥7 µF at 3.3 V, C6 ≥1 µF at 4.2 V. Check each supplier's DC-bias curve; move to 0805 or a higher value where one falls short.
+
+20. **DISP rise time.** LD-29205C limits trDISP to 50 ns and says to adjust the 560 pF so it isn't exceeded. The ESP32-S3's IO12 drive into 560 pF may come close. Set maximum drive strength in firmware and scope the edge at bring-up.
 
 ---
 

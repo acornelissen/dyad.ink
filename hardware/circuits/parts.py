@@ -89,6 +89,12 @@ def cap(value, *, ref):
         "2.2uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C57895", "CL10A225KA8NNNC"),
         # TPS63802 VOUT: one 22 uF, at least 7 uF effective above 2.3 V (TI 10.2.2.3).
         "22uF 25V": ("Capacitor_SMD:C_0805_2012Metric", "C45783", "CL21A226MAQNNNE"),
+        # TPS61161 VOUT: TI's example is 1 uF 50 V 0805 X7R (GRM21BR71H105K).
+        "1uF 50V": ("Capacitor_SMD:C_0805_2012Metric", "C28323", "CL21B105KBFNNNE"),
+        # TPS61161 COMP (TI 8.2.1.2.4).
+        "220nF 16V": ("Capacitor_SMD:C_0402_1005Metric", "C16772", "CL05B224KO5NNNC"),
+        # LS032 DISP, Sharp LD-29205C Figure 10-1: 560 pF is the recommended minimum.
+        "560pF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C107029", "CC0402KRX7R9BB561"),
     }[value]
     fp, lcsc, mpn = choice
     return _part("Device", "C", value=value, footprint=fp, lcsc=lcsc, mpn=mpn, ref=ref)
@@ -165,6 +171,61 @@ def fuel_gauge(*, ref):
 def net_tie(*, ref):
     return _part("Device", "NetTie_2", value="NetTie_2",
                  footprint="NetTie:NetTie-2_SMD_Pad0.5mm", ref=ref)
+
+
+# --- frontlight (schematic.md 3.4) ---------------------------------------------
+
+def led_driver(*, ref):
+    """TPS61161: 1 FB, 2 COMP, 3 GND, 4 SW, 5 CTRL, 6 VIN, 7 exposed pad."""
+    return _part("diptynch", "TPS61161DRVR", value="TPS61161DRVR",
+                 footprint="diptynch:WSON-6_L2.0-W2.0-P0.65-TL-EP", lcsc="C324075",
+                 mpn="TPS61161DRVR", ref=ref)
+
+
+def led_inductor(*, ref):
+    """22 uH, 1.15 A saturation: above the TPS61161's 0.84 A maximum switch
+    current limit, which TI's own 0.75 A example part is not."""
+    return _part("Device", "L", value="22uH", footprint="diptynch:IND-SMD_L5.0-W5.0_SWPA5040S",
+                 lcsc="C96915", mpn="SWPA5020S220MT", ref=ref)
+
+
+def led_diode(*, ref):
+    """40 V, 0.5 A: one of TI's two named diodes for the TPS61161."""
+    return _part("Diode", "MBR0540", value="MBR0540", footprint="Diode_SMD:D_SOD-123",
+                 lcsc="C77337", mpn="MBR0540", ref=ref)
+
+
+def r_rset(*, ref):
+    """14.0 ohm: 200 mV / 14.0 = 14.3 mA, under the 15 mA string limit (FLT-02)."""
+    return resistor("14.0", ref=ref, lcsc="C423238", mpn="0402WGF140JTCE", size="0402")
+
+
+# --- cover display (schematic.md 3.5) -------------------------------------------
+
+def lcd_boost(*, ref):
+    """TPS610997, fixed 5.0 V. Balls A1 VIN, A2 GND, B1 SW, B2 VOUT, C1 EN, C2 FB."""
+    return _part("diptynch", "TPS610997YFFR", value="TPS610997YFFR",
+                 footprint="diptynch:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL", lcsc="C2072359",
+                 mpn="TPS610997YFFR", ref=ref)
+
+
+def lcd_boost_inductor(*, ref):
+    """2.2 uH, 1.31 A saturation, 1.0 mm tall: covers the 1.25 A maximum current
+    limit, and TI lists the VLS201610CX family for VOUT above 3 V."""
+    return _part("Device", "L", value="2.2uH", footprint="diptynch:IND-SMD_L2.0-W1.6",
+                 lcsc="C2041554", mpn="VLS201610CX-2R2M-1", ref=ref)
+
+
+def fpc_10(*, ref):
+    return _part("diptynch", "FH34SRJ-10S-0.5SH", value="FH34SRJ-10S-0.5SH(50)",
+                 footprint="diptynch:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH",
+                 lcsc="C324723", mpn="FH34SRJ-10S-0.5SH(50)", ref=ref)
+
+
+def fpc_6(*, ref):
+    return _part("diptynch", "FH34SRJ-6S-0.5SH", value="FH34SRJ-6S-0.5SH(50)",
+                 footprint="diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH",
+                 lcsc="C224194", mpn="FH34SRJ-6S-0.5SH(50)", ref=ref)
 
 
 # --- MCU (schematic.md 3.2) ---------------------------------------------------
