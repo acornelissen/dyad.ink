@@ -14,7 +14,8 @@ import sys
 from skidl import Net, generate_netlist
 
 from epd_panel import epd_panel
-from parts import NC, ferrite_220r, link_0402
+from mcu import mcu
+from parts import NC, ferrite_220r, link_0402, power_flag
 
 
 def panel_supply(v3v3, side):
@@ -30,11 +31,27 @@ def panel_supply(v3v3, side):
     return v_bst, v_epd
 
 
+# Spec 4.9: ESP32-S3 GPIO to main-board net.
+MAIN_GPIO = {
+    0: "BTN_MENU", 1: "BTN_SELECT", 2: "BTN_L_PREV", 3: "SD_EN", 4: "BTN_L_NEXT",
+    5: "BTN_R_PREV", 6: "BTN_R_NEXT", 7: "LID", 8: "RTC_INT", 9: "SPI_SCLK",
+    10: "SPI_MOSI", 11: "LCD_SCS", 12: "LCD_DISP", 13: "EPD_A_CS", 14: "EPD_B_CS",
+    15: "EPD_DC", 16: "EPD_RST", 17: "EPD_A_BUSY", 18: "EPD_B_BUSY", 19: "USB_DN",
+    20: "USB_DP", 21: "PWR_INT", 38: "I2C_SDA", 39: "I2C_SCL", 40: "SD_CLK",
+    41: "SD_CMD", 42: "SD_D0", 45: "FL_COOL_PWM", 46: "FL_WARM_PWM", 47: "SD_D3",
+    48: "SD_CD",
+}
+
+
 def main_board():
     gnd, v3v3 = Net("GND"), Net("3V3")
+    io = {num: Net(name) for num, name in MAIN_GPIO.items()}
+    gnd += power_flag(ref="#FLG01")[1]
+    v3v3 += power_flag(ref="#FLG02")[1]
+    mcu(v3v3, gnd, io, tag="mcu")
     v_bst, v_epd = panel_supply(v3v3, "A")
-    epd_panel(v_bst, v_epd, gnd, Net("SPI_SCLK"), Net("SPI_MOSI"), Net("EPD_DC"),
-              Net("EPD_RST"), Net("EPD_A_CS"), Net("EPD_A_BUSY"), conn_ref="J3", tag="epd_panel")
+    epd_panel(v_bst, v_epd, gnd, io[9], io[10], io[15], io[16], io[13], io[17],
+              conn_ref="J3", tag="epd_panel")
 
 
 def half_b_board():

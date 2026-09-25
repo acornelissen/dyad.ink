@@ -105,6 +105,14 @@ Connections:
 
 GPIO assignment is spec §4.9, with IO45 = `FL_COOL_PWM` and IO46 = `FL_WARM_PWM`.
 
+Checked against Espressif's WROOM-1/1U datasheet Table 3-1 on 2026-09-25 (LCSC C3013946, easyeda2kicad symbol and footprint):
+
+- The module names UART0's pins `TXD0` (pin 37) and `RXD0` (pin 36), not IO43/IO44; the nets are `UART0_TX` and `UART0_RX`.
+- IO35 to IO37 (pins 28 to 30) belong to the N16R8's octal PSRAM and stay unconnected.
+- GND is pins 1, 40 and the EPAD (41), so the golden netlist lists them by number.
+- `GND` and `3V3` each carry a PWR_FLAG: 3V3 reaches its loads through the R30 link, so no power output drives it.
+- R24/R25 (§3.6) are captured here, beside the module.
+
 ### 3.3 Panel (`epd_panel.kicad_sch`, shared)
 
 Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO supply), `GND`, `SPI_SCLK`, `SPI_MOSI`, `EPD_DC`, `EPD_RST`, `EPD_CS`, `EPD_BUSY`.

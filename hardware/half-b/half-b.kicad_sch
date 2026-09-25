@@ -487,7 +487,7 @@
 				)
 			)
 		)
-		(property "SKiDL Line" "parts.py:27"
+		(property "SKiDL Line" "parts.py:38"
 			(at 36.83 17.78 0)
 			(hide yes)
 			(show_name no)
@@ -676,7 +676,7 @@
 				)
 			)
 		)
-		(property "SKiDL Line" "parts.py:27"
+		(property "SKiDL Line" "parts.py:38"
 			(at 25.4 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -865,7 +865,7 @@
 				)
 			)
 		)
-		(property "SKiDL Line" "parts.py:27"
+		(property "SKiDL Line" "parts.py:38"
 			(at 25.4 38.1 0)
 			(hide yes)
 			(show_name no)
