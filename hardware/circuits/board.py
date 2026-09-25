@@ -13,7 +13,9 @@ import sys
 
 from skidl import Net, generate_netlist
 
+from cover_display import cover_display
 from epd_panel import epd_panel
+from frontlight import frontlight
 from hinge import hinge
 from mcu import mcu
 from power import power
@@ -68,6 +70,10 @@ def main_board():
     epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
               n["EPD_A_CS"], n["EPD_A_BUSY"], conn_ref="J3", tag="epd_panel")
     hinge(n, conn_ref="J6", tag="hinge")
+    frontlight(n["SYS"], gnd, n["FL_COOL_PWM"], n["FL_WARM_PWM"], n["FL_COOL_MID"],
+               n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
+    cover_display(n["SYS"], gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],
+                  n["RTC_CLKOUT"], tag="cover_display")
 
 
 def half_b_board():
