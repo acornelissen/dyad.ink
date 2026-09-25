@@ -30,6 +30,36 @@ def test_board_outline_clears_the_mec07_wall(half):
     )
 
 
+def test_main_board_has_the_usb_c_notch():
+    # J1 is a mid-mount receptacle made for a 0.8 mm board: it sits in a
+    # notch in the bottom edge, its face flush with the edge. SHOU HAN TYPE-C
+    # 16P CB0.8 drawing, recommended PCB layout: 9.24 wide, and 2.10 + 4.60 =
+    # 6.70 deep from the PCB edge.
+    from build123d import Vector
+
+    outline = model.board_outline("A")
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    cx = p.USB_NOTCH_CENTRE_X
+    assert (p.USB_NOTCH_WIDTH, p.USB_NOTCH_DEPTH) == pytest.approx((9.24, 6.70))
+
+    def inside(x, y):
+        return outline.is_inside(Vector(x, y, 0))
+
+    assert not inside(cx, inset + 0.1)
+    assert not inside(cx, inset + 6.70 - 0.05)
+    assert inside(cx, inset + 6.70 + 0.05)
+    assert inside(cx - 9.24 / 2 - 0.05, inset + 1.0)
+    assert inside(cx + 9.24 / 2 + 0.05, inset + 1.0)
+    assert not inside(cx - 9.24 / 2 + 0.05, inset + 1.0)
+    full = (p.HALF_WIDTH - 2 * inset) * (p.HALF_LENGTH - 2 * inset)
+    assert model.board_outline("B").area == pytest.approx(
+        full - (4 - 3.141592653589793) * p.BOARD_CORNER_RADIUS**2
+    )
+    assert model.board_outline("A").area == pytest.approx(
+        model.board_outline("B").area - 9.24 * 6.70
+    )
+
+
 def test_main_board_has_the_cover_display_keep_out():
     # 3.3 layout rule: only parts 1 mm or lower under the 47.0 x 76.0 mm
     # display. DSP-05 gives the outline as 47.02 x 76.00. 3.1 (v0.29): centred

@@ -137,6 +137,15 @@ BOARD_TO_WALL = 0.5
 # PLACEHOLDER: board corner radius not in the spec.
 BOARD_CORNER_RADIUS = 1.0
 
+# J1, the mid-mount USB-C receptacle, sits in a notch in Half A's bottom edge
+# with its face flush with the edge. SHOU HAN TYPE-C 16P CB0.8 drawing,
+# recommended PCB layout: 9.24 wide; 2.10 from the edge to the front holes
+# plus 4.60 to the notch's end.
+USB_NOTCH_WIDTH = 9.24
+USB_NOTCH_DEPTH = 2.10 + 4.60
+# PLACEHOLDER: from the rough placement (hardware/main/place.toml); final position set with the case.
+USB_NOTCH_CENTRE_X = 10.0
+
 # --------------------------------------------------------------------------
 # Parts not chosen yet. Nothing is modelled for these; they are listed so
 # the gap stays visible.
