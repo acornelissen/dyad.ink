@@ -6,7 +6,8 @@ module's pins are checked against Espressif's WROOM-1/1U datasheet Table 3-1.
 
 from skidl import Net, subcircuit
 
-from parts import NC, cap, esp32_module, r_10k, r_100k, r_33r, reset_switch, test_pad
+from parts import (NC, cap, esp32_module, r_10k, r_100k, r_33r, reset_switch, test_pad,
+                   wire_switch)
 
 
 @subcircuit
@@ -27,11 +28,7 @@ def mcu(v3v3, gnd, io):
     v3v3 += r5[1]
     gnd += c1[2]
     # SW4, the pinhole reset, pulls EN low. Both pads of each side are wired.
-    # SKiDL reads sw4["1'"] as pin 1, so pins are picked by exact number.
-    sw4 = reset_switch(ref="SW4")
-    pin = {p.num: p for p in sw4.pins}
-    en += pin["1"], pin["1'"]
-    gnd += pin["2"], pin["2'"]
+    wire_switch(reset_switch(ref="SW4"), en, gnd)
 
     # IO9 and IO10 drive the SPI bus shared by three displays through 33 ohm
     # series resistors at the module (schematic.md 3.6).

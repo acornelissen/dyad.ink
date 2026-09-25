@@ -18,8 +18,9 @@ from epd_panel import epd_panel
 from frontlight import frontlight
 from hinge import hinge
 from mcu import mcu
+from peripherals import peripherals
 from power import power
-from parts import NC, ferrite_220r, link_0402, power_flag, test_pad
+from parts import NC, ferrite_220r, link_0402, power_flag, probe_row, test_pad
 
 
 def panel_supply(v3v3, side, *, tp_ref):
@@ -70,6 +71,13 @@ def main_board():
     epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
               n["EPD_A_CS"], n["EPD_A_BUSY"], conn_ref="J3", tag="epd_panel")
     hinge(n, conn_ref="J6", tag="hinge")
+    peripherals(v3v3, gnd, n["I2C_SDA"], n["I2C_SCL"], n["RTC_INT"], n["RTC_CLKOUT"], n["SD_EN"],
+                n["SD_CLK"], n["SD_CMD"], n["SD_D0"], n["SD_D3"], n["SD_CD"], n["LID"],
+                n["BTN_MENU"], n["BTN_L_PREV"], n["BTN_L_NEXT"], tag="peripherals")
+    # J7 sits on the bus side of R24/R25, so it sees what the displays see (3.8).
+    j7 = probe_row(ref="J7")
+    for pin, name in ((1, "SPI_SCLK"), (2, "SPI_MOSI"), (3, "LCD_SCS"), (4, "GND")):
+        n[name] += j7[pin]
     frontlight(n["SYS"], gnd, n["FL_COOL_PWM"], n["FL_WARM_PWM"], n["FL_COOL_MID"],
                n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
     cover_display(n["SYS"], gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],
