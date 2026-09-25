@@ -15,11 +15,12 @@ from skidl import Net, generate_netlist
 
 from epd_panel import epd_panel
 from mcu import mcu
-from parts import NC, ferrite_220r, link_0402, power_flag
+from parts import NC, ferrite_220r, link_0402, power_flag, test_pad
 
 
-def panel_supply(v3v3, side):
-    """Per-panel supply on the parent sheet (schematic.md 3.8, DSP-18)."""
+def panel_supply(v3v3, side, *, tp_ref):
+    """Per-panel supply on the parent sheet (schematic.md 3.8, DSP-18), with
+    the test point on the filtered rail (3.9)."""
     v_bst = Net(f"3V3_BST_{side}")
     v_epd_src = Net(f"3V3_EPD_{side}_SRC")
     v_epd = Net(f"3V3_EPD_{side}")
@@ -27,7 +28,7 @@ def panel_supply(v3v3, side):
     v3v3 += r26[1], r27[1]
     v_bst += r26[2]
     v_epd_src += r27[2], fb1[1]
-    v_epd += fb1[2]
+    v_epd += fb1[2], test_pad(ref=tp_ref)[1]
     return v_bst, v_epd
 
 
@@ -49,14 +50,14 @@ def main_board():
     gnd += power_flag(ref="#FLG01")[1]
     v3v3 += power_flag(ref="#FLG02")[1]
     mcu(v3v3, gnd, io, tag="mcu")
-    v_bst, v_epd = panel_supply(v3v3, "A")
+    v_bst, v_epd = panel_supply(v3v3, "A", tp_ref="TP11")
     epd_panel(v_bst, v_epd, gnd, io[9], io[10], io[15], io[16], io[13], io[17],
               conn_ref="J3", tag="epd_panel")
 
 
 def half_b_board():
     gnd, v3v3 = Net("GND"), Net("3V3")
-    v_bst, v_epd = panel_supply(v3v3, "B")
+    v_bst, v_epd = panel_supply(v3v3, "B", tp_ref="TP3")
     epd_panel(v_bst, v_epd, gnd, Net("SPI_SCLK"), Net("SPI_MOSI"), Net("EPD_DC"),
               Net("EPD_RST"), Net("EPD_B_CS"), Net("EPD_B_BUSY"), conn_ref="J2", tag="epd_panel")
 
