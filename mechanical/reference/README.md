@@ -58,6 +58,7 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
 - `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
+- `USB_NOTCH_CENTRE_X` = 10.0: where J1's notch sits on Half A's bottom edge, taken from the rough placement (`hardware/main/place.toml`).
 - `COVER_DISPLAY_FPC_EXIT`: not modelled; the keep-out covers the whole display footprint.
 - `HINGE_CARTRIDGE`: part and bore not chosen (MEC-04); no knuckles, so the boards have no spine notches.
 - `BUTTON_SWITCH`: part and bore not chosen (INP-01); buttons are marked as points only.

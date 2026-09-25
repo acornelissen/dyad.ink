@@ -220,14 +220,21 @@ def rect_between(x0, x1, y0, y1):
 
 
 def board_outline(half):
-    """The board inside the MEC-07 wall, with a PLACEHOLDER clearance."""
+    """The board inside the MEC-07 wall, with a PLACEHOLDER clearance. Half
+    A's has the USB-C notch in its bottom edge."""
     inset = p.MIN_WALL + p.BOARD_TO_WALL
-    return RectangleRounded(
+    board = RectangleRounded(
         p.HALF_WIDTH - 2 * inset,
         p.HALF_LENGTH - 2 * inset,
         p.BOARD_CORNER_RADIUS,
         align=(Align.MIN, Align.MIN),
     ).moved(Location((inset, inset)))
+    if half == "A":
+        x0 = p.USB_NOTCH_CENTRE_X - p.USB_NOTCH_WIDTH / 2
+        board -= rect_between(
+            x0, x0 + p.USB_NOTCH_WIDTH, inset - 1.0, inset + p.USB_NOTCH_DEPTH
+        )
+    return board
 
 
 def board_layers(half):
