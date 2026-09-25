@@ -24,7 +24,7 @@ dev = [{ include-group = "hardware" }, { include-group = "mechanical" }]
 # Pinned by SHA rather than a branch: a gate that changes under the repo is a
 # check that cannot be reproduced from history.
 [tool.uv.sources]
-kicad-forge = { git = "https://github.com/acornelissen/kicad-forge.git", rev = "9a56120" }
+kicad-forge = { git = "https://github.com/acornelissen/kicad-forge.git", rev = "068fbdf" }
 
 [tool.pytest.ini_options]
 testpaths = ["hardware/tests", "mechanical/reference/tests"]

@@ -287,6 +287,44 @@
         "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "HV",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -294,7 +332,132 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "SYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_SRC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "TPS_SW1"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "TPS_SW2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_BST_A"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_EPD_A"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_EPD_A_SRC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "EPD_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "FL_COOL_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "FL_WARM_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "LCD_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "5V_LCD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "5V_LCD_SRC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "SD_VDD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "SD_VDD_SRC"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "PREVGH"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "PREVGL"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "EPD_VSH1"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "EPD_VSH2"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "EPD_VSL"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "EPD_VCOM"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "EPD_CP"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "GDR"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "FL_COOL_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "FL_WARM_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "FL_COOL_MID"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "FL_WARM_MID"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
