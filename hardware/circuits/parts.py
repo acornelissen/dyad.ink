@@ -297,6 +297,16 @@ def wire_switch(sw, net, gnd):
     gnd += pin["2"], pin["2'"]
 
 
+# --- half-b (schematic.md 4) ----------------------------------------------------
+
+def battery_connector(*, ref):
+    """JST SH 3-pin, side entry, 2.9 mm (decided 2026-09-25). 4 and 5 are the
+    mounting pads."""
+    return _part("diptynch", "SM03B-SRSS-TB", value="SM03B-SRSS-TB",
+                 footprint="diptynch:CONN-SMD_SM03B-SRSS-TB-LF-SN-P", lcsc="C160403",
+                 mpn="SM03B-SRSS-TB(LF)(SN)", ref=ref)
+
+
 # --- MCU (schematic.md 3.2) ---------------------------------------------------
 
 def esp32_module(*, ref):

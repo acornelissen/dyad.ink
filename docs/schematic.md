@@ -345,11 +345,11 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 | J1 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | Hinge, pinout as §3.7 |
 | (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY` |
 | J3 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | Panel B LEDs, as J4 on main |
-| J4 | JST SH 3-pin | Battery: VBAT, NTC, GND |
+| J4 | JST SM03B-SRSS-TB, LCSC C160403 | Battery: 1 VBAT, 2 NTC, 3 GND; side entry, 2.9 mm (decided 2026-09-25). Mounting pads 4, 5 to GND. Rated 1 A per contact (VERIFY 21) |
 | NT1 | Net tie, 2-pin | Joins `BAT_NTC_RET` to GND at J4's GND pin only (PWR-07) |
-| SW1 | SELECT | Top edge, round cap; to GND, 100 kΩ pull-up to 3V3 |
-| SW2, SW3 | R-PREV, R-NEXT | Outer edge; to GND, 100 kΩ pull-ups to 3V3 |
-| C | 10 µF + 100 nF | 3V3 at the hinge connector |
+| SW1 | SELECT, EVQP7A01P (C79167) | Top edge, round cap; to GND, 100 kΩ pull-up R1 to 3V3 |
+| SW2, SW3 | R-PREV, R-NEXT, EVQP7A01P | Outer edge; to GND, 100 kΩ pull-ups R2, R3 to 3V3 |
+| C1, C2 | 10 µF + 100 nF | 3V3 at the hinge connector |
 | TP1, TP2, TP3, TP7 | Test pads | `VBAT`, `3V3`, `3V3_EPD_B`, GND (spec §4.10). TP4 to TP6 are the panel's |
 | R26, R27, FB1 | Per-panel supply links and ferrite | Rev A provisions, §3.8 |
 
