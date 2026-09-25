@@ -6,3 +6,7 @@
 # each KiCad project's directory name - hardware/main -> "main" - so the three
 # projects need no further mapping.
 file = "hardware/tests/golden-netlist.yaml"
+
+[board]
+# FAB-DFM checks the board against forge's JLCPCB capability facts.
+fab = "jlcpcb"
