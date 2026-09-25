@@ -5,9 +5,9 @@
 # 60, y 31 to 105), where only parts 1.0 mm or lower may go.
 # Generated once, then edited by hand; not a layout.
 
-[place.J1]  # USB-C, mid-mount, in a board-edge notch
+[place.J1]  # USB-C, mid-mount, face flush with the notch edge (USB_NOTCH_CENTRE_X)
 x = 10.0
-y = 5.6
+y = 6.41
 rot = 0
 
 [place.SW4]  # pinhole reset
@@ -27,7 +27,7 @@ rot = 0
 
 [place.U1]  # WROOM-1U; U.FL cable to the antenna window
 x = 12.5
-y = 19.2
+y = 19.6
 rot = 0
 
 [place.L2]
