@@ -3,6 +3,8 @@
 # forge requires >=3.13; build123d and its OCP wheels are the other constraint.
 python = "3.13"
 uv = "latest"
+# Freerouting 2.4 (forge board route) is built for Java 25.
+java = "temurin-25"
 
 [env]
 # Put the project venv first on PATH inside mise, so `forge` is the SHA pinned
@@ -101,8 +103,27 @@ uv run forge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/m
   --outline mechanical/exports/board-main.dxf \
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_COVER_DISPLAY=User.1 --layer KEEPOUT_FPC_FOLD=User.2 \
   --layer KEEPOUT_ANTENNA=User.3 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
-  --place hardware/main/place.toml --copper-layers 4 --thickness 0.8 --refresh
+  --place hardware/main/place.toml --copper-layers 4 --thickness 0.8 --refresh \
+  --zone GND=In1.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA
 """
+
+[tasks."tools:freerouting"]
+description = "Fetch Freerouting 2.4.1 for forge board route, checked against its release digest"
+run = """
+set -e
+jar="$HOME/.cache/forge/freerouting-2.4.1.jar"
+want=251101c3eeac22d7e7dfcf6796603279e5d1000283eb82d8f093780f7afc6aa9
+if [ ! -f "$jar" ]; then
+  mkdir -p "$(dirname "$jar")"
+  curl -fsSL -o "$jar" https://github.com/freerouting/freerouting/releases/download/v2.4.1/freerouting-2.4.1.jar
+fi
+echo "$want  $jar" | shasum -a 256 -c -
+"""
+
+[tasks.route]
+description = "Autoroute main.kicad_pcb with Freerouting; replaces all of its routing"
+depends = ["tools:freerouting"]
+run = "uv run forge board route --pcb hardware/main/main.kicad_pcb --passes 30"
 
 [tasks."test:mech"]
 description = "Parametric reference model tests"
