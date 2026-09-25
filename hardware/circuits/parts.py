@@ -59,6 +59,10 @@ def r_100k(*, ref):
     return resistor("100k", ref=ref, lcsc="C25741", mpn="0402WGF1003TCE", size="0402")
 
 
+def r_4k7(*, ref):
+    return resistor("4.7k", ref=ref, lcsc="C25900", mpn="0402WGF4701TCE", size="0402")
+
+
 def r_33r(*, ref):
     return resistor("33", ref=ref, lcsc="C25105", mpn="0402WGF330JTCE", size="0402")
 
@@ -226,6 +230,71 @@ def fpc_6(*, ref):
     return _part("diptynch", "FH34SRJ-6S-0.5SH", value="FH34SRJ-6S-0.5SH(50)",
                  footprint="diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH",
                  lcsc="C224194", mpn="FH34SRJ-6S-0.5SH(50)", ref=ref)
+
+
+# --- peripherals (schematic.md 3.6) --------------------------------------------
+
+def rtc(*, ref):
+    """RV-3032-C7, replacing the unstocked RV-3028-C7 (decided 2026-09-25)."""
+    return _part("diptynch", "RV-3032-C732.768KHZ-2.5PPM-TA-QC", value="RV-3032-C7",
+                 footprint="diptynch:OSC-SMD_8P-L3.2-W1.5-P0.90-BL", lcsc="C5127802",
+                 mpn="RV-3032-C7-32.768kHz-2.5ppm-TA-QC", ref=ref)
+
+
+def sd_switch(*, ref):
+    """TPS22917: 1 VIN, 2 GND, 3 ON, 4 CT, 5 QOD, 6 VOUT (TI SLVSDW8B Table 6-1)."""
+    return _part("diptynch", "TPS22917DBVR", value="TPS22917DBVR",
+                 footprint="diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", lcsc="C2681320",
+                 mpn="TPS22917DBVR", ref=ref)
+
+
+def sd_esd(*, ref):
+    """TPD4E05U06: four independent channels on 1, 2, 4, 5; 6, 7, 9, 10 are
+    NC pads for straight-through routing (TI Table 4-2)."""
+    return _part("diptynch", "TPD4E05U06DQAR_C138714", value="TPD4E05U06DQAR",
+                 footprint="diptynch:USON-10_L2.5-W1.0-P0.50-BL", lcsc="C138714",
+                 mpn="TPD4E05U06DQAR", ref=ref)
+
+
+def microsd(*, ref):
+    """Push-pull, 1.42 mm (decided 2026-09-25). Pads 9, 10, 13, 14 are the shell
+    (G1 to G4); 11 and 12 the normally open card-detect switch (Molex
+    SD-104031-001), named here by how they are wired."""
+    return _part("diptynch", "1040310811", value="104031-0811",
+                 footprint="diptynch:SIM-SMD_8P-1040310811", lcsc="C585350",
+                 mpn="104031-0811", ref=ref)
+
+
+def hall(*, ref):
+    """DRV5032FA: omnipolar 4.8 mT, 20 Hz, push-pull. The variant is chosen on
+    the printed prototype (INP-03); every SOT-23 variant shares this pinout."""
+    return _part("diptynch", "DRV5032FADBZR", value="DRV5032FA",
+                 footprint="diptynch:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR", lcsc="C140921",
+                 mpn="DRV5032FADBZR", ref=ref)
+
+
+def button(*, ref):
+    """EVQP7A01P, 2.2 N: the reset switch's footprint at a firmer force
+    (decided 2026-09-25). Same symbol; pins 1/1' and 2/2' joined inside."""
+    return _part("diptynch", "EVQP7J01P", value="EVQP7A01P",
+                 footprint="diptynch:SW-SMD_EVQP7J01P", lcsc="C79167", mpn="EVQP7A01P",
+                 ref=ref)
+
+
+def probe_row(*, ref):
+    """J7: 4-pad SPI probe row at 1.27 mm, not fitted (schematic.md 3.8)."""
+    p = _part("Connector_Generic", "Conn_01x04", value="SPI probe",
+              footprint="Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical", ref=ref)
+    p.dnp = True
+    return p
+
+
+def wire_switch(sw, net, gnd):
+    """Both pads of each side of an EVQP7 switch. SKiDL reads sw["1'"] as pin
+    1, so the pins are picked by exact number."""
+    pin = {p.num: p for p in sw.pins}
+    net += pin["1"], pin["1'"]
+    gnd += pin["2"], pin["2'"]
 
 
 # --- MCU (schematic.md 3.2) ---------------------------------------------------

@@ -28,7 +28,7 @@ There are three KiCad projects in `diptynch-hardware/hardware/`:
 | `epd_panel.kicad_sch` | Panel connector, booster and decoupling. Generated from `hardware/circuits/epd_panel.py`, which both boards call |
 | `frontlight.kicad_sch` | 2× TPS61161, panel A LED connector |
 | `cover_display.kicad_sch` | TPS61099 5 V boost, LS032B7DD02 connector |
-| `peripherals.kicad_sch` | RV-3028, microSD, DRV5032, buttons, I²C pull-ups |
+| `peripherals.kicad_sch` | RV-3032, microSD, DRV5032, buttons, I²C pull-ups |
 | `hinge.kicad_sch` | Hinge connector |
 
 `half-b` sheets: `epd_panel.kicad_sch` (shared), `half_b.kicad_sch` (LED connector, buttons, battery connector, hinge connector).
@@ -222,26 +222,26 @@ J4 pins 3 and 4 are NC.
 
 FPC pin order, from Sharp LD-29205C Table 4-1, with the same table in LD-27Z55A: 1 SCLK, 2 SI, 3 SCS, 4 EXTCOMIN, 5 DISP, 6 VDDA, 7 VDD, 8 EXTMODE, 9 VSS, 10 VSSA. LD-29205C's Table 4-2 numbers some pins differently and looks like an error in that table; use Table 4-1. The spec cites LD-2023X13, which I have not found. The golden netlist assumes FPC pin *n* lands on J5 pin *n*; if the fold mirrors it (VERIFY 6), every J5 entry mirrors too.
 
-Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DISP and EXTCOMIN. EXTCOMIN needs 1 to 10 Hz with edges of 50 ns or less. The RV-3028's CLKOUT guarantees VOL only to 0.3 V at 1 mA. Into this CMOS input it will sit far lower, but no datasheet guarantees 0.15 V, so measure it at bring-up.
+Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DISP and EXTCOMIN. EXTCOMIN needs 1 to 10 Hz with edges of 50 ns or less. The RV-3032's CLKOUT guarantees VOL only to 0.1 VDD (0.33 V) at 1 mA, and its edges are 60 ns typical, 100 ns maximum into 15 pF (app manual Rev 1.3 §7.2), against Sharp's 50 ns. Into this CMOS input VOL will sit far lower, but neither figure is guaranteed, so measure both at bring-up (VERIFY 5).
 
 ### 3.6 Peripherals (`peripherals.kicad_sch`)
 
 | Ref | Part | Notes |
 |---|---|---|
-| U5 | RV-3028-C7 | I²C 0x52 (confirmed, Micro Crystal app manual Rev 1.4 §5.6). CLKOUT push-pull to VDD, factory default 32.768 kHz enabled. INT open-drain. Firmware sets 1 Hz via EEPROM Clkout (35h) FD = 101 and stores it with EECMD |
-| R31 | 10 kΩ | U5 EVI to GND. EVI must not float (§7.1) |
-| R32 | 10 kΩ | U5 VBACKUP to GND. No backup cell; switchover stays disabled (factory default BSM = 00) |
+| U5 | RV-3032-C7, LCSC C5127802 | Replaces the RV-3028-C7, which JLCPCB does not stock (decided 2026-09-25). I²C 0x51 (app manual Rev 1.3 §6). CLKOUT push-pull, factory default 32.768 kHz enabled (§3.20.3). INT open-drain. Firmware sets 1 Hz with EEPROM Clkout 2 (C3h) OS = 0, FD = 11, stored with EECMD = 11h under EERD = 1 (§4.6.3). 100 nF (C37) at VDD (§8.1) |
+| R31 | 10 kΩ | U5 EVI to GND. EVI must not float, nor be tied to VBACKUP (app manual §2.2) |
+| R32 | 10 kΩ | U5 VBACKUP to GND, as app manual §2.2 requires. No backup cell; switchover stays disabled (factory default BSM = 00) |
 | R17 | 100 kΩ | RTC INT pull-up to 3V3 |
-| U6 | TPS22917DBVR | 3V3 to `SD_VDD`; ON = `SD_EN` (U1.IO3); QOD per datasheet |
-| J2 | microSD, push-pull, card detect | VERIFY part |
-| U7 | TPD4E05U06 | CLK, CMD, D0, D3 |
+| U6 | TPS22917DBVR, LCSC C2681320 | 3V3 to `SD_VDD_SRC`; ON = `SD_EN` (U1.IO3). QOD on VOUT for the internal 150 Ω discharge; CT open for the fastest turn-on (TI SLVSDW8B). C34 1 µF at VIN |
+| J2 | Molex 104031-0811, LCSC C585350 | Push-pull, 1.42 mm (decided 2026-09-25). Card-detect switch normally open, closing to GND on insertion (pads 11 `CD`, 12 `CD_COM`); shell pads 9, 10, 13, 14 to GND; DAT1, DAT2 unconnected. C35 1 µF at VDD. The card stands 4 mm proud of the socket |
+| U7 | TPD4E05U06DQAR, LCSC C138714 | CLK, CMD, D0, D3 on channels 1, 2, 4, 5; NC pads 6, 7, 9, 10 for straight-through routing |
 | R18, R19 | 10 kΩ | CMD, D0 pull-ups to **`SD_VDD`**, not 3V3 (STO-05) |
 | R20 | 100 kΩ | SD_EN pull-down (spec §4.9) |
 | R21 | 100 kΩ | Card detect pull-up to 3V3 |
-| U8 | DRV5032 (SOT-23) | Variant chosen on the printed prototype (INP-03) |
-| R22, R23 | 4.7 kΩ | I²C pull-ups to 3V3 |
-| SW1 | MENU | Top edge, round cap; to GND, IO0 (R6 pull-up) |
-| SW2, SW3 | L-PREV, L-NEXT | Outer edge; to GND, 100 kΩ pull-ups |
+| U8 | DRV5032FA (SOT-23), LCSC C140921 | Omnipolar 4.8 mT, 20 Hz, push-pull; the variant is chosen on the printed prototype (INP-03), and every SOT-23 variant shares the pinout. C36 100 nF at VCC. R34 10 kΩ pull-up on `LID`, not fitted, for an open-drain variant |
+| R22, R23 | 4.7 kΩ, C25900 | I²C pull-ups to 3V3 |
+| SW1 | MENU, Panasonic EVQP7A01P (C79167) | Top edge, round cap; to GND, IO0 (R6 pull-up). All six buttons use this part (decided 2026-09-25) |
+| SW2, SW3 | L-PREV, L-NEXT, EVQP7A01P | Outer edge; to GND, 100 kΩ pull-ups R35, R36 |
 | R24, R25 | 33 Ω | Series on SPI_SCLK and SPI_MOSI at U1 |
 
 | Net | Members |
@@ -377,11 +377,11 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 2. **Resolved 2026-09-24:** R3 511 kΩ and R4 91 kΩ; MODE to GND for power save (§3.1).
 3. **Resolved 2026-09-24:** TPS610997YFFR, fixed 5 V, FB to GND, EN to SYS (§3.5).
 4. **Resolved 2026-09-24:** COMP 220 nF; MBR0540, C77337 (§3.4).
-5. **Resolved 2026-09-24:** 0x52; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6).
+5. **Resolved 2026-09-25 (RV-3032-C7):** 0x51; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6). **Open:** CLKOUT's 60 ns typical edge against the 50 ns EXTCOMIN limit, and whether temperature-compensation pulses disturb the 1 Hz period DSP-10 needs constant. Measure at bring-up. Footprint pad centres are ±0.60 mm per app manual §9.1, not easyeda's ±0.66 (dip-2zy.6).
 6. The LS032 FPC pin order: order now known from Sharp LD-29205C Table 4-1 (§3.5). The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. Still open: pin 1 mapping from the fold, checked in layout against LD-2023X13.
 7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`).
 8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50).
-9. USB-C and microSD part numbers with JLCPCB stock. **USB-C resolved 2026-09-25:** J1 is C2906289 (§3.1). microSD still open.
+9. **Resolved 2026-09-25:** USB-C J1 is C2906289 (§3.1), microSD J2 is C585350 (§3.6). Meter-check that J2's card-detect pads are isolated from the shell at bring-up.
 10. The AO3400A's gate charge against the SSD1677 GDR drive. AO3400A Qg is 6 to 7 nC at 4.5 V, against Si1308EDL's 1.4 to 2.1 nC, the reference part. The GDR drive strength has been asked of Good Display. Si1308EDL is stocked at JLCPCB (C469327). **Resolved for Rev A 2026-09-24 by fitting Si1308EDL**; AO3400A stays a footprint option pending Good Display's answer.
 11. **Resolved 2026-09-24:** both are open-drain, so the wired-OR is safe. The pull-up is now 10 kΩ (R33), inside TI's range. **Open for firmware:** /INT is a 128 µs pulse, so confirm ESP32-S3 ext1 wake catches it at bring-up.
 12. The designators for the button pull-ups. §3.6 and §4 both say "100 kΩ pull-ups" without naming refs, so the golden netlist cannot assert them. Assign them when drawing the sheet and add them to the test in the same commit.
@@ -395,6 +395,8 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 19. **Capacitance under DC bias** for the power sheet (§3.1): C4 must keep ≥1 µF at 5 V, C5/C7 ≥4 µF at 4.5 V, C8 ≥7 µF at 3.3 V, C6 ≥1 µF at 4.2 V. Check each supplier's DC-bias curve; move to 0805 or a higher value where one falls short.
 
 20. **DISP rise time.** LD-29205C limits trDISP to 50 ns and says to adjust the 560 pF so it isn't exceeded. The ESP32-S3's IO12 drive into 560 pF may come close. Set maximum drive strength in firmware and scope the edge at bring-up.
+
+21. **Battery-path current.** FH34 contacts are rated 0.5 A, 0.35 A each with every contact loaded (Hirose catalogue, note 1), so the hinge's three VBAT pins carry about 1.05 A continuously. JST SH (J4 on `half-b`) is rated 1 A per contact. DSP-18's worst case (two booster peaks and WiFi, about 1.5 A on 3V3) is roughly 1.8 A from a 3.0 V cell, plus the frontlight. Peaks are short, and the ratings are thermal, but confirm the real peak and average with the PPK2 at bring-up before Rev B.
 
 ---
 
