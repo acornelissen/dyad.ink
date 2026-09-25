@@ -1190,6 +1190,51 @@
 			)
 		)
 	)
+	(sheet
+		(at 12.7 71.12)
+		(size 25.4 5.08)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a4d45a89-25a6-5f9e-b921-4480e3e500a6")
+		(property "Sheetname" "hinge"
+			(at 12.7 70.42 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "hinge.kicad_sch"
+			(at 12.7 76.8 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "half-b"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(page "3")
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

@@ -14,6 +14,7 @@ import sys
 from skidl import Net, generate_netlist
 
 from epd_panel import epd_panel
+from hinge import hinge
 from mcu import mcu
 from power import power
 from parts import NC, ferrite_220r, link_0402, power_flag, test_pad
@@ -45,24 +46,37 @@ MAIN_GPIO = {
 }
 
 
+class Nets(dict):
+    """A board's nets by name, each created once on first use. SKiDL makes a
+    second net, not the same one, when Net("X") is called twice."""
+
+    def __missing__(self, name):
+        self[name] = Net(name)
+        return self[name]
+
+
 def main_board():
-    gnd, v3v3 = Net("GND"), Net("3V3")
-    io = {num: Net(name) for num, name in MAIN_GPIO.items()}
+    n = Nets()
+    gnd, v3v3 = n["GND"], n["3V3"]
+    io = {num: n[name] for num, name in MAIN_GPIO.items()}
     gnd += power_flag(ref="#FLG01")[1]
     v3v3 += power_flag(ref="#FLG02")[1]
     mcu(v3v3, gnd, io, tag="mcu")
-    power(gnd, v3v3, Net("SYS"), Net("VBAT"), Net("BAT_NTC"), Net("BAT_NTC_RET"),
-          io[20], io[19], io[38], io[39], io[21], tag="power")
+    power(gnd, v3v3, n["SYS"], n["VBAT"], n["BAT_NTC"], n["BAT_NTC_RET"],
+          n["USB_DP"], n["USB_DN"], n["I2C_SDA"], n["I2C_SCL"], n["PWR_INT"], tag="power")
     v_bst, v_epd = panel_supply(v3v3, "A", tp_ref="TP11")
-    epd_panel(v_bst, v_epd, gnd, io[9], io[10], io[15], io[16], io[13], io[17],
-              conn_ref="J3", tag="epd_panel")
+    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
+              n["EPD_A_CS"], n["EPD_A_BUSY"], conn_ref="J3", tag="epd_panel")
+    hinge(n, conn_ref="J6", tag="hinge")
 
 
 def half_b_board():
-    gnd, v3v3 = Net("GND"), Net("3V3")
+    n = Nets()
+    gnd, v3v3 = n["GND"], n["3V3"]
     v_bst, v_epd = panel_supply(v3v3, "B", tp_ref="TP3")
-    epd_panel(v_bst, v_epd, gnd, Net("SPI_SCLK"), Net("SPI_MOSI"), Net("EPD_DC"),
-              Net("EPD_RST"), Net("EPD_B_CS"), Net("EPD_B_BUSY"), conn_ref="J2", tag="epd_panel")
+    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
+              n["EPD_B_CS"], n["EPD_B_BUSY"], conn_ref="J2", tag="epd_panel")
+    hinge(n, conn_ref="J1", tag="hinge")
 
 
 BOARDS = {"main": main_board, "half-b": half_b_board}

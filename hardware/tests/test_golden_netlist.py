@@ -75,4 +75,6 @@ def test_every_hinge_signal_appears_on_both_sides(golden):
     shared = set(a) & set(b)
     mismatched = {p: (a[p], b[p]) for p in shared if a[p] != b[p]}
     assert not mismatched, f"hinge pin nets disagree: {mismatched}"
-    assert len(shared) == 24, f"only {len(shared)} of 24 hinge pins on both sides"
+    # Pins 25 and 26 are the connector's mounting tabs, not flex contacts.
+    flex = {str(n) for n in range(1, 25)}
+    assert flex <= shared, f"hinge pins missing on a side: {sorted(flex - shared, key=int)}"

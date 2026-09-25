@@ -1586,8 +1586,8 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "024a4c1f-a761-59ab-af4f-cd8722527e57")
-		(property "Sheetname" "mcu"
+		(uuid "a4d45a89-25a6-5f9e-b921-4480e3e500a6")
+		(property "Sheetname" "hinge"
 			(at 12.7 90.74 0)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1598,7 +1598,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "mcu.kicad_sch"
+		(property "Sheetfile" "hinge.kicad_sch"
 			(at 12.7 97.12 0)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1631,8 +1631,8 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "b63af514-ea87-5a6c-b881-79a7cb8a5076")
-		(property "Sheetname" "power"
+		(uuid "024a4c1f-a761-59ab-af4f-cd8722527e57")
+		(property "Sheetname" "mcu"
 			(at 12.7 103.44 0)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1643,7 +1643,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "power.kicad_sch"
+		(property "Sheetfile" "mcu.kicad_sch"
 			(at 12.7 109.82 0)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1658,6 +1658,51 @@
 			(project "main"
 				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
 					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 12.7 116.84)
+		(size 25.4 5.08)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b63af514-ea87-5a6c-b881-79a7cb8a5076")
+		(property "Sheetname" "power"
+			(at 12.7 116.14 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 12.7 122.52 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(page "5")
 				)
 			)
 		)
