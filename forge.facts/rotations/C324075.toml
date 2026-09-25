@@ -1,0 +1,6 @@
+lcsc = "C324075"
+rotation = 0
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.046
+footprint = "diptynch:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+verified_on = "2026-09-25"

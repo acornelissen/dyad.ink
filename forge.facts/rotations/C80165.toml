@@ -1,0 +1,6 @@
+lcsc = "C80165"
+rotation = 0
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.088
+footprint = "Inductor_SMD:L_0603_1608Metric"
+verified_on = "2026-09-25"

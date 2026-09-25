@@ -1,0 +1,6 @@
+lcsc = "C3013946"
+rotation = 0
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.005
+footprint = "diptynch:WIRELM-SMD_ESP32-S3-WROOM-1U"
+verified_on = "2026-09-25"
