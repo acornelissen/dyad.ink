@@ -15,6 +15,7 @@ from skidl import Net, generate_netlist
 
 from epd_panel import epd_panel
 from mcu import mcu
+from power import power
 from parts import NC, ferrite_220r, link_0402, power_flag, test_pad
 
 
@@ -50,6 +51,8 @@ def main_board():
     gnd += power_flag(ref="#FLG01")[1]
     v3v3 += power_flag(ref="#FLG02")[1]
     mcu(v3v3, gnd, io, tag="mcu")
+    power(gnd, v3v3, Net("SYS"), Net("VBAT"), Net("BAT_NTC"), Net("BAT_NTC_RET"),
+          io[20], io[19], io[38], io[39], io[21], tag="power")
     v_bst, v_epd = panel_supply(v3v3, "A", tp_ref="TP11")
     epd_panel(v_bst, v_epd, gnd, io[9], io[10], io[15], io[16], io[13], io[17],
               conn_ref="J3", tag="epd_panel")

@@ -63,6 +63,16 @@ def r_33r(*, ref):
     return resistor("33", ref=ref, lcsc="C25105", mpn="0402WGF330JTCE", size="0402")
 
 
+def r_5k1(*, ref):
+    """USB-C sink CC pull-down (PWR-05)."""
+    return resistor("5.1k", ref=ref, lcsc="C25905", mpn="0402WGF5101TCE", size="0402")
+
+
+def link_0805(*, ref):
+    """0 ohm link sized for hand soldering PPK2 wires (R30, spec 4.10)."""
+    return resistor("0", ref=ref, lcsc="C17477", mpn="0805W8F0000T5E", size="0805")
+
+
 def link_0402(*, ref):
     """0 ohm link, 1 A jumper rating (Yageo RC_L V.14, UNI-ROYAL V.7)."""
     return resistor("0", ref=ref, lcsc="C17168", mpn="0402WGF0000TCE", size="0402")
@@ -75,6 +85,10 @@ def cap(value, *, ref):
         "1uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C106858", "CC0603KRX7R8BB105"),
         "10uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C596327", "CC0603MRX5R8BB106"),
         "100nF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C131394", "CC0402KRX7R9BB104"),
+        # BQ25180 IN: 2.2 uF so at least 1 uF survives DC bias at 5 V (TI Table 9-2).
+        "2.2uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C57895", "CL10A225KA8NNNC"),
+        # TPS63802 VOUT: one 22 uF, at least 7 uF effective above 2.3 V (TI 10.2.2.3).
+        "22uF 25V": ("Capacitor_SMD:C_0805_2012Metric", "C45783", "CL21A226MAQNNNE"),
     }[value]
     fp, lcsc, mpn = choice
     return _part("Device", "C", value=value, footprint=fp, lcsc=lcsc, mpn=mpn, ref=ref)
@@ -96,6 +110,61 @@ def power_flag(*, ref):
 def test_pad(*, ref):
     return _part("Connector", "TestPoint", value="TestPoint",
                  footprint="TestPoint:TestPoint_Pad_D1.0mm", ref=ref)
+
+
+# --- power (schematic.md 3.1, parts checked 2026-09-25) ------------------------
+
+def usb_c(*, ref):
+    """Mid-mount for a 0.8 mm board, 2.36 mm above it (decided 2026-09-25).
+    easyeda's SUB1/SUB2 typo renamed SBU1/SBU2 and the shell pin SHIELD."""
+    return _part("diptynch", "TYPE-C16PCB0.8073", value="TYPE-C 16P CB0.8 073",
+                 footprint="diptynch:USB-C-SMD_TYPE-C-16P-CB0.8-073", lcsc="C2906289",
+                 mpn="TYPE-C 16P CB0.8 073", ref=ref)
+
+
+def vbus_tvs(*, ref):
+    """5 V standoff, VBR 6.2 V min, clamps 9.8 V at 5 A (decided 2026-09-25)."""
+    # KiCad draws a unidirectional TVS as a Zener; D_TVS is bidirectional.
+    return _part("Device", "D_Zener", value="ESD5V0D3", footprint="Diode_SMD:D_SOD-323",
+                 lcsc="C668924", mpn="ESD5V0D3-TP", ref=ref)
+
+
+def usb_esd(*, ref):
+    """Pins named from ST's USBLC6-2SC6 datasheet; easyeda numbered them only."""
+    return _part("diptynch", "USBLC6-2SC6", value="USBLC6-2SC6",
+                 footprint="diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL", lcsc="C7519",
+                 mpn="USBLC6-2SC6", ref=ref)
+
+
+def charger(*, ref):
+    return _part("diptynch", "BQ25180YBGR", value="BQ25180YBGR",
+                 footprint="diptynch:DSBGA-8_L1.6-W0.9-R2-C4-P0.40-BL", lcsc="C3682423",
+                 mpn="BQ25180YBGR", ref=ref)
+
+
+def buck_boost(*, ref):
+    return _part("diptynch", "TPS63802DLAR", value="TPS63802DLAR",
+                 footprint="diptynch:VSON-10_L3.0-W2.0-P0.50-TL", lcsc="C2845237",
+                 mpn="TPS63802DLAR", ref=ref)
+
+
+def buck_boost_inductor(*, ref):
+    """0.47 uH, 5.5 A saturation: TI Table 10-2 lists it. Eq. 2 peak at 1.5 A
+    load (DSP-18) from 3.0 V is about 2.0 A, 2.45 A with TI's 20 % margin."""
+    return _part("Device", "L", value="0.47uH", footprint="diptynch:IND-SMD_L2.0-W1.6-1",
+                 lcsc="C668312", mpn="DFE201612E-R47M=P2", ref=ref)
+
+
+def fuel_gauge(*, ref):
+    """Pin 5 renamed ALRT from easyeda's ~{ALRT}, as the datasheet names it."""
+    return _part("diptynch", "MAX17048G+T10", value="MAX17048G+T10",
+                 footprint="diptynch:TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2", lcsc="C2682616",
+                 mpn="MAX17048G+T10", ref=ref)
+
+
+def net_tie(*, ref):
+    return _part("Device", "NetTie_2", value="NetTie_2",
+                 footprint="NetTie:NetTie-2_SMD_Pad0.5mm", ref=ref)
 
 
 # --- MCU (schematic.md 3.2) ---------------------------------------------------
