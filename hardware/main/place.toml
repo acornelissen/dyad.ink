@@ -5,19 +5,19 @@
 # cover display. Generated, then open to hand edits.
 
 [place.C1]
-x = 8.6
-y = 30.71
+x = 23.94
+y = 17.53
 rot = 0
 
 [place.C2]
-x = 4.19
-y = 30.69
-rot = 0
+x = 23.11
+y = 15.0
+rot = 90
 
 [place.C3]
-x = 6.38
-y = 30.87
-rot = 90
+x = 20.62
+y = 9.54
+rot = 0
 
 [place.C4]
 x = 23.7
@@ -300,9 +300,9 @@ y = 8.89
 rot = 90
 
 [place.R2]
-x = 17.14
-y = 3.81
-rot = 90
+x = 17.53
+y = 9.52
+rot = 0
 
 [place.R3]
 x = 27.63
@@ -315,24 +315,24 @@ y = 22.6
 rot = 90
 
 [place.R5]
-x = 3.94
-y = 32.15
-rot = 0
+x = 24.6
+y = 15.05
+rot = 90
 
 [place.R6]
-x = 20.44
-y = 9.4
+x = 4.06
+y = 30.6
 rot = 0
 
 [place.R7]
-x = 18.03
-y = 9.37
+x = 6.24
+y = 30.69
 rot = 0
 
 [place.R8]
-x = 2.91
-y = 6.66
-rot = 90
+x = 17.67
+y = 30.58
+rot = 0
 
 [place.R9]
 x = 39.43
@@ -410,14 +410,14 @@ y = 34.77
 rot = 0
 
 [place.R24]
-x = 2.9
-y = 4.46
-rot = 90
+x = 15.54
+y = 30.56
+rot = 0
 
 [place.R25]
-x = 18.34
-y = 3.73
-rot = 90
+x = 15.8
+y = 31.79
+rot = 0
 
 [place.R26]
 x = 32.94
@@ -495,18 +495,18 @@ y = 3.6
 rot = 0
 
 [place.TP1]
-x = 23.53
-y = 21.64
+x = 8.56
+y = 31.1
 rot = 0
 
 [place.TP2]
-x = 23.37
-y = 19.33
+x = 3.81
+y = 32.39
 rot = 0
 
 [place.TP3]
-x = 6.21
-y = 33.04
+x = 26.35
+y = 15.05
 rot = 0
 
 [place.TP4]
@@ -535,8 +535,8 @@ y = 31.51
 rot = 0
 
 [place.TP9]
-x = 31.55
-y = 23.01
+x = 24.5
+y = 21.63
 rot = 0
 
 [place.TP10]
@@ -560,24 +560,24 @@ y = 3.96
 rot = 0
 
 [place.TP14]
-x = 26.48
+x = 28.72
 y = 14.98
 rot = 0
 
 [place.TP15]
-x = 17.67
-y = 31.42
+x = 17.71
+y = 35.83
 rot = 0
 
 [place.TP16]
-x = 19.69
-y = 36.49
+x = 20.32
+y = 36.54
 rot = 0
 
 [place.U1]
 x = 12.5
-y = 19.6
-rot = 0
+y = 20.4
+rot = 180
 
 [place.U2]
 x = 25.5
