@@ -16,6 +16,7 @@ from skidl import Net, generate_netlist
 from cover_display import cover_display
 from epd_panel import epd_panel
 from frontlight import frontlight
+from half_b import half_b
 from hinge import hinge
 from mcu import mcu
 from peripherals import peripherals
@@ -91,6 +92,7 @@ def half_b_board():
     epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
               n["EPD_B_CS"], n["EPD_B_BUSY"], conn_ref="J2", tag="epd_panel")
     hinge(n, conn_ref="J1", tag="hinge")
+    half_b(n, tag="half_b")
 
 
 BOARDS = {"main": main_board, "half-b": half_b_board}
