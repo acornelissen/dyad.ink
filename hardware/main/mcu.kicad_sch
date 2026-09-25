@@ -1263,6 +1263,260 @@
 				)
 			)
 		)
+		(symbol "diptynch:EVQP7J01P"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "SW"
+				(id 0)
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "EVQP7J01P"
+				(id 1)
+				(at 0 -8.89 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+				(id 2)
+				(at 0 -11.43 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_fp_filters" "SW-SMD_EVQP7J01P"
+				(id 7)
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C2828254.pdf"
+				(id 3)
+				(at 0 -13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "PANASONIC(松下)"
+				(id 4)
+				(at 0 -16.51 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "EVQP7J01P"
+				(id 5)
+				(at 0 -19.05 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C2828254"
+				(id 6)
+				(at 0 -21.59 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_keywords" "Tactile Switches"
+				(id 8)
+				(at 0 -24.13 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "EVQP7J01P_0_1"
+				(circle
+					(center 0.00 -0.00)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0.00 -2.54)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.00 0.51)
+						(xy 0.00 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.00 -3.81)
+						(xy 0.00 -3.05)
+						(xy 0.00 -3.05)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27)
+						(xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -3.81)
+						(xy 2.54 -3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.51 -2.54)
+						(xy 1.52 -0.51)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 7.62 1.27 180)
+					(length 5.08)
+					(name "1'"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1'"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -3.81 180)
+					(length 5.08)
+					(name "2'"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2'"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 5.08)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 5.08)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -3717,197 +3971,8 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 69.85)
-			(xy 104.14 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "73b0f56c-c7f3-5c51-b3c4-2170f06404cc")
-	)
-	(global_label "EN"
-		(shape passive)
-		(at 104.14 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "2093bb0a-daa2-532b-9c36-8920e19b4cd0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 104.14 69.85 180)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 114.3 69.85)
-			(xy 116.84 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cc6fa553-5865-5afb-b6f3-0857493131dc")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 116.84 69.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7c3aa9c4-0a35-53e2-91cf-278dc16bb9ea")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 116.84 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 110.49 69.85 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9bcc6157-6faf-5267-a612-3f5c01e90a07")
-		(property "Reference" "C1"
-			(at 110.49 66.4243 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1uF 25V"
-			(at 110.49 73.2757 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C106858"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "CC0603KRX7R8BB105"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "SKiDL Tag" "C1"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "SKiDL Line" "parts.py:38"
-			(at 110.49 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3b2b65e9-6e02-587b-b905-af94bb10b3ef")
-		)
-		(pin "2"
-			(uuid "0ae6da86-e744-51b4-8c10-9a9b6968d594")
-		)
-		(instances
-			(project "main"
-				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0/024a4c1f-a761-59ab-af4f-cd8722527e57"
-					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 107.95 80.01)
-			(xy 105.41 80.01)
+			(xy 107.95 68.58)
+			(xy 105.41 68.58)
 		)
 		(stroke
 			(width 0)
@@ -3917,7 +3982,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 105.41 80.01 180)
+		(at 105.41 68.58 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3926,7 +3991,7 @@
 		)
 		(uuid "623d4acc-52ae-5457-825d-0cb7930c0c82")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 105.41 80.01 180)
+			(at 105.41 68.58 180)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3939,8 +4004,8 @@
 	)
 	(wire
 		(pts
-			(xy 115.57 80.01)
-			(xy 118.11 80.01)
+			(xy 115.57 68.58)
+			(xy 118.11 68.58)
 		)
 		(stroke
 			(width 0)
@@ -3950,7 +4015,7 @@
 	)
 	(global_label "EN"
 		(shape passive)
-		(at 118.11 80.01 0)
+		(at 118.11 68.58 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3959,7 +4024,7 @@
 		)
 		(uuid "a9e03221-6112-5c8b-b648-1b19d354e866")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 118.11 80.01 0)
+			(at 118.11 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3972,7 +4037,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 111.76 80.01 90)
+		(at 111.76 68.58 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3982,7 +4047,7 @@
 		(dnp no)
 		(uuid "d49cbd96-48c6-5b6d-9a26-a163d4a333ec")
 		(property "Reference" "R5"
-			(at 111.76 77.6003 90)
+			(at 111.76 66.1702 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -3992,7 +4057,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 111.76 82.4198 90)
+			(at 111.76 70.9898 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -4002,7 +4067,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4013,7 +4078,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4024,7 +4089,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4035,7 +4100,7 @@
 			)
 		)
 		(property "LCSC" "C25744"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4046,7 +4111,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1002TCE"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4057,7 +4122,7 @@
 			)
 		)
 		(property "SKiDL Tag" "R5"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4068,7 +4133,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 111.76 80.01 0)
+			(at 111.76 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -4088,6 +4153,195 @@
 			(project "main"
 				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0/024a4c1f-a761-59ab-af4f-cd8722527e57"
 					(reference "R5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 106.68 78.74)
+			(xy 104.14 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73b0f56c-c7f3-5c51-b3c4-2170f06404cc")
+	)
+	(global_label "EN"
+		(shape passive)
+		(at 104.14 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2093bb0a-daa2-532b-9c36-8920e19b4cd0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 104.14 78.74 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 114.3 78.74)
+			(xy 116.84 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc6fa553-5865-5afb-b6f3-0857493131dc")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 116.84 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7c3aa9c4-0a35-53e2-91cf-278dc16bb9ea")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 116.84 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 110.49 78.74 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9bcc6157-6faf-5267-a612-3f5c01e90a07")
+		(property "Reference" "C1"
+			(at 110.49 75.3143 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1uF 25V"
+			(at 110.49 82.1657 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C106858"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0603KRX7R8BB105"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "C1"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 110.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3b2b65e9-6e02-587b-b905-af94bb10b3ef")
+		)
+		(pin "2"
+			(uuid "0ae6da86-e744-51b4-8c10-9a9b6968d594")
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0/024a4c1f-a761-59ab-af4f-cd8722527e57"
+					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -4859,6 +5113,267 @@
 			(project "main"
 				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0/024a4c1f-a761-59ab-af4f-cd8722527e57"
 					(reference "TP3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 36.83 96.52)
+			(xy 39.37 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1dd98cd-41e3-5bab-80a5-c465adf66b79")
+	)
+	(global_label "EN"
+		(shape passive)
+		(at 39.37 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9b8da0ba-77b8-5f1e-a961-2a99c612c421")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 36.83 101.6)
+			(xy 39.37 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc621e24-3551-5ff0-936a-fdde5730fa52")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 39.37 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "05d1fcb8-4285-58a9-8118-4e06432d434e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 21.59 96.52)
+			(xy 19.05 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7de40dfa-c471-5b9f-b9a1-0ca6dee87c83")
+	)
+	(global_label "EN"
+		(shape passive)
+		(at 19.05 96.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e2b037fd-5404-5e30-91cc-566a2ff449d7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 19.05 96.52 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 21.59 101.6)
+			(xy 19.05 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0484b452-096e-5029-8f46-23c934fe9c90")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 19.05 101.6 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "be4dbc9e-9cd8-52ad-a62a-cf6c1dfb0732")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 19.05 101.6 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "diptynch:EVQP7J01P")
+		(at 29.21 97.79 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bdd3ccaf-fb5e-5785-b4a8-1be0a588d8a1")
+		(property "Reference" "SW4"
+			(at 29.21 95.1262 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EVQP7J01P"
+			(at 29.21 102.9938 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2828254.pdf"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2828254"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "EVQP7J01P"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "SW4"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 29.21 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b21dc966-3730-57ae-86cd-0460317a4225")
+		)
+		(pin "1'"
+			(uuid "508b6310-a55e-5c69-b580-dfc5128d5ef8")
+		)
+		(pin "2"
+			(uuid "3f693229-800e-55c3-bb37-4bfcab73e82e")
+		)
+		(pin "2'"
+			(uuid "9a0dcc29-d41d-5e86-ba55-150ba74c4ec2")
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0/024a4c1f-a761-59ab-af4f-cd8722527e57"
+					(reference "SW4")
 					(unit 1)
 				)
 			)

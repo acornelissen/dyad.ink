@@ -108,6 +108,15 @@ def esp32_module(*, ref):
                  mpn="ESP32-S3-WROOM-1U-N16R8", ref=ref)
 
 
+def reset_switch(*, ref):
+    """Side-actuated, 1.35 mm tall, 1.6 N: the pinhole reset, pressed through
+    the bottom edge (decided 2026-09-25). Pins 1/1' and 2/2' are each joined
+    inside the switch (Panasonic EVQP7 datasheet, circuit diagram)."""
+    return _part("diptynch", "EVQP7J01P", value="EVQP7J01P",
+                 footprint="diptynch:SW-SMD_EVQP7J01P", lcsc="C2828254",
+                 mpn="EVQP7J01P", ref=ref)
+
+
 # --- panel booster (DSP-16, schematic.md 3.3) ---------------------------------
 
 def booster_inductor(*, ref):
