@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.29 (draft)
+**Spec version:** 0.30 (draft)
 **Date:** 24 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -47,7 +47,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | Cover display | Sharp LS032B7DD02 memory LCD, 3.16", 336×536 | Portrait aspect suits book covers, ~200 ppi, 0.7 mm thick, µA-level static draw |
 | MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
 | Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
-| Timekeeping | RV-3028 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
+| Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
 | Sunlight | Opaque shielding of the panel driver area, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
 | Hinge | 180°, friction hold at any angle | Tent or flat use |
 | Battery | ~1,500 mAh 1S LiPo | Balance between thickness and runtime |
@@ -121,7 +121,7 @@ Layout rule: the ESP32-S3 module and any other tall parts sit outside the cover 
 USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (always on)
                │                                        │
              LiPo ◄── MAX17048 fuel gauge               ├─ ESP32-S3 module
-             (Half B)                                   ├─ RV-3028 RTC ──CLKOUT 1 Hz──► cover display EXTCOMIN
+             (Half B)                                   ├─ RV-3032 RTC ──CLKOUT 1 Hz──► cover display EXTCOMIN
                                                         ├─ Panel A + boost circuit
                                                         ├─ Panel B + boost circuit (Half B, via hinge flex)
                                                         ├─ Cover display (LS032B7DD02)
@@ -147,7 +147,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | DSP-07 | The cover display's SCS and DISP pins, and the shared SCLK and MOSI, are on RTC GPIOs so the ULP can drive them. |
 | DSP-08 | The cover display needs a 5 V supply (4.8 to 5.5 V on VDD and VDDA). Logic inputs run at 3 V, which the datasheet recommends. A low-Iq 5 V boost (TPS61099) feeds only the cover display. VDD must never be below VDDA, so tie both to the same 5 V rail. Decoupling: 1 µF on VDD, 1 µF on VDDA, and 560 pF on DISP. |
 | DSP-09 | Cover display SPI clock is 1 MHz (datasheet maximum 2 MHz); re-clock the shared bus for each transaction. SCS is active high. The display's inputs must never float: SCLK, SI and SCS are held low whenever the display isn't being written, including in deep sleep (RTC GPIO hold). Add pull-downs on SCLK, MOSI, SCS and DISP so they stay low through reset and boot too. |
-| DSP-10 | Tie EXTMODE to VDD (EXTCOMIN mode). EXTCOMIN must be a constant-period square wave between 1 and 10 Hz, so the RTC's 1 Hz CLKOUT is suitable. DISP stays low until the display has been initialised and CLKOUT has been set to 1 Hz and saved to the RV-3028's EEPROM. Check the RTC's factory default: it is believed to be 32.768 kHz. |
+| DSP-10 | Tie EXTMODE to VDD (EXTCOMIN mode). EXTCOMIN must be a constant-period square wave between 1 and 10 Hz, so the RTC's 1 Hz CLKOUT is suitable. DISP stays low until the display has been initialised and CLKOUT has been set to 1 Hz and saved to the RV-3032's EEPROM. The RTC's factory default is 32.768 kHz (Micro Crystal app manual Rev 1.3 §3.20.3). |
 | DSP-11 | Cover display FPC: 10 pins at 0.5 mm pitch. Use one of Sharp's recommended connectors (Hirose FH34SRJ-10S-0.5SH or FH28-10S-0.5SH, Molex 503480-1000, Panasonic AYF531035). Bend it only 0.8 to 6.0 mm from the glass edge, with an inner radius of at least 0.45 mm, never towards the front polariser, and at most 3 times. |
 | DSP-12 | Never put adhesive or tape on the cover display's front polariser, and never apply constant pressure to its back. Keep a small air gap to the cover glass, with no optical lamination. Fix the module by the rear glass perimeter only. |
 | DSP-13 | The outer edge of the cover display's FPC carries exposed plated leads. Line the pocket so the FPC can't touch the aluminium. |
@@ -353,7 +353,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 - **FW-05 Configurable elements:** within a layout, each element can be turned on or off: clock, battery, charging indicator, progress. Clock format is 12 or 24 h.
 - **FW-06 Cover rendering:** extract the cover from the EPUB, scale it to 336×536 (fit or fill), dither to 1-bit with error diffusion, and cache it per book in `.crosspoint`.
 - **FW-07 ULP clock:**
-  - The RV-3028 minute interrupt wakes the ULP, which updates the time in RTC memory and rewrites only the clock band rows.
+  - The RV-3032's minute update interrupt (USEL = 1) wakes the ULP, which updates the time in RTC memory and rewrites only the clock band rows. INT pulses low for 15.6 ms, so the wake must catch the pulse or poll UF.
   - The clock band is a solid strip, so the ULP never composites over the cover.
   - The glyph atlas lives in RTC slow memory.
   - For layouts without a clock, the ULP is not started.
@@ -478,7 +478,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Main panels | 2× GDEQ0426T82-FL01C |
 | Frontlight drivers | 2× TPS61161DRVR (LCSC C324075) |
 | Cover display | LS032B7DD02 |
-| RTC | RV-3028-C7 |
+| RTC | RV-3032-C7 (LCSC C5127802). The RV-3028-C7 has no JLCPCB stock (decided 2026-09-25) |
 | Charger | BQ25180 |
 | Regulator | TPS63802 |
 | Cover display 5 V | TPS61099 |
