@@ -117,9 +117,16 @@ def power_flag(*, ref):
     return _part("power", "PWR_FLAG", value="PWR_FLAG", footprint="", ref=ref)
 
 
+def _not_assembled(p):
+    """Bare copper or an unfitted footprint: nothing for the assembler to buy
+    or place. The symbol must say so too, or KiCad's parity check objects."""
+    p.exclude_from_bom = True
+    return p
+
+
 def test_pad(*, ref):
-    return _part("Connector", "TestPoint", value="TestPoint",
-                 footprint="TestPoint:TestPoint_Pad_D1.0mm", ref=ref)
+    return _not_assembled(_part("Connector", "TestPoint", value="TestPoint",
+                                footprint="TestPoint:TestPoint_Pad_D1.0mm", ref=ref))
 
 
 # --- power (schematic.md 3.1, parts checked 2026-09-25) ------------------------
@@ -173,8 +180,8 @@ def fuel_gauge(*, ref):
 
 
 def net_tie(*, ref):
-    return _part("Device", "NetTie_2", value="NetTie_2",
-                 footprint="NetTie:NetTie-2_SMD_Pad0.5mm", ref=ref)
+    return _not_assembled(_part("Device", "NetTie_2", value="NetTie_2",
+                                footprint="NetTie:NetTie-2_SMD_Pad0.5mm", ref=ref))
 
 
 # --- frontlight (schematic.md 3.4) ---------------------------------------------
@@ -286,7 +293,7 @@ def probe_row(*, ref):
     p = _part("Connector_Generic", "Conn_01x04", value="SPI probe",
               footprint="Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical", ref=ref)
     p.dnp = True
-    return p
+    return _not_assembled(p)
 
 
 def wire_switch(sw, net, gnd):

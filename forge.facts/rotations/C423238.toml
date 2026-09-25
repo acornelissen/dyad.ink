@@ -1,0 +1,6 @@
+lcsc = "C423238"
+rotation = 0
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.077
+footprint = "Resistor_SMD:R_0402_1005Metric"
+verified_on = "2026-09-25"
