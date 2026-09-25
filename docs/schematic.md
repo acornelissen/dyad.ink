@@ -58,18 +58,20 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 
 | Ref | Part | Value / package | LCSC | Notes |
 |---|---|---|---|---|
-| J1 | SHOU HAN TYPE-C 16P CB0.8 073 | 16-pin USB 2.0, mid-mount for a 0.8 mm board | C2906289 | Sink only. 2.36 mm above the PCB, inside the 3.2 mm budget (top-mount parts are 3.26 mm). Needs a 9.24 mm notch in the board edge; 4 plated shell slots. Decided 2026-09-25 |
-| R1, R2 | Resistor | 5.1 kΩ 1% 0402 | | CC1, CC2 to GND |
+| J1 | SHOU HAN TYPE-C 16P CB0.8 073 | 16-pin USB 2.0, mid-mount for a 0.8 mm board | C2906289 | Sink only. 2.36 mm above the PCB, inside the 3.2 mm budget (top-mount parts are 3.26 mm). Needs a 9.24 mm notch in the board edge; 4 plated shell slots, tied to GND; SBU1/SBU2 unconnected. Decided 2026-09-25 |
+| R1, R2 | Resistor | 5.1 kΩ 1% 0402 | C25905 | CC1, CC2 to GND |
 | D6 | MCC ESD5V0D3-TP | 5 V standoff, SOD-323 | C668924 | VBUS to GND. VBR 6.2 V min, so it stays off below the BQ25180's 5.5 to 5.9 V OVP; clamps 9.8 V at 5 A, 15.5 V at 15 A, under IN's 25 V abs max. Decided 2026-09-25 |
-| U12 | USBLC6-2SC6 | SOT-23-6 | | D+/D− ESD |
-| U2 | BQ25180YBGR | DSBGA-8 | VERIFY | I²C 0x6A (confirmed, TI SLUSE99C §8.4). Balls: A1 /INT, A2 IN, B1 SCL, B2 SYS, C1 SDA, C2 BAT, D1 TS/MR, D2 GND |
-| U3 | TPS63802DLAR | VSON-10 | VERIFY | 3V3 buck-boost. Pins (TI SLVSEU9D Table 7-1): 1 EN, 2 MODE, 3 AGND, 4 FB, 5 PG, 6 VOUT, 7 L2, 8 GND, 9 L1, 10 VIN. 10 µF in, 22 µF out (≥7 µF effective above 2.3 V) |
-| L2 | Inductor | 0.47 µH (0.37 to 0.57 effective). Saturation at least 20 % above the peak from TPS63802 Eq. 2; the boost current limit reaches 5.75 A, and TI's listed parts are 5.4 to 5.5 A (XFL4015-471ME, DFE201612E) | | Between U3.L1 and U3.L2. The old "≥2.5 A" was too low |
-| R3, R4 | FB divider | R3 511 kΩ (`3V3_SRC` to FB), R4 91 kΩ (FB to GND), 1 %: 3.308 V nominal, TI Table 10-5. VFB 500 mV; R4 must stay under 100 kΩ | | Senses `3V3_SRC`, never `3V3` |
-| R30 | Resistor | 0 Ω 0805 | | PPK2 link (spec §4.10): `3V3_SRC` to `3V3`. Lift it and wire the PPK2 across the pads to measure the whole rail. 0805 so wires solder easily; not under the cover display |
-| U4 | MAX17048G+T10 | TDFN-8 2×2 | VERIFY | I²C 0x36 (confirmed, Maxim 19-6171 Rev 7). Pins: 1 CTG, 2 CELL, 3 VDD, 4 GND, 5 ALRT, 6 QSTRT, 7 SCL, 8 SDA, EP GND. 0.1 µF on VDD |
+| U12 | USBLC6-2SC6 | SOT-23-6 | C7519 | D+/D− ESD. Pins 1 and 6 are I/O1, 3 and 4 are I/O2, paired flow-through (ST pinout); each data line passes both pins of its pair. UMW C2687116 is a pin-compatible second source |
+| U2 | BQ25180YBGR | DSBGA-8 | C3682423 | I²C 0x6A (confirmed, TI SLUSE99C §8.4). Balls: A1 /INT, A2 IN, B1 SCL, B2 SYS, C1 SDA, C2 BAT, D1 TS/MR, D2 GND, matching the easyeda symbol. **Firmware:** never set SYS_REG_CTRL to pass-through (0b111): SYS would follow VIN up to the 5.9 V OVP limit, past U3's 5.5 V recommended VIN. The fixed settings stop at 4.9 V; the reset default is 4.5 V |
+| U3 | TPS63802DLAR | VSON-10 | C2845237 | 3V3 buck-boost. Pins (TI SLVSEU9D Table 7-1): 1 EN, 2 MODE, 3 AGND, 4 FB, 5 PG, 6 VOUT, 7 L2, 8 GND, 9 L1, 10 VIN; no exposed pad. 10 µF in (C7), 22 µF out (C8; ≥7 µF effective above 2.3 V) |
+| L2 | Murata DFE201612E-R47M | 0.47 µH, 5.5 A saturation, 2.0 × 1.6 × 1.2 mm | C668312 | Between U3.L1 and U3.L2. Listed in TI Table 10-2. Eq. 2 at 1.5 A load (two panel boosters and WiFi, DSP-18) from 3.0 V gives about 2.0 A peak, 2.45 A with TI's 20 % margin |
+| R3, R4 | FB divider | R3 511 kΩ (`3V3_SRC` to FB), R4 91 kΩ (FB to GND), 1 % 0402: 3.308 V nominal, TI Table 10-5. VFB 500 mV; R4 must stay under 100 kΩ | C64042, C4147 | Senses `3V3_SRC`, never `3V3` |
+| R30 | Resistor | 0 Ω 0805 | C17477 | PPK2 link (spec §4.10): `3V3_SRC` to `3V3`. Lift it and wire the PPK2 across the pads to measure the whole rail. 0805 so wires solder easily; not under the cover display |
+| U4 | MAX17048G+T10 | TDFN-8 2×2 | C2682616 | I²C 0x36 (confirmed, Maxim 19-6171 Rev 7). Pins: 1 CTG, 2 CELL, 3 VDD, 4 GND, 5 ALRT, 6 QSTRT, 7 SCL, 8 SDA, 9 EP to GND. 0.1 µF on VDD (C9) |
+| NT1 | Net tie | 2-pin, 0.5 mm SMD pad | | `BAT_NTC_RET` to GND at U2's GND ball (PWR-07, §3.9) |
+| TP7 to TP10, TP14 to TP16 | Test pads | | | `VBUS`, `VBAT`, `SYS`, `3V3`, GND, `I2C_SDA`, `I2C_SCL` (§3.9) |
 | R33 | Resistor | 10 kΩ 0402 | | `PWR_INT` pull-up to 3V3. TI allows 1 to 20 kΩ on /INT, so the earlier 100 kΩ was out of range. Costs 330 µA only while ALRT is latched low, until firmware clears it |
-| C* | Decoupling | Per datasheets: BQ25180 IN/SYS/BAT, TPS63802 VIN/VOUT, MAX17048 VDD | | |
+| C4 to C9 | Decoupling | C4 2.2 µF 25 V 0603 (U2 IN, ≥1 µF after DC bias, TI Table 9-2); C5 10 µF 25 V (U2 SYS); C6 1 µF 25 V (U2 BAT); C7 10 µF 25 V (U3 VIN); C8 22 µF 25 V 0805 (U3 VOUT); C9 100 nF (U4 VDD) | C57895, C596327, C106858, C596327, C45783, C131394 | Effective capacitance under DC bias is VERIFY 19 |
 
 Connections:
 
@@ -389,6 +391,8 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 16. **Resolved 2026-09-24:** jumpers are rated 1 A at 0402 and 0603 and 2 A at 0805 (Yageo RC_L V.14, UNI-ROYAL V.7). R26 to R29 in 0402 (C17168) and R30 in 0805 (C17477) are both inside their ratings.
 17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7).
 18. **L1's current rating.** DSP-16 asks for 47 µH, ≥500 mA, "NR3015 class", but every stocked NR3015-size 47 µH part is rated 280 to 350 mA. 47 µH parts that reach 500 mA are 5 × 5 × 4 mm or unshielded, which breaks the 3.2 mm height budget. The real requirement is the SSD1677's peak current, set by its RESE threshold across R10's 2.2 Ω. Find that threshold (SSD1677 datasheet), then choose the part. L1 is captured with the NR3015 footprint meanwhile.
+
+19. **Capacitance under DC bias** for the power sheet (§3.1): C4 must keep ≥1 µF at 5 V, C5/C7 ≥4 µF at 4.5 V, C8 ≥7 µF at 3.3 V, C6 ≥1 µF at 4.2 V. Check each supplier's DC-bias curve; move to 0805 or a higher value where one falls short.
 
 ---
 
