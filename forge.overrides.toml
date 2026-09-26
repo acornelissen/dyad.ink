@@ -107,3 +107,15 @@ gate = "PCB-DRC"
 key = "starved_thermal:GND:ed9cec95"
 because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
 date = "2026-09-26"
+
+[[override]]
+gate = "PCB-SILK"
+key = "silk_overlap:R2+U1:a82a48f4"
+because = "R2's outline touches U1's where the parts sit; cosmetic, and moving either part means re-routing."
+date = "2026-09-26"
+
+[[override]]
+gate = "PCB-SILK"
+key = "silk_over_copper:R32+U5:b9e84285"
+because = "U5's pin-1 circle overlaps R32's pad mask opening; JLCPCB clips silk over openings, and the circle stays legible."
+date = "2026-09-26"
