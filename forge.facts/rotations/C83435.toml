@@ -1,0 +1,6 @@
+lcsc = "C83435"
+rotation = 180
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.178
+footprint = "diptynch:IND-SMD_SWPA3015S"
+verified_on = "2026-09-26"

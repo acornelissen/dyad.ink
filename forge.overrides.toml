@@ -119,3 +119,9 @@ gate = "PCB-SILK"
 key = "silk_over_copper:R32+U5:b9e84285"
 because = "U5's pin-1 circle overlaps R32's pad mask opening; JLCPCB clips silk over openings, and the circle stays legible."
 date = "2026-09-26"
+
+[[override]]
+gate = "PCB-SILK"
+key = "silk_overlap:R2+U1:71604713"
+because = "R2's outline touches U1's where the parts sit; cosmetic, and moving either part means re-routing. Same pair as a82a48f4, re-keyed by DRC."
+date = "2026-09-26"

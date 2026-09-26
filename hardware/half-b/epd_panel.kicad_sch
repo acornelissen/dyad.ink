@@ -5388,7 +5388,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Taiyo-Yuden_NR-30xx"
+		(property "Footprint" "diptynch:IND-SMD_SWPA3015S"
 			(at 146.05 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5411,6 +5411,28 @@
 			)
 		)
 		(property "Description" "Inductor"
+			(at 146.05 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C83435"
+			(at 146.05 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SWPA3015S470MT"
 			(at 146.05 73.66 0)
 			(hide yes)
 			(show_name no)

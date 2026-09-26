@@ -122,7 +122,7 @@ Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO sup
 | Ref | Part | Value | Notes |
 |---|---|---|---|
 | J3 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | 24-pin, 0.5 mm, top and bottom contact | Panel connector. Pin 1 placement per VERIFY 8. On `half-b` this instance is J2 |
-| L1 | Inductor | 47 µH, ≥500 mA, NR3015 class | From `3V3_BST` |
+| L1 | Sunlord SWPA3015S470MT (C83435) | 47 µH ±20 %, 0.35 A saturation, 1.625 Ω max, 3.0 × 3.0 × 1.5 mm | From `3V3_BST` |
 | Q1 | N-MOSFET | Si1308EDL-T1-GE3, LCSC C469327 | Good Display's reference part, decided for Rev A 2026-09-24. The footprint still takes AO3400A (§3.8) |
 | R9 | Resistor | 1 MΩ | Q1 gate pull-down |
 | R10 | Resistor | 2.2 Ω 1% | Q1 source sense to RESE |
@@ -390,7 +390,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 15. **Resolved 2026-09-24:** both are pin 1 G, 2 S, 3 D, so nothing swaps (AOS Rev 3.1, Vishay 63399 Rev C). Whether one overlapping land takes both 0.95 and 0.65 mm pitch is a layout check.
 16. **Resolved 2026-09-24:** jumpers are rated 1 A at 0402 and 0603 and 2 A at 0805 (Yageo RC_L V.14, UNI-ROYAL V.7). R26 to R29 in 0402 (C17168) and R30 in 0805 (C17477) are both inside their ratings.
 17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7).
-18. **L1's current rating.** DSP-16 asks for 47 µH, ≥500 mA, "NR3015 class", but every stocked NR3015-size 47 µH part is rated 280 to 350 mA. 47 µH parts that reach 500 mA are 5 × 5 × 4 mm or unshielded, which breaks the 3.2 mm height budget. The real requirement is the SSD1677's peak current, set by its RESE threshold across R10's 2.2 Ω. Find that threshold (SSD1677 datasheet), then choose the part. L1 is captured with the NR3015 footprint meanwhile.
+18. **L1's current rating.** *Resolved 2026-09-26.* The SSD1677 specification (Rev 1.0, Nov 2018) never states the RESE threshold: §6.3 and the pin table only call RESE the booster's current-sense input. Its own reference circuit (Table 13-1, p45) uses a 47 µH Sumida CDRH2D18/LDNP-470NC, which saturates at 0.20 A (0.15 A at 100 °C) with a 0.48 A temperature-rise current (Sumida CDRH2D18/LD datasheet); DSP-16's 500 mA matched the temperature-rise figure, not saturation. L1 is the Sunlord SWPA3015S470MT: 47 µH ±20 %, 0.35 A saturation, 0.35 A heat rating, 1.625 Ω max, 3.0 × 3.0 × 1.5 mm, land 0.8 × 2.7 pads with a 1.5 mm gap (Sunlord SWPA catalogue p186-190, revised 2022-05-15). DSP-16 is amended to saturation ≥0.20 A. Scope L1's current across R10 at bring-up to confirm the real peak.
 
 19. **Capacitance under DC bias** for the power sheet (§3.1): C4 must keep ≥1 µF at 5 V, C5/C7 ≥4 µF at 4.5 V, C8 ≥7 µF at 3.3 V, C6 ≥1 µF at 4.2 V. Check each supplier's DC-bias curve; move to 0805 or a higher value where one falls short.
 
