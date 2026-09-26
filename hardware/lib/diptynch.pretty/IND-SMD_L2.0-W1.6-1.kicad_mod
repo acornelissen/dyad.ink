@@ -275,7 +275,7 @@
 		(uuid "17eb4b49-b937-42f4-ba29-492f031a0352")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/IND-SMD_L2.0-W1.6-1.wrl"
+	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/IND-SMD_L2.0-W1.6-H1.2.step"
 		(offset
 			(xyz 0 0 0)
 		)
