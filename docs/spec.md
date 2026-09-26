@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.30 (draft)
-**Date:** 24 September 2026
+**Spec version:** 0.31 (draft)
+**Date:** 26 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -138,7 +138,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | DSP-03 | The panels are not load-switched. They use SSD1677 deep sleep, because the ULP drives the shared SPI lines during sleep and an unpowered panel on those lines risks being back-powered. Datasheet: 2 µA typical and 6 µA maximum per panel in deep sleep, so ≤12 µA for both. Panel RAM is not retained in deep sleep, so the first update after a wake is a fast refresh of the re-rendered page, and partial updates resume after that. |
 | DSP-04 | Both panels are GDEQ0426T82-FL01C, with the frontlight bonded by Good Display (it isn't sold separately). Pockets, FPC routing and the frontlight's LED FPC follow the GDEQ0426T82-FL01C and FL0426-S01C drawings. Datasheet figures: outline 105.33 × 62.37 × 1.8 mm; active area 92.8 × 55.68 mm; 20.7 g; VCI 2.2 to 3.6 V (4.0 V absolute maximum); SPI write up to 20 MHz, read up to 2.5 MHz; typical 8 mA during an update; update times of 3.5 s full, 1.5 s fast and 0.42 s partial; 35% white reflectivity typical. |
 | DSP-15 | 24-pin panel FPC, per datasheet §5: tie BS1 (pin 8) to VSS for 4-wire SPI with D/C#; take VDDIO (pin 15) and VCI (pin 16) from the same filtered 3V3; leave VPP (pin 19) for OTP programming only, as in the Good Display reference circuit; fit the booster MOSFET on GDR (pin 2) with its current-sense resistor on RESE (pin 3). The panel connector carries no frontlight pins; the LEDs are on a separate FPC. The host only writes to the panel, so no MISO line is needed. |
-| DSP-16 | Booster per panel, per datasheet §8.2: L1 47 µH, ≥500 mA (NR3015 class) from 3V3 with 4.7 µF input; Q1 N-MOSFET with VDS ≥30 V, Vgs(th) ≤1.5 V and Rds(on) ≤400 mΩ (Si1308EDL, or AO3400A as a JLCPCB basic part after checking gate charge), gate on GDR with a 1 MΩ pull-down; R2 2.2 Ω 1% source sense to RESE; D1 to D3 MBR0530 (≥30 V, ≥500 mA, VF ≤430 mV) forming PREVGH and PREVGL. |
+| DSP-16 | Booster per panel, per datasheet §8.2: L1 47 µH, saturation ≥0.20 A (the SSD1677 reference part, Sumida CDRH2D18/LDNP-470NC; the datasheet gives no RESE threshold), 3 × 3 mm shielded, from 3V3 with 4.7 µF input; Q1 N-MOSFET with VDS ≥30 V, Vgs(th) ≤1.5 V and Rds(on) ≤400 mΩ (Si1308EDL, or AO3400A as a JLCPCB basic part after checking gate charge), gate on GDR with a 1 MΩ pull-down; R2 2.2 Ω 1% source sense to RESE; D1 to D3 MBR0530 (≥30 V, ≥500 mA, VF ≤430 mV) forming PREVGH and PREVGL. |
 | DSP-17 | Panel pin capacitors, per §8.2: 4.7 µF on VSH2 (5), VSH1 (20), VGH/PREVGH (21), VSL (22), VGL/PREVGL (23), C3 and C5; 1 µF on VCI/VDDIO (15, 16), VDD (18) and VCOM (24). X5R/X7R, 0603 or 0805. Use 50 V parts on the ±15 to ±20 V rails, even though the datasheet minimum is 25 V, to limit DC-bias capacitance loss. TSCL and TSDA (6, 7) are unused; the internal temperature sensor is used. |
 | DSP-18 | The booster's 3V3 input and the panel's VCI/VDDIO are separate branches from the 3V3 rail, so booster switching noise stays out of the ferrite-filtered VCI supply (DSP-14). Both panels may refresh at once, so the 3V3 regulator must carry two booster peaks of up to 500 mA each alongside WiFi. |
 | DSP-14 | The datasheet forbids ripple and noise on VCI. Feed each panel's VCI through a ferrite bead with 10 µF and 100 nF local decoupling, and measure ripple at the panel during WiFi bursts and refreshes on the bench. |
