@@ -106,6 +106,9 @@ uv run forge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/m
   --place hardware/main/place.toml --copper-layers 4 --thickness 0.8 --refresh \
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA \
   --power-layer In1.Cu --power-layer In2.Cu
+# Sync reloads every footprint, which resets its reference label; put each
+# back clear of pads, silkscreen and the edge, or on F.Fab.
+uv run forge board labels --pcb hardware/main/main.kicad_pcb
 """
 
 [tasks."tools:freerouting"]

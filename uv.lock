@@ -410,13 +410,13 @@ mechanical = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=5464b12" },
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=bba430c" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
 ]
 hardware = [
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=5464b12" },
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=bba430c" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
@@ -662,7 +662,7 @@ wheels = [
 [[package]]
 name = "kicad-forge"
 version = "0.1.0"
-source = { git = "https://github.com/acornelissen/kicad-forge.git?rev=5464b12#5464b12b5efb0a59d54b0e2622f632dccf90bbba" }
+source = { git = "https://github.com/acornelissen/kicad-forge.git?rev=bba430c#bba430c38afaee0aed21dc9cec22160ed06be208" }
 dependencies = [
     { name = "pillow" },
     { name = "pyyaml" },
