@@ -92,17 +92,6 @@
 		(uuid "03ca586e-4313-4c11-a89c-28fe2639112a")
 	)
 	(fp_circle
-		(center -1.6 0.75)
-		(end -1.57 0.75)
-		(stroke
-			(width 0.06)
-			(type solid)
-		)
-		(fill no)
-		(layer "F.SilkS")
-		(uuid "a6a90680-8fd1-4776-8184-9e06046bf46f")
-	)
-	(fp_circle
 		(center -1.78 1.02)
 		(end -1.63 1.02)
 		(stroke
