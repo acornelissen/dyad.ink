@@ -336,11 +336,11 @@ def reset_switch(*, ref):
 # --- panel booster (DSP-16, schematic.md 3.3) ---------------------------------
 
 def booster_inductor(*, ref):
-    """47 uH. VERIFY 18: NR3015-size 47 uH parts are rated 280 to 350 mA, below
-    DSP-16's 500 mA; the part waits on the SSD1677 peak-current threshold.
-    Footprint is the NR3015 class the spec names."""
-    return _part("Device", "L", value="47uH", footprint="Inductor_SMD:L_Taiyo-Yuden_NR-30xx",
-                 ref=ref)
+    """47 uH, 0.35 A saturation (Sunlord SWPA catalogue, rev 2022-05-15). The
+    SSD1677 spec publishes no RESE threshold; its reference L1, Sumida
+    CDRH2D18/LDNP-470NC, saturates at 0.20 A (VERIFY 18, decided 2026-09-26)."""
+    return _part("Device", "L", value="47uH", footprint="diptynch:IND-SMD_SWPA3015S",
+                 lcsc="C83435", mpn="SWPA3015S470MT", ref=ref)
 
 
 def booster_fet(*, ref):
