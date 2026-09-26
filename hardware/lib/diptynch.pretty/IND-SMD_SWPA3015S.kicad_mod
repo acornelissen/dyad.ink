@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Sunlord SWPA3015S, 3.0x3.0x1.5 mm. Land from Sunlord SWPA catalogue p187 (rev 2022-05-15): pads 0.8 x 2.7, inner gap 1.5. Body and 3D model from KiCad L_Taiyo-Yuden_NR-30xx, same 3.0x3.0 outline.")
+	(descr "Sunlord SWPA3015S, 3.0x3.0x1.5 mm. Land from Sunlord SWPA catalogue p187 (rev 2022-05-15): pads 0.8 x 2.7, inner gap 1.5. Body from KiCad L_Taiyo-Yuden_NR-30xx; 3D model KiCad L_Sunlord_SWPA3015S.")
 	(tags "inductor taiyo-yuden nr smd")
 	(property "Reference" "REF**"
 		(at 0 -2.5 0)
@@ -219,7 +219,7 @@
 		(uuid "4b3df68a-9158-401a-8537-7058352ce2b1")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-30xx.step"
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Sunlord_SWPA3015S.step"
 		(offset
 			(xyz 0 0 0)
 		)

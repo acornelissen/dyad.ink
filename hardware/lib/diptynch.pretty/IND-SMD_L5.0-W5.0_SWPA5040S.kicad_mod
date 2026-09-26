@@ -195,7 +195,7 @@
 		(uuid "f62acd6c-e0be-4727-87b8-953ea7733b24")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/IND-SMD_L5.0-W5.0-H4.0.wrl"
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Sunlord_SWPA5020S.step"
 		(offset
 			(xyz 0 0 0)
 		)
