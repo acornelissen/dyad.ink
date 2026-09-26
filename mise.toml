@@ -142,7 +142,7 @@ uv run forge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.1
 uv run forge board route --pcb $pcb --passes 30
 mise run board
 # Routers leave plane nets to the plane and never drop the via: stitch does.
-uv run forge board stitch --pcb $pcb --net GND --net 3V3 --search 5 || true
+uv run forge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
 # Size every via to its class and move any out of SMD pads or DRC findings.
 uv run forge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
 # Fanout vias the router did not use dangle; they are locked, so KiCad's own
