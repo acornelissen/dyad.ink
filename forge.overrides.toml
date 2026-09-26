@@ -83,3 +83,27 @@ gate = "PCB-DRC"
 key = "copper_edge_clearance:VBUS:05143e94"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:2119b1a5"
+because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
+date = "2026-09-26"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:3d10e4e0"
+because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
+date = "2026-09-26"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:67f459a2"
+because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
+date = "2026-09-26"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:ed9cec95"
+because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
+date = "2026-09-26"
