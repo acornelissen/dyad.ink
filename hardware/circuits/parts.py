@@ -89,8 +89,9 @@ def cap(value, *, ref):
         "1uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C106858", "CC0603KRX7R8BB105"),
         "10uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C596327", "CC0603MRX5R8BB106"),
         "100nF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C131394", "CC0402KRX7R9BB104"),
-        # BQ25180 IN: 2.2 uF so at least 1 uF survives DC bias at 5 V (TI Table 9-2).
-        "2.2uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C57895", "CL10A225KA8NNNC"),
+        # BQ25180 IN and BAT: at least 1 uF must survive DC bias (TI Table 9-2).
+        # Samsung's curve: 2.03 uF at 5.9 V (VBUS OVP), 2.76 uF at 4.2 V (VERIFY 19).
+        "4.7uF 16V": ("Capacitor_SMD:C_0603_1608Metric", "C19666", "CL10A475KO8NNNC"),
         # TPS63802 VOUT: one 22 uF, at least 7 uF effective above 2.3 V (TI 10.2.2.3).
         "22uF 25V": ("Capacitor_SMD:C_0805_2012Metric", "C45783", "CL21A226MAQNNNE"),
         # TPS61161 VOUT: TI's example is 1 uF 50 V 0805 X7R (GRM21BR71H105K).

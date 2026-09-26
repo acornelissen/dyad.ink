@@ -47,7 +47,7 @@ def power(gnd, v3v3, sys_, vbat, bat_ntc, bat_ntc_ret, usb_dp, usb_dn, sda, scl,
     # Charger. TS/MR takes the pack NTC directly: an internal 38 uA source
     # biases it. The NTC's return is tied to GND here only, through NT1 (PWR-07).
     u2 = charger(ref="U2")
-    c4, c5, c6 = cap("2.2uF 25V", ref="C4"), cap("10uF 25V", ref="C5"), cap("1uF 25V", ref="C6")
+    c4, c5, c6 = cap("4.7uF 16V", ref="C4"), cap("10uF 25V", ref="C5"), cap("4.7uF 16V", ref="C6")
     vbus += u2["IN"], c4[1]
     sys_ += u2["SYS"], c5[1]
     vbat += u2["BAT"], c6[1]

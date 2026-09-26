@@ -71,7 +71,7 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 | NT1 | Net tie | 2-pin, 0.5 mm SMD pad | | `BAT_NTC_RET` to GND at U2's GND ball (PWR-07, §3.9) |
 | TP7 to TP10, TP14 to TP16 | Test pads | | | `VBUS`, `VBAT`, `SYS`, `3V3`, GND, `I2C_SDA`, `I2C_SCL` (§3.9) |
 | R33 | Resistor | 10 kΩ 0402 | | `PWR_INT` pull-up to 3V3. TI allows 1 to 20 kΩ on /INT, so the earlier 100 kΩ was out of range. Costs 330 µA only while ALRT is latched low, until firmware clears it |
-| C4 to C9 | Decoupling | C4 2.2 µF 25 V 0603 (U2 IN, ≥1 µF after DC bias, TI Table 9-2); C5 10 µF 25 V (U2 SYS); C6 1 µF 25 V (U2 BAT); C7 10 µF 25 V (U3 VIN); C8 22 µF 25 V 0805 (U3 VOUT); C9 100 nF (U4 VDD) | C57895, C596327, C106858, C596327, C45783, C131394 | Effective capacitance under DC bias is VERIFY 19 |
+| C4 to C9 | Decoupling | C4 4.7 µF 16 V 0603 X5R (U2 IN, ≥1 µF after DC bias, TI Table 9-2); C5 10 µF 25 V (U2 SYS); C6 4.7 µF 16 V 0603 X5R (U2 BAT); C7 10 µF 25 V (U3 VIN); C8 22 µF 25 V 0805 (U3 VOUT); C9 100 nF (U4 VDD) | C19666, C596327, C19666, C596327, C45783, C131394 | Effective capacitance under DC bias checked, VERIFY 19 |
 
 Connections:
 
@@ -392,7 +392,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 17. **Resolved 2026-09-24:** hinge pin 5 becomes `BAT_NTC_RET`, joined to GND by a net tie at each end (PWR-07, §3.7).
 18. **L1's current rating.** *Resolved 2026-09-26.* The SSD1677 specification (Rev 1.0, Nov 2018) never states the RESE threshold: §6.3 and the pin table only call RESE the booster's current-sense input. Its own reference circuit (Table 13-1, p45) uses a 47 µH Sumida CDRH2D18/LDNP-470NC, which saturates at 0.20 A (0.15 A at 100 °C) with a 0.48 A temperature-rise current (Sumida CDRH2D18/LD datasheet); DSP-16's 500 mA matched the temperature-rise figure, not saturation. L1 is the Sunlord SWPA3015S470MT: 47 µH ±20 %, 0.35 A saturation, 0.35 A heat rating, 1.625 Ω max, 3.0 × 3.0 × 1.5 mm, land 0.8 × 2.7 pads with a 1.5 mm gap (Sunlord SWPA catalogue p186-190, revised 2022-05-15). DSP-16 is amended to saturation ≥0.20 A. Scope L1's current across R10 at bring-up to confirm the real peak.
 
-19. **Capacitance under DC bias** for the power sheet (§3.1): C4 must keep ≥1 µF at 5 V, C5/C7 ≥4 µF at 4.5 V, C8 ≥7 µF at 3.3 V, C6 ≥1 µF at 4.2 V. Check each supplier's DC-bias curve; move to 0805 or a higher value where one falls short.
+19. **Capacitance under DC bias.** *Resolved 2026-09-26*, at 25 °C, from each maker's DC-bias data (nominal value, before tolerance). C4 needs ≥1 µF at 5 V: the first choice, Samsung CL10A225KA8NNNC, kept 1.03 µF (−53.4 %) and 0.88 µF at the 5.9 V OVP limit, so C4 and C6 are now Samsung CL10A475KO8NNNC (4.7 µF 16 V 0603 X5R, C19666, basic): 2.35 µF at 5.0 V, 2.03 µF at 5.87 V, 2.76 µF at 4.2 V (Samsung product page DC-bias data). C6 needs ≥1 µF at 4.2 V; the Yageo CC0603KRX7R8BB105 it replaces read about 0.90 µF. C5/C7 (Yageo CC0603MRX5R8BB106) keep about 5.7 µF at 4.5 V, read off Yageo's spec-sheet plot, which Yageo labels simulated; about 4.6 µF after −20 % tolerance. C8 (Samsung CL21A226MAQNNNE) keeps 14.9 µF at 3.3 V.
 
 20. **DISP rise time.** LD-29205C limits trDISP to 50 ns and says to adjust the 560 pF so it isn't exceeded. The ESP32-S3's IO12 drive into 560 pF may come close. Set maximum drive strength in firmware and scope the edge at bring-up.
 
