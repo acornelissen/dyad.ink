@@ -33,7 +33,7 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 - **STEP:** the closed book seen from the front cover. Spine on the left, z up from Half B's outer face. Each body is labelled (`half A`, `panel B`, `panel FPC fold A`, `cover display`, and so on).
 - **Board DXFs:** each board seen from its half's outer face, which is the component side (the 3.3 stack puts the parts between the PCB and the floor). Origin at the bottom-left corner of the half's outline, in mm. Half A's spine is on the left, Half B's on the right.
 
-DXF layers: `OUTLINE`, `KEEPOUT_COVER_DISPLAY` (main board only; the 3.3 layout rule), `KEEPOUT_FPC_FOLD` (the folds reach through the PCB's height), `KEEPOUT_ANTENNA` (main board only; MCU-03), `KEEPOUT_MAGNET` (MEC-18), `BUTTONS` (a cross where each button meets the case edge; a page pair is marked at its centre).
+DXF layers: `OUTLINE` (with the notch both panel FPCs fold through), `KEEPOUT_COVER_DISPLAY` (main board only; the 3.3 layout rule), `KEEPOUT_FPC_FOLD` (the folds reach through the PCB's height), `KEEPOUT_FPC_TAIL` (no parts under each tail between the notch and its connector; one closed loop per section), `KEEPOUT_ANTENNA` (main board only; MCU-03), `KEEPOUT_MAGNET` (MEC-18), `BUTTONS` (a cross where each button meets the case edge; a page pair is marked at its centre).
 
 ## Practice
 
@@ -50,6 +50,10 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `PANEL_FPC_EDGE` = bottom: both panels' FPCs exit at the bottom edge of their half.
 - `FPC_BEND_RADIUS` = 1.0: the minimum bend radius is unpublished (MEC-06); Good Display has been asked. The FPC fold zones and their board keep-outs follow from it.
 - `FPC_THICKNESS` = 0.3: not stated at the fold; the FH34SRJ mating thickness, so it errs thick.
+- `PANEL_FPC_WIDE_LENGTH` = 17.3: where the panel FPC's wide section and taper end, 16.8 mm from the glass. Not dimensioned: measured off the high-resolution drawing at 12.5 px/mm, where the 24.00 length measured 24.2, plus 0.5 mm. Sets the wide part of the tail's part keep-out.
+- `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. If Good Display's answer (MEC-06) is larger, the connectors move down.
+- `FPC_CLEARANCE` = 0.5: from each FPC to the notch it folds through, from the fold to the case wall, and the margin on its part keep-out.
+- `FH34_FPC_END` = 1.25: where an inserted FPC's end sits above the FH34SRJ footprint origin. The catalogue gives no insertion depth; the fold's straight drop takes up the error.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD.
@@ -70,7 +74,11 @@ Resolved in spec v0.29 (2026-09-24):
 - **PHY-02 against MEC-19.** PHY-02 is now 17.5 mm. With MEC-19's rim step the body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, so 0.1 mm of margin remains. `tests/test_stack.py` asserts both.
 - **The strip below the cover display.** 3.1 now sets the display towards the top edge. Its bottom edge is 30 mm up (`COVER_DISPLAY_BOTTOM_STRIP`) and its top edge stays at least 10 mm clear of the antenna window (MCU-03). Both are asserted in `tests/test_layout.py`.
 
-Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, Half B's board beside the cell, the FPC fold through the PCB's height, and the magnet keep-outs in the bottom strip.
+Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, Half B's board beside the cell, and the magnet keep-outs in the bottom strip.
+
+## FPC route to the connectors
+
+Decided 2026-09-27 (dip-a2w). Each panel FPC and frontlight tail leaves the glass's bottom edge, folds 180 degrees through a notch in the board's bottom edge, and lies over the component side up to its FH34SRJ. The fold axis runs along the glass edge, so each contact keeps its x: pin 1, on the left in the drawing's front view, is on the right in the board view, which is where an FH34SRJ at rotation 0 has pad 1. `model.fpc_connectors` gives each connector's position; `tests/test_fpc.py` holds both boards' `place.toml` to it.
 
 ## Panel geometry (confirmed)
 

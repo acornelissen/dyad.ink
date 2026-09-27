@@ -1,4 +1,4 @@
-"""Write the four reference exports into mechanical/exports.
+"""Write the reference exports into mechanical/exports.
 
 Run with `mise run model`. The outputs are checked in, and
 tests/test_exports.py fails if they fall behind params.py.

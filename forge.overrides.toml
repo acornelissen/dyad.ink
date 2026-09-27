@@ -143,3 +143,24 @@ gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_CC2:fc977cf3"
 because = "CC2's via in J1 pad B5, filled and capped via-in-pad and B5's only exit; 0.42 mm from the USB notch edge like J1's own pads, whose edge findings are accepted for the same manufacturer notch layout."
 date = "2026-09-27"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:f01c609e"
+board = "half-b"
+because = "One pour spoke fits beside C19 pad 2 and C14 pad 2 in the rail-cap row above J2; each pad is also joined to GND by its own track, so the spoke is extra copper, not the connection."
+date = "2026-09-27"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:0a4e4d20"
+board = "half-b"
+because = "One pour spoke fits beside C19 pad 2 and C14 pad 2 in the rail-cap row above J2; each pad is also joined to GND by its own track, so the spoke is extra copper, not the connection."
+date = "2026-09-27"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:ed7a0dc9"
+board = "main"
+because = "One pour spoke fits beside U4 pads 1 and 4, C3 pad 2 and C33 pad 2 after the panel-section re-route; each pad is also joined to GND by its own track, so the spoke is extra copper, not the connection."
+date = "2026-09-27"

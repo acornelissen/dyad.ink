@@ -103,6 +103,7 @@ uv run forge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/m
   --outline mechanical/exports/board-main.dxf \
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_COVER_DISPLAY=User.1 --layer KEEPOUT_FPC_FOLD=User.2 \
   --layer KEEPOUT_ANTENNA=User.3 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
+  --layer KEEPOUT_FPC_TAIL=User.6 --parts-keepout KEEPOUT_FPC_TAIL \
   --place hardware/main/place.toml --copper-layers 4 --thickness 0.8 --refresh \
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA \
   --power-layer In1.Cu --power-layer In2.Cu
@@ -137,6 +138,7 @@ run = """
 uv run forge board sync --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb \
   --outline mechanical/exports/board-half-b.dxf \
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_FPC_FOLD=User.2 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
+  --layer KEEPOUT_FPC_TAIL=User.6 --parts-keepout KEEPOUT_FPC_TAIL \
   --place hardware/half-b/place.toml --copper-layers 4 --thickness 0.8 --refresh \
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu \
   --power-layer In1.Cu --power-layer In2.Cu
@@ -198,6 +200,9 @@ uv run forge board fanout --pcb $pcb --ref J1 --net VBUS --clearance 0.15
 uv run forge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.15
 # The hinge connector's GND and 3V3 pads sit between signal pads at 0.5 mm.
 uv run forge board fanout --pcb $pcb --ref J6 --net GND --net 3V3 --clearance 0.15
+# R7 and R8 sit between the module's pads and its pull-up traces; left to
+# the router, their ground pads end up boxed in with no room for a via.
+uv run forge board fanout --pcb $pcb --ref R7 --ref R8 --net GND --clearance 0.15
 uv run forge board route --pcb $pcb --passes 30
 mise run board
 # Routers leave plane nets to the plane and never drop the via: stitch does.
