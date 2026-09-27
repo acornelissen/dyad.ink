@@ -148,9 +148,10 @@ def test_antenna_window_is_in_half_a_top_edge():
     assert bb.max.Z <= model.half_body_thickness()
 
 
-def test_closed_envelope_is_both_halves_and_both_lips():
-    # PHY-01 outline; PHY-02 thickness over the lips (MEC-20).
+def test_closed_envelope_is_both_halves_both_lips_and_the_barrel():
+    # PHY-01 outline plus the spine barrel standing proud of it (MEC-04,
+    # 2026-09-27); PHY-02 thickness over the lips (MEC-20).
     expected_z = model.closed_body_thickness() + 2 * p.LIP_HEIGHT
     assert size(model.envelope()) == pytest.approx(
-        (p.HALF_WIDTH, p.HALF_LENGTH, expected_z)
+        (model.closed_width(), p.HALF_LENGTH, expected_z)
     )

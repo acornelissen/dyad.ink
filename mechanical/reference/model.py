@@ -4,11 +4,15 @@ Not the case design. This builds the few solids and outlines that KiCad and
 Fusion both need, from the numbers in params.py.
 """
 
+import math
+
 from build123d import (
     Align,
+    Axis,
     Box,
     Circle,
     Compound,
+    Cylinder,
     Location,
     Plane,
     Rectangle,
@@ -52,6 +56,34 @@ def half_body_thickness(panel_thickness=p.PANEL_THICKNESS):
 def closed_body_thickness(panel_thickness=p.PANEL_THICKNESS):
     """Both halves closed, rim to rim, without the grip lips (PHY-02)."""
     return 2 * half_body_thickness(panel_thickness)
+
+
+def closed_width():
+    """The closed book across, spine barrel included: the barrel stands the
+    axis offset plus its radius proud of the spine edge."""
+    return p.HALF_WIDTH + p.HINGE_AXIS_OFFSET + p.HINGE_BARREL_DIAMETER / 2
+
+
+# --------------------------------------------------------------------------
+# The hinge (MEC-04, MEC-15), in the local frame of a half
+# --------------------------------------------------------------------------
+
+
+def hinge_axis():
+    """(x, z) of the hinge axis: outside the spine edge by the offset, on the
+    rim plane, which is the closed book's mid-plane."""
+    return (-p.HINGE_AXIS_OFFSET, half_body_thickness())
+
+
+def hinge_sweep_x(z):
+    """How far into a half, from its spine edge, the barrel's knuckles reach
+    at height z as the book opens: every point within the barrel's radius of
+    the axis. -inf where the barrel does not reach that height."""
+    ax, az = hinge_axis()
+    r = p.HINGE_BARREL_DIAMETER / 2
+    if abs(z - az) >= r:
+        return -math.inf
+    return ax + math.sqrt(r * r - (z - az) ** 2)
 
 
 # --------------------------------------------------------------------------
@@ -186,14 +218,24 @@ def envelope():
         placed = part.mirror(Plane.XY).moved(Location((0, 0, closed)))
         placed.label = part.label
         solids.append(placed)
+    solids.append(barrel())
     return Compound(children=solids, label="diptynch envelope")
+
+
+def barrel():
+    """The spine barrel, whole: knuckles and cartridges wait on the part."""
+    x, z = hinge_axis()
+    rod = Cylinder(p.HINGE_BARREL_DIAMETER / 2, p.HALF_LENGTH, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    rod = rod.rotate(Axis.X, -90).moved(Location((x, 0, z)))
+    rod.label = "hinge barrel"
+    return rod
 
 
 def envelope_outer_body():
     """The closed outer shape only, for a printed proportions check."""
     closed = closed_body_thickness()
     half_a = (half_body() + lip()).mirror(Plane.XY).moved(Location((0, 0, closed)))
-    return half_body() + lip() + half_a
+    return half_body() + lip() + half_a + barrel()
 
 
 # --------------------------------------------------------------------------
