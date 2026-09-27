@@ -1,8 +1,9 @@
-"""The hinge connector, the same on both boards.
+"""The hinge connector on both boards.
 
-docs/schematic.md 3.7. The flex runs straight through, pin n to pin n, so
-one pin map serves J6 on main and J1 on half-b; the golden netlist's own
-tests check the two ends agree.
+docs/schematic.md 3.7. The flex is a straight single-layer strip, and J6 on
+main and J1 on half-b face each other across the spine, so the conductor on
+J6 pin n lands on J1 pin 25 - n: half-b's J1 takes the pin map mirrored. The
+golden netlist's own tests check the two ends agree.
 """
 
 from skidl import subcircuit
@@ -21,9 +22,10 @@ PINOUT = {
 
 
 @subcircuit
-def hinge(nets, *, conn_ref):
-    """nets maps each name in PINOUT to the board's net."""
+def hinge(nets, *, conn_ref, mirrored=False):
+    """nets maps each name in PINOUT to the board's net. mirrored puts each
+    signal on pin 25 - n, for the connector that faces main's J6."""
     j = fpc_24(ref=conn_ref)
     for pin, name in PINOUT.items():
-        nets[name] += j[pin]
+        nets[name] += j[25 - pin if mirrored else pin]
     nets["GND"] += j[25], j[26]  # mounting tabs
