@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.32 (draft)
+**Spec version:** 0.33 (draft)
 **Date:** 27 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -62,7 +62,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | ≈75 × 118 mm; confirm against the panel outline drawing |
+| PHY-01 | Size per half | ≈75 × 118 mm; confirm against the panel outline drawing. Closed, the spine barrel (MEC-04) stands 8.5 mm proud of the spine edge: about 83.5 × 118 mm overall |
 | PHY-02 | Closed thickness | ≤17.5 mm body; ≤20 mm over the grip lips (MEC-20). The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
@@ -305,7 +305,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
 | MEC-03 | POM antenna window insert, forming part of Half A's top edge. Position set in CAD. |
-| MEC-04 | Two off-the-shelf cylindrical constant-torque friction cartridges, pressed into the machined knuckles at the ends of the spine (MEC-15), with the flex passing between them. Target 0.05 to 0.1 N·m; tune on the printed prototype. |
+| MEC-04 | Two off-the-shelf cylindrical constant-torque friction cartridges, pressed into the machined knuckles at the ends of the spine (MEC-15), with the flex passing between them. Target 0.05 to 0.1 N·m; tune on the printed prototype. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). |
 | MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. |
@@ -322,7 +322,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-19 | When closed, only the metal rims touch. Recess the inner covers about 0.2 mm below the rim so the covers never meet glass to glass. |
 | MEC-20 | Grip lip: each outer face has a raised lip along its fore-edge, where the fingers wrap round behind the device when it's held open. Start at 1.2 mm high and 6 mm wide, running the full edge length, with a radius of at least 1 mm on every transition and ends that blend into the corners. Machined from the solid as part of the brushed border, not added on. Tune height and width on the printed prototype (ERG-05). |
 | MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
-| MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips and the hinge barrel, so fingers can get under the outer edges to lift it. |
+| MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
 | MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking, and the black border printed on the inner face. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
 
