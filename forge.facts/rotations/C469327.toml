@@ -4,3 +4,5 @@ measured_by = "forge facts verify-rotation"
 residual_mm = 0.078
 footprint = "Package_TO_SOT_SMD:SOT-323_SC-70"
 verified_on = "2026-09-25"
+origin_dx_mm = -0.029
+origin_dy_mm = 0.0
