@@ -175,6 +175,11 @@ HINGE_CARTRIDGE = {
 # Knuckles at each end take up to two cartridges, so the printed prototype
 # can run two, three or four (MEC-04: tune on the prototype).
 HINGE_CARTRIDGES_PER_END = 2
+# The flex crosses the spine coiled inside the hollow middle knuckle, between
+# the cartridge knuckles (decided with Albert 2026-09-27). The bore is as large
+# as MEC-07's 1.2 mm wall allows. Which half owns the middle knuckle, and the
+# flex's slack, are set on the printed prototype (MEC-09).
+HINGE_FLEX_BORE = HINGE_BARREL_DIAMETER - 2 * MIN_WALL
 # PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
 BUTTON_SWITCH = None
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
