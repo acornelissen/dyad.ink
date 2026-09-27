@@ -1,0 +1,6 @@
+lcsc = "C160403"
+rotation = 0
+measured_by = "forge facts verify-rotation"
+residual_mm = 0.0
+footprint = "diptynch:CONN-SMD_SM03B-SRSS-TB-LF-SN-P"
+verified_on = "2026-09-27"
