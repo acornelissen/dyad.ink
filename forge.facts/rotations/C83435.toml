@@ -4,3 +4,5 @@ measured_by = "forge facts verify-rotation"
 residual_mm = 0.178
 footprint = "diptynch:IND-SMD_SWPA3015S"
 verified_on = "2026-09-26"
+origin_dx_mm = 0.0
+origin_dy_mm = 0.0

@@ -4,3 +4,5 @@ measured_by = "forge facts verify-rotation"
 residual_mm = 0.015
 footprint = "Diode_SMD:D_SOD-123"
 verified_on = "2026-09-25"
+origin_dx_mm = 0.0
+origin_dy_mm = 0.0
