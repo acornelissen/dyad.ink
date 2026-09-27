@@ -158,8 +158,23 @@ COVER_DISPLAY_FPC_EXIT = None
 # knuckles clear both boards and both panels.
 HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
-# PLACEHOLDER: cartridge part and bore not chosen (MEC-04); the barrel is modelled whole, without knuckles.
-HINGE_CARTRIDGE = None
+# Friction cartridge (MEC-04), decided with Albert 2026-09-27: Southco
+# ST-4A-3S-33, from Southco's hinge catalogue pp. 392-393. Two keyed halves,
+# one pressed into each half's knuckle. Torque tolerance and rotation range are
+# on Southco's trade drawing, not the catalogue: confirm before the CNC order.
+HINGE_CARTRIDGE = {
+    "part": "Southco ST-4A-3S-33",
+    "torque_nm": 0.03,  # static, both directions
+    "half_length": 3.5,  # X = Y = 3.5
+    "bore": 4.0,  # cavity bore, +/-0.01
+    "key_width": 1.47,  # key slot, +/-0.01
+    "key_reach": 3.7,  # key slot's end from the axis, +/-0.1
+    "min_boss": 6.35,
+    "cycles": 20000,
+}
+# Knuckles at each end take up to two cartridges, so the printed prototype
+# can run two, three or four (MEC-04: tune on the prototype).
+HINGE_CARTRIDGES_PER_END = 2
 # PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
 BUTTON_SWITCH = None
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch

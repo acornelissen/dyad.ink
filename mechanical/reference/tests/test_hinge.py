@@ -70,3 +70,36 @@ def test_sweep_clears_each_board_at_pcb_height(half):
 def test_sweep_is_nothing_out_of_the_barrel_s_height():
     _, z = model.hinge_axis()
     assert model.hinge_sweep_x(z - 6.0) == -math.inf
+
+
+def test_cartridge_is_southco_st_4a_3s():
+    # Southco hinge catalogue pp. 392-393 (ST-4A): 0.03 N.m both ways, two
+    # keyed halves of 3.5 mm, cavity a 4.0 mm bore with a 1.47 mm key slot
+    # reaching 3.7 mm from the axis (decided with Albert, 2026-09-27).
+    c = p.HINGE_CARTRIDGE
+    assert c["part"] == "Southco ST-4A-3S-33"
+    assert c["torque_nm"] == pytest.approx(0.03)
+    assert (c["half_length"], c["bore"], c["key_width"], c["key_reach"]) == pytest.approx(
+        (3.5, 4.0, 1.47, 3.7)
+    )
+
+
+def test_cartridge_key_slot_leaves_the_minimum_wall_in_the_barrel():
+    c = p.HINGE_CARTRIDGE
+    assert p.HINGE_BARREL_DIAMETER / 2 - c["key_reach"] >= p.MIN_WALL
+
+
+def test_two_cartridges_per_end_span_the_mec04_torque_range():
+    # MEC-04: 0.05 to 0.1 N.m, tuned on the printed prototype. With room for
+    # two per end, the prototype can run two, three or four.
+    per_end = p.HINGE_CARTRIDGES_PER_END
+    torques = [n * p.HINGE_CARTRIDGE["torque_nm"] for n in range(2, 2 * per_end + 1)]
+    assert min(torques) >= 0.05 and any(0.05 <= t <= 0.1 for t in torques)
+
+
+def test_cartridge_knuckles_leave_the_middle_of_the_spine_for_the_flex():
+    # Two cartridges per end, each two keyed halves: 14 mm of knuckles at
+    # each end of the spine, the rest free for the flex (spec 4.7).
+    ends = model.hinge_end_length()
+    assert ends == pytest.approx(14.0)
+    assert p.HALF_LENGTH - 2 * ends >= 80.0

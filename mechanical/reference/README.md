@@ -60,7 +60,6 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
 - `USB_NOTCH_CENTRE_X` = 10.0: where J1's notch sits on Half A's bottom edge, taken from the rough placement (`hardware/main/place.toml`).
 - `COVER_DISPLAY_FPC_EXIT`: not modelled; the keep-out covers the whole display footprint.
-- `HINGE_CARTRIDGE`: part and bore not chosen (MEC-04); the barrel is modelled whole, without knuckles.
 - `BUTTON_SWITCH`: part and bore not chosen (INP-01); buttons are marked as points only.
 - `CELL_TO_BOARD` = 1.0: gap between the cell and Half B's board, for the leads and pouch swell.
 
