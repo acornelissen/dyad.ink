@@ -164,3 +164,45 @@ key = "starved_thermal:GND:ed7a0dc9"
 board = "main"
 because = "One pour spoke fits beside U4 pads 1 and 4, C3 pad 2 and C33 pad 2 after the panel-section re-route; each pad is also joined to GND by its own track, so the spoke is extra copper, not the connection."
 date = "2026-09-27"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
+board = "main"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-09-27"
+
+[[override]]
+gate = "FAB-DFM"
+key = "copper_weight"
+board = "hinge-flex"
+because = "Hinge flex is ordered on JLCPCB's flex process, not the rigid one forge's JLCPCB facts cover: single layer, 25 um PI, 1 oz copper, 0.11 mm finished, 0.20 mm PI stiffener at each end (flex capabilities page, read 2026-09-28; docs/schematic.md 3.7)."
+date = "2026-09-27"
+
+[[override]]
+gate = "FAB-DFM"
+key = "board_thickness"
+board = "hinge-flex"
+because = "Hinge flex is ordered on JLCPCB's flex process, not the rigid one forge's JLCPCB facts cover: single layer, 25 um PI, 1 oz copper, 0.11 mm finished, 0.20 mm PI stiffener at each end (flex capabilities page, read 2026-09-28; docs/schematic.md 3.7)."
+date = "2026-09-27"
+
+[[override]]
+gate = "FAB-STACKUP"
+key = "copper_finish"
+board = "hinge-flex"
+because = "Hinge flex finish is chosen on JLCPCB's flex order form: ENIG on the contact fingers, which mate with gold-plated FH34SRJ contacts (docs/schematic.md 3.7)."
+date = "2026-09-27"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
+board = "half-b"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-09-27"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
+board = "hinge-flex"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-09-27"

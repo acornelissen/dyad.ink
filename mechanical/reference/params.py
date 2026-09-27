@@ -199,6 +199,26 @@ HINGE_CARTRIDGES_PER_END = 2
 # as MEC-07's 1.2 mm wall allows. Which half owns the middle knuckle, and the
 # flex's slack, are set on the printed prototype (MEC-09).
 HINGE_FLEX_BORE = HINGE_BARREL_DIAMETER - 2 * MIN_WALL
+# Hinge flex (spec 4.7), from main's J6 through the middle knuckle to half-b's
+# J1. J6 sits at board-view (4.5, 42.0) on main and J1 mirrored at 4.5 from
+# half-b's spine, y 41.4 (docs/schematic.md 3.7); both open towards the spine.
+HINGE_CONN_FROM_SPINE = 4.5  # each connector's origin from its board's spine edge
+HINGE_CONN_Y = {"A": 42.0, "B": 41.4}  # docs/schematic.md 3.7, flex pin order
+HINGE_FLEX_WIDTH = 12.5  # Hirose FH34 catalogue p9: G for 24 positions, +/-0.05
+HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip corners
+# JLCPCB single-layer flex, 25 um PI, 1 oz copper: 0.11 mm finished (flex capabilities page, read 2026-09-28).
+HINGE_FLEX_THICKNESS = 0.11
+HINGE_FLEX_MIN_BEND = 6 * HINGE_FLEX_THICKNESS  # JLCPCB: single layer, at least 6x total thickness
+# PLACEHOLDER: where the FPC's mid-plane sits below the board inside an FH34SRJ, which is 1.0 mm high; not drawn.
+FH34_SLOT_HEIGHT = 0.5
+# PLACEHOLDER: straight, stiffened length at each end before the flex may bend: Hirose's 2.5 mm stiffener plus 1.5.
+HINGE_FLEX_END_LENGTH = 4.0
+# PLACEHOLDER: length over the tightest closed path, so the flex never pulls on a connector.
+HINGE_FLEX_SLACK = 1.0
+# Three lengths, five of each (decided with Albert 2026-09-27): the printed
+# prototype sets the slack (MEC-09). +8 was proposed, but its spare length
+# open is a 7.2 mm loop in the 8.6 mm bore, so the steps are 2 mm.
+HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
 BUTTON_SWITCH = None
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch

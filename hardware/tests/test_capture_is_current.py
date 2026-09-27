@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-BOARDS = ("main", "half-b")
+BOARDS = ("main", "half-b", "hinge-flex")
 
 needs_kicad = pytest.mark.skipif(
     shutil.which(os.environ.get("KICAD_CLI", "kicad-cli")) is None

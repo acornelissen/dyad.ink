@@ -45,6 +45,11 @@ def main():
     write_board("B", EXPORTS / "board-half-b.dxf")
     export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
     export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
+    for length in model.hinge_flex_lengths():
+        dxf = ExportDXF()
+        dxf.add_layer("OUTLINE")
+        dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")
+        dxf.write(EXPORTS / f"hinge-flex-{length:g}.dxf")
     print(f"wrote {sorted(p.name for p in EXPORTS.iterdir())}")
 
 

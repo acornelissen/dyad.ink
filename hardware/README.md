@@ -6,7 +6,7 @@ Three KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the c
 |---|---|---|---|
 | `main/` | Half A main board | 4 | MCU, power, frontlight drivers, cover display, microSD, panel A |
 | `half-b/` | Half B daughterboard | 2 | Panel B, battery, three buttons |
-| `hinge-flex/` | Hinge FPC | 1 | 24 way, 0.5 mm, straight through |
+| `hinge-flex/` | Hinge FPC | 1 | 24 way, 0.5 mm, a straight strip (P1 finger *n* to P2 finger 25 − *n*); one board per ordered length, built by `mise run board:flex` |
 
 Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts chosen once in `circuits/parts.py`), and `mise run capture` builds each board's netlist and draws it with `forge sch render`, which refuses any drawing whose re-exported netlist differs from the circuit. Never edit a `.kicad_sch` by hand: `tests/test_capture_is_current.py` fails if the committed sheets differ from what the circuits render to.
 

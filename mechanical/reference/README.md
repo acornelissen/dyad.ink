@@ -10,6 +10,7 @@ A parametric model of the Diptynch envelope, written in build123d. It is not the
 | `mechanical/exports/board-main.dxf` | KiCad board outline, Half A, with keep-out under the cover display |
 | `mechanical/exports/board-half-b.dxf` | KiCad board outline, Half B |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
+| `mechanical/exports/hinge-flex-<length>.dxf` | The hinge flex laid flat, one per ordered length |
 
 ## Build
 
@@ -54,6 +55,9 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. If Good Display's answer (MEC-06) is larger, the connectors move down.
 - `FPC_CLEARANCE` = 0.5: from each FPC to the notch it folds through, from the fold to the case wall, and the margin on its part keep-out.
 - `FH34_FPC_END` = 1.25: where an inserted FPC's end sits above the FH34SRJ footprint origin. The catalogue gives no insertion depth; the fold's straight drop takes up the error.
+- `FH34_SLOT_HEIGHT` = 0.5: the FPC's mid-plane below the board inside an FH34SRJ, which is 1.0 mm high. Not drawn. Sets where the hinge flex leaves each connector.
+- `HINGE_FLEX_END_LENGTH` = 4.0: the straight, stiffened length at each end of the hinge flex, Hirose's 2.5 mm stiffener plus 1.5 mm.
+- `HINGE_FLEX_SLACK` = 1.0: hinge flex length over its tightest closed path. The printed prototype sets the real slack (MEC-09), and three lengths are made: `HINGE_FLEX_VARIANTS`.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD.

@@ -187,8 +187,37 @@ boards:
       EPD_VCOM:    [J2:24, C19:1]
 
   hinge-flex:
-    # Straight-through: end A pin n connects to end B pin n.
-    straight_through: 24
+    # P1 is the end in main's J6, P2 the end in half-b's J1; each finger
+    # is numbered for the connector pin it touches. The strip cannot
+    # reorder its conductors, so finger n of P1 runs to finger 25 - n of P2
+    # (docs/schematic.md 3.7). Each conductor is its own net: a net on several
+    # fingers (GND, VBAT, 3V3) takes P1's finger number as a suffix, and
+    # becomes one net only inside the connectors.
+    nets:
+      GND_1:       [P1:1, P2:24]
+      VBAT_2:      [P1:2, P2:23]
+      VBAT_3:      [P1:3, P2:22]
+      VBAT_4:      [P1:4, P2:21]
+      BAT_NTC_RET: [P1:5, P2:20]
+      BAT_NTC:     [P1:6, P2:19]
+      3V3_7:       [P1:7, P2:18]
+      3V3_8:       [P1:8, P2:17]
+      GND_9:       [P1:9, P2:16]
+      SPI_SCLK:    [P1:10, P2:15]
+      GND_11:      [P1:11, P2:14]
+      SPI_MOSI:    [P1:12, P2:13]
+      EPD_DC:      [P1:13, P2:12]
+      EPD_RST:     [P1:14, P2:11]
+      EPD_B_CS:    [P1:15, P2:10]
+      EPD_B_BUSY:  [P1:16, P2:9]
+      BTN_SELECT:  [P1:17, P2:8]
+      BTN_R_PREV:  [P1:18, P2:7]
+      BTN_R_NEXT:  [P1:19, P2:6]
+      GND_20:      [P1:20, P2:5]
+      FL_COOL_MID: [P1:21, P2:4]
+      FL_COOL_RET: [P1:22, P2:3]
+      FL_WARM_MID: [P1:23, P2:2]
+      FL_WARM_RET: [P1:24, P2:1]
 
 # Nets that must not exist (pins that must stay unconnected).
 no_connect:
