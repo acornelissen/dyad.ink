@@ -1,0 +1,214 @@
+# Placement for half-b, in the DXF frame of mechanical/exports/board-half-b.dxf
+# (mm, y up, seen from the outer face: fore-edge on the left, spine on the right).
+# The panel B cluster copies main's panel A cluster, which uses the same sheet;
+# J1 faces main's J6 across the spine. Generated, then open to hand edits.
+
+[place.C1]
+x = 64.0
+y = 40.0
+rot = 90
+
+[place.C2]
+x = 64.0
+y = 44.5
+rot = 90
+
+[place.C10]
+x = 35.5
+y = 19.0
+rot = 0
+
+[place.C11]
+x = 51.0
+y = 13.0
+rot = 0
+
+[place.C12]
+x = 51.0
+y = 15.6
+rot = 0
+
+[place.C13]
+x = 51.0
+y = 18.2
+rot = 0
+
+[place.C14]
+x = 51.0
+y = 20.8
+rot = 0
+
+[place.C15]
+x = 51.0
+y = 23.4
+rot = 0
+
+[place.C16]
+x = 45.0
+y = 21.6
+rot = 0
+
+[place.C17]
+x = 32.71
+y = 12.99
+rot = 90
+
+[place.C18]
+x = 30.94
+y = 8.17
+rot = 90
+
+[place.C19]
+x = 30.94
+y = 13.76
+rot = 90
+
+[place.C20]
+x = 37.12
+y = 4.28
+rot = 0
+
+[place.C21]
+x = 37.74
+y = 11.77
+rot = 0
+
+[place.D1]
+x = 45.0
+y = 13.0
+rot = 0
+
+[place.D2]
+x = 45.0
+y = 15.8
+rot = 0
+
+[place.D3]
+x = 45.0
+y = 18.6
+rot = 0
+
+[place.FB1]
+x = 40.37
+y = 4.3
+rot = 0
+
+[place.J1]
+x = 70.5
+y = 41.4
+rot = 270
+
+[place.J2]
+x = 39.0
+y = 9.0
+rot = 0
+
+[place.J3]
+x = 57.0
+y = 9.0
+rot = 0
+
+[place.J4]
+x = 40.0
+y = 45.5
+rot = 180
+
+[place.L1]
+x = 35.5
+y = 14.5
+rot = 0
+
+[place.NT1]
+x = 44.5
+y = 43.0
+rot = 0
+
+[place.Q1]
+x = 40.0
+y = 14.0
+rot = 0
+
+[place.R1]
+x = 9.5
+y = 111.0
+rot = 0
+
+[place.R2]
+x = 9.5
+y = 51.0
+rot = 90
+
+[place.R3]
+x = 9.5
+y = 43.4
+rot = 90
+
+[place.R9]
+x = 39.43
+y = 16.12
+rot = 0
+
+[place.R10]
+x = 39.43
+y = 17.84
+rot = 0
+
+[place.R26]
+x = 32.94
+y = 15.87
+rot = 90
+
+[place.R27]
+x = 39.89
+y = 11.9
+rot = 0
+
+[place.SW1]
+x = 12.3
+y = 114.4
+rot = 180
+
+[place.SW2]
+x = 3.7
+y = 51.0
+rot = 270
+
+[place.SW3]
+x = 3.7
+y = 43.4
+rot = 270
+
+[place.TP1]
+x = 48.0
+y = 44.0
+rot = 0
+
+[place.TP2]
+x = 60.0
+y = 44.0
+rot = 0
+
+[place.TP3]
+x = 24.0
+y = 18.0
+rot = 0
+
+[place.TP4]
+x = 41.39
+y = 19.88
+rot = 0
+
+[place.TP5]
+x = 28.87
+y = 8.64
+rot = 0
+
+[place.TP6]
+x = 28.42
+y = 11.13
+rot = 0
+
+[place.TP7]
+x = 26.0
+y = 22.0
+rot = 0
