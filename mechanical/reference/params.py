@@ -157,5 +157,7 @@ COVER_DISPLAY_FPC_EXIT = None
 HINGE_CARTRIDGE = None
 # PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
 BUTTON_SWITCH = None
-# PLACEHOLDER: cell not chosen (PWR-01); Half B's board outline has no cell cut-out.
-CELL_SIZE = None
+# Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
+# LP305166JH+PCM datasheet maxima; 3.3 is the thickness after cycling (3.0 new).
+# Half B's board outline has no cell cut-out yet.
+CELL_SIZE = (51.5, 66.0, 3.3)
