@@ -169,6 +169,21 @@ def fpc_fold_zones(half):
     return zones
 
 
+def fpc_tail_end(length):
+    """y of a tail's end once folded (local frame). Every tail ends where it
+    would at FPC_BEND_RADIUS_MAX with no straight drop, so a tighter bend
+    takes up its spare length by dropping further before it turns."""
+    arc = math.pi * (p.FPC_BEND_RADIUS_MAX + p.FPC_THICKNESS / 2)
+    return p.PANEL_BOTTOM_MARGIN + p.PANEL_FPC_LENGTH - arc + (length - p.PANEL_FPC_LENGTH)
+
+
+def fpc_drop(length, radius):
+    """How far a tail runs straight down past the glass edge before its fold,
+    so that at this bend radius it still ends at fpc_tail_end."""
+    arc = math.pi * (radius + p.FPC_THICKNESS / 2)
+    return (p.PANEL_BOTTOM_MARGIN + length - arc - fpc_tail_end(length)) / 2
+
+
 def cover_display():
     """LS032B7DD02 on Half A: centred across, set towards the top (3.1, DSP-05).
 
@@ -267,6 +282,50 @@ def rect_between(x0, x1, y0, y1):
     )
 
 
+def fpc_board_x(half, a, b):
+    """A span of the panel's front view in the board view, low end first."""
+    return sorted(to_board_x(half, panel_x_to_local(half, x)) for x in (a, b))
+
+
+def fpc_notch(half):
+    """The notch both tails fold through: from below the bottom edge up past
+    the glass edge, FPC_CLEARANCE clear of each tail."""
+    xs = fpc_board_x(half, *p.PANEL_FPC_X) + fpc_board_x(half, *p.FL_FPC_X)
+    c = p.FPC_CLEARANCE
+    return rect_between(min(xs) - c, max(xs) + c, -1.0, p.PANEL_BOTTOM_MARGIN + c)
+
+
+def fpc_connectors(half):
+    """Board-view (x, y) of each FH34SRJ's footprint origin, rotation 0: on
+    its tail's centre line, the tail's end FH34_FPC_END above the origin."""
+    out = {}
+    for name, span, length in (
+        ("panel", p.PANEL_FPC_TAIL_X, p.PANEL_FPC_LENGTH),
+        ("frontlight", p.FL_FPC_X, p.FL_FPC_LENGTH),
+    ):
+        x0, x1 = fpc_board_x(half, *span)
+        out[name] = ((x0 + x1) / 2, fpc_tail_end(length) - p.FH34_FPC_END)
+    return out
+
+
+def fpc_corridors(half):
+    """Where each tail lies over the component side, from the notch to its
+    connector's opening, FPC_CLEARANCE wide of it: the panel FPC's wide
+    section, its narrow end, and the frontlight tail."""
+    c = p.FPC_CLEARANCE
+    bottom = p.PANEL_BOTTOM_MARGIN + c
+    conn = fpc_connectors(half)
+    wide = fpc_board_x(half, *p.PANEL_FPC_X)
+    narrow = fpc_board_x(half, *p.PANEL_FPC_TAIL_X)
+    fl = fpc_board_x(half, *p.FL_FPC_X)
+    wide_top = fpc_tail_end(p.PANEL_FPC_LENGTH) - (p.PANEL_FPC_LENGTH - p.PANEL_FPC_WIDE_LENGTH)
+    return [
+        rect_between(wide[0] - c, wide[1] + c, bottom, wide_top),
+        rect_between(narrow[0] - c, narrow[1] + c, wide_top, conn["panel"][1] - p.FH34_OPENING),
+        rect_between(fl[0] - c, fl[1] + c, bottom, conn["frontlight"][1] - p.FH34_OPENING),
+    ]
+
+
 def cell_outline():
     """Half B's cell in the board view: portrait against the top wall and
     the spine wall (PWR-01, decided 2026-09-27), which is on the right."""
@@ -277,9 +336,10 @@ def cell_outline():
 
 
 def board_outline(half):
-    """The board inside the MEC-07 wall, with a PLACEHOLDER clearance. Half
-    A's has the USB-C notch in its bottom edge; Half B's is an L round the
-    cell, keeping CELL_TO_BOARD from it."""
+    """The board inside the MEC-07 wall, with a PLACEHOLDER clearance, and
+    the notch the panel FPCs fold through. Half A's has the USB-C notch in
+    its bottom edge; Half B's is an L round the cell, keeping CELL_TO_BOARD
+    from it."""
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     board = RectangleRounded(
         p.HALF_WIDTH - 2 * inset,
@@ -298,7 +358,7 @@ def board_outline(half):
         board -= rect_between(
             cell.min.X - gap, p.HALF_WIDTH, cell.min.Y - gap, p.HALF_LENGTH
         )
-    return board
+    return board - fpc_notch(half)
 
 
 def board_layers(half):
@@ -314,6 +374,9 @@ def board_layers(half):
                 to_board_x(half, bb.min.X), to_board_x(half, bb.max.X), bb.min.Y, bb.max.Y
             )
         )
+
+    # No part under a tail on its way to the connector (Hirose FH34 p18).
+    layers["KEEPOUT_FPC_TAIL"] = fpc_corridors(half)
 
     # MEC-17 magnets near the fore-edge corners; MEC-18 keeps the
     # inductors 10 mm away. A circle of magnet radius plus that distance.

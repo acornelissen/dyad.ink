@@ -102,6 +102,25 @@ FPC_BEND_RADIUS = 1.0
 # PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the FH34SRJ mating thickness with stiffener, so it errs thick.
 FPC_THICKNESS = 0.3
 
+# The tails' own lengths, from the glass edge to the end (README panel table).
+PANEL_FPC_LENGTH = 24.00  # README panel table: panel FPC, 24.00 long
+PANEL_FPC_TAIL_X = (24.85, 37.35)  # README panel table: panel FPC, connector end
+FL_FPC_LENGTH = 24.35  # README panel table: frontlight FPC tail, 24.35 long
+# PLACEHOLDER: not dimensioned; measured off the high-resolution drawing at 12.5 px/mm (the 24.00 length measured 24.2), plus 0.5 mm.
+PANEL_FPC_WIDE_LENGTH = 16.8 + 0.5
+# PLACEHOLDER: the largest bend radius the connector positions still take; Good Display's MEC-06 answer must not exceed it.
+FPC_BEND_RADIUS_MAX = 2.5
+# PLACEHOLDER: clearance from each FPC to the notch it folds through, and to the part keep-out beside it.
+FPC_CLEARANCE = 0.5
+
+# Each tail ends in a Hirose FH34SRJ (J3/J4 on main, J2/J3 on half-b),
+# drawn from its footprint's origin with the leads towards +y in the board
+# view and the FPC entering from -y (Hirose FH34 catalogue p6 and p18: leads
+# at the back, FPC inserted at the front beside the retention tabs).
+FH34_OPENING = 1.75  # the housing's front face, below the origin (footprint body line)
+# PLACEHOLDER: where an inserted FPC's end sits, above the origin; the catalogue gives no insertion depth, and the fold's straight drop takes up the error.
+FH34_FPC_END = 1.25
+
 # PLACEHOLDER: MCU-03 minimum length; final window size and position set in CAD (MEC-03).
 ANTENNA_WINDOW_LENGTH = 25.0
 # PLACEHOLDER: MCU-03 minimum height; final window size set in CAD (MEC-03).

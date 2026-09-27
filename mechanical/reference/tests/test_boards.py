@@ -51,10 +51,7 @@ def test_main_board_has_the_usb_c_notch():
     assert inside(cx - 9.24 / 2 - 0.05, inset + 1.0)
     assert inside(cx + 9.24 / 2 + 0.05, inset + 1.0)
     assert not inside(cx - 9.24 / 2 + 0.05, inset + 1.0)
-    full = (p.HALF_WIDTH - 2 * inset) * (p.HALF_LENGTH - 2 * inset)
-    assert model.board_outline("A").area == pytest.approx(
-        full - (4 - 3.141592653589793) * p.BOARD_CORNER_RADIUS**2 - 9.24 * 6.70
-    )
+    # The board's area, with this and the FPC notch, is asserted in test_fpc.py.
 
 
 def test_main_board_has_the_cover_display_keep_out():
