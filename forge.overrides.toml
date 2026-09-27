@@ -125,3 +125,21 @@ gate = "PCB-SILK"
 key = "silk_overlap:R2+U1:71604713"
 because = "R2's outline touches U1's where the parts sit; cosmetic, and moving either part means re-routing. Same pair as a82a48f4, re-keyed by DRC."
 date = "2026-09-26"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:af04cdcf"
+because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
+date = "2026-09-27"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:9754e9db"
+because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
+date = "2026-09-27"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC2:fc977cf3"
+because = "CC2's via in J1 pad B5, filled and capped via-in-pad and B5's only exit; 0.42 mm from the USB notch edge like J1's own pads, whose edge findings are accepted for the same manufacturer notch layout."
+date = "2026-09-27"
