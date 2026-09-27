@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.33 (draft)
+**Spec version:** 0.34 (draft)
 **Date:** 27 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -305,7 +305,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
 | MEC-03 | POM antenna window insert, forming part of Half A's top edge. Position set in CAD. |
-| MEC-04 | Two off-the-shelf cylindrical constant-torque friction cartridges, pressed into the machined knuckles at the ends of the spine (MEC-15), with the flex passing between them. Target 0.05 to 0.1 N·m; tune on the printed prototype. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). |
+| MEC-04 | Two off-the-shelf cylindrical constant-torque friction cartridges, pressed into the machined knuckles at the ends of the spine (MEC-15), with the flex passing between them. Target 0.05 to 0.1 N·m; tune on the printed prototype. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). Cartridges: Southco ST-4A-3S-33, 0.03 N·m each both ways, 7 mm long in two keyed halves, 20,000 cycles (Southco hinge catalogue pp. 392-393); the knuckles at each end take up to two, so the prototype can run two, three or four (0.06 to 0.12 N·m). Confirm torque tolerance and rotation range on Southco's trade drawing, and order samples, before the CNC order. |
 | MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. |

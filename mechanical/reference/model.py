@@ -75,6 +75,12 @@ def hinge_axis():
     return (-p.HINGE_AXIS_OFFSET, half_body_thickness())
 
 
+def hinge_end_length():
+    """Length of the knuckles at each end of the spine: every cartridge there
+    is two keyed halves, one in each half's knuckle."""
+    return p.HINGE_CARTRIDGES_PER_END * 2 * p.HINGE_CARTRIDGE["half_length"]
+
+
 def hinge_sweep_x(z):
     """How far into a half, from its spine edge, the barrel's knuckles reach
     at height z as the book opens: every point within the barrel's radius of
