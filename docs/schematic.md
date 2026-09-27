@@ -264,6 +264,9 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 - Total thickness **0.3 mm** at each connector end, made up by a polyimide stiffener on the side opposite the contacts. Choose the stiffener thickness from JLCPCB's FPC options to reach 0.3 mm over the base flex; check their current stackup at order time.
 - Stiffener only at the two ends. The section through the hinge stays bare flex, because it flexes on every open and close (PHY-05, ≥10,000 cycles) and a stiffener there would move the bend onto its edge.
 - Contact pads and coverlay opening per the Hirose drawing, not estimated.
+- **Ends P1 and P2** (2026-09-28). P1 sits in main's J6 and P2 in half-b's J1, and each finger is numbered for the connector pin it touches, so finger *n* of P1 runs to finger 25 − *n* of P2. Footprint `FPC_Fingers_24P_P0.50_FH34SRJ`, from the Hirose FH34 catalogue p8-9: width G 12.5 ±0.05, contacts 0.3 at 0.5 pitch with the first centre 0.5 from each side, coverlay open 1.5 ±0.3 from the tip, R0.2 tip corners, stiffener 2.5 ±0.3. Copper starts 0.3 mm from the tip, JLCPCB's copper-to-edge minimum.
+- **Build** (JLCPCB flex capabilities page, read 2026-09-28): single layer, 25 µm PI, 1 oz copper, 0.11 mm finished; 0.25 mm conductors with 0.25 mm gaps; bend radius at least 6 × thickness (0.66 mm). The stiffener brings each end to Hirose's 0.3 ±0.03 mm: 0.11 plus JLCPCB's 0.20 mm PI stiffener is 0.31. Confirm the stackup on the order form.
+- **Lengths.** Open, the flex runs straight under the hinge axis, 17.5 mm tip to tip; closed, it wraps half a turn round the 8.6 mm bore, 30.8 mm. Three lengths are made, five of each, until the printed prototype sets the slack (MEC-09): 32, 34 and 36 mm (`model.hinge_flex_lengths`). A +8 mm variant was dropped: its spare length when open is a 7.2 mm loop in the 8.6 mm bore.
 
 | Pin | Net | Pin | Net |
 |---|---|---|---|

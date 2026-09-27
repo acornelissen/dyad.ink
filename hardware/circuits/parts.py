@@ -359,6 +359,13 @@ def booster_diode(*, ref):
 
 # --- connectors ------------------------------------------------------------
 
+def fpc_fingers_24(*, ref):
+    """One contact end of the hinge flex: bare fingers that mate with an
+    FH34SRJ-24S. Part of the flex itself, so nothing to buy or place."""
+    return _not_assembled(_part("Connector_Generic", "Conn_01x24", value="FPC 24 fingers",
+                                footprint="diptynch:FPC_Fingers_24P_P0.50_FH34SRJ", ref=ref))
+
+
 def fpc_24(*, ref):
     return _part("diptynch", "FH34SRJ-24S-0.5SH", value="FH34SRJ-24S-0.5SH(50)",
                  footprint="diptynch:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH",

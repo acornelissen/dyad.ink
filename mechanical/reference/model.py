@@ -7,6 +7,7 @@ Fusion both need, from the numbers in params.py.
 import math
 
 from build123d import (
+    fillet,
     Align,
     Axis,
     Box,
@@ -15,6 +16,7 @@ from build123d import (
     Cylinder,
     Location,
     Plane,
+    Polygon,
     Rectangle,
     RectangleRounded,
 )
@@ -90,6 +92,64 @@ def hinge_sweep_x(z):
     if abs(z - az) >= r:
         return -math.inf
     return ax + math.sqrt(r * r - (z - az) ** 2)
+
+
+# --------------------------------------------------------------------------
+# The hinge flex (spec 4.7), across the spine in the hinge's own section
+# --------------------------------------------------------------------------
+
+
+def hinge_flex_z():
+    """Height of the flex's mid-plane where it leaves each connector: the
+    connector hangs under the board, on the component side."""
+    column = p.STACK_HALF_A_MODULE
+    pcb_underside = panel_back_z("A") - column["clearance"] - column["pcb"]
+    return pcb_underside - p.FH34_SLOT_HEIGHT
+
+
+def hinge_flex_run():
+    """From each tip, inside its connector, to under the hinge axis."""
+    ax, _ = hinge_axis()
+    return p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END - ax
+
+
+def hinge_flex_wrap_radius():
+    """Closed, the flex wraps half a turn round the bore's far wall."""
+    _, az = hinge_axis()
+    return min(az - hinge_flex_z(), p.HINGE_FLEX_BORE / 2 - p.HINGE_FLEX_THICKNESS / 2)
+
+
+def hinge_flex_paths():
+    """(open, closed) tip-to-tip path lengths. Open, both halves lie level
+    and the flex runs straight under the axis; closed, it wraps half a turn."""
+    run = hinge_flex_run()
+    return 2 * run, 2 * run + math.pi * hinge_flex_wrap_radius()
+
+
+def hinge_flex_lengths():
+    """The ordered lengths: the closed path plus slack, up to the next half
+    millimetre, then each variant longer."""
+    nominal = math.ceil((hinge_flex_paths()[1] + p.HINGE_FLEX_SLACK) * 2) / 2
+    return [nominal + extra for extra in p.HINGE_FLEX_VARIANTS]
+
+
+def hinge_flex_outline(length):
+    """The flex laid flat, seen from the outer faces with the book open:
+    Half B's tip at x = 0, Half A's at x = length, y up. Each end runs
+    straight for HINGE_FLEX_END_LENGTH on its connector's centre line, and
+    the middle shifts by the two connectors' height difference."""
+    w = p.HINGE_FLEX_WIDTH / 2
+    e = p.HINGE_FLEX_END_LENGTH
+    cb = w
+    ca = cb + p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"]
+    pts = [
+        (0, cb - w), (e, cb - w), (length - e, ca - w), (length, ca - w),
+        (length, ca + w), (length - e, ca + w), (e, cb + w), (0, cb + w),
+    ]  # fmt: skip
+    face = Polygon(*pts, align=None)
+    # Hirose FH34 catalogue p8: R0.2 on the tip's corners, for insertion.
+    tips = [v for v in face.vertices() if abs(v.X) < 1e-6 or abs(v.X - length) < 1e-6]
+    return fillet(tips, p.HINGE_FLEX_TIP_RADIUS)
 
 
 # --------------------------------------------------------------------------

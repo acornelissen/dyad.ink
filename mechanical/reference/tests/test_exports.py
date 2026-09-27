@@ -48,6 +48,14 @@ def test_half_b_dxf_has_no_cover_display_layer():
     assert "KEEPOUT_COVER_DISPLAY" not in layers
 
 
+@pytest.mark.parametrize("length", model.hinge_flex_lengths())
+def test_hinge_flex_dxf_matches_the_model(length):
+    doc = ezdxf.readfile(EXPORTS / f"hinge-flex-{length:g}.dxf")
+    assert layer_bounds(doc, "OUTLINE") == pytest.approx(
+        shape_bounds([model.hinge_flex_outline(length)])
+    )
+
+
 def test_step_matches_the_envelope():
     imported = import_step(EXPORTS / "envelope.step")
     expected = model.envelope()

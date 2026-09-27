@@ -7,6 +7,7 @@ match it. forge's SCH-GOLDEN checks the file against a board; this checks the
 file against itself.
 """
 
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -80,3 +81,28 @@ def test_every_hinge_signal_appears_on_both_sides(golden):
     # Pins 25 and 26 are the connector's mounting tabs, not flex contacts.
     flex = {str(n) for n in range(1, 25)}
     assert flex <= shared, f"hinge pins missing on a side: {sorted(flex - shared, key=int)}"
+
+
+def test_flex_ends_carry_what_their_connectors_carry(golden):
+    """Finger n of P1 sits on main's J6 pin n and finger n of P2 on half-b's
+    J1 pin n. Each finger's net must be the net its connector pin carries,
+    or the flex joins two different signals across the hinge."""
+
+    def pins(nets, ref):
+        return {
+            m.partition(":")[2]: net
+            for net, members in nets.items()
+            for m in members
+            if m.partition(":")[0] == ref
+        }
+
+    # A conductor of a net on several fingers is named NET_<P1 finger>.
+    flex = defaultdict(list)
+    for net, members in golden.boards["hinge-flex"].nets.items():
+        flex[re.sub(r"^(GND|VBAT|3V3)_\d+$", r"\1", net)] += members
+    for end, board, conn in (("P1", "main", "J6"), ("P2", "half-b", "J1")):
+        fingers = pins(flex, end)
+        connector = pins(golden.boards[board].nets, conn)
+        assert set(fingers) == {str(n) for n in range(1, 25)}, end
+        wrong = {p: (fingers[p], connector.get(p)) for p in fingers if fingers[p] != connector.get(p)}
+        assert not wrong, f"{end} against {board} {conn}: {wrong}"

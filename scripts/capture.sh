@@ -10,7 +10,7 @@ build=hardware/build
 out="${CAPTURE_OUT:-hardware}"
 mkdir -p "$build"
 run=(uv run --quiet --only-group hardware)
-for board in main half-b; do
+for board in main half-b hinge-flex; do
   echo "capture: $board"
   # SKiDL writes logs into the working directory, so run it inside build/.
   ( cd "$build" && "${run[@]}" python ../circuits/board.py "$board" "$board.net" ) \

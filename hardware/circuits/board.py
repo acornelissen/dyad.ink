@@ -1,6 +1,6 @@
 """Build one board's circuit and write its netlist.
 
-Usage: python hardware/circuits/board.py main|half-b OUT.net
+Usage: python hardware/circuits/board.py main|half-b|hinge-flex OUT.net
 
 A board is assembled from the sheet modules captured so far. Before writing
 the netlist it fails on any pin that is neither connected nor marked NC: the
@@ -17,11 +17,11 @@ from cover_display import cover_display
 from epd_panel import epd_panel
 from frontlight import frontlight
 from half_b import half_b
-from hinge import hinge
+from hinge import PINOUT, hinge
 from mcu import mcu
 from peripherals import peripherals
 from power import power
-from parts import NC, ferrite_220r, link_0402, power_flag, probe_row, test_pad
+from parts import NC, ferrite_220r, fpc_fingers_24, link_0402, power_flag, probe_row, test_pad
 
 
 def panel_supply(v3v3, side, *, tp_ref):
@@ -95,7 +95,22 @@ def half_b_board():
     half_b(n, tag="half_b")
 
 
-BOARDS = {"main": main_board, "half-b": half_b_board}
+def hinge_flex_board():
+    """The hinge flex: P1 in main's J6, P2 in half-b's J1, each finger
+    numbered for the pin it touches. A single-layer strip cannot reorder its
+    conductors, so finger n of P1 runs to finger 25 - n of P2 (schematic.md
+    3.7)."""
+    n = Nets()
+    p1, p2 = fpc_fingers_24(ref="P1"), fpc_fingers_24(ref="P2")
+    shared = {name for name in PINOUT.values() if list(PINOUT.values()).count(name) > 1}
+    for pin, name in PINOUT.items():
+        # On the flex each conductor is its own net: GND's four fingers are
+        # separated by signals and a single layer cannot bridge them. They
+        # become one net only inside the connectors. Suffixed by P1's finger.
+        n[f"{name}_{pin}" if name in shared else name] += p1[pin], p2[25 - pin]
+
+
+BOARDS = {"main": main_board, "half-b": half_b_board, "hinge-flex": hinge_flex_board}
 
 
 def open_pins(circuit):
