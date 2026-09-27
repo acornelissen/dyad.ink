@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.31 (draft)
-**Date:** 26 September 2026
+**Spec version:** 0.32 (draft)
+**Date:** 27 September 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -50,7 +50,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
 | Sunlight | Opaque shielding of the panel driver area, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
 | Hinge | 180°, friction hold at any angle | Tent or flat use |
-| Battery | ~1,500 mAh 1S LiPo | Balance between thickness and runtime |
+| Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
 | Finish | Brushed, clear anodised 6061; leather recesses | Raw brushed look that resists marking |
 | Firmware | Fork of CrossPoint Reader (MIT) | Mature EPUB engine, HAL-based, ESP32-S3 support |
@@ -166,8 +166,8 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 | ID | Requirement |
 |---|---|
-| PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. |
-| PWR-02 | BQ25180 linear charger with power path; 750 mA charge current; NTC on the TS input. |
+| PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. **Rev A:** no UK-stocked cell had all of ≤4.0 mm, ~1,500 mAh, a protection circuit and an NTC, so Rev A uses the Jauch LP305166JH+PCM (1,200 mAh minimum, 51.5 × 66.0 × 3.3 mm maximum after cycling, protection circuit, two leads) with a 10 kΩ NTC fitted to the pouch by hand and the leads re-terminated to a JST SH 3-pin plug. |
+| PWR-02 | BQ25180 linear charger with power path; charge current no higher than the cell's rating (750 mA for a ~1,500 mAh cell; 600 mA, its 0.5 C limit, for the Rev A cell); NTC on the TS input. |
 | PWR-03 | TPS63802 buck-boost, or an equivalent with ≤15 µA quiescent current, giving a 3V3 rail across the full 3.0 to 4.2 V cell range. |
 | PWR-04 | MAX17048 fuel gauge. Its ALRT is wired-OR with the charger's INT onto PWR_INT. |
 | PWR-05 | USB-C sink only: 5.1 kΩ pull-downs on CC1 and CC2, ESD protection on VBUS and D+/D−. |
@@ -488,7 +488,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | SD ESD | TPD4E05U06 |
 | Hall sensor | DRV5032 |
 | Antenna | 2.4 GHz FPC antenna on U.FL |
-| Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC |
+| Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
 | Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
 | Light shield | Black polyimide or foam tape |
 

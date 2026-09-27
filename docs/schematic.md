@@ -345,7 +345,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 | J1 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | Hinge, pinout as §3.7 |
 | (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY` |
 | J3 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | Panel B LEDs, as J4 on main |
-| J4 | JST SM03B-SRSS-TB, LCSC C160403 | Battery: 1 VBAT, 2 NTC, 3 GND; side entry, 2.9 mm (decided 2026-09-25). Mounting pads 4, 5 to GND. Rated 1 A per contact (VERIFY 21) |
+| J4 | JST SM03B-SRSS-TB, LCSC C160403 | Battery: 1 VBAT, 2 NTC, 3 GND; side entry, 2.9 mm (decided 2026-09-25). Mounting pads 4, 5 to GND. Rated 1 A per contact (VERIFY 21). Rev A cell (Jauch LP305166JH+PCM, spec PWR-01) has two leads and no NTC: red to pin 1, black to pin 3, and a hand-fitted 10 kΩ NTC on the pouch between pin 2 and pin 3. Join the NTC's return to the black lead at the crimp, not at the cell: joined at the cell, 70 mm of AWG28 carrying 600 mA adds about 9 mV to the 185 mV warm threshold (PWR-07) |
 | NT1 | Net tie, 2-pin | Joins `BAT_NTC_RET` to GND at J4's GND pin only (PWR-07) |
 | SW1 | SELECT, EVQP7A01P (C79167) | Top edge, round cap; to GND, 100 kΩ pull-up R1 to 3V3 |
 | SW2, SW3 | R-PREV, R-NEXT, EVQP7A01P | Outer edge; to GND, 100 kΩ pull-ups R2, R3 to 3V3 |
@@ -397,6 +397,8 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 20. **DISP rise time.** LD-29205C limits trDISP to 50 ns and says to adjust the 560 pF so it isn't exceeded. The ESP32-S3's IO12 drive into 560 pF may come close. Set maximum drive strength in firmware and scope the edge at bring-up.
 
 21. **Battery-path current.** FH34 contacts are rated 0.5 A, 0.35 A each with every contact loaded (Hirose catalogue, note 1), so the hinge's three VBAT pins carry about 1.05 A continuously. JST SH (J4 on `half-b`) is rated 1 A per contact. DSP-18's worst case (two booster peaks and WiFi, about 1.5 A on 3V3) is roughly 1.8 A from a 3.0 V cell, plus the frontlight. Peaks are short, and the ratings are thermal, but confirm the real peak and average with the PPK2 at bring-up before Rev B.
+
+22. **Rev A cell NTC and charge limits.** The hand-fitted NTC must follow the curve the BQ25180's TS thresholds assume: its 38 µA source puts 0.185 V (45 °C warm) and 0.115 V (60 °C hot) across about 4.9 kΩ and 3.0 kΩ, which is a 10 kΩ NTC with B ≈ 3435 K. Choose the part from its datasheet, check both points, and record it here. The Jauch cell charges only from +10 °C to +45 °C at up to 0.5 C (600 mA); the TS cold threshold does not enforce +10 °C, so firmware must set ICHG to 600 mA or less and stop charging below +10 °C from the NTC reading (dip-8r2).
 
 ---
 
