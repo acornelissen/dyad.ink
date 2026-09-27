@@ -219,9 +219,19 @@ def rect_between(x0, x1, y0, y1):
     )
 
 
+def cell_outline():
+    """Half B's cell in the board view: portrait against the top wall and
+    the spine wall (PWR-01, decided 2026-09-27), which is on the right."""
+    width, length, _ = p.CELL_SIZE
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    right, top = p.HALF_WIDTH - inset, p.HALF_LENGTH - inset
+    return rect_between(right - width, right, top - length, top)
+
+
 def board_outline(half):
     """The board inside the MEC-07 wall, with a PLACEHOLDER clearance. Half
-    A's has the USB-C notch in its bottom edge."""
+    A's has the USB-C notch in its bottom edge; Half B's is an L round the
+    cell, keeping CELL_TO_BOARD from it."""
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     board = RectangleRounded(
         p.HALF_WIDTH - 2 * inset,
@@ -233,6 +243,12 @@ def board_outline(half):
         x0 = p.USB_NOTCH_CENTRE_X - p.USB_NOTCH_WIDTH / 2
         board -= rect_between(
             x0, x0 + p.USB_NOTCH_WIDTH, inset - 1.0, inset + p.USB_NOTCH_DEPTH
+        )
+    else:
+        cell = cell_outline().bounding_box()
+        gap = p.CELL_TO_BOARD
+        board -= rect_between(
+            cell.min.X - gap, p.HALF_WIDTH, cell.min.Y - gap, p.HALF_LENGTH
         )
     return board
 

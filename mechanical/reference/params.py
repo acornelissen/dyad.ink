@@ -159,5 +159,7 @@ HINGE_CARTRIDGE = None
 BUTTON_SWITCH = None
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
 # LP305166JH+PCM datasheet maxima; 3.3 is the thickness after cycling (3.0 new).
-# Half B's board outline has no cell cut-out yet.
+# It stands portrait in Half B's top corner by the spine; the board is an L round it.
 CELL_SIZE = (51.5, 66.0, 3.3)
+# PLACEHOLDER: gap between the cell and Half B's board not in the spec; room for the leads and a pouch that swells.
+CELL_TO_BOARD = 1.0

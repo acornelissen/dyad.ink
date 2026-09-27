@@ -62,6 +62,7 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `COVER_DISPLAY_FPC_EXIT`: not modelled; the keep-out covers the whole display footprint.
 - `HINGE_CARTRIDGE`: part and bore not chosen (MEC-04); no knuckles, so the boards have no spine notches.
 - `BUTTON_SWITCH`: part and bore not chosen (INP-01); buttons are marked as points only.
+- `CELL_TO_BOARD` = 1.0: gap between the cell and Half B's board, for the leads and pouch swell.
 
 ## Known conflicts
 

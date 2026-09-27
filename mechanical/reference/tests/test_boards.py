@@ -52,11 +52,8 @@ def test_main_board_has_the_usb_c_notch():
     assert inside(cx + 9.24 / 2 + 0.05, inset + 1.0)
     assert not inside(cx - 9.24 / 2 + 0.05, inset + 1.0)
     full = (p.HALF_WIDTH - 2 * inset) * (p.HALF_LENGTH - 2 * inset)
-    assert model.board_outline("B").area == pytest.approx(
-        full - (4 - 3.141592653589793) * p.BOARD_CORNER_RADIUS**2
-    )
     assert model.board_outline("A").area == pytest.approx(
-        model.board_outline("B").area - 9.24 * 6.70
+        full - (4 - 3.141592653589793) * p.BOARD_CORNER_RADIUS**2 - 9.24 * 6.70
     )
 
 
@@ -147,3 +144,43 @@ def test_menu_is_clear_of_the_antenna_keep_out():
     (keep_out,) = model.board_layers("A")["KEEPOUT_ANTENNA"]
     menu_x = model.button_positions("A")["MENU"][0]
     assert menu_x > keep_out.bounding_box().max.X + EPS
+
+
+def test_half_b_cell_sits_in_the_top_spine_corner():
+    # PWR-01 (decided 2026-09-27): the cell stands portrait against the top
+    # wall and the spine wall. Half B's spine is on the right in board view.
+    width, length, _ = p.CELL_SIZE
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    right = p.HALF_WIDTH - inset
+    top = p.HALF_LENGTH - inset
+    assert bounds(model.cell_outline()) == pytest.approx(
+        (right - width, top - length, right, top)
+    )
+
+
+def test_half_b_board_is_an_l_round_the_cell():
+    # The board keeps CELL_TO_BOARD from the cell, and still reaches the
+    # bottom edge (FPCs, hinge flex), the fore-edge (page pair) and the top
+    # edge by the fore-edge corner (SELECT).
+    from build123d import Vector
+
+    board = model.board_outline("B")
+    cell = model.cell_outline()
+    grown = model.rect_between(*_grow(bounds(cell), p.CELL_TO_BOARD - 1e-6))
+    assert (board & grown).area == pytest.approx(0, abs=1e-6)
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+
+    def inside(x, y):
+        return board.is_inside(Vector(x, y, 0))
+
+    buttons = model.button_positions("B")
+    x, y = buttons["R-PAGE"]
+    assert inside(x + inset + 1.0, y)
+    x, y = buttons["SELECT"]
+    assert inside(x, y - inset - 1.0)
+    assert inside(p.HALF_WIDTH - inset - 1.0, inset + 1.0)  # spine, bottom
+
+
+def _grow(box, d):
+    x0, y0, x1, y1 = box
+    return (x0 - d, x1 + d, y0 - d, y1 + d)
