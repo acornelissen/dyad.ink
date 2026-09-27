@@ -606,7 +606,7 @@
 		)
 		(uuid "7846ba38-561f-5b83-909c-c29130da8453")
 	)
-	(global_label "GND"
+	(global_label "FL_WARM_RET"
 		(shape passive)
 		(at 29.21 17.78 180)
 		(effects
@@ -639,7 +639,7 @@
 		)
 		(uuid "01edf480-f5aa-5539-b82a-e4e7dbe1e731")
 	)
-	(global_label "VBAT"
+	(global_label "FL_WARM_MID"
 		(shape passive)
 		(at 29.21 20.32 180)
 		(effects
@@ -672,7 +672,7 @@
 		)
 		(uuid "af24d3a9-98d6-592f-99dd-7001dbea3134")
 	)
-	(global_label "VBAT"
+	(global_label "FL_COOL_RET"
 		(shape passive)
 		(at 29.21 22.86 180)
 		(effects
@@ -705,7 +705,7 @@
 		)
 		(uuid "40a698c5-8bd2-5dd2-9ef0-8a932488d825")
 	)
-	(global_label "VBAT"
+	(global_label "FL_COOL_MID"
 		(shape passive)
 		(at 29.21 25.4 180)
 		(effects
@@ -738,7 +738,7 @@
 		)
 		(uuid "414a3bc0-c9cd-5cc7-aab9-fdc997af5513")
 	)
-	(global_label "BAT_NTC_RET"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 27.94 180)
 		(effects
@@ -771,7 +771,7 @@
 		)
 		(uuid "ecde5a99-bb2a-5e3b-a47f-3eb0d254bbde")
 	)
-	(global_label "BAT_NTC"
+	(global_label "BTN_R_NEXT"
 		(shape passive)
 		(at 29.21 30.48 180)
 		(effects
@@ -804,7 +804,7 @@
 		)
 		(uuid "5bb6b45d-5a52-52ab-a257-ceda72c8e79a")
 	)
-	(global_label "3V3"
+	(global_label "BTN_R_PREV"
 		(shape passive)
 		(at 29.21 33.02 180)
 		(effects
@@ -837,7 +837,7 @@
 		)
 		(uuid "7fe69014-949d-5a17-96ae-5e624e8fe687")
 	)
-	(global_label "3V3"
+	(global_label "BTN_SELECT"
 		(shape passive)
 		(at 29.21 35.56 180)
 		(effects
@@ -870,7 +870,7 @@
 		)
 		(uuid "6fc306d9-92b8-5b36-9e38-25b2335bbd52")
 	)
-	(global_label "GND"
+	(global_label "EPD_B_BUSY"
 		(shape passive)
 		(at 29.21 38.1 180)
 		(effects
@@ -903,7 +903,7 @@
 		)
 		(uuid "35cb4864-16de-5483-8a4e-050edd9eba0d")
 	)
-	(global_label "SPI_SCLK"
+	(global_label "EPD_B_CS"
 		(shape passive)
 		(at 29.21 40.64 180)
 		(effects
@@ -936,7 +936,7 @@
 		)
 		(uuid "51f4f61c-50a2-53d0-aeeb-4b8c1ca02819")
 	)
-	(global_label "GND"
+	(global_label "EPD_RST"
 		(shape passive)
 		(at 29.21 43.18 180)
 		(effects
@@ -969,7 +969,7 @@
 		)
 		(uuid "03a4bdaf-d9b6-511b-a49d-7b578043fb89")
 	)
-	(global_label "SPI_MOSI"
+	(global_label "EPD_DC"
 		(shape passive)
 		(at 29.21 45.72 180)
 		(effects
@@ -1002,7 +1002,7 @@
 		)
 		(uuid "2b81316e-9882-5bbf-928e-4865b024146f")
 	)
-	(global_label "EPD_DC"
+	(global_label "SPI_MOSI"
 		(shape passive)
 		(at 29.21 48.26 180)
 		(effects
@@ -1035,7 +1035,7 @@
 		)
 		(uuid "ecd6cc1d-4046-56d0-b700-6c27fd710c2e")
 	)
-	(global_label "EPD_RST"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 50.8 180)
 		(effects
@@ -1068,7 +1068,7 @@
 		)
 		(uuid "17c10da7-b23f-5bae-a53e-8eeffacbdd77")
 	)
-	(global_label "EPD_B_CS"
+	(global_label "SPI_SCLK"
 		(shape passive)
 		(at 29.21 53.34 180)
 		(effects
@@ -1101,7 +1101,7 @@
 		)
 		(uuid "65099532-9101-520e-afa2-a73a06e63c5d")
 	)
-	(global_label "EPD_B_BUSY"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 55.88 180)
 		(effects
@@ -1134,7 +1134,7 @@
 		)
 		(uuid "41f5d27d-614d-56b3-98b2-955aedd50d74")
 	)
-	(global_label "BTN_SELECT"
+	(global_label "3V3"
 		(shape passive)
 		(at 29.21 58.42 180)
 		(effects
@@ -1167,7 +1167,7 @@
 		)
 		(uuid "9c806419-04a0-5894-8780-b45752e54c44")
 	)
-	(global_label "BTN_R_PREV"
+	(global_label "3V3"
 		(shape passive)
 		(at 29.21 60.96 180)
 		(effects
@@ -1200,7 +1200,7 @@
 		)
 		(uuid "1b063d99-b40b-5961-b2bf-c8a7c6941550")
 	)
-	(global_label "BTN_R_NEXT"
+	(global_label "BAT_NTC"
 		(shape passive)
 		(at 29.21 63.5 180)
 		(effects
@@ -1233,7 +1233,7 @@
 		)
 		(uuid "614ac784-cf9c-51f5-9d2b-ab444798d2ad")
 	)
-	(global_label "GND"
+	(global_label "BAT_NTC_RET"
 		(shape passive)
 		(at 29.21 66.04 180)
 		(effects
@@ -1266,7 +1266,7 @@
 		)
 		(uuid "57ce816c-d7b2-5e3b-a00a-c1762ff6ea31")
 	)
-	(global_label "FL_COOL_MID"
+	(global_label "VBAT"
 		(shape passive)
 		(at 29.21 68.58 180)
 		(effects
@@ -1299,7 +1299,7 @@
 		)
 		(uuid "b134c7cf-f0a1-5777-9c72-237c6b906b6f")
 	)
-	(global_label "FL_COOL_RET"
+	(global_label "VBAT"
 		(shape passive)
 		(at 29.21 71.12 180)
 		(effects
@@ -1332,7 +1332,7 @@
 		)
 		(uuid "8b97bccc-5dd4-5b84-8b86-c862ac124927")
 	)
-	(global_label "FL_WARM_MID"
+	(global_label "VBAT"
 		(shape passive)
 		(at 29.21 73.66 180)
 		(effects
@@ -1365,7 +1365,7 @@
 		)
 		(uuid "d95675a0-5bbf-5c75-8027-aa6292232a22")
 	)
-	(global_label "FL_WARM_RET"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 76.2 180)
 		(effects

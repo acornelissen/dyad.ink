@@ -55,9 +55,11 @@ def test_no_two_nets_share_a_leaf_name(golden):
 
 
 def test_every_hinge_signal_appears_on_both_sides(golden):
-    """The hinge flex is straight through, so a net on J6 pin n of main must
-    be on J1 pin n of half-b. A pinout that drifts between the two documents
-    is invisible until the flex is made."""
+    """The hinge flex is a straight single-layer strip, and J6 and J1 face
+    each other across the spine, so the strip's conductor on J6 pin n lands
+    on J1 pin 25 - n (docs/schematic.md 3.7). A net on J6 pin n of main must
+    be on J1 pin 25 - n of half-b. A pinout that drifts between the two
+    documents is invisible until the flex is made."""
     main = golden.boards["main"].nets
     half_b = golden.boards["half-b"].nets
 
@@ -71,7 +73,7 @@ def test_every_hinge_signal_appears_on_both_sides(golden):
         return out
 
     a = pins(main, "J6")
-    b = pins(half_b, "J1")
+    b = {str(25 - int(p)): net for p, net in pins(half_b, "J1").items() if int(p) <= 24}
     shared = set(a) & set(b)
     mismatched = {p: (a[p], b[p]) for p in shared if a[p] != b[p]}
     assert not mismatched, f"hinge pin nets disagree: {mismatched}"

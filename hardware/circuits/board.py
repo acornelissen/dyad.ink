@@ -91,7 +91,7 @@ def half_b_board():
     v_bst, v_epd = panel_supply(v3v3, "B", tp_ref="TP3")
     epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
               n["EPD_B_CS"], n["EPD_B_BUSY"], conn_ref="J2", tag="epd_panel")
-    hinge(n, conn_ref="J1", tag="hinge")
+    hinge(n, conn_ref="J1", mirrored=True, tag="hinge")
     half_b(n, tag="half_b")
 
 
