@@ -103,3 +103,11 @@ def test_cartridge_knuckles_leave_the_middle_of_the_spine_for_the_flex():
     ends = model.hinge_end_length()
     assert ends == pytest.approx(14.0)
     assert p.HALF_LENGTH - 2 * ends >= 80.0
+
+
+def test_middle_knuckle_is_hollow_for_the_flex_with_a_mec07_wall():
+    # The flex crosses the spine coiled inside the hollow middle knuckle
+    # (decided with Albert, 2026-09-27); MEC-07 sets its wall.
+    wall = (p.HINGE_BARREL_DIAMETER - p.HINGE_FLEX_BORE) / 2
+    assert wall >= p.MIN_WALL
+    assert p.HINGE_FLEX_BORE == pytest.approx(8.6)

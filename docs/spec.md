@@ -195,7 +195,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 ### 4.7 Hinge flex
 
-Single-layer FPC, 0.5 mm pitch, made by JLCPCB, with a service loop sized for 0 to 180°.
+Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine coiled inside the hollow middle knuckle of the hinge barrel (MEC-04), between the cartridge knuckles, through slots in each half's spine wall; the 8.6 mm bore leaves MEC-07's 1.2 mm wall. Opening 0 to 180° winds or unwinds half a turn of flex round the axis, so its slack and length are set on the printed prototype (MEC-09).
 
 | Signal | Conductors |
 |---|---|
