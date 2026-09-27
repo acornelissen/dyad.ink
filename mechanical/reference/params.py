@@ -153,7 +153,12 @@ USB_NOTCH_CENTRE_X = 10.0
 
 # PLACEHOLDER: exit position not fixed (DSP-11); the keep-out covers the whole display footprint instead.
 COVER_DISPLAY_FPC_EXIT = None
-# PLACEHOLDER: cartridge part and bore not chosen (MEC-04); no knuckles, so the boards have no spine notches.
+# Hinge barrel (MEC-04, MEC-15), decided with Albert 2026-09-27: 11 mm across,
+# its axis on the closed mid-plane, 3 mm outside the spine edge, so the swept
+# knuckles clear both boards and both panels.
+HINGE_BARREL_DIAMETER = 11.0
+HINGE_AXIS_OFFSET = 3.0
+# PLACEHOLDER: cartridge part and bore not chosen (MEC-04); the barrel is modelled whole, without knuckles.
 HINGE_CARTRIDGE = None
 # PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
 BUTTON_SWITCH = None
