@@ -1,68 +1,77 @@
-# Diptynch: M0 Bench Buy List
+# Diptynch: Rev A (M1) Buy List
 
-Prices are estimates in GBP, including VAT, unless stated otherwise. The list assumes you already have a microSD card, USB cables, a multimeter and a resistor assortment.
+Rev A is the first hardware and doubles as the bench (spec §9, dip-2ji), so this list buys what the boards don't carry, plus the tools to bring them up. Prices are estimates in GBP, including VAT, unless stated otherwise. The list assumes you already have a microSD card, USB cables, a multimeter, a soldering iron and fine wire.
+
+Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 ---
 
-## 1. Good Display (ships from China)
+## 1. JLC (boards, flex, case)
+
+| Item | Source | Qty | Cost |
+|---|---|---|---|
+| Main board, assembled | JLCPCB PCBA, package from `mise run fab` in `hardware/main/production/jlcpcb/` | at order | quote |
+| Half B board, assembled | JLCPCB PCBA, package in `hardware/half-b/production/jlcpcb/` | at order | quote |
+| Hinge flex | JLCPCB flex, hinge-flex-32, -34 and -36 (dip-jky) | 5 of each | quote |
+| Case | JLC3DP, from the Fusion 360 model | 1 | quote |
+| Fitted covers | Clear PMMA, machined by [JLCCNC](https://jlc3dp.com/) with the case parts (SUN-03) | 1 set | with case |
+
+- Spec §10 budgets £550 to £1,000 across the JLC services.
+- The flex package isn't ready: `forge board fab` plots the wrong layers for a single-layer flex (dip-jky).
+- Order spare flexes in the first order (spec §11, hinge flex fatigue).
+- **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
+
+---
+
+## 2. Good Display (ships from China)
 
 | Item | Exact product | Option | Qty | Cost |
 |---|---|---|---|---|
 | E-ink panel | [GDEQ0426T82-FL01C](https://buyepaper.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | $75 |
-| Adapter | [DESPI-C02](https://buyepaper.com/products/development-kit-connection-adapter-board-for-eaper-display-demo-kit), the plain 24-pin version, no suffix | | 2 | $12 |
-| Shipping | FedEx | | | incl. |
-| **Order total** | | | | **$107 (≈£80)** |
+| Shipping | FedEx | | | at checkout |
 
-- **VAT isn't charged at checkout,** so FedEx will collect about £16 VAT plus a clearance fee before delivery. Budget £100–110 in total.
-- When the adapters arrive, **set their DIP switch to 3 Ω.**
+- Two panels for the build and one spare.
+- **VAT isn't charged at checkout,** so FedEx will collect VAT plus a clearance fee before delivery. Budget about £100 in total.
+- Diode-test each panel's frontlight FPC before first power (dip-uiz).
 
 ---
 
-## 2. Farnell UK
+## 3. DigiKey UK
+
+| Item | Exact product | Qty | Cost |
+|---|---|---|---|
+| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/result?keywords=LS032B7DD02) | 1 | £25–45 |
+| Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/result?keywords=5386-LP305166JH%2BPCM%2B2WIRES70MM-ND), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | ~£17 |
+| Cell NTC | 10 kΩ, B ≈ 3435 K; **part not chosen yet** (`schematic.md` VERIFY 22) | 2 | ~£2 |
+| Battery plug | JST SH 3-pin housing and crimp contacts to mate J4 (SM03B-SRSS-TB); **part numbers not chosen yet** | 1 set | ~£3 |
+| Antenna | 2.4 GHz adhesive FPC antenna on U.FL, e.g. [Molex 146153](https://www.digikey.co.uk/en/products/result?keywords=146153) (MCU-02) | 1 | ~£3 |
+| Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/result?keywords=ESP32-S3-DevKitC-1-N8R8) | 1 | £15–20 |
+
+- Check LS032B7DD02 stock and price before ordering.
+- The second cell is a spare in case the re-termination goes wrong. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2, and the NTC's return joins the black lead at the crimp, not at the cell (`schematic.md` J4).
+- Choose the antenna's cable length once the U.FL-to-window distance is set in CAD.
+- The dev kit is the bare reference for the MCU-02/03 RSSI check, and lets firmware start before the boards arrive. Choose the **N8R8**, not the **1U** version.
+
+---
+
+## 4. Farnell UK
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
 | Power profiler | [Nordic NRF-PPK2](https://uk.farnell.com/nordic-semiconductor/nrf-ppk2/power-profiler-kit-ii/dp/3595499), order code 3595499 | 1 | £90–100 |
 
-- Farnell warns of lead times, so order this at the same time as the panels.
+- Farnell warns of lead times, so order this with the boards.
+- It measures standby current across the R30 link (spec §4.10) and the battery-path peaks (VERIFY 21).
 
 ---
 
-## 3. Mouser UK
+## 5. Southco
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Dev kit | [ESP32-S3-DevKitC-1-N8R8](https://www.mouser.co.uk/ProductDetail/Espressif-Systems/ESP32-S3-DevKitC-1-N8R8?qs=7D1LtPJG0i2PiuUUKucutQ%3D%3D) | 1 | £15–20 |
-| Hall sensor (optional) | [DRV5032](https://www.mouser.co.uk/c/?q=DRV5032), SOT-23, omnipolar variant | 2 | ~£2 |
+| Hinge cartridges | ST-4A-3S-33 samples, via the sample request on southco.com | 8 | free |
 
-- Choose the **N8R8**, not the **1U** version with an external antenna connector.
-
----
-
-## 4. DigiKey UK
-
-| Item | Exact product | Qty | Cost |
-|---|---|---|---|
-| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/result?keywords=LS032B7DD02) | 1 | £25–45 |
-
-- Check stock before ordering. If this order is small, buy the dev kit here too, so one order clears the free-delivery threshold.
-
----
-
-## 5. The Pi Hut
-
-| Item | Exact product | Qty | Cost |
-|---|---|---|---|
-| RTC | [Pimoroni RV3028 breakout](https://thepihut.com/products/rv3028-real-time-clock-rtc-breakout) | 1 | ~£14 |
-| Fuel gauge | [Adafruit MAX17048 (5580)](https://thepihut.com/products/adafruit-max17048-lipoly-liion-fuel-gauge-and-battery-monitor-stemma-jst-ph-qt-qwiic) | 1 | ~£6 |
-| microSD | [Adafruit microSD SPI/SDIO, 3 V only (4682)](https://thepihut.com/products/adafruit-micro-sd-spi-or-sdio-card-breakout-board-3v-only) | 1 | ~£4 |
-| Buttons | [6×6 mm through-hole tactile switches](https://thepihut.com/collections/buttons-switches), 20-pack | 1 | ~£3 |
-| Jumpers | [Jumper Bumper Pack (120 pcs)](https://thepihut.com/products/thepihuts-jumper-bumper-pack-120pcs-dupont-wire) | 1 | ~£5 |
-| Battery lead | [JST PH 2-pin cable](https://thepihut.com/search?q=jst+ph+2-pin), bare or header ends | 1 | ~£2 |
-| SOT-23 adapters (optional) | [SMT breakout boards](https://thepihut.com/collections/smt-breakouts-test-sockets) | 2 | ~£3 |
-
-- The JST lead connects the PPK2, standing in for the battery, to the fuel gauge's battery port.
-- The RTC breakout doesn't bring out CLKOUT, so EXTCOMIN comes from the ULP at M0.
+- Ask for the trade drawing too: torque tolerance and rotation range aren't in the catalogue (dip-c3o).
 
 ---
 
@@ -70,33 +79,28 @@ Prices are estimates in GBP, including VAT, unless stated otherwise. The list as
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| FPC adapters | [0.5 mm FPC-to-DIP boards](https://www.amazon.co.uk/sourcing-map-Converter-Couple-Adapter/dp/B07RS3KWZ3): a **10-pin** variant (LS032) and a **6-pin** variant (LED tail) | 1 of each | £6–10 |
-| Boost modules | [MT3608](https://www.amazon.co.uk/s?k=MT3608+boost+converter), pack of 5 | 1 pack | ~£6 |
-| Perfboard | [Double-sided FR4, plated-through, 2.54 mm](https://www.amazon.co.uk/s?k=double+sided+prototype+pcb+board+kit+fr4), pack including 10×15 cm | 1 pack | £8–12 |
-| Header sockets | [2.54 mm single-row female headers](https://www.amazon.co.uk/s?k=2.54mm+female+header+single+row), 40-pin strips | 1 pack | ~£3 |
-| Logic analyser (optional) | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5) | 1 | £100–130 |
+| Logic analyser | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5) | 1 | £100–130 |
+| Analyser header | [1.27 mm single-row pin header](https://www.amazon.co.uk/s?k=1.27mm+single+row+pin+header), for J7 | 1 pack | ~£3 |
 | Closure magnets | [N52 neodymium disc magnets](https://www.amazon.co.uk/s?k=N52+neodymium+disc+magnets+5x2+6x2+8x2), 5×2, 6×2 and 8×2 mm (or First4Magnets, UK) | 1 assortment | ~£8 |
-| Light shield (optional) | [Black polyimide tape](https://www.amazon.co.uk/s?k=black+polyimide+tape) | 1 roll | ~£6 |
+| Light shield | [Black polyimide tape](https://www.amazon.co.uk/s?k=black+polyimide+tape) (SUN-01) | 1 roll | ~£6 |
 
-- Make sure the FPC adapter listing includes a soldered connector.
-- Check the LED cable's pitch on the FL01C drawing before ordering the 6-pin adapter.
+- J7 is a 4-pad row on `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS` and GND that JLCPCB doesn't fit. Solder a header there for bring-up.
 
 ---
 
-## 7. Covers (order with the printed case, before M2)
+## 7. Cover test pieces (order with the case)
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Fitted covers | Clear PMMA, machined by [JLCCNC](https://jlc3dp.com/) with the case parts | 1 set | with case |
 | UV film | Stick-on UV-blocking window film, A4 sheet | 1 | ~£8 |
 | Comparison piece | [Acrylic Sheet Cut To Size](https://acrylicsheetcuttosize.co.uk/), UV-filtering acrylic, cut to the panel cover size | 1 | ~£10 |
 
-- **Do not buy matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
-- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed.
+- These are for the SUN-05 A/B test at M1.
+- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed (MEC-23).
 
 ---
 
-## 8. Additive-X (case prototype, order before M2)
+## 8. Additive-X (case covering, before M2)
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
@@ -110,28 +114,25 @@ Prices are estimates in GBP, including VAT, unless stated otherwise. The list as
 
 | Group | Cost |
 |---|---|
-| Core bench parts, including Good Display import charges | £290–340 |
-| Plus leatherette | £305–360 |
-| Optional extras | +£110–140 |
+| JLC boards, flex, case and PMMA covers | £550–1,000 (spec §10) |
+| Everything else, including Good Display import charges | £370–450 |
+| Plus leatherette | £385–470 |
+| Optional dev kit | +£15–20 |
 
 ---
 
 ## Checklist
 
-- [ ] Good Display order placed ($107)
+- [ ] NTC chosen and recorded against VERIFY 22
+- [ ] JST SH housing and crimp part numbers chosen
+- [ ] Hinge flex fab package ready (dip-jky)
+- [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
+- [ ] JLC3DP case and JLCCNC PMMA covers ordered
+- [ ] Good Display order placed
 - [ ] FedEx VAT and clearance fee paid
+- [ ] LS032B7DD02 stock checked; DigiKey order placed
 - [ ] PPK2 ordered (Farnell)
-- [ ] Dev kit ordered (Mouser or DigiKey)
-- [ ] LS032B7DD02 stock checked and ordered (DigiKey)
-- [ ] The Pi Hut order placed
-- [ ] LED cable pitch confirmed, then Amazon order placed
-- [ ] Covers: PMMA quoted with the case; UV film and comparison piece ordered
-- [ ] Closure magnets ordered (before the printed case)
+- [ ] Southco samples and trade drawing requested (dip-c3o)
+- [ ] Amazon order placed
+- [ ] UV film and comparison piece ordered
 - [ ] Leatherette ordered (before M2)
-- [ ] DESPI-C02 DIP switches set to 3 Ω on arrival
-
-## Bench safety
-
-- Test one 5-LED string at a time, at about 16 V on the MT3608. Start with a 470 Ω series resistor (under 5 mA), and never exceed 15 mA.
-- The full 10-LED chain needs about 30 V. That's beyond the MT3608, so it waits for the Rev A driver.
-- Build the LED test on the small perfboard, away from the 3.3 V rig.
