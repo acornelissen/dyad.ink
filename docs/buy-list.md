@@ -42,7 +42,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 |---|---|---|---|
 | Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/result?keywords=LS032B7DD02) | 1 | £25–45 |
 | Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/result?keywords=5386-LP305166JH%2BPCM%2B2WIRES70MM-ND), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | ~£17 |
-| Cell NTC | 10 kΩ, B ≈ 3435 K; **part not chosen yet** (`schematic.md` VERIFY 22) | 2 | ~£2 |
+| Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/result?keywords=103JT-075), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | ~£3 |
 | Battery plug | JST SH 3-pin housing and crimp contacts to mate J4 (SM03B-SRSS-TB); **part numbers not chosen yet** | 1 set | ~£3 |
 | Antenna | 2.4 GHz adhesive FPC antenna on U.FL, e.g. [Molex 146153](https://www.digikey.co.uk/en/products/result?keywords=146153) (MCU-02) | 1 | ~£3 |
 | Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/result?keywords=ESP32-S3-DevKitC-1-N8R8) | 1 | £15–20 |
@@ -123,7 +123,6 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 ## Checklist
 
-- [ ] NTC chosen and recorded against VERIFY 22
 - [ ] JST SH housing and crimp part numbers chosen
 - [ ] Hinge flex fab package ready (dip-jky)
 - [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
