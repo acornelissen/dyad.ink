@@ -6,17 +6,19 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 ---
 
-## 1. JLC (boards, flex, case)
+## 1. JLC (boards, flex, case, covers)
 
 | Item | Source | Qty | Cost |
 |---|---|---|---|
 | Main board, assembled | JLCPCB PCBA, package from `mise run fab` in `hardware/main/production/jlcpcb/` | at order | quote |
 | Half B board, assembled | JLCPCB PCBA, package in `hardware/half-b/production/jlcpcb/` | at order | quote |
 | Hinge flex | JLCPCB flex, hinge-flex-32, -34 and -36 (dip-jky) | 5 of each | quote |
-| Case | JLC3DP, from the Fusion 360 model | 1 | quote |
-| Fitted covers | Clear PMMA, machined by [JLCCNC](https://jlc3dp.com/) with the case parts (SUN-03) | 1 set | with case |
+| Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
+| Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
 - Spec §10 budgets £550 to £1,000 across the JLC services.
+- Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
+- Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
 - The flex package isn't ready: `forge board fab` plots the wrong layers for a single-layer flex (dip-jky).
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
@@ -43,13 +45,17 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/result?keywords=LS032B7DD02) | 1 | £25–45 |
 | Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/result?keywords=5386-LP305166JH%2BPCM%2B2WIRES70MM-ND), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | ~£17 |
 | Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/result?keywords=103JT-075), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | ~£3 |
-| Battery plug | JST SH 3-pin housing and crimp contacts to mate J4 (SM03B-SRSS-TB); **part numbers not chosen yet** | 1 set | ~£3 |
-| Antenna | 2.4 GHz adhesive FPC antenna on U.FL, e.g. [Molex 146153](https://www.digikey.co.uk/en/products/result?keywords=146153) (MCU-02) | 1 | ~£3 |
+| Battery plug housing | [JST SHR-03V-S](https://www.digikey.co.uk/en/products/result?keywords=455-1393-ND), DigiKey 455-1393-ND | 10 | ~£1 |
+| Battery plug leads | [JST ASSHSSH28K51](https://www.digikey.co.uk/en/products/result?keywords=455-3075-ND), pre-crimped SSH-003T-P0.2-H both ends, AWG28, 51 mm, DigiKey 455-3075-ND | 5 | ~£2 |
+| Antenna | 2.4 GHz adhesive FPC antenna on U.FL, radiator no wider than 7 mm, cable at least 150 mm; **part not confirmed** (dip-4dx) | 1 | ~£2–4 |
+| Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) | 5 each | ~£3 |
 | Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/result?keywords=ESP32-S3-DevKitC-1-N8R8) | 1 | £15–20 |
 
 - Check LS032B7DD02 stock and price before ordering.
-- The second cell is a spare in case the re-termination goes wrong. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2, and the NTC's return joins the black lead at the crimp, not at the cell (`schematic.md` J4).
-- Choose the antenna's cable length once the U.FL-to-window distance is set in CAD.
+- The second cell is a spare in case the re-termination goes wrong. Cut each pre-crimped lead in half. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4). The leads are all black, so mark VBAT and NTC before inserting them.
+- No crimp tool: the pre-crimped leads avoid one.
+- Antenna: Molex 146153 is 9 mm wide and won't fit the 8.6 mm half body. The route from U1's U.FL to the top-edge window is 110 to 136 mm, and the 7 mm-wide parts found so far (Taoglas FXP74, FXP830/831) ship with 100 mm cables.
+- Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB is out of stock until 22 October 2026. Keep the FA on the board.
 - The dev kit is the bare reference for the MCU-02/03 RSSI check, and lets firmware start before the boards arrive. Choose the **N8R8**, not the **1U** version.
 
 ---
@@ -81,26 +87,54 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 |---|---|---|---|
 | Logic analyser | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5) | 1 | £100–130 |
 | Analyser header | [1.27 mm single-row pin header](https://www.amazon.co.uk/s?k=1.27mm+single+row+pin+header), for J7 | 1 pack | ~£3 |
-| Closure magnets | [N52 neodymium disc magnets](https://www.amazon.co.uk/s?k=N52+neodymium+disc+magnets+5x2+6x2+8x2), 5×2, 6×2 and 8×2 mm (or First4Magnets, UK) | 1 assortment | ~£8 |
 | Light shield | [Black polyimide tape](https://www.amazon.co.uk/s?k=black+polyimide+tape) (SUN-01) | 1 roll | ~£6 |
 
 - J7 is a 4-pad row on `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS` and GND that JLCPCB doesn't fit. Solder a header there for bring-up.
 
 ---
 
-## 7. Cover test pieces (order with the case)
+## 7. Magnets
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| UV film | Stick-on UV-blocking window film, A4 sheet | 1 | ~£8 |
-| Comparison piece | [Acrylic Sheet Cut To Size](https://acrylicsheetcuttosize.co.uk/), UV-filtering acrylic, cut to the panel cover size | 1 | ~£10 |
+| Closure and hall trigger | [Magnet Store MS0149](https://magnetstore.co.uk/disc-magnets/5mm-x-2mm-neodymium-disc-magnet-black-nickel-plated-n52-0-59kg-pull/), 5×2 mm N52, 0.58 kg | 1 pack | ~£9 |
+| Closure | [Magnet Store MS0342](https://magnetstore.co.uk/disc-magnets/8mm-x-2mm-gold-plated-neodymium-disc-magnet-n52-1-1kg-pull/), 8×2 mm N52, 1.08 kg | 1 pack | ~£10 |
+| Closure | [First4Magnets F362](https://www.first4magnets.com/product/6mm-dia-x-2mm-thick-n42-neodymium-magnet-076kg-pull-20264), 6×2 mm N42, 0.76 kg | 20 | ~£6 |
+
+- MEC-18 tests 5×2, 6×2 and 8×2 mm discs. No UK source found has 6×2 mm in N52, so that size is N42. First4Magnets has no N52 in any of these sizes.
+- The hall trigger is a 5×2 mm N52 disc behind Half B's panel (`schematic.md` U8, decided 2026-09-30).
+- Rated pull is against a steel plate, so it doesn't predict pull between a pair through the case skin. The printed test still decides.
+
+---
+
+## 8. Case fasteners
+
+| Item | Exact product | Qty | Cost |
+|---|---|---|---|
+| Heat-set inserts | [CNC Kitchen M2 Standard, M2×3](https://www.3djake.uk/cnc-kitchen/threaded-inserts-m2-standard), 3.6 mm OD, 3.2 mm hole | 100 | ~£11 |
+| Screws | ISO 7380 button head, M2×4, A2 stainless, e.g. from [Accu](https://accu.co.uk/socket-button-screws) | 50 | ~£5 |
+
+- M2 throughout, as on the aluminium case (MEC-08). M1.6 inserts save no space: their outside diameter is about the same.
+- Bosses at least 6.2 mm across, holes 3.2 mm and 0.5 mm deeper than the insert. No screw head fits in the 0.3 mm gap behind a panel, so screws sit outside the panel footprint.
+- JLC3DP's own insert service is M3 to M5 only.
+
+---
+
+## 9. Cover test pieces (order with the case)
+
+| Item | Exact product | Qty | Cost |
+|---|---|---|---|
+| UV film | [Opalux SO-CLUV-iSR, clear UV control](https://www.stockfilms.co.uk/architectural-window-film/specialist-window-film-internal/clear-uv-control), from Stockfilms, via their A4 sample request | 1 | ~£5 |
+| Comparison piece | Plexiglas UV100 (XT 0A570), gloss: [EasyFrame](https://www.easyframe.co.uk/Item/Clear-Plexi) cut to size in 3 mm, or [LION Picture Framing](https://www.lionpic.co.uk/p/42091/Plexiglas-UV100-Acrylic-Glass-2mm-1200mm-x-815mm-1-sheet) 2 mm sheet | 1 | £15–36 |
 
 - These are for the SUN-05 A/B test at M1.
+- The film blocks 99.5 % from 300 to 380 nm with 86 % visible transmission and no tint ([datasheet](https://www.stockfilms.co.uk/sites/default/files/product-datasheets/SO-CLUV-iSR.pdf)).
+- UV100 passes 0.3 % from 280 to 380 nm and 92 % visible, at 3 mm (Röhm datasheet). **Not the AR version:** it is etched and hazes across a gap (SUN-07). At 2 to 3 mm it won't fit the cover step, so lay it over the panel for the test. LION may only sell to trade; check before ordering.
 - For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed (MEC-23).
 
 ---
 
-## 8. Additive-X (case covering, before M2)
+## 10. Additive-X (case covering, before M2)
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
@@ -115,15 +149,16 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Group | Cost |
 |---|---|
 | JLC boards, flex, case and PMMA covers | £550–1,000 (spec §10) |
-| Everything else, including Good Display import charges | £370–450 |
-| Plus leatherette | £385–470 |
+| Everything else, including Good Display import charges | £410–510 |
+| Plus leatherette | £425–530 |
 | Optional dev kit | +£15–20 |
 
 ---
 
 ## Checklist
 
-- [ ] JST SH housing and crimp part numbers chosen
+- [ ] Antenna part confirmed (dip-4dx)
+- [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
 - [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
@@ -133,5 +168,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - [ ] PPK2 ordered (Farnell)
 - [ ] Southco samples and trade drawing requested (dip-c3o)
 - [ ] Amazon order placed
+- [ ] Magnets ordered (Magnet Store, First4Magnets)
+- [ ] Inserts and screws ordered
 - [ ] UV film and comparison piece ordered
 - [ ] Leatherette ordered (before M2)
