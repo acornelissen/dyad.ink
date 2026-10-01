@@ -162,20 +162,6 @@ because = "The hinge flex's contact fingers are copper on the flex itself, not a
 date = "2026-09-27"
 
 [[override]]
-gate = "FAB-DFM"
-key = "copper_weight"
-board = "hinge-flex"
-because = "1 oz copper is chosen on JLCPCB's flex order form (docs/schematic.md 3.7); the board's stackup cannot say so until forge can set a stackup headlessly (kicad-forge-4q6). The conductors are 0.25 mm, well clear of the flex process's 4/4 mil at 1 oz."
-date = "2026-10-01"
-
-[[override]]
-gate = "FAB-STACKUP"
-key = "copper_finish"
-board = "hinge-flex"
-because = "Hinge flex finish is chosen on JLCPCB's flex order form: ENIG on the contact fingers, which mate with gold-plated FH34SRJ contacts (docs/schematic.md 3.7)."
-date = "2026-09-27"
-
-[[override]]
 gate = "FP-KLC"
 key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
 board = "half-b"
