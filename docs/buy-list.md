@@ -47,14 +47,15 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/result?keywords=103JT-075), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | ~£3 |
 | Battery plug housing | [JST SHR-03V-S](https://www.digikey.co.uk/en/products/result?keywords=455-1393-ND), DigiKey 455-1393-ND | 10 | ~£1 |
 | Battery plug leads | [JST ASSHSSH28K51](https://www.digikey.co.uk/en/products/result?keywords=455-3075-ND), pre-crimped SSH-003T-P0.2-H both ends, AWG28, 51 mm, DigiKey 455-3075-ND | 5 | ~£2 |
-| Antenna | 2.4 GHz adhesive FPC antenna on U.FL, radiator no wider than 7 mm, cable at least 150 mm; **part not confirmed** (dip-4dx) | 1 | ~£2–4 |
+| Antenna (M1) | [Molex 146153-0150](https://www.digikey.co.uk/en/products/detail/molex/1461530150/5455887), 34.9 × 9.0 mm, 150 mm cable, U.FL, DigiKey WM17566-ND | 1 | ~£2 |
 | Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) | 5 each | ~£3 |
 | Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/result?keywords=ESP32-S3-DevKitC-1-N8R8) | 1 | £15–20 |
 
 - Check LS032B7DD02 stock and price before ordering.
 - The second cell is a spare in case the re-termination goes wrong. Cut each pre-crimped lead in half. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4). The leads are all black, so mark VBAT and NTC before inserting them.
 - No crimp tool: the pre-crimped leads avoid one.
-- Antenna: Molex 146153 is 9 mm wide and won't fit the 8.6 mm half body. The route from U1's U.FL to the top-edge window is 110 to 136 mm, and the 7 mm-wide parts found so far (Taoglas FXP74, FXP830/831) ship with 100 mm cables.
+- Antenna, M1 only: the printed case is transparent to RF, so the antenna sticks to the inside of a face near Half A's top edge, with no window. The case needs a flat 35 × 9 mm spot there, 10 mm clear of metal (MCU-03). The cable covers the 110 to 136 mm route from U1's U.FL.
+- Antenna, M2: the 9 mm radiator won't fit the 8.6 mm half body, and no stock 7 mm-wide part has a cable long enough. M2 adds a small board of two U.FL sockets joined by a 50 Ω trace, ordered with JLC, so a 100 mm antenna (Taoglas FXP74, Molex 206994-0100) reaches the top-edge window over a stock U.FL lead (dip-4dx).
 - Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB is out of stock until 22 October 2026. Keep the FA on the board.
 - The dev kit is the bare reference for the MCU-02/03 RSSI check, and lets firmware start before the boards arrive. Choose the **N8R8**, not the **1U** version.
 
@@ -157,7 +158,6 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 ## Checklist
 
-- [ ] Antenna part confirmed (dip-4dx)
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
 - [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
