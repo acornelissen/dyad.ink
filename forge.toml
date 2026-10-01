@@ -10,3 +10,12 @@ file = "hardware/tests/golden-netlist.yaml"
 [board]
 # FAB-DFM checks the board against forge's JLCPCB capability facts.
 fab = "jlcpcb"
+
+[boards.hinge-flex]
+# JLCPCB's flex process (docs/schematic.md 3.7). KiCad keeps B.Cu on every
+# board, so single-layer is declared here; the PI stiffener at each end is
+# drawn filled in the finger footprint on User.3, which FAB-FLEX checks and
+# forge board fab plots as the Stiffener gerber.
+fab = "jlcpcb-flex"
+layers = 1
+stiffener_layer = "User.3"

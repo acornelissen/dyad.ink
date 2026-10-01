@@ -58,8 +58,8 @@
 			(width 0.1)
 			(type solid)
 		)
-		(fill no)
-		(layer "F.Fab")
+		(fill yes)
+		(layer "User.3")
 		(uuid "7535b3da-d27f-5d8d-9fe1-94af34b6f510")
 	)
 	(fp_text user "PI stiffener, back"
