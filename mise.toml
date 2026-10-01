@@ -188,6 +188,8 @@ for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   rm -f $pcb
   uv run forge board sync --sch hinge-flex.kicad_sch --pcb $pcb --outline "$dxf" \
     --place $place --copper-layers 2 --thickness 0.11
+  # 1 oz copper, ENIG: what JLCPCB's flex order form will say (schematic.md 3.7).
+  uv run forge board stackup --pcb $pcb --finish ENIG --copper-oz 1
   # A single-layer strip cannot reorder its conductors, so each finger pair
   # is its own run: straight out of the stiffened end, then across the
   # middle (HINGE_FLEX_END_LENGTH 4.0 from the tip, pad centres 0.95 in).
