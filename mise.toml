@@ -131,11 +131,9 @@ done
 [tasks.step]
 description = "Export main as STEP for the Fusion fit check, into hardware/main/production/"
 run = """
-mkdir -p hardware/main/production
-# --subst-models: most footprints name a .wrl model; without it KiCad leaves
-# those parts out of the STEP and says nothing.
-"$KICAD_CLI" pcb export step --no-dnp --subst-models --force \
-  -o hardware/main/production/main.step hardware/main/main.kicad_pcb
+# forge passes --subst-models (most footprints name a .wrl model, which KiCad
+# otherwise leaves out), refuses a scaled model and fails on a missing body.
+uv run forge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
 """
 
 [tasks."board:b"]
