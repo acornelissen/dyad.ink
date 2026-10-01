@@ -86,18 +86,6 @@ date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
-key = "starved_thermal:GND:2119b1a5"
-because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
-date = "2026-09-26"
-
-[[override]]
-gate = "PCB-DRC"
-key = "starved_thermal:GND:3d10e4e0"
-because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
-date = "2026-09-26"
-
-[[override]]
-gate = "PCB-DRC"
 key = "starved_thermal:GND:c5f43fb1"
 because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
 date = "2026-09-26"
@@ -122,20 +110,8 @@ date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
-key = "starved_thermal:GND:af04cdcf"
-because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
-date = "2026-09-27"
-
-[[override]]
-gate = "PCB-DRC"
 key = "starved_thermal:GND:2af7a79e"
 because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
-date = "2026-09-27"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_CC2:fc977cf3"
-because = "CC2's via in J1 pad B5, filled and capped via-in-pad and B5's only exit; 0.42 mm from the USB notch edge like J1's own pads, whose edge findings are accepted for the same manufacturer notch layout."
 date = "2026-09-27"
 
 [[override]]
