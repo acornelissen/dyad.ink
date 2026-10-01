@@ -3,114 +3,133 @@
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:VBUS:902e9bcf"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:c0389146"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:aca7e6de"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:0b338e53"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:0ae78c7a"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:unconnected-(J1-SBU1-PadA8):ae322209"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:unconnected-(J1-SBU2-PadB8):368402cc"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_CC1:fa7d6a17"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_CC2:a95a3500"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DN:817e4652"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DN:2d98c62e"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DP:4a0dea6d"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DP:063421bd"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:VBUS:d9c1f047"
+board = "main"
 because = "J1 (SHOU HAN TYPE-C 16P CB0.8) sits in its board-edge notch as the manufacturer's recommended layout draws it: signal pads end 0.10 mm short of the notch, shell slots 0.4 mm from its sides. Checked against the drawing 2026-09-25; the fab's own edge rule is not the 0.5 mm KiCad default."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "starved_thermal:GND:c5f43fb1"
+board = "main"
 because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "starved_thermal:GND:162b7a1b"
+board = "main"
 because = "One pour spoke fits beside J6 pad 25, U4 pads 1 and 4, and C1 pad 2; each pad is also joined to GND by a track to a plane via, so the spoke is extra copper, not the connection."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-SILK"
 key = "silk_overlap:R2+U1:a82a48f4"
+board = "main"
 because = "R2's outline touches U1's where the parts sit; cosmetic, and moving either part means re-routing."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-SILK"
 key = "silk_over_copper:R32+U5:b9e84285"
+board = "main"
 because = "U5's pin-1 circle overlaps R32's pad mask opening; JLCPCB clips silk over openings, and the circle stays legible."
 date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
 key = "starved_thermal:GND:2af7a79e"
+board = "main"
 because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
 date = "2026-09-27"
 
