@@ -36,8 +36,8 @@ jobs:
           fi
           git config --global url."https://x-access-token:${FORGE_TOKEN}@github.com/".insteadOf "https://github.com/"
 
-      # uv fetches its own Python 3.13: forge needs it, and the KiCad image
-      # ships an older system interpreter.
+      # forge needs Python 3.13. The KiCad 10.0.6 image's system Python is
+      # 3.13.5 (the one its pcbnew imports from), so uv uses that.
       - name: Install hardware dependencies
         run: uv sync --only-group hardware
 
