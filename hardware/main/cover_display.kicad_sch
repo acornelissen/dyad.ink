@@ -3313,7 +3313,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "22uF 25V"
 			(at 115.57 41.5257 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3323,7 +3323,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 115.57 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3356,7 +3356,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C596327"
+		(property "LCSC" "C45783"
 			(at 115.57 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3367,7 +3367,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603MRX5R8BB106"
+		(property "MPN" "CL21A226MAQNNNE"
 			(at 115.57 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3502,7 +3502,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "22uF 25V"
 			(at 115.57 52.9558 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3512,7 +3512,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 115.57 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -3545,7 +3545,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C596327"
+		(property "LCSC" "C45783"
 			(at 115.57 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -3556,7 +3556,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603MRX5R8BB106"
+		(property "MPN" "CL21A226MAQNNNE"
 			(at 115.57 49.53 0)
 			(hide yes)
 			(show_name no)

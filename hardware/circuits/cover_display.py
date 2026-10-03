@@ -16,7 +16,10 @@ def cover_display(sys_, gnd, sclk, mosi, scs, disp, extcomin):
     # requires. R28 is the Rev A link between it and the display (3.8).
     u11, l5 = lcd_boost(ref="U11"), lcd_boost_inductor(ref="L5")
     sw, v_src, v_lcd = Net("LCD_SW"), Net("5V_LCD_SRC"), Net("5V_LCD")
-    c28, c29, c30 = cap("10uF 25V", ref="C28"), cap("10uF 25V", ref="C29"), cap("10uF 25V", ref="C30")
+    # VOUT: TI SLVSD88M 6.3 wants 10 uF effective minimum, 20 uF nominal with
+    # a 2.2 uH inductor (8.2.2.5). Two 0603 10 uF parts kept only 9 to 11 uF at
+    # 5 V, so both are the 0805 22 uF part (VERIFY 19).
+    c28, c29, c30 = cap("10uF 25V", ref="C28"), cap("22uF 25V", ref="C29"), cap("22uF 25V", ref="C30")
     sys_ += u11["VIN"], u11["EN"], l5[1], c28[1]
     gnd += u11["GND"], u11["FB"], c28[2], c29[2], c30[2]
     sw += u11["SW"], l5[2]

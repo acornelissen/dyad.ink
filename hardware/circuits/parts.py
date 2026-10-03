@@ -93,6 +93,7 @@ def cap(value, *, ref):
         # Samsung's curve: 2.03 uF at 5.9 V (VBUS OVP), 2.76 uF at 4.2 V (VERIFY 19).
         "4.7uF 16V": ("Capacitor_SMD:C_0603_1608Metric", "C19666", "CL10A475KO8NNNC"),
         # TPS63802 VOUT: one 22 uF, at least 7 uF effective above 2.3 V (TI 10.2.2.3).
+        # TPS610997 VOUT: two, for 10 uF effective at 5 V (TI SLVSD88M 6.3).
         "22uF 25V": ("Capacitor_SMD:C_0805_2012Metric", "C45783", "CL21A226MAQNNNE"),
         # TPS61161 VOUT: TI's example is 1 uF 50 V 0805 X7R (GRM21BR71H105K).
         "1uF 50V": ("Capacitor_SMD:C_0805_2012Metric", "C28323", "CL21B105KBFNNNE"),
@@ -345,9 +346,10 @@ def booster_inductor(*, ref):
 
 
 def booster_fet(*, ref):
-    """Si1308EDL, Good Display's reference part (decided 2026-09-24)."""
+    """Si1308EDL, Good Display's reference part (decided 2026-09-24), on a land
+    that also takes an AO3400A (SOT-23), both 1 G, 2 S, 3 D (VERIFY 15)."""
     return _part("Transistor_FET", "Si1308EDL", value="Si1308EDL",
-                 footprint="Package_TO_SOT_SMD:SOT-323_SC-70", lcsc="C469327",
+                 footprint="diptynch:SOT-23_SOT-323_Dual", lcsc="C469327",
                  mpn="SI1308EDL-T1-GE3", ref=ref)
 
 

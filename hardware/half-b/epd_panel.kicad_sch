@@ -3684,7 +3684,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
+		(property "Footprint" "diptynch:SOT-23_SOT-323_Dual"
 			(at 107.95 30.48 0)
 			(hide yes)
 			(show_name no)
