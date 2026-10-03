@@ -40,6 +40,7 @@ Every IC, transistor, diode, connector and switch on `main` and `half-b` checked
 | `panasonic_EVQP7A01P_C79167.pdf`, `panasonic_EVQP7J01P_C2828254.pdf` | SW1 to SW4 | Panasonic EVQP7 | Sep 2013; ANCTB21E 2017-03 | 1-1′ and 2-2′ joined inside |
 | `murata_DFE201612E_C668312.pdf` | L2 | Murata JTE243A-0006B-01 | -01 | Isat 5.5 A, land |
 | `tdk_VLS201610CX_C2041554.pdf` | L5 | TDK VLS201610CX-1 | 2018-07-10 | Isat 1.31 A max against the TPS610997's 1.25 A limit |
+| `samsung_CL21A226MAQNNNE_spec.pdf` | C8, C29, C30 | Samsung reference spec sheet | Issued 2024-05-09 | X5R, 0805 body. No per-part DC-bias data: the 5 V reading in VERIFY 19 comes from Samsung's product-page curve |
 | `sunlord_SWPA_series_rev2021-05-15.pdf` | L1, L3, L4 | Sunlord SWPA catalogue | 2021-05-15 | Isat and land (L3/L4 are SWPA5020S; the footprint name says 5040S, same land) |
 
 Panel connector, re-checked 2026-10-03 against `GDEQ0426T82-FL01C.pdf` (rev 1.0, 2025-10-05): §5 Module Interface pins 1 to 24 match `main` J3 and `half-b` J2 exactly (BS1 to GND selects 4-wire SPI; VPP open, as in the reference circuit), and §8.2 Reference Circuit matches both boards part for part, diode orientation included. Its L1 note reads "refer to NR3015: Io=500mA(max)"; L1's 0.35 A rating rests on VERIFY 18.
