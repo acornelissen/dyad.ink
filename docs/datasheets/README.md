@@ -42,4 +42,4 @@ Every IC, transistor, diode, connector and switch on `main` and `half-b` checked
 | `tdk_VLS201610CX_C2041554.pdf` | L5 | TDK VLS201610CX-1 | 2018-07-10 | Isat 1.31 A max against the TPS610997's 1.25 A limit |
 | `sunlord_SWPA_series_rev2021-05-15.pdf` | L1, L3, L4 | Sunlord SWPA catalogue | 2021-05-15 | Isat and land (L3/L4 are SWPA5020S; the footprint name says 5040S, same land) |
 
-`GDEQ0426T82-FL01C.pdf` and its drawing PDF were not on this machine on 2026-10-03, so the panel pinout was not re-checked; it rests on VERIFY 7, 8 and 14.
+Panel connector, re-checked 2026-10-03 against `GDEQ0426T82-FL01C.pdf` (rev 1.0, 2025-10-05): §5 Module Interface pins 1 to 24 match `main` J3 and `half-b` J2 exactly (BS1 to GND selects 4-wire SPI; VPP open, as in the reference circuit), and §8.2 Reference Circuit matches both boards part for part, diode orientation included. Its L1 note reads "refer to NR3015: Io=500mA(max)"; L1's 0.35 A rating rests on VERIFY 18.
