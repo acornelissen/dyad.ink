@@ -9,4 +9,37 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `GDEQ0426T82-FL01C-drawing-hires.jpg` | Same drawing, high-resolution export | | 2025-09-25 | Good Display | Every FPC dimension in `mechanical/reference/README.md` |
 | `CV0426.pdf` | Good Display frontlight test adapter schematic | | 2026-08-28 | Good Display | Second source for the frontlight FPC pinout. Its connector labels are sloppy (a 6-pin part is marked "FPC18"), so it is corroboration, not a primary source |
 | `FH34_CAT.pdf` | Hirose FH34 series catalogue | | 2026-08-01 | hirose.com | FH34SRJ has contacts on top and bottom; needs 0.3 mm FPC with stiffener |
-| `esp32-s3-wroom-1_wroom-1u_datasheet_en_v1.8.pdf` | Espressif ESP32-S3-WROOM-1/1U | v1.8 | 2026-03-02 | espressif.com | Figure 11-2 WROOM-1U land pattern: U1's land fact (`forge.facts/lands/`), including the bottom row's 0.9 x 1.5 pads |
+| `esp32-s3-wroom-1_wroom-1u_datasheet_en_v1.8.pdf` | Espressif ESP32-S3-WROOM-1/1U | v1.8 | 2026-03-02 | espressif.com | Figure 11-2 WROOM-1U land pattern: U1's land fact (`forge.facts/lands/`), including the bottom row's 0.9 x 1.5 pads. Pre-order check 2026-10-03: Table 3-1 pins 1 to 41, Table 4-1 strap defaults, §9 EPAD vias |
+
+## Pre-order pin check, 2026-10-03
+
+Every IC, transistor, diode, connector and switch on `main` and `half-b` checked against these: pin table, package code, footprint pad 1 and winding (no mirrored footprint), land pattern, connections and ratings. No pin, polarity or land-pattern error found.
+
+| File | Part | Document | Revision | Used for |
+|---|---|---|---|---|
+| `tps63802.pdf` | U3 TPS63802 | TI SLVSEU9D | D, Jan 2021 | Table 7-1 pins, DLA0010A land, §12 layout (L2 placed per fig. 12-1), L2 in Table 10-2 |
+| `bq25180.pdf` | U2 BQ25180 | TI SLUSE99C | C, Jan 2023 | Table 6-1 balls, YBG0008 land (rotation, not mirror), caps, abs max |
+| `tps61099.pdf` | U11 TPS610997 | TI SLVSD88M | M, Aug 2026 | Table 5-1 balls, YFF0006 land, §6.3 COUT 10 µF min / 20 µF nom, L5 in Table 8-2. The `tps610997` symlink 404s; this is the family sheet |
+| `tps61161.pdf` | U9, U10 TPS61161 | TI SLVS791E | E, Jul 2016 | Pins, DRV0006A land, OVP 37 to 39 V, SW 40 V abs max, COMP, D4/D5 choice |
+| `tps22917.pdf` | U6 TPS22917 | TI SLVSDW8B | B, Dec 2021 | Table 6-1 pins, DBV0006A land, ON, CT, QOD |
+| `tpd4e05u06.pdf` | U7 TPD4E05U06 | TI SLVSBO7O | O, Aug 2024 | Table 4-2 pins, DQA0010A/B land |
+| `drv5032.pdf` | U8 DRV5032FA | TI SLVSDC7H | H, Dec 2024 | FA = omnipolar push-pull 20 Hz; Table 5-1 pins, DBZ0003A land |
+| `max17048-max17049.pdf` | U4 MAX17048G+T10 | Maxim 19-6171 | Rev 7, Nov 2016 | Pins, CTG/QSTRT/EP to GND, abs max |
+| `maxim_21-0168_tdfn-outline.pdf`, `maxim_90-0065_tdfn-land-pattern.pdf` | U4 package | Maxim 21-0168, 90-0065 | M, E | T822-3 outline and land |
+| `rv-3032-c7_app-manual.pdf` | U5 RV-3032-C7 | Micro Crystal application manual | Rev 1.3, May 2023 | §2.2 pins, §9.1 land (pad centres ±0.60), §8.1 circuit |
+| `rv-3032-c7_datasheet.pdf` | U5 | Micro Crystal datasheet | 1.4, Nov 2022 | Summary only |
+| `usblc6-2_lcsc_C7519.pdf` | U12 USBLC6-2SC6 | ST Doc ID 11265, LCSC mirror | Rev 5, Oct 2011 | Fig. 1 pins, SOT23-6 land. st.com refused downloads; re-check against the current revision when reachable |
+| `si1308edl.pdf` | Q1 Si1308EDL | Vishay 63399 | Rev C, Oct 2014 | 1 G, 2 S, 3 D; SC-70 land |
+| `onsemi_MBR0530T1G.pdf` | D1 to D3, both boards (C82046) | onsemi MBR0530T1/D | Rev 8, Dec 2014 | SOD-123 pin 1 = cathode band, 30 V |
+| `jscj_MBR0540_C77337.pdf` | D4, D5 (C77337 is JSCJ, not onsemi) | JSCJ MBR0520 to MBR0580 | E, Mar 2015 | Cathode bar, 40 V |
+| `mcc_ESD5V0D3.pdf` | D6 | MCC ESD5V0D3 | Rev 3-2, Oct 2019 | Unidirectional, cathode on VBUS |
+| `shouhan_TYPE-C-16P-CB0.8-073_C2906289.pdf` | J1 | SHOU HAN approval spec | Drawing rev A, 2018-03-28 | Pad order, slots, notch |
+| `gct_USB4105.pdf` | J1 contact functions | GCT USB4105 drawing | 2023-12-18 | Type-C contact IDs to functions (the SHOU HAN drawing names IDs only) |
+| `molex_104031-0811_C585350.pdf` | J2 microSD | Molex SD-104031-001 | B2 | Pin map, card-detect pads |
+| `jst_eSH.pdf` | `half-b` J4 | JST SH catalogue | Oct 2024 | Side-entry layout, pin 1 position. LCSC's PDF for C160403 is the old SR/SZ catalogue |
+| `panasonic_EVQP7A01P_C79167.pdf`, `panasonic_EVQP7J01P_C2828254.pdf` | SW1 to SW4 | Panasonic EVQP7 | Sep 2013; ANCTB21E 2017-03 | 1-1′ and 2-2′ joined inside |
+| `murata_DFE201612E_C668312.pdf` | L2 | Murata JTE243A-0006B-01 | -01 | Isat 5.5 A, land |
+| `tdk_VLS201610CX_C2041554.pdf` | L5 | TDK VLS201610CX-1 | 2018-07-10 | Isat 1.31 A max against the TPS610997's 1.25 A limit |
+| `sunlord_SWPA_series_rev2021-05-15.pdf` | L1, L3, L4 | Sunlord SWPA catalogue | 2021-05-15 | Isat and land (L3/L4 are SWPA5020S; the footprint name says 5040S, same land) |
+
+`GDEQ0426T82-FL01C.pdf` and its drawing PDF were not on this machine on 2026-10-03, so the panel pinout was not re-checked; it rests on VERIFY 7, 8 and 14.
