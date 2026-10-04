@@ -46,9 +46,8 @@ Neutral, provisional values so the exports build. None of them is decided.
 
 - `HALF_WIDTH` = 75.0: PHY-01 says approximately 75 mm.
 - `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
-- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge.
+- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the case in Fusion sets it.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
-- `PANEL_FPC_EDGE` = bottom: both panels' FPCs exit at the bottom edge of their half.
 - `FPC_BEND_RADIUS` = 1.0: the minimum bend radius is unpublished (MEC-06); Good Display has been asked. The FPC fold zones and their board keep-outs follow from it.
 - `FPC_THICKNESS` = 0.3: not stated at the fold; the FH34SRJ mating thickness, so it errs thick.
 - `PANEL_FPC_WIDE_LENGTH` = 17.3: where the panel FPC's wide section and taper end, 16.8 mm from the glass. Not dimensioned: measured off the high-resolution drawing at 12.5 px/mm, where the 24.00 length measured 24.2, plus 0.5 mm. Sets the wide part of the tail's part keep-out.
@@ -60,15 +59,13 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `HINGE_FLEX_SLACK` = 1.0: hinge flex length over its tightest closed path. The printed prototype sets the real slack (MEC-09), and three lengths are made: `HINGE_FLEX_VARIANTS`.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
-- `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD.
+- `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
 - `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm.
 - `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
 - `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
-- `USB_NOTCH_CENTRE_X` = 10.0: where J1's notch sits on Half A's bottom edge, taken from the rough placement (`hardware/main/place.toml`).
 - `COVER_DISPLAY_FPC_EXIT`: not modelled; the keep-out covers the whole display footprint.
-- `BUTTON_SWITCH`: part and bore not chosen (INP-01); buttons are marked as points only.
 - `CELL_TO_BOARD` = 1.0: gap between the cell and Half B's board, for the leads and pouch swell.
 
 ## Known conflicts
@@ -78,7 +75,7 @@ Resolved in spec v0.29 (2026-09-24):
 - **PHY-02 against MEC-19.** PHY-02 is now 17.5 mm. With MEC-19's rim step the body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, so 0.1 mm of margin remains. `tests/test_stack.py` asserts both.
 - **The strip below the cover display.** 3.1 now sets the display towards the top edge. Its bottom edge is 30 mm up (`COVER_DISPLAY_BOTTOM_STRIP`) and its top edge stays at least 10 mm clear of the antenna window (MCU-03). Both are asserted in `tests/test_layout.py`.
 
-Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, Half B's board beside the cell, and the magnet keep-outs in the bottom strip.
+Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, and the magnet keep-outs in the bottom strip. Half B's board beside the cell is settled: the Jauch cell (`CELL_SIZE`) stands in Half B's top corner by the spine and the board is an L round it.
 
 ## FPC route to the connectors
 
