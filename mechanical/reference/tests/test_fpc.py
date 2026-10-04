@@ -110,7 +110,8 @@ def test_placement_matches_the_model(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_corridors_keep_parts_off_each_tail(half):
     """No part under a tail between the notch and its connector (Hirose FH34
-    catalogue p18). One loop per section: the wide part of the panel FPC,
+    catalogue p18), up to the connector's courtyard, which owns the strip in
+    front of its housing. One loop per section: the wide part of the panel FPC,
     its narrow tail, and the frontlight tail."""
     rects = sorted(bounds(r) for r in model.board_layers(half)["KEEPOUT_FPC_TAIL"])
     conn = model.fpc_connectors(half)
@@ -124,8 +125,8 @@ def test_corridors_keep_parts_off_each_tail(half):
     expected = sorted(
         [
             (wide[0] - c, notch_top, wide[1] + c, wide_top),
-            (narrow[0] - c, wide_top, narrow[1] + c, conn["panel"][1] - p.FH34_OPENING),
-            (fl[0] - c, notch_top, fl[1] + c, conn["frontlight"][1] - p.FH34_OPENING),
+            (narrow[0] - c, wide_top, narrow[1] + c, conn["panel"][1] - p.FH34_COURTYARD),
+            (fl[0] - c, notch_top, fl[1] + c, conn["frontlight"][1] - p.FH34_COURTYARD),
         ]
     )
     assert rects == [pytest.approx(r) for r in expected]
