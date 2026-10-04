@@ -167,7 +167,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - [ ] FedEx VAT and clearance fee paid
 - [ ] LS032B7DD02 stock checked; DigiKey order placed
 - [ ] PPK2 ordered (Farnell)
-- [ ] Southco samples requested (dip-c3o)
+- [x] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
 - [ ] Magnets ordered (Magnet Store, First4Magnets)
 - [ ] Inserts and screws ordered
