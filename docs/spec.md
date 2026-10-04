@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.36 (draft)
+**Spec version:** 0.37 (draft)
 **Date:** 4 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -157,7 +157,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | ID | Requirement |
 |---|---|
 | MCU-01 | ESP32-S3-WROOM-1U-N16R8. |
-| MCU-02 | 2.4 GHz flexible adhesive antenna on a U.FL cable (e.g. Molex 146153), mounted behind the POM window. |
+| MCU-02 | 2.4 GHz adhesive antenna on a U.FL cable, with a peak gain of at most 2.33 dBi: the limit for reusing the WROOM-1U's test reports (Espressif datasheet v1.8 §10.2). M1: Kyocera AVX W3P35X8W04-U150D3B0A (35.2 × 8.5 mm, 150 mm cable, under 2.3 dBi in a plastic housing), stuck inside the printed case near Half A's top edge. M2: behind the POM window, reached from the module through a U.FL relay board (decided 2026-10-04). No stock antenna 7 mm wide or less is confirmed under the limit, so measure the chosen one's peak gain in the case before release. |
 | MCU-03 | No metal within 10 mm of the antenna face; the window is at least 25 × 8 mm. |
 | MCU-04 | UART0 (GPIO43/44) on test pads. USB MSC takes the USB PHY away from USB-Serial-JTAG, so UART0 is the console while MSC is active. |
 | MCU-05 | MENU is wired to GPIO0, keeping the strapping pin on Half A's board rather than across the hinge. Holding MENU while pressing the pinhole reset (EN) enters download mode. |
@@ -487,7 +487,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | SD load switch | TPS22917 |
 | SD ESD | TPD4E05U06 |
 | Hall sensor | DRV5032 |
-| Antenna | 2.4 GHz FPC antenna on U.FL |
+| Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1: Kyocera AVX W3P35X8W04-U150D3B0A. M2: through a U.FL relay board, part to be chosen |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
 | Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
 | Light shield | Black polyimide or foam tape |
