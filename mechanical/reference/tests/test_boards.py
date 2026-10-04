@@ -7,10 +7,15 @@ corner of the half's outline. Half A's spine is on the left in this view,
 Half B's on the right.
 """
 
+import tomllib
+from pathlib import Path
+
 import pytest
 
 import model
 import params as p
+
+REPO = Path(__file__).resolve().parents[3]
 
 HALVES = ["A", "B"]
 
@@ -181,3 +186,10 @@ def test_half_b_board_is_an_l_round_the_cell():
 def _grow(box, d):
     x0, y0, x1, y1 = box
     return (x0 - d, x1 + d, y0 - d, y1 + d)
+
+
+def test_usb_notch_is_centred_on_j1_in_the_routed_layout():
+    # The notch follows J1 in main's place.toml, the position the board is
+    # routed with. Moving one means moving the other.
+    place = tomllib.loads((REPO / "hardware" / "main" / "place.toml").read_text())["place"]
+    assert place["J1"]["x"] == pytest.approx(p.USB_NOTCH_CENTRE_X)

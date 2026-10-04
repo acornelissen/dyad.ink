@@ -90,11 +90,12 @@ HALF_LENGTH = 118.0
 
 MIN_WALL = 1.2  # MEC-07: minimum wall thickness
 
-# PLACEHOLDER: the spec does not split the width beyond the panel between spine and fore-edge; centred until the hinge is designed.
+# PLACEHOLDER: the spec does not split the width beyond the panel between spine and fore-edge; the hinge (2026-09-27) was sized round the centred panel, and the case in Fusion sets the split.
 PANEL_HINGE_MARGIN = (HALF_WIDTH - PANEL_WIDTH) / 2
 # PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the FPC bend radius is known.
 PANEL_BOTTOM_MARGIN = (HALF_LENGTH - PANEL_LENGTH) / 2
-# PLACEHOLDER: the spec does not say which edge the panel FPCs exit; both at the bottom edge, as in the panel's front view.
+# Both panels' FPCs leave the glass's bottom edge and fold through a notch in
+# the board's bottom edge (decided 2026-09-27, dip-a2w; README FPC route).
 PANEL_FPC_EDGE = "bottom"
 
 # PLACEHOLDER: minimum bend radius not published (MEC-06); Good Display has been asked.
@@ -125,7 +126,7 @@ FH34_FPC_END = 1.25
 ANTENNA_WINDOW_LENGTH = 25.0
 # PLACEHOLDER: MCU-03 minimum height; final window size set in CAD (MEC-03).
 ANTENNA_WINDOW_HEIGHT = 8.0
-# PLACEHOLDER: MEC-03 sets the position in CAD; centred on the top edge for now.
+# PLACEHOLDER: MEC-03 sets the position in CAD; centred for now. The window stays on the top edge: the bottom edge has no 25 mm stretch clear of J1, the FPC notch and J2 (2026-10-01, dip-4dx).
 ANTENNA_WINDOW_CENTRE_X = HALF_WIDTH / 2
 ANTENNA_CLEARANCE = 10.0  # MCU-03: no metal within 10 mm of the antenna face
 
@@ -162,7 +163,7 @@ BOARD_CORNER_RADIUS = 1.0
 # plus 4.60 to the notch's end.
 USB_NOTCH_WIDTH = 9.24
 USB_NOTCH_DEPTH = 2.10 + 4.60
-# PLACEHOLDER: from the rough placement (hardware/main/place.toml); final position set with the case.
+# J1 in main's place.toml, the position the board is routed with.
 USB_NOTCH_CENTRE_X = 10.0
 
 # --------------------------------------------------------------------------
@@ -223,8 +224,11 @@ HINGE_FLEX_SLACK = 1.0
 # prototype sets the slack (MEC-09). +8 was proposed, but its spare length
 # open is a 7.2 mm loop in the 8.6 mm bore, so the steps are 2 mm.
 HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
-# PLACEHOLDER: side-actuated switch part and bore not chosen (INP-01); buttons are marked as points only.
-BUTTON_SWITCH = None
+# All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
+# 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
+# Caps and bores are set in Fusion (ERG-03, ERG-05); buttons are marked as
+# points only.
+BUTTON_SWITCH = "Panasonic EVQP7A01P"
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
 # LP305166JH+PCM datasheet maxima; 3.3 is the thickness after cycling (3.0 new).
 # It stands portrait in Half B's top corner by the spine; the board is an L round it.
