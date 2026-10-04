@@ -12,8 +12,9 @@ file = "hardware/tests/golden-netlist.yaml"
 # forge board fab writes NextPCB's package (BOM by MPN, KiCad-angle CPL).
 # Switched from jlcpcb on 2026-10-04 for the Rev A quote: NextPCB priced the
 # 4-layer fill-and-cap main needs at $19.93 (online quote, 2026-10-03), where
-# PCBWay's and Seeed's lifted the board past $475. Set back to "jlcpcb" to
-# order there.
+# PCBWay's and Seeed's lifted the board past $475. Rev A.2 has no via in a
+# pad and declares tented vias (dip-jbn), so re-quote every house on its
+# standard process. Set back to "jlcpcb" to order there.
 fab = "nextpcb"
 
 [boards.hinge-flex]
