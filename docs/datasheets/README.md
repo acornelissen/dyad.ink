@@ -9,6 +9,7 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `GDEQ0426T82-FL01C-drawing-hires.jpg` | Same drawing, high-resolution export | | 2025-09-25 | Good Display | Every FPC dimension in `mechanical/reference/README.md` |
 | `CV0426.pdf` | Good Display frontlight test adapter schematic | | 2026-08-28 | Good Display | Second source for the frontlight FPC pinout. Its connector labels are sloppy (a 6-pin part is marked "FPC18"), so it is corroboration, not a primary source |
 | `FH34_CAT.pdf` | Hirose FH34 series catalogue | | 2026-08-01 | hirose.com | FH34SRJ has contacts on top and bottom; needs 0.3 mm FPC with stiffener |
+| `J-ST-4A.pdf` | Southco ST-4A hinge assembly trade drawing | G | 2022-01-25 | Southco | ST-4A-3S-33 torque 0.3 ± 0.2 in-lbf, polymer and metal panel prep, 3.40 mm max pocket depth (`params.HINGE_CARTRIDGE`, MEC-04). States no rotation range |
 | `esp32-s3-wroom-1_wroom-1u_datasheet_en_v1.8.pdf` | Espressif ESP32-S3-WROOM-1/1U | v1.8 | 2026-03-02 | espressif.com | Figure 11-2 WROOM-1U land pattern: U1's land fact (`forge.facts/lands/`), including the bottom row's 0.9 x 1.5 pads. Pre-order check 2026-10-03: Table 3-1 pins 1 to 41, Table 4-1 strap defaults, §9 EPAD vias |
 
 ## Pre-order pin check, 2026-10-03
