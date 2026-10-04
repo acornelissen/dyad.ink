@@ -21,6 +21,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
 - The flex package isn't ready: `forge board fab` plots the wrong layers for a single-layer flex (dip-jky).
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
+- Half B's J4, JST SM03B-SRSS-TB(LF)(SN) (C160403): LCSC had 2 on 2026-10-04 and the (P) reel, C26118720, none. Backorder it for every half-b board before the PCBA order goes in. The SH1.0 clones need a different land (rows 3.40 mm apart, not 3.875), stand 3.15 mm tall and don't claim to mate with the SHR-03V-S plug, so the JST stays (dip-l67).
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
 
 ---
@@ -161,6 +162,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
+- [ ] J4 (JST SM03B-SRSS-TB, C160403) backordered for every half-b board
 - [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
