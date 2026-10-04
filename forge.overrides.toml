@@ -128,10 +128,10 @@ date = "2026-09-26"
 
 [[override]]
 gate = "PCB-DRC"
-key = "starved_thermal:GND:2af7a79e"
+key = "starved_thermal:GND:141f33a4"
 board = "main"
-because = "Single pour spoke on a pad joined to GND by its own track: cutting the pour from R32 pad 2, C33 pad 2 and U4 pad 1 leaves nothing unconnected (2026-09-27)."
-date = "2026-09-27"
+because = "R32 pad 2 (10k pull-down on RTC_VBACKUP, under 0.4 mA) joins GND by one 0.25 mm pour spoke: I2C_SCL runs along its north side after the 2026-10-04 re-route, and forge board fanout finds no room for a via. One spoke carries that current many times over; the board has no unconnected items."
+date = "2026-10-04"
 
 [[override]]
 gate = "PCB-DRC"
@@ -177,42 +177,8 @@ date = "2026-09-27"
 
 [[override]]
 gate = "PCB-SILK"
-key = "silk_overlap:L2+U3:ff2736c4"
-board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
-date = "2026-10-03"
-
-[[override]]
-gate = "PCB-SILK"
 key = "silk_over_copper:C7+L2:f1c0cd97"
 board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
+because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.55 mm from the pins (0.2 until its courtyard grew to cover its pads, 2026-10-04); its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
 date = "2026-10-03"
 
-[[override]]
-gate = "PCB-SILK"
-key = "silk_over_copper:L2+U3:b4a78d2e"
-board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
-date = "2026-10-03"
-
-[[override]]
-gate = "PCB-SILK"
-key = "silk_over_copper:L2+U3:4ac0af41"
-board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
-date = "2026-10-03"
-
-[[override]]
-gate = "PCB-SILK"
-key = "silk_over_copper:L2+U3:dce4e958"
-board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
-date = "2026-10-03"
-
-[[override]]
-gate = "PCB-SILK"
-key = "silk_over_copper:L2+U3:897138c1"
-board = "main"
-because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.2 mm from the pins; its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
-date = "2026-10-03"
