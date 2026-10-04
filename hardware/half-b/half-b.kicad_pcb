@@ -108,11 +108,11 @@
 			(back no)
 		)
 		(plugging
-			(front yes)
-			(back yes)
+			(front no)
+			(back no)
 		)
-		(capping yes)
-		(filling yes)
+		(capping no)
+		(filling no)
 		(aux_axis_origin 20 146)
 		(grid_origin 20 146)
 		(pcbplotparams
