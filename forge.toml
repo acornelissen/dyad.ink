@@ -8,8 +8,13 @@
 file = "hardware/tests/golden-netlist.yaml"
 
 [board]
-# FAB-DFM checks the board against forge's JLCPCB capability facts.
-fab = "jlcpcb"
+# FAB-DFM checks main and half-b against forge's NextPCB capability facts, and
+# forge board fab writes NextPCB's package (BOM by MPN, KiCad-angle CPL).
+# Switched from jlcpcb on 2026-10-04 for the Rev A quote: NextPCB priced the
+# 4-layer fill-and-cap main needs at $19.93 (online quote, 2026-10-03), where
+# PCBWay's and Seeed's lifted the board past $475. Set back to "jlcpcb" to
+# order there.
+fab = "nextpcb"
 
 [boards.hinge-flex]
 # JLCPCB's flex process (docs/schematic.md 3.7). KiCad keeps B.Cu on every
