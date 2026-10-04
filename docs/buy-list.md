@@ -76,9 +76,10 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Hinge cartridges | ST-4A-3S-33 samples, via the sample request on southco.com | 8 | free |
+| Hinge cartridges | ST-4A-8S-33 samples, via the sample request on southco.com | 12 | free |
 
-- Ask for the trade drawing too: torque tolerance and rotation range aren't in the catalogue (dip-c3o).
+- One per end (MEC-04). The rest go on press-fit trials in printed PA12, and spares to pick matched pairs from: torque is ±0.2 in-lbf per part.
+- Ask for the rotation range, and whether TD-ST-4-J's cycle rating holds for the 8S: neither drawing says (dip-c3o).
 
 ---
 
@@ -166,7 +167,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - [ ] FedEx VAT and clearance fee paid
 - [ ] LS032B7DD02 stock checked; DigiKey order placed
 - [ ] PPK2 ordered (Farnell)
-- [ ] Southco samples and trade drawing requested (dip-c3o)
+- [ ] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
 - [ ] Magnets ordered (Magnet Store, First4Magnets)
 - [ ] Inserts and screws ordered

@@ -177,16 +177,18 @@ COVER_DISPLAY_FPC_EXIT = None
 # knuckles clear both boards and both panels.
 HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
-# Friction cartridge (MEC-04), decided with Albert 2026-09-27: Southco
-# ST-4A-3S-33, from Southco's hinge catalogue pp. 392-393. Two keyed halves,
-# one pressed into each half's knuckle. Tolerances and panel prep from Southco's
-# trade drawing J-ST-4A rev G; it states no rotation range.
+# Friction cartridge (MEC-04), decided with Albert 2026-10-04: Southco
+# ST-4A-8S-33, one per end, replacing two to four ST-4A-3S-33 whose +/-67%
+# torque spread could not hold a half. Two keyed halves, one pressed into each
+# half's knuckle. Figures from Southco's trade drawing J-ST-4A rev G, which
+# states no rotation range; boss and cycle life from the hinge catalogue.
 HINGE_CARTRIDGE = {
-    "part": "Southco ST-4A-3S-33",
-    "torque_nm": 0.03,  # static, both directions
-    "torque_tol_nm": 0.0226,  # 0.3 +/- 0.2 in-lbf, so 0.011 to 0.056 N.m each
-    "half_length": 3.5,  # X = Y = 3.5
-    "pocket_depth_max": 3.40,  # each half's pocket, drawing note E
+    "part": "Southco ST-4A-8S-33",
+    "torque_nm": 0.0847,  # 0.75 in-lbf, static, both directions
+    "torque_tol_nm": 0.0226,  # +/- 0.2 in-lbf, so 0.062 to 0.107 N.m each
+    "half_length": 9.5,  # L/2, L = 19
+    "adapter_depth_max": 9.44,  # adapter's pocket, drawing note E
+    "housing_depth_max": 9.30,  # housing's pocket, drawing note E
     "bore": 4.0,  # polymer prep, +/-0.03, 1/2 degree max draft
     "key_width": 1.47,  # key slot, +/-0.03
     "key_reach": 3.7,  # polymer prep, key slot's end from the axis, +/-0.1
@@ -194,9 +196,8 @@ HINGE_CARTRIDGE = {
     "min_boss": 6.35,
     "cycles": 20000,
 }
-# Knuckles at each end take up to two cartridges, so the printed prototype
-# can run two, three or four (MEC-04: tune on the prototype).
-HINGE_CARTRIDGES_PER_END = 2
+# One cartridge in the knuckles at each end of the spine.
+HINGE_CARTRIDGES_PER_END = 1
 # The flex crosses the spine coiled inside the hollow middle knuckle, between
 # the cartridge knuckles (decided with Albert 2026-09-27). The bore is as large
 # as MEC-07's 1.2 mm wall allows. Which half owns the middle knuckle, and the
