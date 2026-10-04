@@ -179,15 +179,18 @@ HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
 # Friction cartridge (MEC-04), decided with Albert 2026-09-27: Southco
 # ST-4A-3S-33, from Southco's hinge catalogue pp. 392-393. Two keyed halves,
-# one pressed into each half's knuckle. Torque tolerance and rotation range are
-# on Southco's trade drawing, not the catalogue: confirm before the CNC order.
+# one pressed into each half's knuckle. Tolerances and panel prep from Southco's
+# trade drawing J-ST-4A rev G; it states no rotation range.
 HINGE_CARTRIDGE = {
     "part": "Southco ST-4A-3S-33",
     "torque_nm": 0.03,  # static, both directions
+    "torque_tol_nm": 0.0226,  # 0.3 +/- 0.2 in-lbf, so 0.011 to 0.056 N.m each
     "half_length": 3.5,  # X = Y = 3.5
-    "bore": 4.0,  # cavity bore, +/-0.01
-    "key_width": 1.47,  # key slot, +/-0.01
-    "key_reach": 3.7,  # key slot's end from the axis, +/-0.1
+    "pocket_depth_max": 3.40,  # each half's pocket, drawing note E
+    "bore": 4.0,  # polymer prep, +/-0.03, 1/2 degree max draft
+    "key_width": 1.47,  # key slot, +/-0.03
+    "key_reach": 3.7,  # polymer prep, key slot's end from the axis, +/-0.1
+    "metal_key_reach": 3.8,  # metal prep, +/-0.1; 3.96 bore with ribs, no draft
     "min_boss": 6.35,
     "cycles": 20000,
 }

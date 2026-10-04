@@ -84,6 +84,18 @@ def test_cartridge_is_southco_st_4a_3s():
     )
 
 
+def test_cartridge_matches_southco_trade_drawing_j_st_4a():
+    # Southco J-ST-4A rev G (2022-01-25): 0.3 +/- 0.2 in-lbf, each half's
+    # pocket no deeper than 3.40 (note E). Polymer prep: 4.0 bore and 1.47
+    # key slot, both +/-0.03, key reaching 3.7. Metal prep: 3.96 bore with
+    # crush ribs, key reaching 3.8 +/-0.1, no draft.
+    c = p.HINGE_CARTRIDGE
+    assert c["torque_tol_nm"] == pytest.approx(0.2 * 0.112985, abs=1e-4)
+    assert c["pocket_depth_max"] == pytest.approx(3.40)
+    assert c["metal_key_reach"] == pytest.approx(3.8)
+    assert p.HINGE_BARREL_DIAMETER / 2 - c["metal_key_reach"] >= p.MIN_WALL
+
+
 def test_cartridge_key_slot_leaves_the_minimum_wall_in_the_barrel():
     c = p.HINGE_CARTRIDGE
     assert p.HINGE_BARREL_DIAMETER / 2 - c["key_reach"] >= p.MIN_WALL
