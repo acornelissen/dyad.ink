@@ -370,7 +370,7 @@ def fpc_connectors(half):
 
 def fpc_corridors(half):
     """Where each tail lies over the component side, from the notch to its
-    connector's opening, FPC_CLEARANCE wide of it: the panel FPC's wide
+    connector's courtyard, FPC_CLEARANCE wide of it: the panel FPC's wide
     section, its narrow end, and the frontlight tail."""
     c = p.FPC_CLEARANCE
     bottom = p.PANEL_BOTTOM_MARGIN + c
@@ -381,8 +381,8 @@ def fpc_corridors(half):
     wide_top = fpc_tail_end(p.PANEL_FPC_LENGTH) - (p.PANEL_FPC_LENGTH - p.PANEL_FPC_WIDE_LENGTH)
     return [
         rect_between(wide[0] - c, wide[1] + c, bottom, wide_top),
-        rect_between(narrow[0] - c, narrow[1] + c, wide_top, conn["panel"][1] - p.FH34_OPENING),
-        rect_between(fl[0] - c, fl[1] + c, bottom, conn["frontlight"][1] - p.FH34_OPENING),
+        rect_between(narrow[0] - c, narrow[1] + c, wide_top, conn["panel"][1] - p.FH34_COURTYARD),
+        rect_between(fl[0] - c, fl[1] + c, bottom, conn["frontlight"][1] - p.FH34_COURTYARD),
     ]
 
 

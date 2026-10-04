@@ -118,7 +118,11 @@ FPC_CLEARANCE = 0.5
 # drawn from its footprint's origin with the leads towards +y in the board
 # view and the FPC entering from -y (Hirose FH34 catalogue p6 and p18: leads
 # at the back, FPC inserted at the front beside the retention tabs).
-FH34_OPENING = 1.75  # the housing's front face, below the origin (footprint body line)
+# The footprint's courtyard front, below the origin: KLC's 0.25 past the
+# retention tabs, 0.15 past the housing's front face (1.75, the footprint's
+# body line). A tail's corridor stops there; the strip in front of the
+# housing is the connector's own ground.
+FH34_COURTYARD = 1.9
 # PLACEHOLDER: where an inserted FPC's end sits, above the origin; the catalogue gives no insertion depth, and the fold's straight drop takes up the error.
 FH34_FPC_END = 1.25
 
