@@ -18,10 +18,12 @@ file = "hardware/tests/golden-netlist.yaml"
 fab = "nextpcb"
 
 [boards.hinge-flex]
-# JLCPCB's flex process (docs/schematic.md 3.7). KiCad keeps B.Cu on every
+# NextPCB's flex process (docs/schematic.md 3.7), for its adhesiveless
+# rolled-annealed copper, which JLCPCB does not offer on one layer (decided
+# 2026-10-06, dip-0qh). KiCad keeps B.Cu on every
 # board, so single-layer is declared here; the PI stiffener at each end is
 # drawn filled in the finger footprint on User.3, which FAB-FLEX checks and
 # forge board fab plots as the Stiffener gerber.
-fab = "jlcpcb-flex"
+fab = "nextpcb-flex"
 layers = 1
 stiffener_layer = "User.3"

@@ -126,11 +126,11 @@ uv run forge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --
 uv run forge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
 uv run forge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
 uv run forge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
-# One hinge flex per ordered length, on JLCPCB's flex process (forge.toml).
+# One hinge flex per ordered length, on NextPCB's flex process (forge.toml).
 for pcb in hardware/hinge-flex/hinge-flex-*.kicad_pcb; do
   len=$(basename "$pcb" .kicad_pcb); len=${len#hinge-flex-}
   uv run forge gate --stage fab --repo . --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb "$pcb"
-  uv run forge board fab --pcb "$pcb" --out hardware/hinge-flex/production/jlcpcb-flex-$len --repo .
+  uv run forge board fab --pcb "$pcb" --out hardware/hinge-flex/production/nextpcb-flex-$len --repo .
 done
 """
 
@@ -193,8 +193,8 @@ for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   # Generated whole each time: nothing on a flex board is hand-made.
   rm -f $pcb
   uv run forge board sync --sch hinge-flex.kicad_sch --pcb $pcb --outline "$dxf" \
-    --place $place --copper-layers 2 --thickness 0.11
-  # 1 oz copper, ENIG: what JLCPCB's flex order form will say (schematic.md 3.7).
+    --place $place --copper-layers 2 --thickness 0.1
+  # 1 oz copper, ENIG: what NextPCB's flex order form will say (schematic.md 3.7).
   uv run forge board stackup --pcb $pcb --finish ENIG --copper-oz 1
   # A single-layer strip cannot reorder its conductors, so each finger pair
   # is its own run: straight out of the stiffened end, then across the
