@@ -14,6 +14,7 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `esp32-s3-wroom-1_wroom-1u_datasheet_en_v1.8.pdf` | Espressif ESP32-S3-WROOM-1/1U | v1.8 | 2026-03-02 | espressif.com | Figure 11-2 WROOM-1U land pattern: U1's land fact (`forge.facts/lands/`), including the bottom row's 0.9 x 1.5 pads. Pre-order check 2026-10-03: Table 3-1 pins 1 to 41, Table 4-1 strap defaults, §9 EPAD vias |
 | `../../step/Southco-ST-4A-8S-33.STEP` | Southco ST-4A-8S-33 3D model | | 2022-11-08 | Southco, with the sample answers | Fusion reference for the knuckle pockets. Two halves of Ø4.0 × 9.5 mm on a Ø2.15 × 18 mm shaft; each key 1.5 wide, reaching 3.5 from the axis, against J-ST-4A's 1.47 slot reaching 3.7. Agrees with `params.HINGE_CARTRIDGE` |
 | `hirose_UFL_CAT.pdf` | Hirose U.FL series catalogue | | 2025-08 | DigiKey mirror of hirose.com | p12 U.FL-R-SMT-1 land pattern (matches KiCad's stock footprint), p4 VSWR 1.3 to 3 GHz, p7 φ1.13 cable loss: the antenna relay board (`docs/schematic.md` §3.10). Hirose's 2011 edition (RS mirror) lists the (10) reel suffix and 30 matings; the 2025 table lists only (01), (60), (80), though DigiKey and LCSC still sell (10) |
+| `megastar_ZX-SH1.0-3PWT_C7430445.pdf` | Megastar ZX-SH1.0-3PWT, SH 1.0 3-pin side entry | 2.0 | | LCSC C7430445 | half-b J4 (decided 2026-10-06): 20 mΩ contacts, 3.15 ±0.2 mm tall, land 0.5 × 1.7 and 1.2 × 2.5 pads, rows 3.40 apart. `xunpu_WAFER-SH1.0-3PWB_C3029342.pdf` is the same drawing at 30 mΩ max, the rejected alternative |
 
 ## Pre-order pin check, 2026-10-03
 

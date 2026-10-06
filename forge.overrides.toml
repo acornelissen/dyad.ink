@@ -189,10 +189,3 @@ key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
 board = "antenna-relay"
 because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
 date = "2026-10-06"
-
-[[override]]
-gate = "SRC-LIVE"
-key = "C160403"
-board = "half-b"
-because = "half-b goes to NextPCB, which sources by MPN, not from LCSC. JST SM03B-SRSS-TB(LF)(SN) was in stock at authorised distributors on 2026-10-06 (Farnell 15,000, TME 7,895, Findchips). Confirm on the NextPCB quote that they source it (dip-rdq). SRC-LIVE checks LCSC only (kicad-forge-d5r)."
-date = "2026-10-06"

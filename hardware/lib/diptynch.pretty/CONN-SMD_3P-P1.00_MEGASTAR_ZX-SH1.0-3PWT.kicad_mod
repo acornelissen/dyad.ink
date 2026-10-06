@@ -1,0 +1,210 @@
+(footprint "CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -5.7 0)
+		(layer "F.SilkS")
+		(uuid "c74c3eae-94f0-483b-ab1b-66c8754394a3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
+		(at 0 5.7 0)
+		(layer "F.Fab")
+		(uuid "760697e3-df86-4a3f-8394-4f0d1af43ca3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7b4ce424-e258-4356-a97a-664cfe1cbeb6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "55536f99-4732-428d-8138-b2afda0a768a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC Part" "C7430445"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3814891d-75fc-4ce0-923f-8ba15e964392")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -2.68 -1.6)
+		(end -2.68 0.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "01c061e8-7235-4bf1-9c7b-361a2ddb59cb")
+	)
+	(fp_line
+		(start -1.48 -1.6)
+		(end -2.68 -1.6)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c08e79d9-1d7e-4ca6-85c8-44600ca860ba")
+	)
+	(fp_line
+		(start -1.27 2.7)
+		(end 1.27 2.7)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0f7ce577-1f33-4b6b-883b-2d8c75e98c92")
+	)
+	(fp_line
+		(start -0.52 -1.6)
+		(end -0.48 -1.6)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "89a489ea-9b1b-4de2-b653-d123626bb56b")
+	)
+	(fp_line
+		(start 0.48 -1.6)
+		(end 0.52 -1.6)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e4308e3c-1f45-4196-9b5e-5e56724e00b5")
+	)
+	(fp_line
+		(start 1.48 -1.6)
+		(end 2.68 -1.6)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fd3d4dc9-96ab-425d-a248-8c8b02ec58ae")
+	)
+	(fp_line
+		(start 2.68 -1.57)
+		(end 2.68 0.28)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b4c27926-ae01-4bfb-a71d-bd662a0b116d")
+	)
+	(fp_circle
+		(center -2.68 -2.35)
+		(end -2.65 -2.35)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "a9be8bc7-356c-43cb-a955-8c308ebcfcf3")
+	)
+	(fp_poly
+		(pts
+			(xy -1.777873 -2.208022) (xy -2.031873 -1.827022) (xy -1.523873 -1.827022) (xy -1.777873 -2.208022)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "3344dcb9-e103-475c-bbd8-772c914523b3")
+	)
+	(fp_rect (start -2.95 -2.8) (end 2.95 3.2) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "d90b99ce-853f-49bb-97a4-22d01d3ea2c5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1 -1.7)
+		(size 0.5 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "7c900201-9dcf-4263-a24e-a7532aae08a5")
+	)
+	(pad "2" smd rect
+		(at 0 -1.7)
+		(size 0.5 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "8b5b5522-060e-49ca-b94d-c99880a40e20")
+	)
+	(pad "3" smd rect
+		(at 1 -1.7)
+		(size 0.5 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e3549443-815c-46fe-a42d-7b5f5495daa5")
+	)
+	(pad "4" smd rect
+		(at -2.1 1.7)
+		(size 1.2 2.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "90014d9f-9233-41b4-bf8a-1b9c3cdb1bdd")
+	)
+	(pad "5" smd rect
+		(at 2.1 1.7)
+		(size 1.2 2.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "c43d7383-0dc0-4111-8481-84e23dfbe256")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

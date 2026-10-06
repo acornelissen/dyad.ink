@@ -1827,7 +1827,7 @@
 				)
 			)
 		)
-		(property "Value" "SM03B-SRSS-TB"
+		(property "Value" "ZX-SH1.0-3PWT"
 			(at 26.035 95.3738 0)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1837,7 +1837,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:CONN-SMD_SM03B-SRSS-TB-LF-SN-P"
+		(property "Footprint" "diptynch:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
 			(at 33.02 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -1870,7 +1870,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C160403"
+		(property "LCSC" "C7430445"
 			(at 33.02 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -1881,7 +1881,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM03B-SRSS-TB(LF)(SN)"
+		(property "MPN" "ZX-SH1.0-3PWT"
 			(at 33.02 77.47 0)
 			(hide yes)
 			(show_name no)

@@ -6,12 +6,13 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 ---
 
-## 1. JLC (boards, flex, case, covers)
+## 1. NextPCB and JLC (boards, flex, case, covers)
 
 | Item | Source | Qty | Cost |
 |---|---|---|---|
-| Main board, assembled | JLCPCB PCBA, package from `mise run fab` in `hardware/main/production/jlcpcb/` | at order | quote |
-| Half B board, assembled | JLCPCB PCBA, package in `hardware/half-b/production/jlcpcb/` | at order | quote |
+| Main board, assembled | NextPCB PCBA, package from `mise run fab` in `hardware/main/production/nextpcb/` | at order | quote |
+| Half B board, assembled | NextPCB PCBA, package in `hardware/half-b/production/nextpcb/` | at order | quote |
+| Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; M2's, ordered now with the boards (dip-4dx) | at order | quote |
 | Hinge flex | JLCPCB flex, hinge-flex-32, -34 and -36 (dip-jky) | 5 of each | quote |
 | Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
@@ -40,7 +41,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - Before ordering, ask JLCPCB whether the PI stiffener thickness includes its adhesive, and their ENIG nickel thickness. Either moves the contacts against Hirose's 0.3 ±0.03.
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
-- Half B's J4, JST SM03B-SRSS-TB(LF)(SN) (C160403): LCSC and DigiKey had none on 2026-10-06, but Farnell (15,000) and TME (7,895) did. NextPCB sources by MPN, so it buys the genuine part (decided 2026-10-06, dip-rdq): confirm that on the quote before ordering. If NextPCB can't, buy from Farnell and consign it. The SH1.0 clones need a different land (rows 3.40 mm apart, not 3.875), stand 3.15 mm tall and don't claim to mate with the SHR-03V-S plug, so the JST stays (dip-l67).
+- Half B's J4 is the Megastar ZX-SH1.0-3PWT (C7430445), an SH 1.0 clone of the JST SM03B-SRSS-TB, which LCSC and DigiKey had none of on 2026-10-06 (decided 2026-10-06, superseding dip-l67). It stands up to 0.15 mm taller than the room under the board beside the cell (`schematic.md` 4), and its drawing doesn't name the SHR-03V-S plug as its mate: check both on the first board.
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
 
 ---
@@ -182,8 +183,8 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
-- [ ] J4 (JST SM03B-SRSS-TB, C160403) backordered for every half-b board
-- [ ] JLCPCB order placed: main, half-b, hinge flex ×3 lengths
+- [ ] NextPCB order placed: main, half-b, antenna relay
+- [ ] JLCPCB flex order placed: hinge flex ×3 lengths
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
 - [ ] FedEx VAT and clearance fee paid
