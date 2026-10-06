@@ -22,8 +22,8 @@ def golden():
     return load_golden(GOLDEN)
 
 
-def test_it_covers_the_three_kicad_projects(golden):
-    assert set(golden.boards) == {"main", "half-b", "hinge-flex"}
+def test_it_covers_every_kicad_project(golden):
+    assert set(golden.boards) == {"main", "half-b", "hinge-flex", "antenna-relay"}
 
 
 def test_no_pin_is_claimed_by_two_nets(golden):

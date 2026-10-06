@@ -1,0 +1,64 @@
+(kicad_sch
+	(version 20260306)
+	(generator "forge")
+	(generator_version "10.0")
+	(uuid "c0aedd0c-5514-508f-bebb-e75c0a09dff0")
+	(paper "A4")
+	(title_block
+		(title "antenna-relay")
+		(comment 1 "Drawn by forge sch render from antenna-relay.net")
+		(comment 2 "Generated: change the netlist and re-render, not this sheet")
+	)
+	(lib_symbols)
+	(sheet
+		(at 12.7 15.24)
+		(size 25.4 5.08)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5d53f190-4e5d-5997-9722-a398ea43fac3")
+		(property "Sheetname" "antenna_relay"
+			(at 12.7 14.54 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "antenna_relay.kicad_sch"
+			(at 12.7 20.92 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "antenna-relay"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

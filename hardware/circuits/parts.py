@@ -372,3 +372,16 @@ def fpc_24(*, ref):
     return _part("diptynch", "FH34SRJ-24S-0.5SH", value="FH34SRJ-24S-0.5SH(50)",
                  footprint="diptynch:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH",
                  lcsc="C324726", mpn="FH34SRJ-24S-0.5SH(50)", ref=ref)
+
+
+# --- antenna relay (schematic.md 3.10) -----------------------------------------
+
+def ufl(*, ref):
+    """Hirose U.FL-R-SMT-1(10) receptacle (JLCPCB stock checked 2026-10-06).
+    KiCad's stock footprint matches Hirose's land (U.FL catalogue 2025-08,
+    p12): SIG 1.0 x 1.05 as pad 1, the two GND pads 1.05 x 2.2 as pad 2, and
+    no copper between the GND pads. Hirose numbers no pins; pad 1 is SIG by
+    KiCad's Conn_Coaxial convention."""
+    return _part("Connector", "Conn_Coaxial", value="U.FL-R-SMT-1(10)",
+                 footprint="Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
+                 lcsc="C88373", mpn="U.FL-R-SMT-1(10)", ref=ref)
