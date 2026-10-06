@@ -309,11 +309,15 @@ def wire_switch(sw, net, gnd):
 # --- half-b (schematic.md 4) ----------------------------------------------------
 
 def battery_connector(*, ref):
-    """JST SH 3-pin, side entry, 2.9 mm (decided 2026-09-25). 4 and 5 are the
-    mounting pads."""
-    return _part("diptynch", "SM03B-SRSS-TB", value="SM03B-SRSS-TB",
-                 footprint="diptynch:CONN-SMD_SM03B-SRSS-TB-LF-SN-P", lcsc="C160403",
-                 mpn="SM03B-SRSS-TB(LF)(SN)", ref=ref)
+    """SH 1.0 3-pin, side entry; 4 and 5 are the mounting pads. Megastar
+    ZX-SH1.0-3PWT in place of the out-of-stock JST SM03B-SRSS-TB (decided
+    2026-10-06, superseding dip-l67; LCSC stock 90,495). Its drawing (v2.0):
+    20 mOhm contacts, 3.15 +/-0.2 mm tall, signal pads 0.5 x 1.7 and mount
+    pads 1.2 x 2.5 with rows 3.40 apart, which the easyeda footprint matches.
+    The JST symbol's pins (1 to 3, MP 4 and 5) fit it unchanged."""
+    return _part("diptynch", "SM03B-SRSS-TB", value="ZX-SH1.0-3PWT",
+                 footprint="diptynch:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT", lcsc="C7430445",
+                 mpn="ZX-SH1.0-3PWT", ref=ref)
 
 
 # --- MCU (schematic.md 3.2) ---------------------------------------------------
