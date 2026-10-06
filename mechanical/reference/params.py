@@ -238,9 +238,10 @@ HINGE_CONN_FROM_SPINE = 4.5  # each connector's origin from its board's spine ed
 HINGE_CONN_Y = {"A": 42.0, "B": 41.4}  # docs/schematic.md 3.7, flex pin order
 HINGE_FLEX_WIDTH = 12.5  # Hirose FH34 catalogue p9: G for 24 positions, +/-0.05
 HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip corners
-# JLCPCB single-layer flex, 25 um PI, 1 oz copper: 0.11 mm finished (flex capabilities page, read 2026-09-28).
-HINGE_FLEX_THICKNESS = 0.11
-HINGE_FLEX_MIN_BEND = 6 * HINGE_FLEX_THICKNESS  # JLCPCB: single layer, at least 6x total thickness
+# NextPCB single-layer flex, 25 um PI, 1 oz copper, coverlay: 0.1 mm, its thinnest "FPC Thickness" (quote form, read 2026-10-06; dip-0qh).
+HINGE_FLEX_THICKNESS = 0.1
+# NextPCB publishes no bend rule; JLCPCB's (single layer, at least 6x total thickness) is kept as the design rule.
+HINGE_FLEX_MIN_BEND = 6 * HINGE_FLEX_THICKNESS
 # PLACEHOLDER: where the FPC's mid-plane sits below the board inside an FH34SRJ, which is 1.0 mm high; not drawn.
 FH34_SLOT_HEIGHT = 0.5
 # PLACEHOLDER: straight, stiffened length at each end before the flex may bend: Hirose's 2.5 mm stiffener plus 1.5.

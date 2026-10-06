@@ -13,33 +13,33 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Main board, assembled | NextPCB PCBA, package from `mise run fab` in `hardware/main/production/nextpcb/` | at order | quote |
 | Half B board, assembled | NextPCB PCBA, package in `hardware/half-b/production/nextpcb/` | at order | quote |
 | Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; M2's, ordered now with the boards (dip-4dx) | at order | quote |
-| Hinge flex | JLCPCB flex, hinge-flex-32, -34 and -36 (dip-jky) | 5 of each | quote |
+| Hinge flex | NextPCB flex, rolled-annealed copper, hinge-flex-32, -34 and -36 (dip-jky, dip-0qh) | 5 of each | about USD 187 (2026-10-06 form quote) |
 | Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
 - Spec §10 budgets £550 to £1,000 across the JLC services.
 - Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
-- Flex: upload `hardware/hinge-flex/production/jlcpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab`, one order line each. The order form, as read on 2026-10-06 (dip-jky):
+- Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` as three designs. NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
 
   | Field | Value |
   |---|---|
-  | Base Material, Layers | Flex, 1 |
-  | Substrate Type | 25µm dielectric thickness |
-  | PCB Qty, Different Design | 5, 1 |
-  | PCB Thickness | 0.11mm (forces 1 oz and PI 25 µm / adhesive 25 µm coverlay) |
-  | Coverlay Color | Yellow or black; white coverlay is thicker |
-  | Copper Type | Electro-deposited, the only choice on 1 layer |
-  | Surface Finish, Gold Thickness | ENIG, 2 U" (the thicker option; Hirose plates 0.2 µm) |
-  | Gold Fingers, thickness | Yes, 0.3 mm |
-  | Stiffener | Polyimide, **0.25 mm** (`schematic.md` 3.7, decided 2026-10-06) |
-  | PI Stiffener Lift Tab, EMI Shielding Film | No, Without |
-  | Cutting Method | Laser Cutting |
-  | EDA Software, Confirm Production file | Other, Yes (stiffeners get a manual review) |
-  | Electrical Test | Flying Probe Fully Test |
-  | PCB Remark | "PI stiffener 0.25 mm on the back (non-copper side) at both tips, per *-Stiffener.gbr. Target 0.30 mm total at the gold fingers (Hirose FH34SRJ)." |
+  | Material Type, FPC Layer Count | Flexible Boards, 1 |
+  | Different Designs, Quantity | 3, 5 of each |
+  | Board Type | Single piece |
+  | Trace Width/Spacing | 6/6 mil (the flex uses 0.25/0.25 mm) |
+  | Surface Finish, ENIG Gold Thickness | ENIG, 2 µ" (Hirose plates 0.2 µm) |
+  | FPC Thickness | 0.1 mm |
+  | Covering Type, colour | Coverlay (1-side), yellow |
+  | **Material** | **Adhesiveless RA** (rolled-annealed copper, for the hinge's bending) |
+  | PI Thickness, Copper Weight | 25 µm, 1 oz |
+  | Forming Method | Laser Forming |
+  | Stiffener Type, thickness | PI Stiffener (not Gold Finger Stiffener), **0.25 mm** (`schematic.md` 3.7) |
+  | Electrical Test | 100% FPT |
+  | Working Gerber | Require Approval (Manual only), to see their stackup first |
+  | If Data Conflicts | Ask for Confirmation |
+  | Special Requests | "Single-sided flex for Hirose FH34SRJ (0.5 mm pitch), dynamic bend over 10k cycles. Rolled-annealed copper required. PI stiffener on the side opposite the contacts at both ends, per *-Stiffener.gbr. Target 0.30 ±0.03 mm total over the contacts with the coverlay opened. Please confirm the coverlay and stiffener-adhesive thicknesses and the ENIG nickel thickness." |
 
-- Before ordering, ask JLCPCB whether the PI stiffener thickness includes its adhesive, and their ENIG nickel thickness. Either moves the contacts against Hirose's 0.3 ±0.03.
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
 - Half B's J4 is the Megastar ZX-SH1.0-3PWT (C7430445), an SH 1.0 clone of the JST SM03B-SRSS-TB, which LCSC and DigiKey had none of on 2026-10-06 (decided 2026-10-06, superseding dip-l67). It stands up to 0.15 mm taller than the room under the board beside the cell (`schematic.md` 4), and its drawing doesn't name the SHR-03V-S plug as its mate: check both on the first board.
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
@@ -183,8 +183,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
-- [ ] NextPCB order placed: main, half-b, antenna relay
-- [ ] JLCPCB flex order placed: hinge flex ×3 lengths
+- [ ] NextPCB order placed: main, half-b, antenna relay, hinge flex ×3 lengths
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
 - [ ] FedEx VAT and clearance fee paid
