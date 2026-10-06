@@ -35,6 +35,8 @@ __pycache__/
 # Vendor datasheets: indexed in docs/datasheets/README.md, never committed.
 docs/datasheets/*.pdf
 docs/datasheets/*.jpg
+# Vendor 3D models: same reason, indexed in docs/datasheets/README.md.
+step/
 
 # Agent worktrees (Claude Code isolation), never committed.
 .claude/worktrees/
