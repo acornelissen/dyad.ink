@@ -497,6 +497,10 @@ def board_layers(half):
             rect_between(display.min.X, display.max.X, display.min.Y, display.max.Y)
         ]
 
+        # No part under the display's FPC: its loop below the display and
+        # its run back to J5 (dip-d9r).
+        layers["KEEPOUT_LCD_FPC"] = [cover_display_fpc_zone()]
+
         # MCU-03: no metal within 10 mm of the antenna face, which is the
         # inside of the window in the top wall.
         window = antenna_window().bounding_box()
