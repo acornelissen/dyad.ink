@@ -265,7 +265,16 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 - Stiffener only at the two ends. The section through the hinge stays bare flex, because it flexes on every open and close (PHY-05, ≥10,000 cycles) and a stiffener there would move the bend onto its edge.
 - Contact pads and coverlay opening per the Hirose drawing, not estimated.
 - **Ends P1 and P2** (2026-09-28). P1 sits in main's J6 and P2 in half-b's J1, and each finger is numbered for the connector pin it touches, so finger *n* of P1 runs to finger 25 − *n* of P2. Footprint `FPC_Fingers_24P_P0.50_FH34SRJ`, from the Hirose FH34 catalogue p8-9: width G 12.5 ±0.05, contacts 0.3 at 0.5 pitch with the first centre 0.5 from each side, coverlay open 1.5 ±0.3 from the tip, R0.2 tip corners, stiffener 2.5 ±0.3. Copper starts 0.3 mm from the tip, JLCPCB's copper-to-edge minimum.
-- **Build** (JLCPCB flex capabilities page, read 2026-09-28): single layer, 25 µm PI, 1 oz copper, 0.11 mm finished; 0.25 mm conductors with 0.25 mm gaps; bend radius at least 6 × thickness (0.66 mm). The stiffener brings each end to Hirose's 0.3 ±0.03 mm: 0.11 plus JLCPCB's 0.20 mm PI stiffener is 0.31. Confirm the stackup on the order form.
+- **Build** (JLCPCB flex capabilities page, read 2026-09-28): single layer, 25 µm PI, 1 oz copper, 0.11 mm finished; 0.25 mm conductors with 0.25 mm gaps; bend radius at least 6 × thickness (0.66 mm).
+- **Thickness at the contacts** (corrected 2026-10-06, dip-jky). The 0.11 mm finish includes 0.05 mm of coverlay (PI 25 µm, adhesive 25 µm), which is cut away over the contacts, so the contacts stand on 0.025 PI and 0.035 copper: 0.06 mm (JLCPCB gold-finger PI calculator table, 1 layer 0.11). The base looks adhesiveless (that arithmetic leaves nothing for adhesive, and the 1-layer stackup image shows copper straight on PI), but no JLCPCB page says so. The 0.31 mm claimed here before counted the coverlay. Hirose's single-sided construction is 0.298 mm over the contacts, ±0.02 (FH34 catalogue p14), against 0.3 ±0.03 (p4, p8). JLCPCB's PI stiffeners are 0.1, 0.15, 0.20, 0.225 and 0.25 mm; it holds the gold-finger area to ±0.03.
+
+  | Stiffener | At the contacts, with ~0.003 ENIG | With JLCPCB's ±0.03 |
+  |---|---|---|
+  | 0.20 | 0.263, **below 0.27** | 0.233 to 0.293 |
+  | 0.225 | 0.288 | 0.258 to 0.318 |
+  | 0.25 | 0.313 | 0.283 to 0.343 |
+
+  0.20 is out. **Open (Albert):** 0.225 or 0.25. JLCPCB's capabilities page names 0.225 for 0.3 mm on a 0.11 mm flex; its calculator recommends 0.25. Neither page says whether the stiffener figure includes its adhesive, and the ENIG nickel thickness is unpublished; ask JLCPCB support before ordering.
 - **Lengths.** Open, the flex runs straight under the hinge axis, 17.5 mm tip to tip; closed, it wraps half a turn round the 8.6 mm bore, 30.8 mm. Three lengths are made, five of each, until the printed prototype sets the slack (MEC-09): 32, 34 and 36 mm (`model.hinge_flex_lengths`). A +8 mm variant was dropped: its spare length when open is a 7.2 mm loop in the 8.6 mm bore.
 
 | Pin | Net | Pin | Net |
