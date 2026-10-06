@@ -117,12 +117,14 @@ uv run forge board labels --pcb hardware/main/main.kicad_pcb
 description = "Gate each board at fab stage, then write its package for forge.toml's fab house under hardware/<board>/production/<house>"
 run = """
 set -e
-# main and half-b go to forge.toml's [board] fab; the directory names it.
+# main, half-b and the antenna relay go to forge.toml's [board] fab; the directory names it.
 house=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['board']['fab'])")
 uv run forge gate --stage fab --repo . --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb
 uv run forge board fab --pcb hardware/main/main.kicad_pcb --out hardware/main/production/$house --repo .
 uv run forge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb
 uv run forge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
+uv run forge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
+uv run forge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
 # One hinge flex per ordered length, on JLCPCB's flex process (forge.toml).
 for pcb in hardware/hinge-flex/hinge-flex-*.kicad_pcb; do
   len=$(basename "$pcb" .kicad_pcb); len=${len#hinge-flex-}
@@ -200,6 +202,28 @@ for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   uv run forge board join --pcb $pcb --from P1 --to P2 --mirror --lead 3.05 --width 0.25
   uv run forge board labels --pcb $pcb
 done
+"""
+
+[tasks."board:relay"]
+description = "Build and wire the antenna relay board from its schematic, the model's outline and place.toml"
+run = """
+set -e
+pcb=hardware/antenna-relay/antenna-relay.kicad_pcb
+uv run forge board sync --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb $pcb \
+  --outline mechanical/exports/board-antenna-relay.dxf --layer OUTLINE=Edge.Cuts \
+  --place hardware/antenna-relay/place.toml --copper-layers 2 --thickness 0.8 \
+  --zone GND=F.Cu,B.Cu
+# 1 oz outer copper, the weight the 0.95 mm / 0.25 mm line was sized for.
+uv run forge board stackup --pcb $pcb --finish ENIG --copper-oz 1
+# The RF trace is the only track: J1's centre pin straight to J2's, at the RF
+# net class's 0.95 mm, which with its 0.25 mm clearance to the pour is the
+# 50 ohm coplanar line of schematic.md 3.10. The ground pads share pad
+# number 2 and belong to the pour, so they are not joined.
+uv run forge board unroute --pcb $pcb --all
+uv run forge board join --pcb $pcb --from J1 --to J2 --pad 1 --lead 0.5 --width 0.95
+# Tie the two pours together beside each ground pad, where the line starts and ends.
+uv run forge board stitch --pcb $pcb --net GND --pad J1:2 --pad J2:2
+uv run forge board labels --pcb $pcb
 """
 
 [tasks."tools:freerouting"]

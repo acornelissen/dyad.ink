@@ -182,3 +182,10 @@ board = "main"
 because = "L2 sits across U3's power-pin row as TI SLVSEU9D fig. 12-1 lays it out, 0.55 mm from the pins (0.2 until its courtyard grew to cover its pads, 2026-10-04); its silkscreen outline meets U3's and crosses U3's pin 7 and 9 stubs and C7's pad. Cosmetic: JLCPCB clips silk over mask openings, and the courtyards do not overlap."
 date = "2026-10-03"
 
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
+board = "antenna-relay"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-10-06"
