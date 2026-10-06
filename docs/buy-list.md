@@ -99,7 +99,8 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Hinge cartridges | ST-4A-8S-33 samples, via the sample request on southco.com | 12 | free |
 
 - One per end (MEC-04). The rest go on press-fit trials in printed PA12, and spares to pick matched pairs from: torque is ±0.2 in-lbf per part.
-- Ask for the rotation range, and whether TD-ST-4-J's cycle rating holds for the 8S: neither drawing says (dip-c3o).
+- A pressed-in cartridge is single-use (Southco, 2026-10-06), so every press-fit trial spends one. Pick matched pairs before pressing them in.
+- Answered 2026-10-06: 360° rotation, the 3S's cycle and radial-load data apply to the 8S, torque within ±20% over 20,000 cycles. Not tested in printed parts (dip-c3o).
 
 ---
 
