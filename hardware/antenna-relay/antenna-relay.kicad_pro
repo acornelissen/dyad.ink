@@ -322,6 +322,25 @@
         "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "RF",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.95,
+        "tuning_profile": "",
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -333,6 +352,10 @@
       {
         "netclass": "Power",
         "pattern": "GND"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "RF"
       }
     ]
   },
@@ -352,8 +375,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "half-b.kicad_sch",
-        "name": "half-b",
+        "filename": "antenna-relay.kicad_sch",
+        "name": "antenna-relay",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

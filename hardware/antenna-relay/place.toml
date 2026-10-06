@@ -1,0 +1,13 @@
+# Antenna relay board (docs/schematic.md 3.10). Frame: the model's outline,
+# mm, y up (mechanical/exports/board-antenna-relay.dxf, 16 x 7). J1 takes the
+# lead from U1, J2 the antenna. Centre pins face each other so the RF trace
+# runs straight between them, 10 mm centre to centre.
+[place.J1]
+x = 3.0
+y = 3.5
+rot = 180
+
+[place.J2]
+x = 13.0
+y = 3.5
+rot = 0
