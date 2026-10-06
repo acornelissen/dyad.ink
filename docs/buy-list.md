@@ -40,7 +40,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - Before ordering, ask JLCPCB whether the PI stiffener thickness includes its adhesive, and their ENIG nickel thickness. Either moves the contacts against Hirose's 0.3 ±0.03.
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
-- Half B's J4, JST SM03B-SRSS-TB(LF)(SN) (C160403): LCSC had 2 on 2026-10-04 and the (P) reel, C26118720, none. Backorder it for every half-b board before the PCBA order goes in. The SH1.0 clones need a different land (rows 3.40 mm apart, not 3.875), stand 3.15 mm tall and don't claim to mate with the SHR-03V-S plug, so the JST stays (dip-l67).
+- Half B's J4, JST SM03B-SRSS-TB(LF)(SN) (C160403): LCSC and DigiKey had none on 2026-10-06, but Farnell (15,000) and TME (7,895) did. NextPCB sources by MPN, so it buys the genuine part (decided 2026-10-06, dip-rdq): confirm that on the quote before ordering. If NextPCB can't, buy from Farnell and consign it. The SH1.0 clones need a different land (rows 3.40 mm apart, not 3.875), stand 3.15 mm tall and don't claim to mate with the SHR-03V-S plug, so the JST stays (dip-l67).
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
 
 ---
