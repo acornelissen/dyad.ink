@@ -50,6 +50,10 @@ def main():
         dxf.add_layer("OUTLINE")
         dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")
         dxf.write(EXPORTS / f"hinge-flex-{length:g}.dxf")
+    dxf = ExportDXF()
+    dxf.add_layer("OUTLINE")
+    dxf.add_shape(model.relay_board_outline(), layer="OUTLINE")
+    dxf.write(EXPORTS / "board-antenna-relay.dxf")
     print(f"wrote {sorted(p.name for p in EXPORTS.iterdir())}")
 
 

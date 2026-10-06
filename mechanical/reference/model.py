@@ -152,6 +152,13 @@ def hinge_flex_outline(length):
     return fillet(tips, p.HINGE_FLEX_TIP_RADIUS)
 
 
+def relay_board_outline():
+    """M2's antenna relay board, from the origin, with the boards' corner
+    radius. Its place in the case is set in Fusion."""
+    length, width = p.RELAY_BOARD_SIZE
+    return RectangleRounded(length, width, p.BOARD_CORNER_RADIUS, align=(Align.MIN, Align.MIN))
+
+
 # --------------------------------------------------------------------------
 # Solids, in the local frame of a half
 # --------------------------------------------------------------------------

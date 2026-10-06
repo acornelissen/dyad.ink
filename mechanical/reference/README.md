@@ -60,6 +60,7 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
+- `RELAY_BOARD_SIZE` = 16.0 × 7.0: M2's antenna relay board, sized round two U.FL-R-SMT-1 courtyards 10 mm apart with 1.2 mm to each edge, and mounted by tape. Its place in the case is set in Fusion (dip-4dx).
 - `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm.
 - `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.

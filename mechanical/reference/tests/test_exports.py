@@ -56,6 +56,13 @@ def test_hinge_flex_dxf_matches_the_model(length):
     )
 
 
+def test_relay_board_dxf_matches_the_model():
+    doc = ezdxf.readfile(EXPORTS / "board-antenna-relay.dxf")
+    assert layer_bounds(doc, "OUTLINE") == pytest.approx(
+        shape_bounds([model.relay_board_outline()])
+    )
+
+
 def test_step_matches_the_envelope():
     imported = import_step(EXPORTS / "envelope.step")
     expected = model.envelope()
