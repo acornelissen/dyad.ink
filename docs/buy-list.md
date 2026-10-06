@@ -19,7 +19,26 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - Spec §10 budgets £550 to £1,000 across the JLC services.
 - Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
-- The flex package isn't ready: `forge board fab` plots the wrong layers for a single-layer flex (dip-jky).
+- Flex: upload `hardware/hinge-flex/production/jlcpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab`, one order line each. The order form, as read on 2026-10-06 (dip-jky):
+
+  | Field | Value |
+  |---|---|
+  | Base Material, Layers | Flex, 1 |
+  | Substrate Type | 25µm dielectric thickness |
+  | PCB Qty, Different Design | 5, 1 |
+  | PCB Thickness | 0.11mm (forces 1 oz and PI 25 µm / adhesive 25 µm coverlay) |
+  | Coverlay Color | Yellow or black; white coverlay is thicker |
+  | Copper Type | Electro-deposited, the only choice on 1 layer |
+  | Surface Finish, Gold Thickness | ENIG, 2 U" (the thicker option; Hirose plates 0.2 µm) |
+  | Gold Fingers, thickness | Yes, 0.3 mm |
+  | Stiffener | Polyimide, **0.225 or 0.25 mm, not 0.20** (`schematic.md` 3.7; still to choose) |
+  | PI Stiffener Lift Tab, EMI Shielding Film | No, Without |
+  | Cutting Method | Laser Cutting |
+  | EDA Software, Confirm Production file | Other, Yes (stiffeners get a manual review) |
+  | Electrical Test | Flying Probe Fully Test |
+  | PCB Remark | "PI stiffener [thickness] mm on the back (non-copper side) at both tips, per *-Stiffener.gbr. Target 0.30 mm total at the gold fingers (Hirose FH34SRJ)." |
+
+- Before ordering, ask JLCPCB whether the PI stiffener thickness includes its adhesive, and their ENIG nickel thickness. Either moves the contacts against Hirose's 0.3 ±0.03.
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).
 - Half B's J4, JST SM03B-SRSS-TB(LF)(SN) (C160403): LCSC had 2 on 2026-10-04 and the (P) reel, C26118720, none. Backorder it for every half-b board before the PCBA order goes in. The SH1.0 clones need a different land (rows 3.40 mm apart, not 3.875), stand 3.15 mm tall and don't claim to mate with the SHR-03V-S plug, so the JST stays (dip-l67).
 - **Do not order matte or non-glare acrylic** (SUN-07): across the air gap it hazes the page.
