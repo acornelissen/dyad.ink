@@ -54,25 +54,10 @@ x = 49.9
 y = 28.1
 rot = 0
 
-[place.C11]
-x = 42.7
-y = 27.4
-rot = 0
-
-[place.C12]
-x = 37.2
-y = 27.9
-rot = 0
-
 [place.C13]
 x = 36.95
 y = 24.9
 rot = 90
-
-[place.C14]
-x = 33.45
-y = 27.9
-rot = 0
 
 [place.C15]
 x = 34.7
@@ -97,11 +82,6 @@ rot = 90
 [place.C19]
 x = 32.7
 y = 24.65
-rot = 90
-
-[place.C20]
-x = 39.95
-y = 27.9
 rot = 90
 
 [place.C21]
@@ -152,21 +132,6 @@ rot = 90
 [place.C30]
 x = 47.07
 y = 33.2
-rot = 0
-
-[place.C31]
-x = 34.8
-y = 36.47
-rot = 0
-
-[place.C32]
-x = 39.63
-y = 37.04
-rot = 90
-
-[place.C33]
-x = 37.69
-y = 38.25
 rot = 0
 
 [place.C34]
@@ -246,7 +211,7 @@ rot = 0
 
 [place.J5]
 x = 37.5
-y = 33.5
+y = 38.395
 rot = 0
 
 [place.J6]
@@ -352,26 +317,6 @@ rot = 0
 [place.R12]
 x = 56.9
 y = 39.29
-rot = 0
-
-[place.R13]
-x = 41.85
-y = 34.75
-rot = 90
-
-[place.R14]
-x = 41.63
-y = 36.41
-rot = 0
-
-[place.R15]
-x = 41.77
-y = 32.62
-rot = 90
-
-[place.R16]
-x = 37.19
-y = 30.99
 rot = 0
 
 [place.R17]
@@ -550,8 +495,8 @@ y = 31.3
 rot = 0
 
 [place.TP12]
-x = 37.56
-y = 36.52
+x = 33.35
+y = 41.75
 rot = 0
 
 [place.TP13]
@@ -633,3 +578,69 @@ rot = 0
 x = 18.5
 y = 6.8
 rot = 0
+
+[place.C11]
+x = 43.77
+y = 28.44
+rot = 90.0
+side = "F"
+
+[place.C12]
+x = 28.65
+y = 19.8
+rot = 180.0
+side = "F"
+
+[place.C14]
+x = 28.83
+y = 17.64
+rot = 180.0
+side = "F"
+
+[place.C20]
+x = 44.3
+y = 24.95
+rot = 0.0
+side = "F"
+
+[place.C31]
+x = 37.79
+y = 41.65
+rot = 0.0
+side = "F"
+
+[place.C32]
+x = 35.34
+y = 41.95
+rot = 90.0
+side = "F"
+
+[place.C33]
+x = 40.25
+y = 43.2
+rot = 0.0
+side = "F"
+
+[place.R13]
+x = 7.79
+y = 40.6
+rot = 0.0
+side = "F"
+
+[place.R14]
+x = 7.79
+y = 39.0
+rot = 90.0
+side = "F"
+
+[place.R15]
+x = 58.29
+y = 54.16
+rot = 0.0
+side = "F"
+
+[place.R16]
+x = 41.34
+y = 42.05
+rot = 0.0
+side = "F"

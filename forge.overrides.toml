@@ -189,3 +189,24 @@ key = "FPC_Fingers_24P_P0.50_FH34SRJ.kicad_mod:model"
 board = "antenna-relay"
 because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
 date = "2026-10-06"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:5fddb4d5"
+board = "main"
+because = "After the 2026-10-06 re-layout for J5 (dip-d9r), J5 pad 9 and C27 pad 2 join the GND pour by one spoke; each is also joined to a GND plane via by its own track (forge board stitch --pad), so the spoke is extra copper, not the connection."
+date = "2026-10-06"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:0e68937c"
+board = "main"
+because = "After the 2026-10-06 re-layout for J5 (dip-d9r), J5 pad 9 and C27 pad 2 join the GND pour by one spoke; each is also joined to a GND plane via by its own track (forge board stitch --pad), so the spoke is extra copper, not the connection."
+date = "2026-10-06"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_sliver:20:a49d578c"
+board = "main"
+because = "KiCad 10.0.3 reports one F.Cu copper sliver after the 2026-10-06 re-layout (dip-d9r) and gives no position. It is in the pour fill (gone with the pours unfilled), and the only acute corner new in the merged F.Cu copper is the GND pour's edge beside C12 pad 1 (EPD_VSH1), board (30.1, 18.9). Moving C12 0.1 mm kept it and broke clearance. A pour tip narrower than KiCad's sliver width is etched away at fab and is GND pour, not a conductor; check it in the fab's DFM report."
+date = "2026-10-06"

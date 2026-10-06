@@ -9,11 +9,15 @@ loop's keep-out.
 """
 
 import math
+import tomllib
+from pathlib import Path
 
 import pytest
 
 import model
 import params as p
+
+REPO = Path(__file__).resolve().parents[3]
 
 
 def lengths():
@@ -67,3 +71,22 @@ def test_loop_zone_holds_the_longest_tails_fold():
     half = p.COVER_DISPLAY_FPC_WIDTH / 2 + p.FPC_CLEARANCE
     assert (zone.min.X, zone.max.X) == pytest.approx((x - half, x + half))
     assert zone.max.Y == pytest.approx(model.cover_display_connector()[1] - p.FH34_COURTYARD)
+
+
+def test_main_places_j5_where_the_tail_ends():
+    """The rough placement had J5 at y 33.5, which left the tail looping
+    3.7 mm out over panel A's booster caps (dip-d9r)."""
+    place = tomllib.loads((REPO / "hardware" / "main" / "place.toml").read_text())["place"]
+    x, y = model.cover_display_connector()
+    got = place["J5"]
+    assert (got["x"], got["y"], got.get("rot", 0)) == pytest.approx((x, y, 0), abs=0.01)
+
+
+def test_main_keeps_parts_out_of_the_tails_zone():
+    """Main's board carries the zone on its own layer, as a parts keep-out;
+    half-b has no cover display."""
+    layers = model.board_layers("A")
+    assert [r.bounding_box().min.Y for r in layers["KEEPOUT_LCD_FPC"]] == pytest.approx(
+        [model.cover_display_fpc_zone().bounding_box().min.Y]
+    )
+    assert "KEEPOUT_LCD_FPC" not in model.board_layers("B")
