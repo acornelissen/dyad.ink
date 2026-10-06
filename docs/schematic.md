@@ -11,13 +11,14 @@ This document defines every part and connection that the Rev A schematics must c
 
 ## 1. Projects and sheets
 
-There are three KiCad projects in `diptynch-hardware/hardware/`:
+There are four KiCad projects in `diptynch-hardware/hardware/`:
 
 | Project | Board | Layers |
 |---|---|---|
 | `main` | Half A main board | 4 |
 | `half-b` | Half B daughterboard | 2 |
 | `hinge-flex` | Hinge FPC | 1 (FPC) |
+| `antenna-relay` | M2 antenna relay, two U.FL (§3.10) | 2 |
 
 `main` sheets:
 
@@ -350,6 +351,23 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 | TP11 | `3V3_EPD_A` | TP16 | `I2C_SCL` |
 
 **Net tie at the charger:** NT1 joins `BAT_NTC_RET` to GND directly at U2's GND ball (PWR-07), so the NTC reading excludes every drop in the board and the flex.
+
+### 3.10 Antenna relay board (`antenna-relay` project, M2)
+
+M2 only (MCU-02, dip-4dx). The antenna sits behind the POM window on Half A's top edge, and no 7 mm-wide antenna has a cable long enough to reach U1's U.FL. A stock U.FL lead runs from U1 to J1 on this board, and the antenna plugs into J2. The board is mounted by tape; Fusion places it (outline `mechanical/exports/board-antenna-relay.dxf`, 16 × 7 mm, a placeholder).
+
+| Ref | Part | Notes |
+|---|---|---|
+| J1, J2 | Hirose U.FL-R-SMT-1(10), LCSC C88373 | KiCad `Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical`, which matches Hirose's land (U.FL catalogue 2025-08, p12): SIG 1.0 × 1.05, two GND pads 1.05 × 2.2, no copper between the GND pads. Hirose numbers no pins: pad 1 is SIG and pad 2 both GND pads, by KiCad's `Conn_Coaxial` (1 In, 2 Ext). Rated for 30 matings (2011 catalogue p2) |
+
+| Net | Members |
+|---|---|
+| `RF` | J1.1, J2.1 |
+| `GND` | J1.2, J2.2 |
+
+- **Trace:** 50 Ω grounded coplanar waveguide on a 2-layer 0.8 mm board, both layers poured GND and stitched along the trace. Width 0.95 mm, gap 0.25 mm: 45.7 to 52.0 Ω over 0.63 to 0.83 mm dielectric and Dk 4.2 to 4.8 (Qucs `cpwline` quasi-static model with a bottom ground plane, as KiCad's PCB Calculator). Neither NextPCB nor JLCPCB controls impedance on 2-layer boards or publishes the 0.8 mm board's dielectric thickness; over about 7 mm of trace, against a 74 mm guided wavelength, the spread is negligible.
+- **Lead:** TE 2118651-1, U.FL to U.FL, 140 mm, 1.13 mm coax (TE drawing 2118651). TE's product page listed it as unavailable on 2026-10-06; check DigiKey before ordering.
+- **Added loss at 2.45 GHz:** about 0.7 to 0.95 dB, budget 1.0 dB. Cable 0.14 m × 3.1 dB/m (Hirose φ1.13 curve, catalogue 2025-08 p7) = 0.43 dB; two extra mated pairs, 0.15 to 0.39 dB (mismatch at most 0.075 dB each from VSWR 1.3, plus an unpublished dissipative part estimated from Linx CSI-UFFR assembly data); 10 mm of trace about 0.1 dB, assuming tan δ 0.02. Cross-check: the Linx 1.13 mm U.FL assembly interpolates to 0.67 dB at 140 mm. Hirose publishes no insertion loss for a mated pair. A 1 dB loss lowers radiated power and sensitivity alike; it doesn't change the antenna's peak gain against the 2.33 dBi limit (dip-2m8), which is measured in the case.
 
 ## 4. `half-b` board
 

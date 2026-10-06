@@ -22,11 +22,12 @@ KICAD_PY = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/V
 # keeps the libraries elsewhere).
 KICAD10_SYMBOL_DIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 
-# One repo, three KiCad projects. Every forge invocation is per-board, so the
+# One repo, four KiCad projects. Every forge invocation is per-board, so the
 # paths live here once rather than being retyped in each task.
 MAIN_SCH = "{{config_root}}/hardware/main/main.kicad_sch"
 HALF_B_SCH = "{{config_root}}/hardware/half-b/half-b.kicad_sch"
 HINGE_SCH = "{{config_root}}/hardware/hinge-flex/hinge-flex.kicad_sch"
+RELAY_SCH = "{{config_root}}/hardware/antenna-relay/antenna-relay.kicad_sch"
 
 # --------------------------------------------------------------------------
 # setup
@@ -60,7 +61,7 @@ description = "ERC every captured schematic"
 run = '''
 set -uo pipefail
 rc=0
-for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH"; do
+for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH" "$RELAY_SCH"; do
   [ -f "$sch" ] || { echo "skip: $(basename "$sch") (not captured yet)"; continue; }
   echo "--- $(basename "$sch") ---"
   # Exit status from kicad-cli, never from the pipe: grep exits 1 when it
@@ -77,7 +78,7 @@ description = "forge schematic-stage gates for every captured board"
 run = '''
 set -uo pipefail
 rc=0
-for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH"; do
+for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH" "$RELAY_SCH"; do
   [ -f "$sch" ] || { echo "skip: $(basename "$sch") (not captured yet)"; continue; }
   echo "=== $(basename "$sch") ==="
   uv run forge gate --stage sch --repo . --sch "$sch" || rc=1

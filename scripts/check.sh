@@ -26,7 +26,7 @@ check_hardware() {
   local run=(uv run --quiet --only-group hardware)
   local captured=0
 
-  for proj in hardware/main hardware/half-b hardware/hinge-flex; do
+  for proj in hardware/main hardware/half-b hardware/hinge-flex hardware/antenna-relay; do
     local sch="$proj/$(basename "$proj").kicad_sch"
     if [[ ! -f "$sch" ]]; then
       echo "skip: $proj (not captured yet)"

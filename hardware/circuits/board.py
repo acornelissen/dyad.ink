@@ -1,6 +1,6 @@
 """Build one board's circuit and write its netlist.
 
-Usage: python hardware/circuits/board.py main|half-b|hinge-flex OUT.net
+Usage: python hardware/circuits/board.py main|half-b|hinge-flex|antenna-relay OUT.net
 
 A board is assembled from the sheet modules captured so far. Before writing
 the netlist it fails on any pin that is neither connected nor marked NC: the
@@ -13,6 +13,7 @@ import sys
 
 from skidl import Net, generate_netlist
 
+from antenna_relay import antenna_relay
 from cover_display import cover_display
 from epd_panel import epd_panel
 from frontlight import frontlight
@@ -110,7 +111,12 @@ def hinge_flex_board():
         n[f"{name}_{pin}" if name in shared else name] += p1[pin], p2[25 - pin]
 
 
-BOARDS = {"main": main_board, "half-b": half_b_board, "hinge-flex": hinge_flex_board}
+def antenna_relay_board():
+    antenna_relay(Nets(), tag="antenna_relay")
+
+
+BOARDS = {"main": main_board, "half-b": half_b_board, "hinge-flex": hinge_flex_board,
+          "antenna-relay": antenna_relay_board}
 
 
 def open_pins(circuit):

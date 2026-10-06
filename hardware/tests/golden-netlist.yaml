@@ -219,6 +219,15 @@ boards:
       FL_WARM_MID: [P1:23, P2:2]
       FL_WARM_RET: [P1:24, P2:1]
 
+  antenna-relay:
+    # Two U.FL receptacles joined by a 50 ohm trace, so the module's lead
+    # meets the antenna's 100 mm cable (docs/schematic.md 3.10, dip-4dx).
+    # J1 takes the lead from U1, J2 the antenna. Pin 1 is the centre
+    # contact, pin 2 the two ground pads (Connector:Conn_Coaxial).
+    nets:
+      RF:          [J1:1, J2:1]
+      GND:         [J1:2, J2:2]
+
 # Nets that must not exist (pins that must stay unconnected).
 no_connect:
   # U1 28 to 30 are IO35 to IO37, taken by the N16R8's octal PSRAM.
