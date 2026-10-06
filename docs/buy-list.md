@@ -32,12 +32,12 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
   | Copper Type | Electro-deposited, the only choice on 1 layer |
   | Surface Finish, Gold Thickness | ENIG, 2 U" (the thicker option; Hirose plates 0.2 µm) |
   | Gold Fingers, thickness | Yes, 0.3 mm |
-  | Stiffener | Polyimide, **0.225 or 0.25 mm, not 0.20** (`schematic.md` 3.7; still to choose) |
+  | Stiffener | Polyimide, **0.25 mm** (`schematic.md` 3.7, decided 2026-10-06) |
   | PI Stiffener Lift Tab, EMI Shielding Film | No, Without |
   | Cutting Method | Laser Cutting |
   | EDA Software, Confirm Production file | Other, Yes (stiffeners get a manual review) |
   | Electrical Test | Flying Probe Fully Test |
-  | PCB Remark | "PI stiffener [thickness] mm on the back (non-copper side) at both tips, per *-Stiffener.gbr. Target 0.30 mm total at the gold fingers (Hirose FH34SRJ)." |
+  | PCB Remark | "PI stiffener 0.25 mm on the back (non-copper side) at both tips, per *-Stiffener.gbr. Target 0.30 mm total at the gold fingers (Hirose FH34SRJ)." |
 
 - Before ordering, ask JLCPCB whether the PI stiffener thickness includes its adhesive, and their ENIG nickel thickness. Either moves the contacts against Hirose's 0.3 ±0.03.
 - Order spare flexes in the first order (spec §11, hinge flex fatigue).

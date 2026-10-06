@@ -275,7 +275,7 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
   | 0.225 | 0.288 | 0.258 to 0.318 |
   | 0.25 | 0.313 | 0.283 to 0.343 |
 
-  0.20 is out. **Open (Albert):** 0.225 or 0.25. JLCPCB's capabilities page names 0.225 for 0.3 mm on a 0.11 mm flex; its PI calculator recommends 0.25, but for one layer it applies its two-layer rule and subtracts the finger copper as if it were on the back (0.3 − (0.11 − 0.05 − 0.035) = 0.275, read 2026-10-06), where the stack under a single-layer finger needs 0.3 − (0.11 − 0.05) = 0.24. Both pages treat the stiffener figure as the whole thickness added ("FPC thickness + stiffener thickness"), so it appears to include its adhesive; no page says so outright, and the ENIG nickel thickness is unpublished.
+  0.20 is out. **Decided 2026-10-06 (Albert): 0.25 mm**, about 0.31 mm at the contacts (0.28 to 0.34 with JLCPCB's ±0.03). JLCPCB's capabilities page and PI calculator both treat the stiffener figure as the whole thickness added ("FPC thickness + stiffener thickness"), so its adhesive appears included, and a flex that errs thick keeps contact force as the hinge works. JLCPCB's calculator recommends 0.25 too, though for one layer it applies its two-layer rule (0.3 − (0.11 − 0.05 − 0.035) = 0.275 theoretical, where a single-layer finger needs 0.24). The ENIG nickel thickness is unpublished.
 - **Lengths.** Open, the flex runs straight under the hinge axis, 17.5 mm tip to tip; closed, it wraps half a turn round the 8.6 mm bore, 30.8 mm. Three lengths are made, five of each, until the printed prototype sets the slack (MEC-09): 32, 34 and 36 mm (`model.hinge_flex_lengths`). A +8 mm variant was dropped: its spare length when open is a 7.2 mm loop in the 8.6 mm bore.
 
 | Pin | Net | Pin | Net |
