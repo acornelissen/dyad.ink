@@ -190,8 +190,12 @@ HINGE_AXIS_OFFSET = 3.0
 # Friction cartridge (MEC-04), decided with Albert 2026-10-04: Southco
 # ST-4A-8S-33, one per end, replacing two to four ST-4A-3S-33 whose +/-67%
 # torque spread could not hold a half. Two keyed halves, one pressed into each
-# half's knuckle. Figures from Southco's trade drawing J-ST-4A rev G, which
-# states no rotation range; boss and cycle life from the hinge catalogue.
+# half's knuckle. Figures from Southco's trade drawing J-ST-4A rev G; boss
+# and cycle life from the hinge catalogue. Southco answered on 2026-10-06:
+# it turns a full 360 degrees, TD-ST-4-J's 200 N radial load and 20,000
+# cycles apply to the 8S, and torque stays within +/-20% over those cycles.
+# A pressed-in cartridge is single-use. Southco has not tested it in printed
+# parts and did not give a temperature figure.
 HINGE_CARTRIDGE = {
     "part": "Southco ST-4A-8S-33",
     "torque_nm": 0.0847,  # 0.75 in-lbf, static, both directions
@@ -204,7 +208,11 @@ HINGE_CARTRIDGE = {
     "key_reach": 3.7,  # polymer prep, key slot's end from the axis, +/-0.1
     "metal_key_reach": 3.8,  # metal prep, +/-0.1; 3.96 bore with ribs, no draft
     "min_boss": 6.35,
-    "cycles": 20000,
+    "cycles": 20000,  # 0 to 180 degrees and back, TD-ST-4-J, confirmed for the 8S
+    "torque_life_tol": 0.20,  # +/- fraction of static torque over the 20,000 cycles
+    "radial_load_n": 200,  # applied once to one hinge, TD-ST-4-J, confirmed for the 8S
+    "rotation_deg": 360,  # no internal stop
+    "single_use": True,  # once pressed in, not to be pressed out and refitted
 }
 # One cartridge in the knuckles at each end of the spine.
 HINGE_CARTRIDGES_PER_END = 1

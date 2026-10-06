@@ -112,6 +112,27 @@ def test_one_cartridge_per_end_meets_mec04_at_worst_case():
     assert n * (c["torque_nm"] - c["torque_tol_nm"]) >= 0.1
 
 
+def test_worn_cartridges_still_hold_a_half_at_any_angle():
+    # Southco, 2026-10-06: torque stays within +/-20% of the static spec over
+    # 20,000 cycles. Read it as 20% off each part's own torque, so two worn
+    # cartridges from the bottom of the tolerance still hold a 125 g half flat
+    # 40 mm from the axis (PHY-04).
+    c = p.HINGE_CARTRIDGE
+    n = 2 * p.HINGE_CARTRIDGES_PER_END
+    hold = 0.125 * 9.80665 * 0.040
+    assert c["cycles"] == 20000
+    assert c["torque_life_tol"] == pytest.approx(0.20)
+    assert n * (c["torque_nm"] - c["torque_tol_nm"]) * (1 - c["torque_life_tol"]) >= hold
+
+
+def test_cartridge_turns_a_full_turn_so_the_case_sets_the_stops():
+    # Southco, 2026-10-06: the ST-4A turns 360 degrees, so it does not limit
+    # PHY-04's 180 degree range. Pressed in, a cartridge is single-use.
+    c = p.HINGE_CARTRIDGE
+    assert c["rotation_deg"] == 360
+    assert c["single_use"] is True
+
+
 def test_cartridge_knuckles_leave_the_middle_of_the_spine_for_the_flex():
     # One cartridge per end, in two keyed halves: 19 mm of knuckles at each
     # end of the spine, the rest free for the flex (spec 4.7).
