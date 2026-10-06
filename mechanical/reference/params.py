@@ -33,6 +33,18 @@ COVER_DISPLAY_THICKNESS = 0.705  # DSP-05 outline
 # 3.1 (v0.29): set towards the top edge. Decided 2026-09-24: the display's
 # bottom edge 30 mm from Half A's bottom edge, for the 3.3 layout rule's strip.
 COVER_DISPLAY_BOTTOM_STRIP = 30.0
+# The display's FPC tail (Sharp LD-29205C Figure 14-1, read 2026-10-06,
+# dip-d9r): it leaves the glass's bottom edge, folds back under the display
+# and plugs into J5 on main.
+COVER_DISPLAY_FPC_LENGTH = 13.63  # Fig. 14-1: tail end 13.63 past the glass edge
+COVER_DISPLAY_FPC_LENGTH_TOL = 0.5  # Fig. 14-1: +/-0.5
+COVER_DISPLAY_FPC_WIDTH = 9.47  # Fig. 14-1, centred on the glass (23.51 of 47.02)
+COVER_DISPLAY_FPC_STIFFENER = 4.5  # Fig. 14-1: stiffened end, 0.3 thick, +/-0.5
+COVER_DISPLAY_FPC_BEND_RADIUS = 0.45  # Fig. 14-1 note: recommended bend radius
+# DSP-11: bend only 0.8 to 6.0 mm from the glass edge, inner radius 0.45 or
+# more, never towards the front polariser. The shortest tail bends at 0.8.
+COVER_DISPLAY_FPC_STRAIGHT = 0.8
+COVER_DISPLAY_FPC_BEND_MAX = 6.0
 
 # --------------------------------------------------------------------------
 # Stack per half, spec 3.3. Listed from the inner face outwards.
@@ -180,8 +192,6 @@ USB_NOTCH_CENTRE_X = 10.0
 # the gap stays visible.
 # --------------------------------------------------------------------------
 
-# PLACEHOLDER: exit position not fixed (DSP-11); the keep-out covers the whole display footprint instead.
-COVER_DISPLAY_FPC_EXIT = None
 # Hinge barrel (MEC-04, MEC-15), decided with Albert 2026-09-27: 11 mm across,
 # its axis on the closed mid-plane, 3 mm outside the spine edge, so the swept
 # knuckles clear both boards and both panels.

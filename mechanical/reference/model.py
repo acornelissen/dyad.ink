@@ -267,6 +267,42 @@ def cover_display():
     )
 
 
+
+def cover_display_fpc_end():
+    """y of the display FPC's end in J5 (Half A, board view). Set so the
+    shortest tail runs COVER_DISPLAY_FPC_STRAIGHT past the glass before its
+    half turn; a longer tail puts its spare length into the loop."""
+    shortest = p.COVER_DISPLAY_FPC_LENGTH - p.COVER_DISPLAY_FPC_LENGTH_TOL
+    arc = math.pi * (p.COVER_DISPLAY_FPC_BEND_RADIUS + p.FPC_THICKNESS / 2)
+    return p.COVER_DISPLAY_BOTTOM_STRIP + shortest - arc - 2 * p.COVER_DISPLAY_FPC_STRAIGHT
+
+
+def cover_display_fpc_drop(length):
+    """How far a tail of this length runs past the glass edge before it folds."""
+    arc = math.pi * (p.COVER_DISPLAY_FPC_BEND_RADIUS + p.FPC_THICKNESS / 2)
+    back = cover_display_fpc_end() - p.COVER_DISPLAY_BOTTOM_STRIP
+    return (length - arc - back) / 2
+
+
+def cover_display_connector():
+    """Board-view (x, y) of J5's footprint origin, rotation 0: on the tail's
+    centre line, the centre of the glass, the tail's end FH34_FPC_END above it."""
+    bb = cover_display().bounding_box()
+    return (bb.min.X + bb.max.X) / 2, cover_display_fpc_end() - p.FH34_FPC_END
+
+
+def cover_display_fpc_zone():
+    """No parts here: the longest tail's loop below the display edge, with
+    its bend and FPC_CLEARANCE, and the run back under the display to J5's
+    courtyard, FPC_CLEARANCE wide of the tail."""
+    x, y = cover_display_connector()
+    half = p.COVER_DISPLAY_FPC_WIDTH / 2 + p.FPC_CLEARANCE
+    longest = p.COVER_DISPLAY_FPC_LENGTH + p.COVER_DISPLAY_FPC_LENGTH_TOL
+    reach = cover_display_fpc_drop(longest) + p.COVER_DISPLAY_FPC_BEND_RADIUS + p.FPC_THICKNESS
+    bottom = p.COVER_DISPLAY_BOTTOM_STRIP - reach - p.FPC_CLEARANCE
+    return rect_between(x - half, x + half, bottom, y - p.FH34_COURTYARD)
+
+
 def antenna_window():
     """POM window through Half A's top wall (MEC-03, MCU-03).
 
