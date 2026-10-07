@@ -197,35 +197,39 @@ USB_NOTCH_CENTRE_X = 10.0
 # knuckles clear both boards and both panels.
 HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
-# Friction cartridge (MEC-04), decided with Albert 2026-10-04: Southco
-# ST-4A-8S-33, one per end, replacing two to four ST-4A-3S-33 whose +/-67%
-# torque spread could not hold a half. Two keyed halves, one pressed into each
-# half's knuckle. Figures from Southco's trade drawing J-ST-4A rev G; boss
-# and cycle life from the hinge catalogue. Southco answered on 2026-10-06:
-# it turns a full 360 degrees, TD-ST-4-J's 200 N radial load and 20,000
-# cycles apply to the 8S, and torque stays within +/-20% over those cycles.
-# A pressed-in cartridge is single-use. Southco has not tested it in printed
-# parts and did not give a temperature figure.
+# Friction cartridge (MEC-04), decided with Albert 2026-10-07: Southco
+# ST-4A-3S-33, two per end, binned. The ST-4A-8S-33 chosen on 2026-10-04 was
+# out of stock; the 3S has the same cross-section and panel prep, and is the
+# part TD-ST-4-J tested (20,000 cycles, 200 N radial). Its +/-67% torque
+# spread is why the 8S was preferred, so only cartridges measured at
+# fit_min_nm or more are fitted: four of those keep MEC-04's 0.1 N.m floor.
+# Two keyed halves per cartridge, one pressed into each half's knuckle, so
+# each cartridge needs its own split between the halves: three knuckles per
+# end. Figures from Southco's trade drawing J-ST-4A rev G; boss and cycle
+# life from the hinge catalogue. Southco answered on 2026-10-06 (for the
+# ST-4A): a full 360 degrees, torque within +/-20% over 20,000 cycles,
+# single-use once pressed in; no tests in printed parts, no temperature figure.
 HINGE_CARTRIDGE = {
-    "part": "Southco ST-4A-8S-33",
-    "torque_nm": 0.0847,  # 0.75 in-lbf, static, both directions
-    "torque_tol_nm": 0.0226,  # +/- 0.2 in-lbf, so 0.062 to 0.107 N.m each
-    "half_length": 9.5,  # L/2, L = 19
-    "adapter_depth_max": 9.44,  # adapter's pocket, drawing note E
-    "housing_depth_max": 9.30,  # housing's pocket, drawing note E
+    "part": "Southco ST-4A-3S-33",
+    "torque_nm": 0.0339,  # 0.3 in-lbf, static, both directions
+    "torque_tol_nm": 0.0226,  # +/- 0.2 in-lbf, so 0.011 to 0.056 N.m each
+    "fit_min_nm": 0.025,  # binning floor, about 0.22 in-lbf: measure each and fit only these
+    "half_length": 3.5,  # L/2, L = 7
+    "adapter_depth_max": 3.40,  # adapter's pocket, drawing note E
+    "housing_depth_max": 3.40,  # housing's pocket, drawing note E
     "bore": 4.0,  # polymer prep, +/-0.03, 1/2 degree max draft
     "key_width": 1.47,  # key slot, +/-0.03
     "key_reach": 3.7,  # polymer prep, key slot's end from the axis, +/-0.1
     "metal_key_reach": 3.8,  # metal prep, +/-0.1; 3.96 bore with ribs, no draft
     "min_boss": 6.35,
-    "cycles": 20000,  # 0 to 180 degrees and back, TD-ST-4-J, confirmed for the 8S
+    "cycles": 20000,  # 0 to 180 degrees and back, TD-ST-4-J (tested on the 3S)
     "torque_life_tol": 0.20,  # +/- fraction of static torque over the 20,000 cycles
-    "radial_load_n": 200,  # applied once to one hinge, TD-ST-4-J, confirmed for the 8S
+    "radial_load_n": 200,  # applied once to one hinge, TD-ST-4-J
     "rotation_deg": 360,  # no internal stop
     "single_use": True,  # once pressed in, not to be pressed out and refitted
 }
-# One cartridge in the knuckles at each end of the spine.
-HINGE_CARTRIDGES_PER_END = 1
+# Two cartridges in the knuckles at each end of the spine.
+HINGE_CARTRIDGES_PER_END = 2
 # The flex crosses the spine coiled inside the hollow middle knuckle, between
 # the cartridge knuckles (decided with Albert 2026-09-27). The bore is as large
 # as MEC-07's 1.2 mm wall allows. Which half owns the middle knuckle, and the
