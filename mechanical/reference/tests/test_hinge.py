@@ -72,26 +72,27 @@ def test_sweep_is_nothing_out_of_the_barrel_s_height():
     assert model.hinge_sweep_x(z - 6.0) == -math.inf
 
 
-def test_cartridge_is_southco_st_4a_8s():
-    # Southco J-ST-4A rev G: 0.75 in-lbf both ways, 19 mm long in two keyed
+def test_cartridge_is_southco_st_4a_3s():
+    # Southco J-ST-4A rev G: 0.3 in-lbf both ways, 7 mm long in two keyed
     # halves, cavity a 4.0 mm bore with a 1.47 mm key slot reaching 3.7 mm
-    # from the axis (decided with Albert, 2026-10-04, replacing the 3S).
+    # from the axis. Chosen with Albert 2026-10-07: the 8S was out of stock,
+    # the 3S shares its cross-section and is the part TD-ST-4-J tested.
     c = p.HINGE_CARTRIDGE
-    assert c["part"] == "Southco ST-4A-8S-33"
-    assert c["torque_nm"] == pytest.approx(0.75 * 0.112985, abs=1e-4)
+    assert c["part"] == "Southco ST-4A-3S-33"
+    assert c["torque_nm"] == pytest.approx(0.3 * 0.112985, abs=1e-4)
     assert (c["half_length"], c["bore"], c["key_width"], c["key_reach"]) == pytest.approx(
-        (9.5, 4.0, 1.47, 3.7)
+        (3.5, 4.0, 1.47, 3.7)
     )
 
 
 def test_cartridge_matches_southco_trade_drawing_j_st_4a():
-    # Southco J-ST-4A rev G (2022-01-25): +/- 0.2 in-lbf; pockets no deeper
-    # than 9.44 for the adapter and 9.30 for the housing (note E). Polymer
-    # prep: 4.0 bore and 1.47 key slot, both +/-0.03, key reaching 3.7. Metal
-    # prep: 3.96 bore with crush ribs, key reaching 3.8 +/-0.1, no draft.
+    # Southco J-ST-4A rev G (2022-01-25): +/- 0.2 in-lbf; for the 3S, pockets
+    # no deeper than 3.40 for the adapter and the housing alike (note E).
+    # Polymer prep: 4.0 bore and 1.47 key slot, both +/-0.03, key reaching
+    # 3.7. Metal prep: 3.96 bore with crush ribs, key reaching 3.8 +/-0.1.
     c = p.HINGE_CARTRIDGE
     assert c["torque_tol_nm"] == pytest.approx(0.2 * 0.112985, abs=1e-4)
-    assert (c["adapter_depth_max"], c["housing_depth_max"]) == pytest.approx((9.44, 9.30))
+    assert (c["adapter_depth_max"], c["housing_depth_max"]) == pytest.approx((3.40, 3.40))
     assert c["metal_key_reach"] == pytest.approx(3.8)
     assert p.HINGE_BARREL_DIAMETER / 2 - c["metal_key_reach"] >= p.MIN_WALL
 
@@ -101,28 +102,32 @@ def test_cartridge_key_slot_leaves_the_minimum_wall_in_the_barrel():
     assert p.HINGE_BARREL_DIAMETER / 2 - c["key_reach"] >= p.MIN_WALL
 
 
-def test_one_cartridge_per_end_meets_mec04_at_worst_case():
+def test_two_binned_cartridges_per_end_meet_mec04():
     # MEC-04: 0.1 to 0.2 N.m, twice the ~0.05 N.m that holds a 125 g half
-    # flat. The nominal total sits in the band, and even two cartridges at
-    # the bottom of their tolerance keep the 0.1 floor.
+    # flat. Four 3S sit in the band at nominal, but the catalogue's +/-67%
+    # spread lets four from the bottom give 0.045, the reason the 3S was
+    # dropped on 2026-10-04. So only cartridges measured at fit_min_nm or
+    # more are fitted, and four of those keep the 0.1 floor.
     c = p.HINGE_CARTRIDGE
     n = 2 * p.HINGE_CARTRIDGES_PER_END
-    assert p.HINGE_CARTRIDGES_PER_END == 1
+    assert p.HINGE_CARTRIDGES_PER_END == 2
     assert 0.1 <= n * c["torque_nm"] <= 0.2
-    assert n * (c["torque_nm"] - c["torque_tol_nm"]) >= 0.1
+    assert n * (c["torque_nm"] - c["torque_tol_nm"]) < 0.1  # why binning is needed
+    assert c["torque_nm"] - c["torque_tol_nm"] < c["fit_min_nm"] <= c["torque_nm"]
+    assert n * c["fit_min_nm"] >= 0.1
 
 
-def test_worn_cartridges_still_hold_a_half_at_any_angle():
-    # Southco, 2026-10-06: torque stays within +/-20% of the static spec over
-    # 20,000 cycles. Read it as 20% off each part's own torque, so two worn
-    # cartridges from the bottom of the tolerance still hold a 125 g half flat
+def test_worn_binned_cartridges_still_hold_a_half_at_any_angle():
+    # Southco, 2026-10-06: ST-4A torque stays within +/-20% of the static
+    # spec over 20,000 cycles. Read it as 20% off each part's own torque, so
+    # four worn cartridges at the binning floor still hold a 125 g half flat
     # 40 mm from the axis (PHY-04).
     c = p.HINGE_CARTRIDGE
     n = 2 * p.HINGE_CARTRIDGES_PER_END
     hold = 0.125 * 9.80665 * 0.040
     assert c["cycles"] == 20000
     assert c["torque_life_tol"] == pytest.approx(0.20)
-    assert n * (c["torque_nm"] - c["torque_tol_nm"]) * (1 - c["torque_life_tol"]) >= hold
+    assert n * c["fit_min_nm"] * (1 - c["torque_life_tol"]) >= hold
 
 
 def test_cartridge_turns_a_full_turn_so_the_case_sets_the_stops():
@@ -134,10 +139,11 @@ def test_cartridge_turns_a_full_turn_so_the_case_sets_the_stops():
 
 
 def test_cartridge_knuckles_leave_the_middle_of_the_spine_for_the_flex():
-    # One cartridge per end, in two keyed halves: 19 mm of knuckles at each
-    # end of the spine, the rest free for the flex (spec 4.7).
+    # Two cartridges per end, each in two keyed halves across its own split
+    # between the halves' knuckles: 14 mm of knuckles at each end of the
+    # spine, the rest free for the flex (spec 4.7).
     ends = model.hinge_end_length()
-    assert ends == pytest.approx(19.0)
+    assert ends == pytest.approx(14.0)
     assert p.HALF_LENGTH - 2 * ends >= 80.0
 
 

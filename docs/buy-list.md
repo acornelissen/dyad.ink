@@ -97,10 +97,11 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Hinge cartridges | ST-4A-8S-33 samples, via the sample request on southco.com | 12 | free |
+| Hinge cartridges | ST-4A-3S-33 (in stock; the 8S was not), via the sample request or shop on southco.com | 20 | free or a few pounds |
 
-- One per end (MEC-04). The rest go on press-fit trials in printed PA12, and spares to pick matched pairs from: torque is ±0.2 in-lbf per part.
-- A pressed-in cartridge is single-use (Southco, 2026-10-06), so every press-fit trial spends one. Pick matched pairs before pressing them in.
+- Two per end, four per device (MEC-04). The rest go on press-fit trials in printed PA12 and on binning rejects: torque is 0.3 ±0.2 in-lbf per part.
+- A pressed-in cartridge is single-use (Southco, 2026-10-06), so every press-fit trial spends one. Measure each before pressing it in.
+- Bin them: fit only cartridges at 0.025 N·m (0.22 in-lbf) or more, four per device (MEC-04). A quick jig: clamp the housing, fix a 50 mm arm to the shaft, hang 51 g at its end, and keep those that hold the arm level. 20 allows for rejects across the printed and aluminium prototypes.
 - Answered 2026-10-06: 360° rotation, the 3S's cycle and radial-load data apply to the 8S, torque within ±20% over 20,000 cycles. Not tested in printed parts (dip-c3o).
 
 ---
