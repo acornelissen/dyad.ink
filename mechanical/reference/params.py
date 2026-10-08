@@ -120,8 +120,15 @@ FPC_THICKNESS = 0.3
 PANEL_FPC_LENGTH = 24.00  # README panel table: panel FPC, 24.00 long
 PANEL_FPC_TAIL_X = (24.85, 37.35)  # README panel table: panel FPC, connector end
 FL_FPC_LENGTH = 24.35  # README panel table: frontlight FPC tail, 24.35 long
-# PLACEHOLDER: not dimensioned; measured off the high-resolution drawing at 12.5 px/mm (the 24.00 length measured 24.2), plus 0.5 mm.
-PANEL_FPC_WIDE_LENGTH = 16.8 + 0.5
+# Good Display's DWG (received 2026-10-08): the panel FPC's taper ends, and
+# its 12.50 wide end begins, 16.749 from the glass edge. Note 7 on the
+# drawing: unspecified tolerances are +/-0.2.
+PANEL_FPC_TAPER_END = 16.749
+PANEL_DRAWING_TOLERANCE = 0.2
+# Where the wide part of the tail keep-out ends. Kept at the value the boards
+# were laid out with, which was measured off the JPG; it clears the DWG's
+# taper end by 0.55, more than the tolerance (test_fpc.py).
+PANEL_FPC_WIDE_LENGTH = 17.3
 # PLACEHOLDER: the largest bend radius the connector positions still take; how loosely the real fold sets above the 1 mm minimum.
 FPC_BEND_RADIUS_MAX = 2.5
 # PLACEHOLDER: clearance from each FPC to the notch it folds through, and to the part keep-out beside it.
