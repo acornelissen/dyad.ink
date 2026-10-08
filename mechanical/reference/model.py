@@ -219,7 +219,7 @@ def fpc_fold_zones(half):
     below the glass) and reaches out by the bend radius plus the FPC. Its
     height is a full 180 degree fold behind the panel's back face, plus the
     panel itself, since the exit height on the glass edge is not drawn.
-    The radius is a PLACEHOLDER (MEC-06), so this zone is too.
+    The radius is Good Display's 1 mm minimum (MEC-06).
     """
     reach = p.FPC_BEND_RADIUS + p.FPC_THICKNESS
     y1 = p.PANEL_BOTTOM_MARGIN

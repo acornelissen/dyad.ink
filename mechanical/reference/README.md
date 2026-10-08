@@ -48,10 +48,9 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
 - `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the case in Fusion sets it.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
-- `FPC_BEND_RADIUS` = 1.0: the minimum bend radius is unpublished (MEC-06); Good Display has been asked. The FPC fold zones and their board keep-outs follow from it.
-- `FPC_THICKNESS` = 0.3: not stated at the fold; the FH34SRJ mating thickness, so it errs thick.
+- `FPC_THICKNESS` = 0.3: not stated at the fold; 0.3 is the thickness at the contacts, stiffener included (Good Display, 2026-10-08), so it errs thick.
 - `PANEL_FPC_WIDE_LENGTH` = 17.3: where the panel FPC's wide section and taper end, 16.8 mm from the glass. Not dimensioned: measured off the high-resolution drawing at 12.5 px/mm, where the 24.00 length measured 24.2, plus 0.5 mm. Sets the wide part of the tail's part keep-out.
-- `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. If Good Display's answer (MEC-06) is larger, the connectors move down.
+- `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. Good Display's minimum is 1.0 (2026-10-08), so this is only how loosely the real fold may set; if the fit check shows it sets looser, the connectors move down.
 - `FPC_CLEARANCE` = 0.5: from each FPC to the notch it folds through, from the fold to the case wall, and the margin on its part keep-out.
 - `FH34_FPC_END` = 1.25: where an inserted FPC's end sits above the FH34SRJ footprint origin. The catalogue gives no insertion depth; the fold's straight drop takes up the error.
 - `FH34_SLOT_HEIGHT` = 0.5: the FPC's mid-plane below the board inside an FH34SRJ, which is 1.0 mm high. Not drawn. Sets where the hinge flex leaves each connector.
@@ -98,9 +97,12 @@ Each dimension was matched to its feature by measuring the image against the pan
 | Frontlight FPC tail | x 10.00 to 13.50, 24.35 long | Width 3.50 ±0.1. 6 contacts at 0.50 pitch, 0.30 wide, 2.50 from pin 1 to pin 6. Pin 1 nearest the left edge |
 | Panel FPC, wide section | x 17.83 to 41.34 | 41.34 is 62.37 − 21.03 from the back view. The 4.34 gap to the frontlight tail cross-checks it |
 | Panel FPC, connector end | x 24.85 to 37.35, 24.00 long | Width 12.50. Pin 1 on the left, pin 24 on the right. Contacts drawn on the front face; stiffener hatched on the back |
-| Bending area | Marked on the panel FPC immediately below the glass edge | |
+| Bending area | Marked on the panel FPC immediately below the glass edge | Good Display, 2026-10-08: bending starts at the glass edge, on both FPCs |
+| Minimum bend radius | 1.0 inner, both FPCs | Good Display, 2026-10-08 (MEC-06). `FPC_BEND_RADIUS` |
+| Thickness at the contacts | 0.3, stiffener included, both FPCs | Good Display, 2026-10-08. Matches the FH34SRJ's 0.3 mm FPC |
+| Contact side | Panel FPC: front, stiffener on the back. Frontlight FPC: back | Good Display, 2026-10-08. Either works in an FH34SRJ, which contacts both faces |
 
 **Still unknown:**
-- The minimum FPC bend radius (MEC-06). The drawing doesn't give it; ask Good Display.
-- FPC thickness at the contacts. Hirose FH34SRJ needs 0.3 mm with a stiffener. That is standard for 0.5 mm pitch, but it is not stated.
+- FPC thickness at the fold, where there is no stiffener.
+- The driver IC's position, for SUN-01's shielding. Good Display says it is in their CAD drawing (`docs/datasheets/GDEQ0426T82-FL01C.dwg`), which is not yet read (dip-m94).
 - Whether a real panel matches the drawing. Check one with calipers when the panels arrive.
