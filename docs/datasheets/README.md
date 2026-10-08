@@ -7,7 +7,7 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `GDEQ0426T82-FL01C.pdf` | GDEQ0426T82-FL01C panel with frontlight | 1.0 | 2025-10-05 | Good Display | Pin map, reference circuit (`docs/schematic.md` §3.3), outline and stack (spec DSP-04) |
 | `GDEQ0426T82-FL01C-drawing.pdf` | Same, mechanical drawing | | 2025-09-25 | Good Display | Frontlight FPC pinout (spec §4.8a). Same drawing as page 5 of the spec. Albert's copy was named `GDEY0426T82-FL01C.pdf`, but the title block reads GDEQ; GDEY is a different series, so save it under the GDEQ name |
 | `GDEQ0426T82-FL01C-drawing-hires.jpg` | Same drawing, high-resolution export | | 2025-09-25 | Good Display | Every FPC dimension in `mechanical/reference/README.md` |
-| `GDEQ0426T82-FL01C.dwg` | Same panel, CAD drawing | AutoCAD 2013 (AC1027) | received 2026-10-08 | Good Display, by email | Read 2026-10-08 (dip-m94): panel FPC taper, backplane ledge, active and viewing areas, mylar (`mechanical/reference/README.md`). It does not draw the driver IC, though Good Display said it does. Good Display has no STEP model |
+| `GDEQ0426T82-FL01C.dwg` | Same panel, CAD drawing | AutoCAD 2013 (AC1027) | received 2026-10-08 | Good Display, by email | Read 2026-10-08 (dip-m94): panel FPC taper, backplane ledge, active and viewing areas, mylar (`mechanical/reference/README.md`). It does not draw the driver IC; Good Display later said the light bar covers it. Good Display has no STEP model |
 | `CV0426.pdf` | Good Display frontlight test adapter schematic | | 2026-08-28 | Good Display | Second source for the frontlight FPC pinout. Its connector labels are sloppy (a 6-pin part is marked "FPC18"), so it is corroboration, not a primary source |
 | `FH34_CAT.pdf` | Hirose FH34 series catalogue | | 2026-08-01 | hirose.com | FH34SRJ has contacts on top and bottom; needs 0.3 mm FPC with stiffener |
 | `J-ST-4A.pdf` | Southco ST-4A hinge assembly trade drawing | G | 2022-01-25 | Southco | ST-4A-3S-33 torque 0.3 ± 0.2 in-lbf, polymer and metal panel prep, 3.40 mm max pocket depth (`params.HINGE_CARTRIDGE`, MEC-04). States no rotation range |
@@ -26,11 +26,20 @@ By email, to questions sent about the GDEQ0426T82-FL01C. The documents above cit
 - Both FPCs, 24-pin and 6-pin frontlight: minimum inner bend radius 1 mm, bending area starting at the glass edge; 0.3 mm thick at the contacts, stiffener included.
 - 24-pin FPC: gold contacts on the display (front) side, stiffener on the back. 6-pin frontlight FPC: contacts on the back.
 - Frontlight pinout (1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−) is correct for all FL01C production. Other sizes may differ. The FPC revision is the number printed on the FPC.
-- Each 5-LED string: VF about 15 V (about 3 V per LED), 60 mA maximum continuous, no minimum current. The 2025-09-25 drawing says IF ≤15 mA; not reconciled (dip-7re).
+- Each 5-LED string: VF about 15 V (about 3 V per LED), no minimum current. They first gave 60 mA maximum continuous; the second reply withdraws it (below).
 - Panel pins 6 and 7 can be left unconnected.
-- GDR "output high voltage 0.8 V". Not usable as stated (VERIFY 10, dip-7re). For gate charge, refer to the Si1308EDL datasheet.
-- The driver IC area is not shielded from light; for direct sunlight they recommend black tape over it. Its position is in the DWG.
+- GDR "output high voltage 0.8 V". Not usable as stated (VERIFY 10). For gate charge, refer to the Si1308EDL datasheet. Superseded by the second reply.
+- The driver IC area is not shielded from light; for direct sunlight they recommend black tape over it. Its position is in the DWG. The second reply contradicts both halves of this.
 - They warn that standard e-paper is not recommended for direct sunlight: UV and heat can damage the panel over time.
+
+### Second reply, 2026-10-08
+
+To the follow-up questions (dip-7re). Cited as "Good Display, 2026-10-08 (second reply)".
+
+- GDR: no data beyond the first reply. Choose the MOSFET for a turn-on voltage of 0.6 V minimum, 1.5 V maximum. That is the Si1308EDL's Vgs(th) range (Vishay 63399); they still give no GDR output level or drive current.
+- Frontlight: the 2025-09-25 drawing is authoritative: IF ≤15 mA per string. The 60 mA figure does not apply.
+- Driver IC: already covered by the light bar. No black tape or other shielding is needed, and they will not mark its outline.
+- Mylar: protective film pull-tabs, removed before assembly. Not part of the final assembly, not folded.
 
 ## Pre-order pin check, 2026-10-03
 

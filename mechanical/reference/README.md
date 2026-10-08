@@ -98,12 +98,12 @@ Each dimension was matched to its feature by measuring the image against the pan
 | Panel FPC, taper | Full width to 13.60 (left) and 14.65 (right) from the glass edge; narrow from 16.749 | DWG. `PANEL_FPC_TAPER_END`; the tail keep-out's wide part runs to 17.3 |
 | Panel FPC, connector end | x 24.85 to 37.35, 24.00 long | Width 12.50. Pin 1 on the left, pin 24 on the right. Contacts drawn on the front face; stiffener hatched on the back. DWG: contacts 20.85 to 23.85 from the glass edge; stiffener outline 18.00 to 24.00, hatched 20.00 to 24.00 |
 | Bending area (DWG) | 0.40 to 3.00 below the glass edge, panel FPC | Good Display says bending starts at the glass edge |
-| Backplane ledge (DWG) | 0.2 to 3.7 above the glass's bottom edge, x 0.2 to 62.17; 7.2 deep between x 9.49 and 52.87, chamfered out to 8.29 and 54.07 | Where the front plane stops (its edge 4.0 and 7.5 up). The driver IC is not drawn. If it is chip-on-glass, as spec §4.8 assumes, this is the only place it can be |
+| Backplane ledge (DWG) | 0.2 to 3.7 above the glass's bottom edge, x 0.2 to 62.17; 7.2 deep between x 9.49 and 52.87, chamfered out to 8.29 and 54.07 | Where the front plane stops (its edge 4.0 and 7.5 up). The driver IC is not drawn. Good Display, 2026-10-08 (second reply): it is already covered by the light bar, the frontlight LED strip below |
 | Light guide over the ledge (DWG) | Light guide from 1.13 above the bottom edge, bonded (OCA) from 7.65; AG film from 5.30 | So the ledge sits under the light guide's unbonded overhang, about 0.45 below it |
 | Frontlight LED strip (DWG) | x 0.5 to 61.9, 0.15 to 4.8 above the bottom edge, on the light guide's front face | The frontlight FPC; its tail leaves it at x 10.0 to 13.5 |
 | Viewing area (DWG) | 56.88 × 94.00, 2.74 from the left edge, 9.19 above the bottom edge | |
 | Active area (DWG) | 55.68 × 92.80, 3.34 from the left edge, 9.79 above the bottom edge | |
-| Mylar (DWG) | x 0.30 to 62.07, from 4.8 above the bottom edge, with tabs reaching 8.0 below it at x 0.30 to 8.00 and 53.87 to 62.07 | Front view only. Purpose not stated; if the tabs stay on, they reach past `PANEL_BOTTOM_MARGIN` (dip-7re) |
+| Mylar (DWG) | x 0.30 to 62.07, from 4.8 above the bottom edge, with tabs reaching 8.0 below it at x 0.30 to 8.00 and 53.87 to 62.07 | Front view only. Good Display, 2026-10-08 (second reply): protective film with pull-tabs, removed before assembly, so nothing in the case allows for it |
 | Bending area | Marked on the panel FPC immediately below the glass edge | Good Display, 2026-10-08: bending starts at the glass edge, on both FPCs |
 | Minimum bend radius | 1.0 inner, both FPCs | Good Display, 2026-10-08 (MEC-06). `FPC_BEND_RADIUS` |
 | Thickness at the contacts | 0.3, stiffener included, both FPCs | Good Display, 2026-10-08. Matches the FH34SRJ's 0.3 mm FPC |
@@ -111,6 +111,5 @@ Each dimension was matched to its feature by measuring the image against the pan
 
 **Still unknown:**
 - FPC thickness at the fold, where there is no stiffener.
-- The driver IC's position, for SUN-01's shielding. Good Display says it is in their CAD drawing, but the DWG has no outline, label or layer for it. If it is chip-on-glass, it can only be on the backplane ledge above; asked again (dip-7re).
-- What the mylar is, and whether its tabs stay on the panel (dip-7re).
+- The driver IC's exact outline. The DWG does not draw it, and Good Display will not give it: they say the light bar already covers it.
 - Whether a real panel matches the drawing. Check one with calipers when the panels arrive.
