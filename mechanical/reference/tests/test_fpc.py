@@ -130,3 +130,10 @@ def test_corridors_keep_parts_off_each_tail(half):
         ]
     )
     assert rects == [pytest.approx(r) for r in expected]
+
+
+def test_wide_section_keepout_covers_the_taper():
+    """The wide part of the tail keep-out reaches past where the panel FPC's
+    taper ends (Good Display's DWG), by at least the drawing's general
+    tolerance, so the wide section never lies over a part."""
+    assert p.PANEL_FPC_WIDE_LENGTH >= p.PANEL_FPC_TAPER_END + p.PANEL_DRAWING_TOLERANCE

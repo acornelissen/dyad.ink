@@ -49,7 +49,6 @@ Neutral, provisional values so the exports build. None of them is decided.
 - `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the case in Fusion sets it.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
 - `FPC_THICKNESS` = 0.3: not stated at the fold; 0.3 is the thickness at the contacts, stiffener included (Good Display, 2026-10-08), so it errs thick.
-- `PANEL_FPC_WIDE_LENGTH` = 17.3: where the panel FPC's wide section and taper end, 16.8 mm from the glass. Not dimensioned: measured off the high-resolution drawing at 12.5 px/mm, where the 24.00 length measured 24.2, plus 0.5 mm. Sets the wide part of the tail's part keep-out.
 - `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. Good Display's minimum is 1.0 (2026-10-08), so this is only how loosely the real fold may set; if the fit check shows it sets looser, the connectors move down.
 - `FPC_CLEARANCE` = 0.5: from each FPC to the notch it folds through, from the fold to the case wall, and the margin on its part keep-out.
 - `FH34_FPC_END` = 1.25: where an inserted FPC's end sits above the FH34SRJ footprint origin. The catalogue gives no insertion depth; the fold's straight drop takes up the error.
@@ -82,7 +81,7 @@ Decided 2026-09-27 (dip-a2w). Each panel FPC and frontlight tail leaves the glas
 
 ## Panel geometry (confirmed)
 
-Source: Good Display drawing GDEQ0426T82-FL01C, dated 2025-09-25, from a high-resolution export supplied by Albert on 2026-09-24. It is the same drawing as page 5 of specification rev 1.0.
+Source: Good Display drawing GDEQ0426T82-FL01C, dated 2025-09-25, from a high-resolution export supplied by Albert on 2026-09-24. It is the same drawing as page 5 of specification rev 1.0. Good Display's CAD file of the same drawing (`docs/datasheets/GDEQ0426T82-FL01C.dwg`, received 2026-10-08) is drawn at 1:1 in mm and was read on 2026-10-08 with ezdxf, after converting it to DXF with the ODA File Converter. Its geometry agrees with every value below to 0.01 mm. The rows marked DWG come only from it. Its note 7: unspecified tolerances are ±0.2.
 
 Each dimension was matched to its feature by measuring the image against the panel outline (4.39 px/mm). Every printed value agreed with the measurement to within 0.12 mm, so the numbers come from the drawing and the measurement only confirms which feature each one labels.
 
@@ -95,8 +94,16 @@ Each dimension was matched to its feature by measuring the image against the pan
 | AG film outline | 61.00 ±0.15 × 99.68 ±0.2 | 0.42 in from the right edge, 0.35 from the top |
 | Thickness | 1.8 ±0.1 | AG 0.285, LGP 0.40, OCA 0.175, EPD 0.93 |
 | Frontlight FPC tail | x 10.00 to 13.50, 24.35 long | Width 3.50 ±0.1. 6 contacts at 0.50 pitch, 0.30 wide, 2.50 from pin 1 to pin 6. Pin 1 nearest the left edge |
-| Panel FPC, wide section | x 17.83 to 41.34 | 41.34 is 62.37 − 21.03 from the back view. The 4.34 gap to the frontlight tail cross-checks it |
-| Panel FPC, connector end | x 24.85 to 37.35, 24.00 long | Width 12.50. Pin 1 on the left, pin 24 on the right. Contacts drawn on the front face; stiffener hatched on the back |
+| Panel FPC, wide section | x 17.83 to 41.34 | 41.34 is 62.37 − 21.03 from the back view. The 4.34 gap to the frontlight tail cross-checks it. DWG: 17.834 to 41.334, overlapping the glass by 1.15 at the bond |
+| Panel FPC, taper | Full width to 13.60 (left) and 14.65 (right) from the glass edge; narrow from 16.749 | DWG. `PANEL_FPC_TAPER_END`; the tail keep-out's wide part runs to 17.3 |
+| Panel FPC, connector end | x 24.85 to 37.35, 24.00 long | Width 12.50. Pin 1 on the left, pin 24 on the right. Contacts drawn on the front face; stiffener hatched on the back. DWG: contacts 20.85 to 23.85 from the glass edge; stiffener outline 18.00 to 24.00, hatched 20.00 to 24.00 |
+| Bending area (DWG) | 0.40 to 3.00 below the glass edge, panel FPC | Good Display says bending starts at the glass edge |
+| Backplane ledge (DWG) | 0.2 to 3.7 above the glass's bottom edge, x 0.2 to 62.17; 7.2 deep between x 9.49 and 52.87, chamfered out to 8.29 and 54.07 | Where the front plane stops (its edge 4.0 and 7.5 up). The driver IC is not drawn. If it is chip-on-glass, as spec §4.8 assumes, this is the only place it can be |
+| Light guide over the ledge (DWG) | Light guide from 1.13 above the bottom edge, bonded (OCA) from 7.65; AG film from 5.30 | So the ledge sits under the light guide's unbonded overhang, about 0.45 below it |
+| Frontlight LED strip (DWG) | x 0.5 to 61.9, 0.15 to 4.8 above the bottom edge, on the light guide's front face | The frontlight FPC; its tail leaves it at x 10.0 to 13.5 |
+| Viewing area (DWG) | 56.88 × 94.00, 2.74 from the left edge, 9.19 above the bottom edge | |
+| Active area (DWG) | 55.68 × 92.80, 3.34 from the left edge, 9.79 above the bottom edge | |
+| Mylar (DWG) | x 0.30 to 62.07, from 4.8 above the bottom edge, with tabs reaching 8.0 below it at x 0.30 to 8.00 and 53.87 to 62.07 | Front view only. Purpose not stated; if the tabs stay on, they reach past `PANEL_BOTTOM_MARGIN` (dip-7re) |
 | Bending area | Marked on the panel FPC immediately below the glass edge | Good Display, 2026-10-08: bending starts at the glass edge, on both FPCs |
 | Minimum bend radius | 1.0 inner, both FPCs | Good Display, 2026-10-08 (MEC-06). `FPC_BEND_RADIUS` |
 | Thickness at the contacts | 0.3, stiffener included, both FPCs | Good Display, 2026-10-08. Matches the FH34SRJ's 0.3 mm FPC |
@@ -104,5 +111,6 @@ Each dimension was matched to its feature by measuring the image against the pan
 
 **Still unknown:**
 - FPC thickness at the fold, where there is no stiffener.
-- The driver IC's position, for SUN-01's shielding. Good Display says it is in their CAD drawing (`docs/datasheets/GDEQ0426T82-FL01C.dwg`), which is not yet read (dip-m94).
+- The driver IC's position, for SUN-01's shielding. Good Display says it is in their CAD drawing, but the DWG has no outline, label or layer for it. If it is chip-on-glass, it can only be on the backplane ledge above; asked again (dip-7re).
+- What the mylar is, and whether its tabs stay on the panel (dip-7re).
 - Whether a real panel matches the drawing. Check one with calipers when the panels arrive.
