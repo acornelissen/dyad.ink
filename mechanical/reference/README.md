@@ -44,6 +44,8 @@ Every dimension that the spec constrains is asserted in `tests/`. Write the asse
 
 Neutral, provisional values so the exports build. None of them is decided.
 
+Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' outlines and placements follow from them, and the Rev A case is designed in Fusion round those boards. They stay open for Rev B.
+
 - `HALF_WIDTH` = 75.0: PHY-01 says approximately 75 mm.
 - `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
 - `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the case in Fusion sets it.
