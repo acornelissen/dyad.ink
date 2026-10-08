@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.39 (draft)
-**Date:** 7 October 2026
+**Spec version:** 0.40 (draft)
+**Date:** 8 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -48,7 +48,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
 | Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
 | Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
-| Sunlight | Opaque shielding of the panel driver area, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
+| Sunlight | A black-printed cover border over the panel driver ledge, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
 | Hinge | 180°, friction hold at any angle | Tent or flat use |
 | Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
@@ -213,18 +213,19 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine coiled insi
 - Xteink X4 owners report page fading only in bright, direct sun, and shading part of the screen stops that part fading.
 - The leading community theory is that the SSD1677 is a bare "gold bump" die with no resin packaging, which makes it sensitive to light.
 - Light-induced leakage in bare driver dies is a known LCD failure mode. The usual fix is an opaque light-shielding tape over the driver.
+- Good Display (2026-10-08) says the GDEQ0426T82-FL01C's driver IC is already covered by the frontlight's light bar and needs no tape, though their first reply that day recommended tape for direct sun. On a bonded panel the backplane ledge sits under the light guide's overhang, so tape can't reach the die anyway.
 - The root cause isn't confirmed; leakage in the panel's own backplane may contribute. Either way it is a light-sensitivity problem, not the ink fading.
 - Silicon also responds to visible light, so a UV filter alone is unlikely to fix it. The design therefore layers three mitigations and tests each one.
 
 | ID | Requirement |
 |---|---|
-| SUN-01 | Opaque shielding over each panel's driver die and FPC bond ledge from every direction: black polyimide or foam tape directly on the die, and a black-printed border on the inner cover covering the ledge. |
+| SUN-01 | A black-printed border on each inner cover shields the panel's driver area and FPC bond ledge: it covers the backplane ledge up to 7.2 mm above the glass's bottom edge and stays clear of the viewing area, which starts 9.19 mm up (`mechanical/reference/README.md`). No tape on the driver die (decided 2026-10-08). |
 | SUN-02 | No light paths to the panel edges or driver area. The aluminium pockets enclose each panel fully, with no translucent parts next to the panels. |
 | SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: 0.7 mm chemically strengthened AG-etched glass with UV blocking, per MEC-23. |
 | SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
 | SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
 | SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. Its window gets the same black-printed border and UV filtering as the inner covers, and its pocket walls cover the panel edges. |
-| SUN-05 | A/B test in direct sun at M1: shield on and off, UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
+| SUN-05 | A/B test in direct sun at M1: border on and off, UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
 
 ### 4.8a Frontlight
 
@@ -490,7 +491,6 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1: Kyocera AVX W3P35X8W04-U150D3B0A. M2: through a U.FL relay board, part to be chosen |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
 | Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
-| Light shield | Black polyimide or foam tape |
 
 **Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
 
