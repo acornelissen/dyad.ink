@@ -112,7 +112,6 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 |---|---|---|---|
 | Logic analyser | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5) | 1 | £100–130 |
 | Analyser header | [1.27 mm single-row pin header](https://www.amazon.co.uk/s?k=1.27mm+single+row+pin+header), for J7 | 1 pack | ~£3 |
-| Light shield | [Black polyimide tape](https://www.amazon.co.uk/s?k=black+polyimide+tape) (SUN-01) | 1 roll | ~£6 |
 
 - J7 is a 4-pad row on `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS` and GND that JLCPCB doesn't fit. Solder a header there for bring-up.
 
@@ -155,7 +154,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - These are for the SUN-05 A/B test at M1.
 - The film blocks 99.5 % from 300 to 380 nm with 86 % visible transmission and no tint ([datasheet](https://www.stockfilms.co.uk/sites/default/files/product-datasheets/SO-CLUV-iSR.pdf)).
 - UV100 passes 0.3 % from 280 to 380 nm and 92 % visible, at 3 mm (Röhm datasheet). **Not the AR version:** it is etched and hazes across a gap (SUN-07). At 2 to 3 mm it won't fit the cover step, so lay it over the panel for the test. LION may only sell to trade; check before ordering.
-- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed (MEC-23).
+- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed on the cover display window only (MEC-23).
 
 ---
 

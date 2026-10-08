@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.40 (draft)
+**Spec version:** 0.41 (draft)
 **Date:** 8 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -48,7 +48,7 @@ Diptynch is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
 | Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
 | Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
-| Sunlight | A black-printed cover border over the panel driver ledge, a UV-filtering cover, and the CrossPoint sunlight fix | See §4.8 |
+| Sunlight | A UV-filtering cover and the CrossPoint sunlight fix; the panel's own light bar shields its driver | See §4.8 |
 | Hinge | 180°, friction hold at any angle | Tent or flat use |
 | Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
@@ -219,13 +219,13 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine coiled insi
 
 | ID | Requirement |
 |---|---|
-| SUN-01 | A black-printed border on each inner cover shields the panel's driver area and FPC bond ledge: it covers the backplane ledge up to 7.2 mm above the glass's bottom edge and stays clear of the viewing area, which starts 9.19 mm up (`mechanical/reference/README.md`). No tape on the driver die (decided 2026-10-08). |
+| SUN-01 | No added shielding over the panel's driver area: no tape on the die and no printed border on the inner covers (decided 2026-10-08). Good Display says the light bar already covers the driver IC. |
 | SUN-02 | No light paths to the panel edges or driver area. The aluminium pockets enclose each panel fully, with no translucent parts next to the panels. |
 | SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: 0.7 mm chemically strengthened AG-etched glass with UV blocking, per MEC-23. |
 | SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
 | SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
 | SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. Its window gets the same black-printed border and UV filtering as the inner covers, and its pocket walls cover the panel edges. |
-| SUN-05 | A/B test in direct sun at M1: border on and off, UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
+| SUN-05 | A/B test in direct sun at M1: UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
 
 ### 4.8a Frontlight
 
@@ -249,7 +249,7 @@ Stack: AG film over a 0.40 mm light guide plate, fully bonded. The panel with fr
 | FLT-04 | Firmware mixes warmth rather than adding it: cool plus warm current stays at or below one string's maximum at any setting, so full warmth costs no more power than full cool. |
 | FLT-05 | The frontlight is off whenever the lid is closed and during sleep. |
 | FLT-06 | Dimming reaches a usable night-reading level, with no visible flicker or audible noise. |
-| FLT-07 | The black-printed border on the inner covers also hides the LED edge of each light guide. |
+| FLT-07 | Withdrawn 2026-10-08 with the inner-cover border (SUN-01): nothing hides the LED edge of each light guide. |
 | FLT-08 | The FL FPC connector (6 pins) is chosen from the FL0426-S01C drawing's pitch and contact side. |
 
 ### 4.9 Pin allocation (draft)
@@ -325,7 +325,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
 | MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
-| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking, and the black border printed on the inner face. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
+| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking. Only the cover display window gets a black border printed on its inner face (MEC-13, SUN-06); the panel covers have none (SUN-01). Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
 
 ---
 
@@ -502,7 +502,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 
 | Risk | Mitigation |
 |---|---|
-| Sunlight fading persists after shielding | Layered mitigations (§4.8), tested at M1 |
+| Sunlight fading persists | UV cover and firmware fix (§4.8), tested at M1 |
 | Hinge flex fatigue | Service loop, cycle test at M1, spare FPCs in the first order |
 | RF performance through the POM window | U.FL antenna can be moved; RSSI check at M2 |
 | Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
