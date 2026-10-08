@@ -35,6 +35,7 @@ __pycache__/
 # Vendor datasheets: indexed in docs/datasheets/README.md, never committed.
 docs/datasheets/*.pdf
 docs/datasheets/*.jpg
+docs/datasheets/*.dwg
 # Vendor 3D models: same reason, indexed in docs/datasheets/README.md.
 step/
 

@@ -104,15 +104,16 @@ MIN_WALL = 1.2  # MEC-07: minimum wall thickness
 
 # PLACEHOLDER: the spec does not split the width beyond the panel between spine and fore-edge; the hinge (2026-09-27) was sized round the centred panel, and the case in Fusion sets the split.
 PANEL_HINGE_MARGIN = (HALF_WIDTH - PANEL_WIDTH) / 2
-# PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the FPC bend radius is known.
+# PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the case in Fusion sets it.
 PANEL_BOTTOM_MARGIN = (HALF_LENGTH - PANEL_LENGTH) / 2
 # Both panels' FPCs leave the glass's bottom edge and fold through a notch in
 # the board's bottom edge (decided 2026-09-27, dip-a2w; README FPC route).
 PANEL_FPC_EDGE = "bottom"
 
-# PLACEHOLDER: minimum bend radius not published (MEC-06); Good Display has been asked.
+# MEC-06: Good Display, 2026-10-08: 1 mm minimum inner radius for the panel
+# and frontlight FPCs, with the bending area starting at the glass edge.
 FPC_BEND_RADIUS = 1.0
-# PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the FH34SRJ mating thickness with stiffener, so it errs thick.
+# PLACEHOLDER: FPC thickness at the fold not stated; 0.3 is the thickness at the contacts with the stiffener (Good Display, 2026-10-08), so it errs thick.
 FPC_THICKNESS = 0.3
 
 # The tails' own lengths, from the glass edge to the end (README panel table).
@@ -121,7 +122,7 @@ PANEL_FPC_TAIL_X = (24.85, 37.35)  # README panel table: panel FPC, connector en
 FL_FPC_LENGTH = 24.35  # README panel table: frontlight FPC tail, 24.35 long
 # PLACEHOLDER: not dimensioned; measured off the high-resolution drawing at 12.5 px/mm (the 24.00 length measured 24.2), plus 0.5 mm.
 PANEL_FPC_WIDE_LENGTH = 16.8 + 0.5
-# PLACEHOLDER: the largest bend radius the connector positions still take; Good Display's MEC-06 answer must not exceed it.
+# PLACEHOLDER: the largest bend radius the connector positions still take; how loosely the real fold sets above the 1 mm minimum.
 FPC_BEND_RADIUS_MAX = 2.5
 # PLACEHOLDER: clearance from each FPC to the notch it folds through, and to the part keep-out beside it.
 FPC_CLEARANCE = 0.5

@@ -6,7 +6,7 @@ axis runs along the glass edge, so every contact keeps its x: the pin-1 check
 (docs/schematic.md VERIFY 7 and 8) is that the connector's pad 1 sits on the
 same side as the tail's pin 1. The tail's end is fixed by its length, so the
 connector's y is too; the fold's straight drop takes up the bend radius,
-which Good Display has not published (MEC-06).
+anywhere from Good Display's 1 mm minimum (MEC-06) to FPC_BEND_RADIUS_MAX.
 
 The board-view frame is the one in test_boards.py.
 """

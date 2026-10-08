@@ -7,6 +7,7 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `GDEQ0426T82-FL01C.pdf` | GDEQ0426T82-FL01C panel with frontlight | 1.0 | 2025-10-05 | Good Display | Pin map, reference circuit (`docs/schematic.md` §3.3), outline and stack (spec DSP-04) |
 | `GDEQ0426T82-FL01C-drawing.pdf` | Same, mechanical drawing | | 2025-09-25 | Good Display | Frontlight FPC pinout (spec §4.8a). Same drawing as page 5 of the spec. Albert's copy was named `GDEY0426T82-FL01C.pdf`, but the title block reads GDEQ; GDEY is a different series, so save it under the GDEQ name |
 | `GDEQ0426T82-FL01C-drawing-hires.jpg` | Same drawing, high-resolution export | | 2025-09-25 | Good Display | Every FPC dimension in `mechanical/reference/README.md` |
+| `GDEQ0426T82-FL01C.dwg` | Same panel, CAD drawing | AutoCAD 2013 (AC1027) | received 2026-10-08 | Good Display, by email | Driver IC position (SUN-01) and the FPC dimensions, once read (dip-m94). Good Display has no STEP model |
 | `CV0426.pdf` | Good Display frontlight test adapter schematic | | 2026-08-28 | Good Display | Second source for the frontlight FPC pinout. Its connector labels are sloppy (a 6-pin part is marked "FPC18"), so it is corroboration, not a primary source |
 | `FH34_CAT.pdf` | Hirose FH34 series catalogue | | 2026-08-01 | hirose.com | FH34SRJ has contacts on top and bottom; needs 0.3 mm FPC with stiffener |
 | `J-ST-4A.pdf` | Southco ST-4A hinge assembly trade drawing | G | 2022-01-25 | Southco | ST-4A-3S-33 torque 0.3 ± 0.2 in-lbf, polymer and metal panel prep, 3.40 mm max pocket depth (`params.HINGE_CARTRIDGE`, MEC-04). States no rotation range |
@@ -17,6 +18,19 @@ Vendor PDFs live here locally and are **not committed**: the repo will go public
 | `hirose_UFL_CAT.pdf` | Hirose U.FL series catalogue | | 2025-08 | DigiKey mirror of hirose.com | p12 U.FL-R-SMT-1 land pattern (matches KiCad's stock footprint), p4 VSWR 1.3 to 3 GHz, p7 φ1.13 cable loss: the antenna relay board (`docs/schematic.md` §3.10). Hirose's 2011 edition (RS mirror) lists the (10) reel suffix and 30 matings; the 2025 table lists only (01), (60), (80), though DigiKey and LCSC still sell (10) |
 | `megastar_ZX-SH1.0-3PWT_C7430445.pdf` | Megastar ZX-SH1.0-3PWT, SH 1.0 3-pin side entry | 2.0 | | LCSC C7430445 | half-b J4 (decided 2026-10-06): 20 mΩ contacts, 3.15 ±0.2 mm tall, land 0.5 × 1.7 and 1.2 × 2.5 pads, rows 3.40 apart. `xunpu_WAFER-SH1.0-3PWB_C3029342.pdf` is the same drawing at 30 mΩ max, the rejected alternative |
 | `sharp_LS032B7DD02_LD-29205C.pdf` | Sharp LS032B7DD02 memory LCD specification | LD-29205C | 2018-10-31 | Sharp, via a distributor CDN | Figure 14-1 (p44): FPC tail 13.63 ±0.5 mm beyond the glass, last 4.5 mm stiffened to 0.3, 9.47 wide and centred; contacts on the back, contact 1 on the right seen from the display face (VERIFY 6, dip-d9r). Table 4-1 pin order (§3.5) |
+
+## Good Display answers, 2026-10-08
+
+By email, to questions sent about the GDEQ0426T82-FL01C. The documents above cite this list as "Good Display, 2026-10-08".
+
+- Both FPCs, 24-pin and 6-pin frontlight: minimum inner bend radius 1 mm, bending area starting at the glass edge; 0.3 mm thick at the contacts, stiffener included.
+- 24-pin FPC: gold contacts on the display (front) side, stiffener on the back. 6-pin frontlight FPC: contacts on the back.
+- Frontlight pinout (1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−) is correct for all FL01C production. Other sizes may differ. The FPC revision is the number printed on the FPC.
+- Each 5-LED string: VF about 15 V (about 3 V per LED), 60 mA maximum continuous, no minimum current. The 2025-09-25 drawing says IF ≤15 mA; not reconciled (dip-7re).
+- Panel pins 6 and 7 can be left unconnected.
+- GDR "output high voltage 0.8 V". Not usable as stated (VERIFY 10, dip-7re). For gate charge, refer to the Si1308EDL datasheet.
+- The driver IC area is not shielded from light; for direct sunlight they recommend black tape over it. Its position is in the DWG.
+- They warn that standard e-paper is not recommended for direct sunlight: UV and heat can damage the panel over time.
 
 ## Pre-order pin check, 2026-10-03
 
