@@ -12,20 +12,20 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 |---|---|---|---|
 | Main board, assembled | NextPCB PCBA, package from `mise run fab` in `hardware/main/production/nextpcb/` | 5 | USD 431.27 (2026-10-09 quote) |
 | Half B board, assembled | NextPCB PCBA, package in `hardware/half-b/production/nextpcb/` | 5 | USD 186.31 (2026-10-09 quote) |
-| Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; M2's, ordered now with the boards (dip-4dx) | 5 | USD 260.90 (2026-10-09 quote) |
-| Hinge flex | NextPCB flex, rolled-annealed copper, hinge-flex-32, -34 and -36 (dip-jky, dip-0qh) | 5 of each | USD 533.83: 164.61 (32), 184.61 (34), 184.61 (36) (2026-10-09 quote; the 2026-10-06 form gave about 187) |
+| Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; M2's, quoted with the boards (dip-4dx), **deferred to M2** (Albert, 2026-10-09, on cost) | 0 | USD 260.90 for 5 (2026-10-09 quote) |
+| Hinge flex | NextPCB flex, rolled-annealed copper, **hinge-flex-36 only** (Albert, 2026-10-09, on cost; dip-jky, dip-0qh) | 5 | USD 184.61 (2026-10-09 quote; 32 and 34 quoted at 164.61 and 184.61 and dropped) |
 | Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
-- Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote alone is USD 1,412.31 (2026-10-09), before UK import VAT and the courier's fee, and the BOM price may move until payment. Lead times after payment: flex 12 working days with the first-article approval built in, PCBA 17.
+- Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped,, before UK import VAT and the courier's fee, and the BOM price may move until payment. Lead times after payment: flex 12 working days with the first-article approval built in, PCBA 17.
 - Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
-- Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` as three designs. NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
+- Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` (36 only for Rev A). NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
 
   | Field | Value |
   |---|---|
   | Material Type, FPC Layer Count | Flexible Boards, 1 |
-  | Different Designs, Quantity | 3, 5 of each |
+  | Different Designs, Quantity | 1 (36 mm), 5 |
   | Board Type | Single piece |
   | Trace Width/Spacing | 6/6 mil (the flex uses 0.25/0.25 mm) |
   | Surface Finish, ENIG Gold Thickness | ENIG, 2 µ" (Hirose plates 0.2 µm) |
@@ -183,7 +183,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [ ] Hinge flex fab package ready (dip-jky)
-- [ ] NextPCB order placed: main, half-b, antenna relay, hinge flex ×3 lengths
+- [ ] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
 - [ ] FedEx VAT and clearance fee paid
