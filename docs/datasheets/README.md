@@ -41,6 +41,20 @@ To the follow-up questions (dip-7re). Cited as "Good Display, 2026-10-08 (second
 - Driver IC: already covered by the light bar. No black tape or other shielding is needed, and they will not mark its outline.
 - Mylar: protective film pull-tabs, removed before assembly. Not part of the final assembly, not folded.
 
+## NextPCB answers, 2026-10-09
+
+By email (Riley), to the flex and stackup questions sent with the Rev A order (dip-jky). Cited as "NextPCB, 2026-10-09".
+
+- Q1 coverlay: 12.5 µm PI plus 25 µm adhesive.
+- Q2 stiffener: supplied with or without adhesive, chosen to hit the total thickness asked for; the adhesive is typically 12.5 µm.
+- Q3 ENIG nickel: 3 to 5 µm.
+- Q4 they will hold 0.30 ±0.03 mm over the contacts, choosing the stiffener and adhesive to land inside it.
+- Q5 adhesiveless rolled-annealed copper is available on the 1-layer, 0.1 mm, 1 oz build.
+- Q6 copper to edge on flex: 0.5 mm recommended, 0.3 mm minimum. The hinge flex complies.
+- Q7 for 10,000 or more dynamic cycles, a bend radius of at least 30 × thickness: 3 mm on the 0.1 mm flex, in the bend zone.
+- Q8 the separate `*-Stiffener.gbr` is enough; the packages are complete as sent.
+- Q17 their standard 0.8 mm 2-layer board: 0.665 mm dielectric between the layers, Dk 4.4.
+
 ## Pre-order pin check, 2026-10-03
 
 Every IC, transistor, diode, connector and switch on `main` and `half-b` checked against these: pin table, package code, footprint pad 1 and winding (no mirrored footprint), land pattern, connections and ratings. No pin, polarity or land-pattern error found.
