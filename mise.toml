@@ -175,6 +175,9 @@ mise run board:b
 uv run forge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
 uv run forge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
 uv run forge board clean --pcb $pcb
+# The cell's current crosses this board; the router leaves VBAT at the
+# Power class's 0.25 mm.
+uv run forge board widen --pcb $pcb --net VBAT --width 1.0
 """
 
 [tasks."board:flex"]
@@ -272,6 +275,9 @@ uv run forge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
 # Fanout vias the router did not use dangle; they are locked, so KiCad's own
 # cleanup would keep them.
 uv run forge board clean --pcb $pcb
+# The battery path and the 3V3 converter's input and output carry the whole
+# load; the router leaves them at the Power class's 0.25 mm.
+uv run forge board widen --pcb $pcb --net VBAT --net SYS --net 3V3_SRC --width 1.0
 """
 
 [tasks."test:mech"]
