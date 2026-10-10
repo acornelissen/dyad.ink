@@ -5,7 +5,7 @@ Four KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the ca
 | Project | Board | Layers | Notes |
 |---|---|---|---|
 | `main/` | Half A main board | 4 | MCU, power, frontlight drivers, cover display, microSD, panel A |
-| `half-b/` | Half B daughterboard | 2 | Panel B, battery, three buttons |
+| `half-b/` | Half B daughterboard | 4 | Panel B, battery, three buttons |
 | `hinge-flex/` | Hinge FPC | 1 | 24 way, 0.5 mm, a straight strip (P1 finger *n* to P2 finger 25 − *n*); one board per ordered length, built by `mise run board:flex` |
 | `antenna-relay/` | M2 antenna relay | 2 | Two U.FL receptacles joined by a 50 Ω coplanar trace, so the antenna's 100 mm cable meets the module's lead (`docs/schematic.md` §3.10) |
 
