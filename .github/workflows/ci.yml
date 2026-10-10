@@ -82,6 +82,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        # As mise.toml. Unpinned, uv takes the newest Python, and 3.15 has no
+        # cadquery-ocp-novtk wheel.
+        with:
+          python-version: "3.13"
 
       - name: Install mechanical dependencies
         run: uv sync --only-group mechanical
