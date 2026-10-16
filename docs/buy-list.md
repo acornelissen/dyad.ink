@@ -17,7 +17,8 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
-- Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped,, before UK import VAT and the courier's fee, and the BOM price may move until payment. Lead times after payment: flex 12 working days with the first-article approval built in, PCBA 17.
+- Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped. **Ordered 2026-10-16:** main, half-b and hinge-flex-36, USD 810 including shipping, DFA passed, 14 working days.
+- **NextPCB import VAT: budget about £140.** The order is over £135, so the courier collects VAT and a clearance fee before delivery: 20% of about £605 (goods plus shipping) is about £121, duty should be 0% (HS 8534), and the courier's fee is about £12 to £25 with its own VAT.
 - Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
 - Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` (36 only for Rev A). NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
@@ -182,8 +183,9 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 ## Checklist
 
 - [ ] JLCCNC asked about 0.7 mm PMMA
-- [ ] Hinge flex fab package ready (dip-jky)
-- [ ] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
+- [x] Hinge flex fab package ready (dip-jky)
+- [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
+- [ ] NextPCB courier's VAT and clearance fee paid (about £140)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
 - [ ] FedEx VAT and clearance fee paid
