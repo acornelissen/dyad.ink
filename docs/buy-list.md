@@ -1,6 +1,6 @@
 # Diptynch: Rev A (M1) Buy List
 
-Rev A is the first hardware and doubles as the bench (spec §9, dip-2ji), so this list buys what the boards don't carry, plus the tools to bring them up. Prices are estimates in GBP, including VAT, unless stated otherwise. The list assumes you already have a microSD card, USB cables, a multimeter, a soldering iron and fine wire.
+Rev A is the first hardware and doubles as the bench (spec §9, dip-2ji), so this list buys what the boards don't carry, plus the tools to bring them up. Prices are in GBP, including VAT, unless stated otherwise, read from each vendor's page on 2026-10-16 unless marked as an estimate or quote. Stock and prices move: recheck at checkout. The list assumes you already have a microSD card, USB cables, a multimeter, a soldering iron and fine wire.
 
 Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
@@ -18,7 +18,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
 - Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped. **Ordered 2026-10-16:** main, half-b and hinge-flex-36, USD 810 including shipping, DFA passed, 14 working days.
-- **NextPCB import VAT: budget about £140.** The order is over £135, so the courier collects VAT and a clearance fee before delivery: 20% of about £605 (goods plus shipping) is about £121, duty should be 0% (HS 8534), and the courier's fee is about £12 to £25 with its own VAT.
+- **NextPCB import VAT: budget about £135.** The order is over £135, so the courier collects VAT and a clearance fee before delivery: at HMRC's October 2026 rate (USD 1.3456 to the pound) the order is £602 and its VAT £120; duty should be 0% (HS 8534); DHL and UPS charge £11 or 2.5% of the tax, whichever is greater, plus VAT on that fee (£13.20). FedEx's UK fee couldn't be read.
 - Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
 - Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` (36 only for Rev A). NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
@@ -51,34 +51,42 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Option | Qty | Cost |
 |---|---|---|---|---|
-| E-ink panel | [GDEQ0426T82-FL01C](https://buyepaper.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | $75 |
-| Shipping | FedEx | | | at checkout |
+| E-ink panel | [GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | USD 24.38 each (sale; list 28.68), 3% off for 3: USD 70.95, about £53 |
+| Shipping | DHL, FedEx or UPS, by weight | | | not stated until checkout |
 
-- Two panels for the build and one spare.
-- **VAT isn't charged at checkout,** so FedEx will collect VAT plus a clearance fee before delivery. Budget about £100 in total.
+- Two panels for the build and one spare. 54 in stock.
+- The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
+- The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
+- buyepaper.com now redirects to buy-lcd.com.
+- **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT). Budget about £100 in total, an estimate: shipping isn't shown until checkout.
 - Diode-test each panel's frontlight FPC before first power (dip-uiz).
 
 ---
 
 ## 3. DigiKey UK
 
-| Item | Exact product | Qty | Cost |
-|---|---|---|---|
-| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/result?keywords=LS032B7DD02) | 1 | £25–45 |
-| Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/result?keywords=5386-LP305166JH%2BPCM%2B2WIRES70MM-ND), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | ~£17 |
-| Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/result?keywords=103JT-075), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | ~£3 |
-| Battery plug housing | [JST SHR-03V-S](https://www.digikey.co.uk/en/products/result?keywords=455-1393-ND), DigiKey 455-1393-ND | 10 | ~£1 |
-| Battery plug leads | [JST ASSHSSH28K51](https://www.digikey.co.uk/en/products/result?keywords=455-3075-ND), pre-crimped SSH-003T-P0.2-H both ends, AWG28, 51 mm, DigiKey 455-3075-ND | 5 | ~£2 |
-| Antenna (M1) | [Kyocera AVX W3P35X8W04-U150D3B0A](https://www.digikey.co.uk/en/products/result?keywords=W3P35X8W04-U150D3B0A), 35.2 × 8.5 × 0.4 mm, 150 mm cable, U.FL, DigiKey 478-W3P35X8W04-U150D3B0A-ND | 1 | ~£2.50 |
-| Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) | 5 each | ~£3 |
-| Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/result?keywords=ESP32-S3-DevKitC-1-N8R8) | 1 | £15–20 |
+Costs are DigiKey's prices **ex VAT**; add 20%.
 
-- Check LS032B7DD02 stock and price before ordering.
+| Item | Exact product | Qty | Cost (ex VAT) |
+|---|---|---|---|
+| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/detail/sharp-microelectronics/LS032B7DD02/23349498), DigiKey 425-LS032B7DD02-ND | 1 | £29.48 |
+| Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/detail/jauch-quartz/LP305166JH-PCM-2-WIRES-70MM/21725126), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | £8.53 each, £17.06 |
+| Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/detail/semitec-usa-corp/103JT-075/16578993), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | £1.00 each, £3.00 |
+| Battery plug housing | [JST SHR-03V-S](https://www.digikey.co.uk/en/products/detail/jst-sales-america-inc/SHR-03V-S/759882), DigiKey 455-1393-ND | 10 | £0.066 each, £0.66; **out of stock until 28 Dec 2026** |
+| Battery plug leads | [JST ASSHSSH28K51](https://www.digikey.co.uk/en/products/detail/jst-sales-america-inc/ASSHSSH28K51/6009451), pre-crimped SSH-003T-P0.2-H both ends, AWG28, 51 mm, DigiKey 455-3075-ND | 5 | £0.35 each, £1.75 |
+| Antenna (M1) | [Kyocera AVX W3P35X8W04-U150D3B0A](https://www.digikey.co.uk/en/products/detail/kyocera-avx/W3P35X8W04-U150D3B0A/14825432), 35.2 × 8.5 × 0.4 mm, 150 mm cable, U.FL, DigiKey 478-W3P35X8W04-U150D3B0A-ND | 1 | £2.49 |
+| Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) (296-47323-1-ND) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) (296-DRV5032DUDBZRCT-ND), cut tape | 5 each | £0.218 each, £1.09 each line; **FB out of stock until 8 Mar 2027** |
+| Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N8R8/15295894), DigiKey 1965-ESP32-S3-DEVKITC-1-N8R8-ND | 1 | £11.30 |
+
+- **Delivery:** free from £65, otherwise £22. The DigiKey-shipped lines (all but the cell) come to £50.86, so either pay the £22 or add £14 of parts you'll use.
+- **The cell is a Marketplace item:** Jauch Quartz UK ships it separately, by ground only (lithium), in about 10 days. It doesn't count towards the £65. Jauch's free shipping starts at £56.50 and its charge below that wasn't shown, so expect a separate shipping charge.
+- **SHR-03V-S is out of stock until 28 Dec 2026,** and the battery re-termination needs it. Find another source before the boards arrive.
+- LS032B7DD02: 375 in stock, manufacturer lead time 28 weeks, so don't wait on it.
 - The second cell is a spare in case the re-termination goes wrong. Cut each pre-crimped lead in half. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4). The leads are all black, so mark VBAT and NTC before inserting them.
 - No crimp tool: the pre-crimped leads avoid one.
 - Antenna, M1 only: the printed case is transparent to RF, so the antenna sticks to the inside of a face near Half A's top edge, with no window. The case needs a flat 35 × 9 mm spot there, 10 mm clear of metal (MCU-03). The cable covers the 110 to 136 mm route from U1's U.FL. Peak gain is under 2.3 dBi (Kyocera AVX W3 datasheet, in a PC/ABS housing), inside the module's 2.33 dBi limit (dip-2m8). Molex 146153-0150 is 2.8 dBi, over it.
 - Antenna, M2: the 9 mm radiator won't fit the 8.6 mm half body, and no stock 7 mm-wide part has a cable long enough. M2 adds the `antenna-relay` board (`docs/schematic.md` 3.10): two Hirose U.FL-R-SMT-1(10) receptacles (C88373) joined by a 50 Ω coplanar trace, 16 × 7 mm, in the same package run as main (`mise run fab`, `hardware/antenna-relay/production/`). A U.FL-to-U.FL lead, TE 2118651-1 (140 mm, 1.13 mm coax), runs from U1 to the board; TE's page listed it as unavailable on 2026-10-06, so check DigiKey before ordering. Budget 1 dB of added loss. No stock 7 mm-wide antenna is confirmed under the 2.33 dBi limit, so measure the chosen one's peak gain in the case (dip-2m8).
-- Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB is out of stock until 22 October 2026. Keep the FA on the board.
+- Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB's restock moved from 22 Oct 2026 to 8 Mar 2027; DU has 4,072 in stock. Keep the FA on the board.
 - The dev kit is the bare reference for the MCU-02/03 RSSI check, and lets firmware start before the boards arrive. Choose the **N8R8**, not the **1U** version.
 
 ---
@@ -87,9 +95,9 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Power profiler | [Nordic NRF-PPK2](https://uk.farnell.com/nordic-semiconductor/nrf-ppk2/power-profiler-kit-ii/dp/3595499), order code 3595499 | 1 | £90–100 |
+| Power profiler | [Nordic NRF-PPK2](https://uk.farnell.com/nordic-semiconductor/nrf-ppk2/power-profiler-kit-ii/dp/3595499), order code 3595499 | 1 | £72.97 ex VAT, £87.56 with VAT |
 
-- Farnell warns of lead times, so order this with the boards.
+- 377 in stock. Free standard delivery from £40, so the PPK2 ships free.
 - It measures standby current across the R30 link (spec §4.10) and the battery-path peaks (VERIFY 21).
 
 ---
@@ -98,8 +106,9 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Hinge cartridges | ST-4A-3S-33 (in stock; the 8S was not), via the sample request or shop on southco.com | 20 | free or a few pounds |
+| Hinge cartridges | ST-4A-3S-33 (in stock; the 8S was not), via the sample request or shop on southco.com | 20 | free if the samples arrive; otherwise [MAREK](https://www.marek.eu/en/latches-and-hinges/detent-and-positioning-hinges/8123/st-4a-constant-torque-embedded-hinges.html) EUR 9.38 each with VAT, EUR 188 for 20 |
 
+- southco.com blocked automated reads, so its own price isn't recorded. MAREK (Czech, authorised status not shown) quotes larger quantities individually. DigiKey UK doesn't list it.
 - Two per end, four per device (MEC-04). The rest go on press-fit trials in printed PA12 and on binning rejects: torque is 0.3 ±0.2 in-lbf per part.
 - A pressed-in cartridge is single-use (Southco, 2026-10-06), so every press-fit trial spends one. Measure each before pressing it in.
 - Bin them: fit only cartridges at 0.025 N·m (0.22 in-lbf) or more, four per device (MEC-04). A quick jig: clamp the housing, fix a 50 mm arm to the shaft, hang 51 g at its end, and keep those that hold the arm level. 20 allows for rejects across the printed and aluminium prototypes.
@@ -111,9 +120,10 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Logic analyser | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5) | 1 | £100–130 |
-| Analyser header | [1.27 mm single-row pin header](https://www.amazon.co.uk/s?k=1.27mm+single+row+pin+header), for J7 | 1 pack | ~£3 |
+| Logic analyser | [DSLogic Plus](https://www.amazon.co.uk/DreamSourceLab-DSLogic-Plus-16-Channel-Adjustable/dp/B0GHZHC9S5), DreamSourceLab LOGICPLUS1 | 1 | £113.52, free delivery |
+| Analyser header | [PATIKIL 1.27 mm single-row 40-pin straight header, 10 strips](https://www.amazon.co.uk/dp/B0CRT6WWX9), for J7; if it's gone, [The Lord of the Tools 10 × 40-pin](https://www.amazon.co.uk/dp/B0D2RDW6S5) at £8.59 | 1 pack | £6.69 |
 
+- The DSLogic listing is sold and shipped by a third party (MISTAR-TECH), with no reviews, and delivers 31 Oct to 5 Nov. Its specs match the Plus.
 - J7 is a 4-pad row on `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS` and GND that JLCPCB doesn't fit. Solder a header there for bring-up.
 
 ---
@@ -122,10 +132,11 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Closure and hall trigger | [Magnet Store MS0149](https://magnetstore.co.uk/disc-magnets/5mm-x-2mm-neodymium-disc-magnet-black-nickel-plated-n52-0-59kg-pull/), 5×2 mm N52, 0.58 kg | 1 pack | ~£9 |
-| Closure | [Magnet Store MS0342](https://magnetstore.co.uk/disc-magnets/8mm-x-2mm-gold-plated-neodymium-disc-magnet-n52-1-1kg-pull/), 8×2 mm N52, 1.08 kg | 1 pack | ~£10 |
-| Closure | [First4Magnets F362](https://www.first4magnets.com/product/6mm-dia-x-2mm-thick-n42-neodymium-magnet-076kg-pull-20264), 6×2 mm N42, 0.76 kg | 20 | ~£6 |
+| Closure and hall trigger | [Magnet Store MS0149](https://magnetstore.co.uk/disc-magnets/5mm-x-2mm-neodymium-disc-magnet-black-nickel-plated-n52-0-59kg-pull/), 5×2 mm N52, 0.58 kg | 1 pack | from £6.93 |
+| Closure | [Magnet Store MS0342](https://magnetstore.co.uk/disc-magnets/8mm-x-2mm-gold-plated-neodymium-disc-magnet-n52-1-1kg-pull/), 8×2 mm N52, 1.08 kg | 1 pack | from £7.50 |
+| Closure | [First4Magnets F362](https://www.first4magnets.com/product/6mm-dia-x-2mm-thick-n42-neodymium-magnet-076kg-pull-20264), 6×2 mm N42, 0.76 kg | 20 | £5.85 |
 
+- Magnet Store sells packs of 5 to 1,000 and shows only a "from" price, probably the 5-pack; pick the pack size in the basket. Delivery £1.99. First4Magnets delivery from £2.81.
 - MEC-18 tests 5×2, 6×2 and 8×2 mm discs. No UK source found has 6×2 mm in N52, so that size is N42. First4Magnets has no N52 in any of these sizes.
 - The hall trigger is a 5×2 mm N52 disc behind Half B's panel (`schematic.md` U8, decided 2026-09-30).
 - Rated pull is against a steel plate, so it doesn't predict pull between a pair through the case skin. The printed test still decides.
@@ -136,9 +147,10 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Heat-set inserts | [CNC Kitchen M2 Standard, M2×3](https://www.3djake.uk/cnc-kitchen/threaded-inserts-m2-standard), 3.6 mm OD, 3.2 mm hole | 100 | ~£11 |
-| Screws | ISO 7380 button head, M2×4, A2 stainless, e.g. from [Accu](https://accu.co.uk/socket-button-screws) | 50 | ~£5 |
+| Heat-set inserts | [CNC Kitchen M2 Standard, M2×3](https://www.3djake.uk/cnc-kitchen/threaded-inserts-m2-standard), 3.6 mm OD, 3.2 mm hole | 100 | £11.05, delivery £8.90 |
+| Screws | [Accu SSB-M2-4-A2](https://www.accu.co.uk/socket-button-screws/8081-SSB-M2-4-A2), ISO 7380-1 button head, M2×4, A2 stainless | 50 | £0.27 each at 50, £13.50; delivery not read |
 
+- Accu's page doesn't say whether its prices include VAT.
 - M2 throughout, as on the aluminium case (MEC-08). M1.6 inserts save no space: their outside diameter is about the same.
 - Bosses at least 6.2 mm across, holes 3.2 mm and 0.5 mm deeper than the insert. No screw head fits in the 0.3 mm gap behind a panel, so screws sit outside the panel footprint.
 - JLC3DP's own insert service is M3 to M5 only.
@@ -149,12 +161,13 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| UV film | [Opalux SO-CLUV-iSR, clear UV control](https://www.stockfilms.co.uk/architectural-window-film/specialist-window-film-internal/clear-uv-control), from Stockfilms, via their A4 sample request | 1 | ~£5 |
-| Comparison piece | Plexiglas UV100 (XT 0A570), gloss: [EasyFrame](https://www.easyframe.co.uk/Item/Clear-Plexi) cut to size in 3 mm, or [LION Picture Framing](https://www.lionpic.co.uk/p/42091/Plexiglas-UV100-Acrylic-Glass-2mm-1200mm-x-815mm-1-sheet) 2 mm sheet | 1 | £15–36 |
+| UV film | [Opalux SO-CLUV-iSR, clear UV control](https://www.stockfilms.co.uk/architectural-window-film/specialist-window-film-internal/clear-uv-control), from Stockfilms, via their [A4 sample request](https://shop.stockfilms.co.uk/pages/sample-request-form) | 1 | no price shown; quote on 020 8441 0449 |
+| Comparison piece | Plexiglas UV100 (XT 0A570), gloss: [EasyFrame](https://www.easyframe.co.uk/Item/Clear-Plexi) cut to size in 3 mm, or [LION Picture Framing](https://www.lionpic.co.uk/p/42091/Plexiglas-UV100-Acrylic-Glass-2mm-1200mm-x-815mm-1-sheet) 2 mm sheet | 1 | LION £30.00 ex VAT (£36.00), delivery £12.50; EasyFrame prices only in its size calculator, delivery £7.20 |
 
 - These are for the SUN-05 A/B test at M1.
+- Stockfilms sells the film by the 1524 mm × 30 m roll on quote. The sample form asks for a company name and shows no charge.
 - The film blocks 99.5 % from 300 to 380 nm with 86 % visible transmission and no tint ([datasheet](https://www.stockfilms.co.uk/sites/default/files/product-datasheets/SO-CLUV-iSR.pdf)).
-- UV100 passes 0.3 % from 280 to 380 nm and 92 % visible, at 3 mm (Röhm datasheet). **Not the AR version:** it is etched and hazes across a gap (SUN-07). At 2 to 3 mm it won't fit the cover step, so lay it over the panel for the test. LION may only sell to trade; check before ordering.
+- UV100 passes 0.3 % from 280 to 380 nm and 92 % visible, at 3 mm (Röhm datasheet). **Not the AR version:** it is etched and hazes across a gap (SUN-07). Both shops list a separate AR product, and neither page says "gloss", so check before ordering. At 2 to 3 mm it won't fit the cover step, so lay it over the panel for the test. LION sells to framers and may want a 10-sheet mixed order; ask on 0121 773 1230. EasyFrame's small cut piece will likely be cheaper.
 - For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed on the cover display window only (MEC-23).
 
 ---
@@ -163,20 +176,32 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Leatherette | [Bambu Pebbled PU Leatherette, brown](https://www.additive-x.com/shop/bambu-lab-brown-pebbled-pu-leatherette-fabric.html), 5 × 300×300 mm | 1 pack | £15–20 |
+| Leatherette | [Bambu Pebbled PU Leatherette, brown](https://www.additive-x.com/shop/bambu-lab-brown-pebbled-pu-leatherette-fabric.html), BAMB-YD003-P1, 5 × 300×300 mm, 0.5 mm | 1 pack | £12.89, next-day delivery £10.20 |
 
-- The link is built from their URL pattern for the other colours. If it doesn't load, switch colour from the [grey page](https://www.additive-x.com/shop/bambu-lab-gray-pebbled-pu-leatherette-fabric.html).
+- 4 in stock on 2026-10-16.
 
 ---
 
 ## Totals
 
+With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in dollars.
+
 | Group | Cost |
 |---|---|
-| JLC boards, flex, case and PMMA covers | £550–1,000 (spec §10) |
-| Everything else, including Good Display import charges | £410–510 |
-| Plus leatherette | £425–530 |
-| Optional dev kit | +£15–20 |
+| NextPCB boards and flex (ordered) | £602 |
+| NextPCB import VAT and courier fee | about £134 |
+| JLC3DP case and JLCCNC PMMA covers | quote needed (upload the Fusion model) |
+| Good Display panels, shipping, VAT and fee | about £100 (estimate; shipping not shown) |
+| DigiKey, including the dev kit and £22 delivery | £83 (£69 without the dev kit) |
+| Jauch cells (DigiKey Marketplace) | £20.47 plus their shipping |
+| Farnell PPK2 | £87.56 |
+| Southco cartridges | free as samples, or about EUR 188 |
+| Amazon analyser and header | £120.21 |
+| Magnets | about £25 |
+| Inserts and screws | about £33 plus Accu's delivery |
+| Cover test pieces | £48.50 (LION) plus the film quote |
+| **Everything except the boards, case and covers** | **about £520**, plus the unread charges above |
+| Plus leatherette | £23.09 |
 
 ---
 
@@ -185,11 +210,12 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - [ ] JLCCNC asked about 0.7 mm PMMA
 - [x] Hinge flex fab package ready (dip-jky)
 - [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
-- [ ] NextPCB courier's VAT and clearance fee paid (about £140)
+- [ ] NextPCB courier's VAT and clearance fee paid (about £135)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [ ] Good Display order placed
-- [ ] FedEx VAT and clearance fee paid
-- [ ] LS032B7DD02 stock checked; DigiKey order placed
+- [ ] Good Display courier's VAT and clearance fee paid
+- [ ] Second source found for SHR-03V-S (DigiKey out until 28 Dec 2026)
+- [ ] DigiKey order placed (and the Jauch cells from the Marketplace)
 - [ ] PPK2 ordered (Farnell)
 - [x] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
