@@ -325,7 +325,7 @@ Rev A is also the bench (spec §9), so each subsystem the bench would have prove
 |---|---|---|---|---|
 | R28 | 0 Ω 0402 | `5V_LCD_SRC` (U11 VOUT) | `5V_LCD` | Cover display supply |
 | R29 | 0 Ω 0402 | `SD_VDD_SRC` (U6 VOUT) | `SD_VDD` | microSD supply |
-| J7 | 4-pad row, 1.27 mm, not fitted by JLCPCB | pads: `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS`, GND | | Logic analyser on the ULP-driven lines, fitted by hand for bring-up |
+| J7 | 4-pad row, 1.27 mm, plated holes, never fitted | pads: `SPI_SCLK`, `SPI_MOSI`, `LCD_SCS`, GND | | Logic analyser on the ULP-driven lines. Probed without solder at bring-up: a 1.27 mm header or pogo pins held in the holes, or micro hook clips. It sits under the cover display, where nothing over 1 mm may stand (spec §3.3), and the boards take no hand soldering (decided 2026-10-17) |
 
 J7 has four pads rather than the two first proposed: clock and data can't be decoded without the chip select and a ground reference. It sits on the bus side of R24/R25, so it sees what the displays see.
 
