@@ -234,7 +234,7 @@ Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DI
 | R32 | 10 kΩ | U5 VBACKUP to GND, as app manual §2.2 requires. No backup cell; switchover stays disabled (factory default BSM = 00) |
 | R17 | 100 kΩ | RTC INT pull-up to 3V3 |
 | U6 | TPS22917DBVR, LCSC C2681320 | 3V3 to `SD_VDD_SRC`; ON = `SD_EN` (U1.IO3). QOD on VOUT for the internal 150 Ω discharge; CT open for the fastest turn-on (TI SLVSDW8B). C34 1 µF at VIN |
-| J2 | Molex 104031-0811, LCSC C585350 | Push-pull, 1.42 mm (decided 2026-09-25). Card-detect switch normally open, closing to GND on insertion (pads 11 `CD`, 12 `CD_COM`); shell pads 9, 10, 13, 14 to GND; DAT1, DAT2 unconnected. C35 1 µF at VDD. The card stands 4 mm proud of the socket |
+| J2 | Molex 104031-0811, LCSC C585350 | Push-pull, 1.42 mm (decided 2026-09-25). Card-detect switch normally open, closing to GND on insertion (pads 11 `CD`, 12 `CD_COM`); shell pads 9, 10, 13, 14 to GND; DAT1, DAT2 unconnected. C35 1 µF at VDD. The card stands 4 mm proud of the socket. It enters over the tail row about 0.62 mm above the board (Molex SD-104031-001), so nothing may sit in front of the socket: J2's footprint carries an 11.2 mm "card path" rule area that refuses footprints, and C35 and TP13 sit behind the socket on SD_VDD (moved 2026-10-17, dip-aqb, after C35 was found in the path) |
 | U7 | TPD4E05U06DQAR, LCSC C138714 | CLK, CMD, D0, D3 on channels 1, 2, 4, 5; NC pads 6, 7, 9, 10 for straight-through routing |
 | R18, R19 | 10 kΩ | CMD, D0 pull-ups to **`SD_VDD`**, not 3V3 (STO-05) |
 | R20 | 100 kΩ | SD_EN pull-down (spec §4.9) |
