@@ -247,6 +247,37 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "5ec908b7-62dd-4075-9acf-f8c002e1babf")
 	)
+	(zone
+		(layer "F.Cu")
+		(uuid "7eba17aa-0c37-4ac6-9783-8924a249cb2c")
+		(name "card path")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints not_allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy -5.6 6.1) (xy 5.6 6.1) (xy 5.6 10.5) (xy -5.6 10.5)
+			)
+		)
+	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SIM-SMD_8P-1040310811.wrl"
 		(offset
