@@ -1,6 +1,6 @@
 # Reference model
 
-A parametric model of the Diptynch envelope, written in build123d. It is not the case design: Fusion 360 is where the case is modelled. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests.
+A parametric model of the Diptynch envelope, written in build123d. It is not the CNC case design: Fusion 360 is where that is modelled. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. It also builds the Rev A print case (below), an FDM case round the boards as ordered.
 
 ## Outputs
 
@@ -27,6 +27,37 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 | `model.py` | The solids and board outlines, built from `params.py` |
 | `build.py` | Writes the exports |
 | `tests/` | The spec, asserted |
+
+## Rev A print case
+
+Decided with Albert 2026-10-19 (dip-3jm): a matte PLA case for the H2D, built here in `case.py` rather than in Fusion, so it fits the Rev A boards as ordered and its fit is asserted by `tests/test_case.py`. It is extra to the JLC3DP fit check (MEC-09), not a replacement.
+
+```sh
+mise run case         # STLs, cover DXFs and case-closed.step into mechanical/exports/case (not committed)
+mise run case:parts   # after a board changes: re-read part heights into board_parts.json
+```
+
+Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckles, stop feet) and a **bezel** (panel and cover pockets on a 0.3 mm floor). The boards have no holes and reach to 1.7 mm of the outside, so nothing screws: the bezel's floor presses the board on to the tray's ledges, and a 45 degree bead round its edge clicks into a groove in the walls. A pry notch on the fore-edge opens it. `board_parts.json` holds every part's box from the boards' STEP, so ledges and floor pockets keep clear of real parts.
+
+| Piece | Prints | Notes |
+|---|---|---|
+| `tray-a.stl`, `tray-b.stl` | Outer face down | Support under the barrel only |
+| `bezel-a.stl`, `bezel-b.stl` | Floor down | 0.3 mm floor: use 0.1 or 0.15 mm layers |
+| `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat | MEC-20 lips, glued on the fore-edge; try each height |
+| `inner-cover.dxf` | Cut two | 0.7 mm clear sheet, 64.6 x 107.6 |
+| `cover-window.dxf` | Cut one | 0.7 mm clear sheet, 50.0 x 79.0, glued on Half A's face |
+
+Bench parts: 1.5 mm piano wire, four pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
+
+How it departs from the spec, on purpose:
+
+- **No leather recess.** A 0.6 mm recess on the bed face would print as a bridge across the whole face. The plastic face sits at the recess floor instead, so the book is the same thickness once covered, with no metal border.
+- **Hinge on pins.** Three knuckles at each end as in MEC-04, a pin through each end, pressed into the owning half (1.4 mm bore; drill to 1.5 if tight) and running in the other (1.7 mm). The middle knuckle (`MIDDLE_KNUCKLE_HALF`, A first) stops short of the flex span: the other half's flex enters the knuckle at every angle from 0 to 180 degrees, so a closed tube there would cut it. Stop feet under the barrel meet on the axis plane at 180 degrees (dip-ctw); the rims stop it at 0.
+- **Buttons are tongues** cut in the wall on three sides, thinned to 0.8 mm, with a nub 0.1 mm off each knob and a cap outside: elongated for the page pairs, round for MENU and SELECT (ERG-03). Knob heights come from the switch's STEP body; the 2.8 mm tongue covers the error.
+- **Closure magnets** are 5 x 2 mm only, in tray corner blocks at the fore-edge corners under a 0.4 mm rim skin (MEC-17). 6 and 8 mm (MEC-18) do not fit beside a centred panel.
+- **Grip lips** are separate strips, so the height can be tuned (ERG-05).
+
+Things to check on the print: that a USB-C plug's overmould enters the 11 x 5 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that the microSD card can be pulled with a nail through the finger notch; that J4's battery plug clears the floor pocket; that Half B's bezel stays down along the spine, where the middle knuckle's sweep leaves its spine wall low and only the snaps on the other three sides hold it.
 
 ## Frames
 

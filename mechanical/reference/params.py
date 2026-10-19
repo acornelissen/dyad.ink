@@ -276,3 +276,152 @@ BUTTON_SWITCH = "Panasonic EVQP7A01P"
 CELL_SIZE = (51.5, 66.0, 3.3)
 # PLACEHOLDER: gap between the cell and Half B's board not in the spec; room for the leads and a pouch that swells.
 CELL_TO_BOARD = 1.0
+
+# --------------------------------------------------------------------------
+# Rev A print case (FDM, matte PLA on the H2D), decided with Albert
+# 2026-10-19 (dip-3jm): each half is a tray (outer face, walls, board
+# ledges, hinge knuckles) and a bezel (panel and cover pockets) that clicks
+# into it. The boards have no holes and reach to 1.7 mm of the outside, so
+# no screw fits; the bezel clamps the board onto the tray's ledges and a
+# bead round its edge snaps into a groove in the walls. The hinge turns on
+# 1.5 mm piano wire. Values marked "print" are choices for this print, not
+# spec values; the spec still governs the CNC case.
+# --------------------------------------------------------------------------
+
+# The leather recess is not printed: a 0.6 mm recess on the bed face would
+# be a bridge across the whole face. The plastic outer face sits at the
+# recess floor instead and the covering is glued on to it, so the book is
+# the same thickness once covered (MEC-11, MEC-14); there is no metal border.
+PRINT_FACE_Z = STACK_HALF_A_MODULE["leather recess"]
+# print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
+# keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
+CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
+
+# Board support. Ledges run along the walls under the board's component
+# face, clear of every part (board_parts.json); the bezel's rib presses the
+# board's other face down on to them.
+LEDGE_REACH = 1.0  # print: how far the ledges and the bezel's rib reach in under the board edge
+PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
+PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
+FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
+# print: crush ribs on the walls at board height locate the board, 0.1 mm off its edge.
+CRUSH_RIB_GAP = 0.1
+CRUSH_RIB_WIDTH = 2.0
+# (wall, position along it) in the half's local frame, clear of the
+# switches, connectors and notches on each board. "spine" ribs sit where the
+# half's own spine wall stands at board height.
+CRUSH_RIBS = {
+    "A": [("fore", 25.0), ("fore", 90.0), ("bottom", 18.0), ("top", 30.0), ("top", 50.0), ("spine", 25.0), ("spine", 75.0)],
+    "B": [("fore", 25.0), ("fore", 90.0), ("bottom", 8.0), ("bottom", 60.0), ("top", 70.0), ("spine", 7.0)],
+}
+
+# Bezel
+BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
+PANEL_POCKET_GAP = 0.1  # print: beyond the panel's worst-case outline (README panel table)
+COVER_LEDGE = 1.0  # print: the inner cover overlaps the panel pocket by this all round (MEC-05)
+COVER_GAP = 0.15  # print: cut cover to its pocket, each side
+COVER_THICKNESS = STACK_HALF_A_MODULE["inner cover"]  # 3.3
+FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
+# Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
+# segments clear of the buttons, openings and corner blocks. (wall, centre).
+SNAP_BEAD = 0.25  # print: how far the bead stands off the bezel edge
+SNAP_GROOVE = 0.35  # print: groove depth into the wall from its inside face
+SNAP_LENGTH = 10.0  # print
+SNAPS = [("fore", 20.0), ("fore", 80.0), ("fore", 98.0), ("top", 20.0), ("top", 42.0), ("bottom", 40.0), ("bottom", 52.0)]
+PRY_NOTCH = (62.0, 66.0)  # print: y span of a notch in the bezel's fore-edge, for a thin blade
+
+# Hinge (MEC-04 layout, pins instead of cartridges). Each end keeps the
+# cartridge layout's three knuckles: the knuckle's own half, the other's,
+# the first's again. The middle knuckle belongs to MIDDLE_KNUCKLE_HALF and
+# is left open where the hinge flex crosses (FLEX_SPAN), so the other half's
+# flex can enter at any angle. Which half owns it is MEC-09's open question.
+MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for the other print
+PIN_DIAMETER = 1.5  # Albert's piano wire
+PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
+PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
+PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
+KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
+FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
+FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
+# print: stop feet below the barrel. They meet on the axis plane at 180
+# degrees, so the case sets the stop (dip-ctw); the rims meet at 0.
+STOP_FOOT_TOP = 2.6
+
+# Buttons: a tongue cut in the wall on three sides, with a nub inside that
+# rests just off the switch's knob and a cap outside (ERG-03). The EVQP7A01P
+# travels 0.2 mm at 2.2 N (Panasonic datasheet).
+# Switch positions and the way each knob faces, from main and half-b's
+# place.toml, in each half's local frame. Knob tips come from
+# board_parts.json.
+SWITCHES = {
+    "A": {"L-NEXT": ("fore", 43.4), "L-PREV": ("fore", 51.0), "MENU": ("top", 62.7)},
+    "B": {"R-NEXT": ("fore", 43.4), "R-PREV": ("fore", 51.0), "SELECT": ("top", 62.7)},
+}
+KNOB_GAP = 0.1  # print: nub to knob at rest, nominal
+TONGUE_LENGTH = 9.0  # print: anchor to free end
+TONGUE_OVERHANG = 1.5  # print: free end past the knob centre
+TONGUE_HEIGHT = 2.8  # print
+TONGUE_SLOT = 0.4  # print
+# print: thinned from the wall's 1.2 so a press is about 3 N with the
+# switch's 2.2 (cantilever, PLA E about 3.5 GPa).
+TONGUE_THICKNESS = 0.8
+NUB_SIZE = 1.5  # print
+CAP_PROUD = 0.6  # print: tune on the print (ERG-05)
+PAGE_CAP = (5.0, 1.8)  # print: elongated page caps, length x height (ERG-03)
+ROUND_CAP = 2.6  # print: MENU and SELECT cap diameter (ERG-03)
+# The switch's body spans 0.08 to 1.44 above the board in its STEP model;
+# the knob is taken at mid-height. The tongue's 2.8 mm covers the error.
+SWITCH_KNOB_HEIGHT = 0.76
+# SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
+RESET_X = 23.6
+RESET_HOLE = 1.2  # print
+
+# Openings in Half A's bottom wall (main place.toml).
+# J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
+# and 3.16 tall; the shell, 8.34 x 2.56, sits 0.27 in from that face.
+USB_SHELL_CENTRE_DROP = 0.27 + 2.56 / 2  # below the PCB's panel-side face
+# print: room for a plug's overmould, which enters 1.7 mm to reach the
+# receptacle face at the board edge. Slim cables only; tune on the print.
+USB_OPENING = (11.0, 5.0)
+# J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
+SD_CENTRE_X = 66.3
+SD_CARD_WIDTH = 11.0  # microSD
+SD_SLOT_GAP = 0.3  # print
+SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the card
+
+# Half A's floor.
+COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
+COVER_WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
+DISPLAY_GAP = 0.2  # print: floor cut-out round the cover display
+# M1 antenna (buy-list): Kyocera AVX W3P35X8W04-U150D3B0A, 35.2 x 8.5 x 0.4,
+# on a flat spot inside Half A's top edge. print: a 0.3 mm locating pocket.
+ANTENNA_SIZE = (35.2, 8.5)
+ANTENNA_POCKET_DEPTH = 0.3
+ANTENNA_POCKET_GAP = 0.3
+
+# Half B: J4's battery plug. Which way the plug enters is not drawn, so the
+# floor is pocketed 4 mm beyond J4's courtyard both ways (half-b courtyard).
+J4_PLUG_POCKET = (37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0)  # board view
+
+# Magnets. Closure (MEC-17): one in each fore-edge corner block, under a
+# 0.4 mm skin at the rim (MEC-17 asks 0.3 to 0.5). Beside a centred panel
+# the corner has 4.9 mm between the panel pocket and the wall, so only the
+# 5 mm candidate of MEC-18 fits; 6 and 8 do not (dip bead filed 2026-10-20).
+CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
+MAGNET_POCKET_GAP = 0.1  # print: radial
+MAGNET_SKIN = 0.4  # MEC-17
+MAGNET_SIDE_SKIN = 0.4  # print: to the outside faces
+# Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
+# N52 disc behind Half B's panel, facing U8, which main's place.toml puts at
+# (68.0, 70.0). The schematic sizes it for a 7.5 to 8.3 mm closed gap.
+TRIGGER_MAGNET = (5.0, 2.0)
+HALL_SENSOR_XY = (68.0, 70.0)  # main place.toml, U8; Half A's local frame is the board view
+HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
+TRIGGER_BOSS_WALL = 1.0  # print
+
+# Grip lips (MEC-20) print as separate strips, glued to the outer face along
+# the fore-edge, so each height can be tried (ERG-05). Heights above the
+# covering; the strip is the recess depth taller.
+LIP_VARIANTS = (1.2, 1.6, 2.0)
+LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition

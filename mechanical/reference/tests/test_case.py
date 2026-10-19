@@ -1,0 +1,252 @@
+"""The Rev A print case (dip-3jm).
+
+Each half is a tray and a bezel. These tests hold them to the boards, the
+panels and the parts on them (board_parts.json), to each other, and to the
+other half as the hinge turns.
+"""
+
+import functools
+import math
+
+import pytest
+from build123d import Vector
+
+import case
+import model
+import params as p
+
+HALVES = ["A", "B"]
+
+
+@functools.cache
+def tray(half):
+    return case.tray(half)
+
+
+@functools.cache
+def bezel(half):
+    return case.bezel(half)
+
+
+def overlap(a, b):
+    """Volume two solids share, in mm^3."""
+    common = a & b
+    return sum(s.volume for s in common.solids())
+
+
+def inside(shape, x, y, z):
+    return shape.is_inside(Vector(x, y, z))
+
+
+# --------------------------------------------------------------------------
+# Printable as one piece each
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_and_bezel_each_print_as_one_solid(half):
+    assert len(tray(half).solids()) == 1
+    assert len(bezel(half).solids()) == 1
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_and_bezel_do_not_overlap(half):
+    assert overlap(tray(half), bezel(half)) < 1e-3
+
+
+# --------------------------------------------------------------------------
+# Clear of everything inside
+# --------------------------------------------------------------------------
+
+
+def obstacles(half):
+    """What the case must never touch, in the half's local frame."""
+    out = {"board": case.board_slab(half), "panel": case.panel_worst_case(half)}
+    for zone in model.fpc_fold_zones(half):
+        out[zone.label] = zone
+    out["parts"] = case.parts_solid(half)
+    if half == "A":
+        out["cover display"] = model.cover_display()
+    else:
+        out["cell"] = case.cell_solid()
+    return out
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("piece", ["tray", "bezel"])
+def test_case_clears_board_panel_and_parts(half, piece):
+    shape = tray(half) if piece == "tray" else bezel(half)
+    hits = {name: v for name, solid in obstacles(half).items() if (v := overlap(shape, solid)) > 1e-3}
+    assert hits == {}
+
+
+# --------------------------------------------------------------------------
+# Stack (3.3, MEC-19)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_rim_is_the_half_body_thickness(half):
+    # The tray's walls and the bezel both end at the rim plane.
+    rim = model.half_body_thickness()
+    assert inside(tray(half), p.HALF_WIDTH - 0.6, 80.0, rim - 0.05)
+    assert inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim - 0.05)
+    assert not inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim + 0.05)
+
+
+def test_cover_sits_below_the_rim():
+    # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
+    top = case.Z_PANEL_FRONT + p.COVER_THICKNESS
+    assert model.half_body_thickness() - top == pytest.approx(p.COVER_BELOW_RIM)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_board_is_clamped_between_ledge_and_rib(half):
+    # On a free stretch of the fore-edge: ledge under the board's component
+    # face, the bezel's rib on its other face.
+    x = p.HALF_WIDTH - p.MIN_WALL - p.BOARD_TO_WALL - 0.5
+    assert inside(tray(half), x, 85.0, case.Z_PCB_F - 0.05)
+    assert inside(bezel(half), x, 85.0, case.Z_PCB_B + 0.05)
+
+
+# --------------------------------------------------------------------------
+# Hinge
+# --------------------------------------------------------------------------
+
+
+@functools.cache
+def half_a_at(angle):
+    return case.place_a(tray("A"), angle), case.place_a(bezel("A"), angle)
+
+
+@pytest.mark.parametrize("angle", [0, 45, 90, 135, 180])
+def test_hinge_turns_without_collision(angle):
+    a_parts = half_a_at(angle)
+    hits = [overlap(a, b) for a in a_parts for b in (tray("B"), bezel("B"))]
+    assert max(hits) < 1e-3
+
+
+def test_stop_feet_meet_past_flat():
+    # dip-ctw: the case sets the 180 degree stop.
+    a_tray, _ = half_a_at(190)
+    assert overlap(a_tray, tray("B")) > 1.0
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_pin_runs_through_every_knuckle(half):
+    x, z = model.hinge_axis()
+    r = p.HINGE_BARREL_DIAMETER / 2
+    for y0, y1 in case.pinned_spans(half):
+        y = (y0 + y1) / 2
+        assert not inside(tray(half), x, y, z), f"no bore at y {y}"
+        assert inside(tray(half), x, y, z + r - 0.5), f"no knuckle at y {y}"
+
+
+def test_pin_reaches_the_middle_knuckle():
+    x, z = model.hinge_axis()
+    owner = p.MIDDLE_KNUCKLE_HALF
+    for y in case.pin_ends():
+        assert not inside(tray(owner), x, y, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_hinge_flex_passes_the_spine_wall(half):
+    # The flex leaves its connector towards the spine at hinge_flex_z.
+    z = model.hinge_flex_z()
+    y0, y1 = case.flex_span()
+    for y in (y0 + p.FLEX_GAP + 0.1, (y0 + y1) / 2, y1 - p.FLEX_GAP - 0.1):
+        for x in (-0.5, 0.6, 1.5):
+            assert not inside(tray(half), x, y, z), (x, y)
+
+
+# --------------------------------------------------------------------------
+# Buttons (ERG-01 to 05)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_nub_rests_just_off_its_knob(half):
+    for name, gap in case.knob_gaps(half).items():
+        assert 0.0 < gap <= p.KNOB_GAP + 0.05, name
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_tongue_is_free_on_three_sides(half):
+    for name, points in case.tongue_slot_points(half).items():
+        assert not any(inside(tray(half), *pt) for pt in points), name
+
+
+# --------------------------------------------------------------------------
+# Openings, Half A
+# --------------------------------------------------------------------------
+
+
+def test_usb_opening_lines_up_with_the_receptacle():
+    z = case.usb_centre_z()
+    for y in (0.1, 0.6, 1.1, 1.6):
+        assert not inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, z)
+
+
+def test_sd_slot_and_finger_notch_are_open():
+    z = case.sd_slot_centre_z()
+    for y in (0.1, 0.6, 1.1):
+        assert not inside(tray("A"), p.SD_CENTRE_X, y, z)
+        assert not inside(tray("A"), p.SD_CENTRE_X, y, case.Z_FACE + 0.2)
+
+
+def test_reset_pinhole_reaches_the_knob():
+    for y in (0.1, 0.6, 1.1):
+        assert not inside(tray("A"), p.RESET_X, y, case.switch_z())
+
+
+def test_cover_display_shows_through_the_floor():
+    display = model.cover_display().bounding_box()
+    cx, cy = (display.min.X + display.max.X) / 2, (display.min.Y + display.max.Y) / 2
+    assert not inside(tray("A"), cx, cy, case.Z_FACE + 0.1)
+
+
+# --------------------------------------------------------------------------
+# Magnets (MEC-17, MEC-18, INP-03)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_closure_magnets_sit_under_the_rim_skin(half):
+    rim = model.half_body_thickness()
+    d, t = p.CLOSURE_MAGNET
+    for x, y in case.closure_magnet_centres():
+        magnet = case.magnet_solid(x, y, rim - p.MAGNET_SKIN - t, d, t)
+        assert overlap(magnet, tray(half)) < 1e-3
+        assert overlap(magnet, bezel(half)) < 1e-3
+        assert inside(tray(half), x, y, rim - p.MAGNET_SKIN / 2)
+        assert 0.3 <= p.MAGNET_SKIN <= 0.5  # MEC-17
+
+
+def test_trigger_magnet_faces_the_hall_sensor():
+    x, y = p.HALL_SENSOR_XY
+    top = case.trigger_magnet_top_z()
+    d, t = p.TRIGGER_MAGNET
+    magnet = case.magnet_solid(x, y, top - t, d, t)
+    assert overlap(magnet, tray("B")) < 1e-3
+    assert inside(tray("B"), x, y, top - t - 0.1)  # it has a floor to sit on
+    gap = case.hall_gap()
+    assert p.HALL_GAP_RANGE[0] <= gap <= p.HALL_GAP_RANGE[1]
+
+
+def test_no_closure_magnet_near_the_hall_sensor():
+    # INP-03: none of Half A's own magnets within 20 mm of the sensor.
+    sx, sy = p.HALL_SENSOR_XY
+    assert all(math.dist((x, y), (sx, sy)) >= 20 for x, y in case.closure_magnet_centres())
+
+
+# --------------------------------------------------------------------------
+# Lips (MEC-20)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("height", p.LIP_VARIANTS)
+def test_lip_strip_stands_its_height_above_the_covering(height):
+    bb = case.lip_strip(height).bounding_box()
+    assert bb.size.Z == pytest.approx(height + p.PRINT_FACE_Z)
+    assert bb.size.X == pytest.approx(p.LIP_WIDTH)
+    assert bb.size.Y == pytest.approx(p.HALF_LENGTH)
