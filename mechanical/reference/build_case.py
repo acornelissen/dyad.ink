@@ -1,0 +1,65 @@
+"""Write the Rev A print case into mechanical/exports/case (dip-3jm).
+
+Run with `mise run case`. The files are build output for the printer and
+are not committed: regenerate them after a change. Each STL is turned the
+way it prints on the H2D, flat face on the bed:
+
+- tray-a.stl, tray-b.stl: outer face down. Support under the barrel only.
+- bezel-a.stl, bezel-b.stl: floor down, rim up. No support.
+- lip-<height>.stl: one grip lip strip per height, flat side down.
+
+case-closed.step is the closed book with both boards and panels, for a look
+in Fusion. inner-cover.dxf (cut two) and cover-window.dxf are the clear
+sheet parts, 0.7 mm.
+"""
+
+from pathlib import Path
+
+from build123d import Compound, ExportDXF, Location, export_step, export_stl
+
+import case
+import model
+import params as p
+
+OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
+STEP_TIMESTAMP = "2026-01-01T00:00:00"
+
+
+def on_bed(shape):
+    """Move a solid so its lowest point is on z = 0."""
+    return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
+
+
+def closed_book():
+    solids = []
+    for half in ("A", "B"):
+        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), model.panel(half)]
+        for piece in pieces:
+            placed = case.place_a(piece, 0) if half == "A" else piece
+            placed.label = piece.label or f"board {half}"
+            solids.append(placed)
+    return Compound(children=solids, label="diptynch print case, closed")
+
+
+def write_dxf(face, path):
+    dxf = ExportDXF()
+    dxf.add_layer("OUTLINE")
+    dxf.add_shape(face, layer="OUTLINE")
+    dxf.write(path)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for half in ("A", "B"):
+        export_stl(on_bed(case.tray(half)), OUT / f"tray-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
+        export_stl(on_bed(case.bezel(half)), OUT / f"bezel-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
+    for height in p.LIP_VARIANTS:
+        export_stl(case.lip_strip(height), OUT / f"lip-{height:g}.stl", tolerance=0.01, angular_tolerance=0.1)
+    write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
+    write_dxf(case.window_outline(), OUT / "cover-window.dxf")
+    export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
+    print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()

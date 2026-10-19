@@ -86,6 +86,19 @@ done
 exit $rc
 '''
 
+[tasks.case]
+description = "Write the Rev A print case STLs, cover DXFs and closed-book STEP into mechanical/exports/case"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
+
+[tasks."case:parts"]
+description = "Re-read every part's footprint and height from both boards' STEP into board_parts.json"
+run = """
+set -e
+uv run forge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
+uv run forge board step --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/half-b.step
+uv run --quiet --only-group mechanical python mechanical/reference/board_parts.py
+"""
+
 [tasks.model]
 description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs)"
 # ezdxf writes the DXF objects section in set order, which follows Python's
