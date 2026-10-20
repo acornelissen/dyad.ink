@@ -30,6 +30,8 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 
 ## Rev A print case
 
+Assembly: `docs/print-case-assembly.md`.
+
 Decided with Albert 2026-10-19 (dip-3jm): a matte PLA case for the H2D, built here in `case.py` rather than in Fusion, so it fits the Rev A boards as ordered and its fit is asserted by `tests/test_case.py`. It is extra to the JLC3DP fit check (MEC-09), not a replacement.
 
 ```sh
@@ -47,7 +49,7 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 | `inner-cover.dxf` | Cut two | 0.7 mm clear sheet, 64.6 x 107.6 |
 | `cover-window.dxf` | Cut one | 0.7 mm clear sheet, 50.0 x 79.0, glued on Half A's face |
 
-Bench parts: 1.5 mm piano wire, four pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
+Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
 
 How it departs from the spec, on purpose:
 
