@@ -1,0 +1,108 @@
+# Rev A print case: assembly
+
+How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
+
+Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel and its cover, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
+
+## 1. What you need
+
+**Printed** (from `mise run case`, in `mechanical/exports/case/`):
+
+| File | Orientation | Settings |
+|---|---|---|
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA. Support under the hinge barrel only (tree, from the plate) |
+| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
+| `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
+
+**Cut from 0.7 mm clear sheet:** `inner-cover.dxf` twice (64.6 × 107.6 mm), `cover-window.dxf` once (50.0 × 79.0 mm). Clear acrylic does not cut on a blue diode laser; score and snap, or order the pieces cut.
+
+**Bench parts:**
+
+- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell re-terminated to its JST SH plug, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
+- 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
+- Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
+- 0.5 mm PU leatherette for both outer faces (MEC-14).
+- Thin double-sided tape (VHB or 300LSE, 0.1 mm or thinner), 0.3 mm tape for the cover display, epoxy or CA for the magnets and pins.
+
+**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, calipers.
+
+## 2. Prepare the prints
+
+1. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
+2. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
+   - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
+   - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
+3. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
+4. **Snaps.** With nothing inside, press each bezel into its tray until it clicks, then lift it out with the blade in the notch on the fore-edge. Do it once now so the snaps are known to work before there is a panel to break.
+5. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
+
+## 3. Join the trays
+
+1. Cut two pins 16.5 mm long and file the ends square.
+2. Lay the trays open flat, inner faces up, and mesh the knuckles: at each end, Half A's outer knuckle, Half B's knuckle, then Half A's middle knuckle.
+3. Push a pin in from each end face until it is flush. It runs through Half B's knuckle into a blind hole in Half A's middle knuckle.
+4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180. Nothing should bind on the way.
+
+## 4. Magnets
+
+Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
+
+1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, opening downwards towards where the board will sit. Slide each disc in under its block with tweezers, marked face up towards the rim, and fix it with epoxy or CA. The board's corner caps the pocket later.
+2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
+
+## 5. Build each half's sandwich
+
+Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then dropped into the tray. The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
+
+For each half:
+
+1. Peel the panel's protective film by its pull tabs.
+2. Lay the bezel floor down, the way it printed. Put two or three thin tape strips on the floor inside the panel pocket, along where the panel's border lands, never under the active area. Lay the panel in the pocket face up, FPC edge towards the bezel's bottom edge, and press it down on the tape.
+3. Turn the bezel over on to a soft cloth, rim down. Lay the board on the bezel's floor, panel side down, component side up. The panel FPC and the frontlight tail pass through the cut in the bezel floor and the notch in the board's bottom edge.
+4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
+
+**Half A only:**
+
+5. Plug the cover display's FPC into J5. The display hangs from it face down. Bend it only 0.8 to 6 mm from the glass edge, never towards the front polariser, and no more than three times in its life (DSP-11): plug it once and leave it.
+6. Stick the antenna in its locating pocket on Half A's tray floor, inside the top edge, and plug its cable into U1's U.FL. Coil the spare cable clear of the module.
+
+**Half B only:**
+
+5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, and plug its lead into J4.
+
+## 6. Hinge flex and install
+
+1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
+2. Lower Half A's sandwich into its tray, bezel up. The display drops into the floor cut-out and the board lands on the ledges. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
+3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
+4. Lower Half B's sandwich into its tray and press it down until it clicks.
+5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector.
+
+## 7. Outside
+
+1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face; the leatherette goes round it.
+2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
+3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
+4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.2 mm below the rim.
+
+## 8. Taking it apart
+
+Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Lift the fore-edge side first on Half A, so the spine edge comes out from under the middle knuckle. Unplug the FPCs before lifting a sandwich clear.
+
+## 9. What to check on this print
+
+Record findings on dip-3jm.1, and on the bead named.
+
+- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03).
+- **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
+- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18).
+- **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
+- **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
+- **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
+- **microSD**: that a card can be pulled with a nail through the finger notch.
+- **J4**: that the battery plug clears the floor pocket.
+- **Half B's bezel**: that it stays down along the spine, where only the snaps on the other three sides hold it.
+- **Antenna** (MCU-02): RSSI against the dev kit.
+- **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.
+
+Safety: N52 discs pinch hard and snap together from a distance; keep them apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (1 mm round it, 0.7 mm above it).
