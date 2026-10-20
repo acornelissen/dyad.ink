@@ -321,11 +321,11 @@ PANEL_POCKET_GAP = 0.1  # print: beyond the panel's worst-case outline (README p
 COVER_LEDGE = 1.0  # print: the inner cover overlaps the panel pocket by this all round (MEC-05)
 COVER_GAP = 0.15  # print: cut cover to its pocket, each side
 # print: clear sheet a hobbyist can buy (Albert, 2026-10-20). 0.7 mm acrylic
-# (3.3) is hard to find; 0.5 mm PETG or polycarbonate is common and within
-# the H2D blade's 0.5 mm limit (MEC-14). It sits 0.4 below the rim, more
-# than MEC-19's 0.2. 1 mm acrylic would stand proud and the covers would
-# meet when closed.
-INNER_COVER_SHEET = 0.5
+# (3.3) is hard to find; 0.6 mm picture-frame acrylic is not (12 x 8 inch
+# sheets). It sits 0.3 below the rim (MEC-19 asks 0.2). Anything under
+# 0.8 clears the rim on the thickest panel; 1 mm would stand proud and the
+# covers would meet when closed. 0.5 mm PETG or polycarbonate also works.
+INNER_COVER_SHEET = 0.6
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
 # segments clear of the buttons, openings and corner blocks. (wall, centre).
@@ -397,11 +397,10 @@ SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the 
 
 # Half A's floor.
 COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
-# print: the same 0.5 mm sheet as the inner covers (Albert, 2026-10-20). It
-# sits on the outer face, so its thickness only sets how it stands against
-# the covering: 0.1 mm below it, inside the aperture. The tape sets the gap
-# to the display.
-WINDOW_SHEET = 0.5
+# print: the same sheet as the inner covers (Albert, 2026-10-20). It sits on
+# the outer face, so its thickness only sets how it stands against the
+# covering: flush at 0.6. The tape sets the gap to the display.
+WINDOW_SHEET = INNER_COVER_SHEET
 DISPLAY_GAP = 0.2  # print: floor cut-out round the cover display
 # M1 antenna (buy-list): Kyocera AVX W3P35X8W04-U150D3B0A, 35.2 x 8.5 x 0.4,
 # on a flat spot inside Half A's top edge. print: a 0.3 mm locating pocket.

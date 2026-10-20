@@ -14,10 +14,10 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 
-**Clear sheet** (sold online in A4 sheets): one sheet of 0.5 mm covers all three parts.
+**Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. 0.5 mm PETG or polycarbonate works too.
 
-- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm): **0.5 mm clear PETG or polycarbonate**. Cut it on the H2D with the blade (within its 0.5 mm limit), or score along a steel rule with a knife and snap. Keep the protective film on until the last step.
-- Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm): the same **0.5 mm sheet**, cut the same way.
+- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles: score each line several times along a steel rule and snap it over a table edge. Acrylic is past the H2D blade's 0.5 mm limit and does not cut on a blue diode laser (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
+- Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm), cut the same way.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 
 **Bench parts:**
@@ -84,10 +84,10 @@ For each half:
 
 ## 7. Outside
 
-1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face, about 0.1 mm below the leatherette, which goes round it.
+1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face, about flush with the leatherette, which goes round it.
 2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
 3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
-4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.4 mm below the rim.
+4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
 
 ## 8. Taking it apart
 
