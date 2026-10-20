@@ -370,9 +370,9 @@ NUB_SIZE = 1.5  # print
 CAP_PROUD = 0.6  # print: tune on the print (ERG-05)
 PAGE_CAP = (5.0, 1.8)  # print: elongated page caps, length x height (ERG-03)
 ROUND_CAP = 2.6  # print: MENU and SELECT cap diameter (ERG-03)
-# The switch's body spans 0.08 to 1.44 above the board in its STEP model;
+# The switch is 1.35 tall (Panasonic datasheet; its STEP model agrees);
 # the knob is taken at mid-height. The tongue's 2.8 mm covers the error.
-SWITCH_KNOB_HEIGHT = 0.76
+SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6
 RESET_HOLE = 1.2  # print
@@ -400,9 +400,15 @@ ANTENNA_SIZE = (35.2, 8.5)
 ANTENNA_POCKET_DEPTH = 0.3
 ANTENNA_POCKET_GAP = 0.3
 
-# Half B: J4's battery plug. Which way the plug enters is not drawn, so the
-# floor is pocketed 4 mm beyond J4's courtyard both ways (half-b courtyard).
-J4_PLUG_POCKET = (37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0)  # board view
+# Parts that reach past the stack's 3.2 mm at their datasheet maximum: the
+# floor under them is pocketed (MEC-11, decided with Albert 2026-10-20,
+# dip-ayx). (board-view courtyard x0, x1, y0, y1; height max; source).
+TALL_PARTS = {
+    "A": [((2.70, 22.30, 10.25, 30.33), 3.2 + 0.15, "U1, Espressif ESP32-S3-WROOM-1U v1.8 10.1: 3.2 +/- 0.15")],
+    # Which way J4's plug enters is not drawn, so its pocket reaches 4 mm
+    # beyond the courtyard both ways (half-b courtyard).
+    "B": [((37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0), 3.15 + 0.2, "J4, Megastar ZX-SH1.0-3PWT v2.0: 3.15 +/- 0.2")],
+}
 
 # Magnets. Closure (MEC-17): one in each fore-edge corner block, under a
 # 0.4 mm skin at the rim (MEC-17 asks 0.3 to 0.5). Beside a centred panel

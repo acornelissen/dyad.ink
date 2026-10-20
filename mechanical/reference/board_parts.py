@@ -7,10 +7,9 @@ bottom left of the half's outline) and its height above the PCB's
 component face. The print case keeps clear of these boxes, and its tests
 check it, without the 30 MB of STEP.
 
-Only the component side is recorded. Nothing on the panel side reaches past
-the stack's 0.3 mm clearance, except in J1's 3D model, which sits about
-0.7 mm deeper than the SHOU HAN drawing puts it (the receptacle is flush
-with the PCB's panel-side face; dip bead filed 2026-10-20).
+Only the component side is recorded: nothing on the panel side reaches
+past the stack's 0.3 mm clearance (J1's model was 0.79 mm too deep until
+2026-10-20, dip-nj4).
 """
 
 import json
@@ -21,6 +20,7 @@ from build123d import import_step
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model  # noqa: E402
+import params as p  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BOARDS = {"A": "main", "B": "half-b"}
@@ -34,7 +34,9 @@ def boxes(half, step_path):
     pb = pcb.bounding_box()
     want = model.board_outline(half).bounding_box()
     dx, dy = want.min.X - pb.min.X, want.min.Y - pb.min.Y
-    face = pb.max.Z
+    # KiCad's STEP board body leaves out the copper and mask (0.71 of the
+    # 0.8 mm), but parts sit on the 0.8 mm surface: measure from that.
+    face = pb.min.Z + p.STACK_HALF_A_MODULE["pcb"]
     out = []
     for solid in solids:
         if solid is pcb:

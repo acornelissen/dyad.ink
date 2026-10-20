@@ -603,8 +603,8 @@ def ledges(half):
 
 
 def floor_pockets(half):
-    """Pockets under parts that would reach the floor (the module sits at
-    3.2 +/- 0.15, J4 at 3.47 in its model), and fixed pockets per half."""
+    """Pockets under parts that would reach the floor: by their model's
+    height, and by datasheet maximum for TALL_PARTS (MEC-11, dip-ayx)."""
     out = []
     c = p.PART_CLEARANCE
     for x0, x1, y0, y1, h in part_boxes(half):
@@ -619,9 +619,10 @@ def floor_pockets(half):
         out.append(slab(display_fpc_pocket(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1))
         x0, x1, y0, y1 = antenna_pocket()
         out.append(box(x0, x1, y0, y1, Z_FLOOR - p.ANTENNA_POCKET_DEPTH, Z_FLOOR + 0.1))
-    else:
-        x0, x1, y0, y1 = to_local("B", *p.J4_PLUG_POCKET)
-        out.append(box(x0, x1, y0, y1, Z_FLOOR - 0.45, Z_FLOOR + 0.1))
+    for courtyard, height, _ in p.TALL_PARTS[half]:
+        x0, x1, y0, y1 = to_local(half, *courtyard)
+        depth = height - (Z_PCB_F - Z_FLOOR) + p.PART_FLOOR_GAP
+        out.append(box(x0 - c, x1 + c, y0 - c, y1 + c, Z_FLOOR - depth, Z_FLOOR + 0.1))
     return out
 
 
