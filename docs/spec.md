@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.41 (draft)
-**Date:** 8 October 2026
+**Spec version:** 0.42 (draft)
+**Date:** 20 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -313,13 +313,13 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. |
 | MEC-09 | Every mechanical revision fit-checked in JLC3DP SLA or MJF PA12 before CNC. |
 | MEC-10 | Leather recesses on both outer faces. Half A's recess surrounds the cover display window; Half B's covers the whole back. |
-| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm. Leave recess floors as-machined, not brushed, for adhesion. |
+| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column (3.3) at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Leave recess floors as-machined, not brushed, for adhesion. |
 | MEC-12 | Without leather fitted, the recesses must read as deliberate machined panels. |
 | MEC-14 | Covering. Prototype (M2 and M3): Bambu Lab Pebbled PU Leatherette in brown, 0.5 mm, blade-cut on the H2D with the StrongGrip mat. Final: real bookbinding goatskin from an established tannery, pared to an even 0.5 mm. The H2D blade's 0.5 mm limit makes real leather marginal, so cut it with the laser module or a knife and printed template. Never laser PU leatherette, because it gives off toxic fumes. Pieces fill the recess with no visible gap, with an aperture 0.3 to 0.5 mm clear of the cover display window. Seal real leather edges. The metal border around each recess protects the edges from lifting. |
 | MEC-15 | The hinge knuckles are machined as part of each half and brushed along the spine with the case faces, forming one continuous metal barrel. The friction cartridges are hidden inside them, so their outside finish doesn't matter. |
 | MEC-16 | Leather recess corner radii follow the case's outer corner radii, reduced by the border width, so the panels read as inset. |
 | MEC-17 | Closure: two pairs of N52 neodymium disc magnets near the fore-edge corners, one magnet of each pair per half, with opposite poles facing. They sit in blind pockets machined from inside the rim, leaving a 0.3 to 0.5 mm aluminium skin, so they're invisible and pull through the metal. Bond them with epoxy. |
-| MEC-18 | Size the magnets on the printed prototype for an opening force of about 3 to 5 N, testing 5×2, 6×2 and 8×2 mm discs. Keep them at least 10 mm from the booster inductors and the LED driver's inductor. |
+| MEC-18 | Size the magnets on the printed prototype for an opening force of about 3 to 5 N, with 5×2 mm discs. Beside the centred panel the band outside the panel pocket is 6.3 mm, which leaves room for 5 mm discs only: 6×2 and 8×2 do not fit (decided 2026-10-20, dip-hpb). If two pairs fall short, Rev B moves the panel towards the spine, widens the half, or adds a pair. Keep them at least 10 mm from the booster inductors and the LED driver's inductor. |
 | MEC-19 | When closed, only the metal rims touch. Recess the inner covers about 0.2 mm below the rim so the covers never meet glass to glass. |
 | MEC-20 | Grip lip: each outer face has a raised lip along its fore-edge, where the fingers wrap round behind the device when it's held open. Start at 1.2 mm high and 6 mm wide, running the full edge length, with a radius of at least 1 mm on every transition and ends that blend into the corners. Machined from the solid as part of the brushed border, not added on. Tune height and width on the printed prototype (ERG-05). |
 | MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
