@@ -320,7 +320,12 @@ BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
 PANEL_POCKET_GAP = 0.1  # print: beyond the panel's worst-case outline (README panel table)
 COVER_LEDGE = 1.0  # print: the inner cover overlaps the panel pocket by this all round (MEC-05)
 COVER_GAP = 0.15  # print: cut cover to its pocket, each side
-COVER_THICKNESS = STACK_HALF_A_MODULE["inner cover"]  # 3.3
+# print: clear sheet a hobbyist can buy (Albert, 2026-10-20). 0.7 mm acrylic
+# (3.3) is hard to find; 0.5 mm PETG or polycarbonate is common and within
+# the H2D blade's 0.5 mm limit (MEC-14). It sits 0.4 below the rim, more
+# than MEC-19's 0.2. 1 mm acrylic would stand proud and the covers would
+# meet when closed.
+INNER_COVER_SHEET = 0.5
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
 # segments clear of the buttons, openings and corner blocks. (wall, centre).
@@ -392,7 +397,9 @@ SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the 
 
 # Half A's floor.
 COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
-COVER_WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
+# print: 1 mm acrylic, cut to size. It sits on the outer face, so the extra
+# 0.3 mm over the stack's 0.7 only stands it further proud of the covering.
+WINDOW_SHEET = 1.0
 DISPLAY_GAP = 0.2  # print: floor cut-out round the cover display
 # M1 antenna (buy-list): Kyocera AVX W3P35X8W04-U150D3B0A, 35.2 x 8.5 x 0.4,
 # on a flat spot inside Half A's top edge. print: a 0.3 mm locating pocket.

@@ -14,7 +14,11 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 
-**Cut from 0.7 mm clear sheet:** `inner-cover.dxf` twice (64.6 × 107.6 mm), `cover-window.dxf` once (50.0 × 79.0 mm). Clear acrylic does not cut on a blue diode laser; score and snap, or order the pieces cut.
+**Clear sheet** (all sold online in A4 sheets or cut to size):
+
+- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm): **0.5 mm clear PETG or polycarbonate**. Cut it on the H2D with the blade (within its 0.5 mm limit), or score along a steel rule with a knife and snap. Keep the protective film on until the last step.
+- Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm): **1 mm clear acrylic**, bought cut to size or scored and snapped. Clear acrylic does not cut on a blue diode laser.
+- Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 
 **Bench parts:**
 
@@ -22,7 +26,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
-- Thin double-sided tape (VHB or 300LSE, 0.1 mm or thinner), 0.3 mm tape for the cover display, epoxy or CA for the magnets and pins.
+- Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
 
 **Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, calipers.
 
@@ -80,10 +84,10 @@ For each half:
 
 ## 7. Outside
 
-1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face; the leatherette goes round it.
+1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face and stands about 0.4 mm proud of the leatherette, which goes round it.
 2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
 3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
-4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.2 mm below the rim.
+4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.4 mm below the rim.
 
 ## 8. Taking it apart
 
