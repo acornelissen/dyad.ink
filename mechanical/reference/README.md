@@ -47,7 +47,7 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 0.3 mm floor: use 0.1 or 0.15 mm layers |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat | MEC-20 lips, glued on the fore-edge; try each height |
 | `inner-cover.dxf` | Cut two | 0.5 mm clear PETG or polycarbonate, 64.6 x 107.6 (H2D blade) |
-| `cover-window.dxf` | Cut one | 1 mm clear acrylic, 50.0 x 79.0, glued on Half A's face |
+| `cover-window.dxf` | Cut one | Same 0.5 mm sheet, 50.0 x 79.0, glued on Half A's face |
 
 Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
 
@@ -58,7 +58,7 @@ How it departs from the spec, on purpose:
 - **Buttons are tongues** cut in the wall on three sides, thinned to 0.8 mm, with a nub 0.1 mm off each knob and a cap outside: elongated for the page pairs, round for MENU and SELECT (ERG-03). Knob heights come from the switch's STEP body; the 2.8 mm tongue covers the error.
 - **Closure magnets** are 5 x 2 mm only, in tray corner blocks at the fore-edge corners under a 0.4 mm rim skin (MEC-17). 6 and 8 mm (MEC-18) do not fit beside a centred panel.
 - **Grip lips** are separate strips, so the height can be tuned (ERG-05).
-- **Clear sheet** is what a hobbyist can buy: 0.5 mm PETG or polycarbonate for the inner covers, 0.4 mm below the rim (MEC-19 asks 0.2), and 1 mm acrylic for the cover window. 0.7 mm acrylic (3.3) is hard to find.
+- **Clear sheet** is what a hobbyist can buy: 0.5 mm PETG or polycarbonate for the inner covers, 0.4 mm below the rim (MEC-19 asks 0.2), and for the cover window. 0.7 mm acrylic (3.3) is hard to find.
 
 Things to check on the print: that a USB-C plug's overmould enters the 11 x 5 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that the microSD card can be pulled with a nail through the finger notch; that J4's battery plug clears the floor pocket; that Half B's bezel stays down along the spine, where the middle knuckle's sweep leaves its spine wall low and only the snaps on the other three sides hold it.
 
