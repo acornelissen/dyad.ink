@@ -10,7 +10,7 @@ way it prints on the H2D, flat face on the bed:
 
 case-closed.step is the closed book with both boards and panels, for a look
 in Fusion. inner-cover.dxf (cut two, 0.5 mm PETG or polycarbonate) and
-cover-window.dxf (1 mm acrylic) are the clear sheet parts.
+cover-window.dxf (the same sheet) are the clear sheet parts.
 """
 
 from pathlib import Path

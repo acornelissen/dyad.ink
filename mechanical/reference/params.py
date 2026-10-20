@@ -397,9 +397,11 @@ SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the 
 
 # Half A's floor.
 COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
-# print: 1 mm acrylic, cut to size. It sits on the outer face, so the extra
-# 0.3 mm over the stack's 0.7 only stands it further proud of the covering.
-WINDOW_SHEET = 1.0
+# print: the same 0.5 mm sheet as the inner covers (Albert, 2026-10-20). It
+# sits on the outer face, so its thickness only sets how it stands against
+# the covering: 0.1 mm below it, inside the aperture. The tape sets the gap
+# to the display.
+WINDOW_SHEET = 0.5
 DISPLAY_GAP = 0.2  # print: floor cut-out round the cover display
 # M1 antenna (buy-list): Kyocera AVX W3P35X8W04-U150D3B0A, 35.2 x 8.5 x 0.4,
 # on a flat spot inside Half A's top edge. print: a 0.3 mm locating pocket.
