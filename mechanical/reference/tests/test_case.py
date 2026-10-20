@@ -94,10 +94,16 @@ def test_rim_is_the_half_body_thickness(half):
     assert not inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim + 0.05)
 
 
-def test_cover_sits_below_the_rim():
+def test_spec_cover_sits_below_the_rim():
     # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
-    top = case.Z_PANEL_FRONT + p.COVER_THICKNESS
+    top = case.Z_PANEL_FRONT + p.STACK_HALF_A_MODULE["inner cover"]
     assert model.half_body_thickness() - top == pytest.approx(p.COVER_BELOW_RIM)
+
+
+def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
+    # The closed covers must never meet (MEC-19), whatever sheet the print uses.
+    top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.INNER_COVER_SHEET
+    assert top < model.half_body_thickness()
 
 
 @pytest.mark.parametrize("half", HALVES)
