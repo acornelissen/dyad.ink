@@ -9,7 +9,7 @@ way it prints on the H2D, flat face on the bed:
 - lip-<height>.stl: one grip lip strip per height, flat side down.
 
 case-closed.step is the closed book with both boards and panels, for a look
-in Fusion. inner-cover.dxf (cut two, 0.5 mm PETG or polycarbonate) and
+in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
 cover-window.dxf (the same sheet) are the clear sheet parts.
 """
 
