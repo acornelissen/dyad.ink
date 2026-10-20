@@ -200,7 +200,7 @@
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 0 -0.23)
 		)
 		(scale
 			(xyz 1 1 1)

@@ -22787,7 +22787,7 @@
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/USB-C-SMD_TYPE-C-16P-CB0.8-073.wrl"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -1.46 0.79)
 			)
 			(scale
 				(xyz 1 1 1)
