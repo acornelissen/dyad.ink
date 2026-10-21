@@ -54,11 +54,11 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | E-ink panel | [GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | USD 24.38 each (sale; list 28.68), 3% off for 3: USD 70.95, about £53 |
 | Shipping | DHL, FedEx or UPS, by weight | | | not stated until checkout |
 
-- Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 paid.
+- Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 including shipping, about £57.
 - The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
 - The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
 - buyepaper.com and buy-oled.com now redirect to buy-lcd.com.
-- **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT). Budget about £100 in total, an estimate: shipping isn't shown until checkout.
+- **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT). Budget about £25: £11.47 VAT on £57.34, plus £13.20 for the fee, so about £82 in total.
 - Diode-test each panel's frontlight FPC before first power (dip-uiz).
 
 ---
@@ -191,7 +191,8 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | NextPCB boards and flex (ordered) | £602 |
 | NextPCB import VAT and courier fee | about £134 |
 | JLC3DP case and JLCCNC PMMA covers | quote needed (upload the Fusion model) |
-| Good Display panels, shipping, VAT and fee | about £100 (estimate; shipping not shown) |
+| Good Display panels and shipping (ordered) | £57 |
+| Good Display import VAT and courier fee | about £25 |
 | DigiKey, including the dev kit and £22 delivery | £83 (£69 without the dev kit) |
 | Jauch cells (DigiKey Marketplace) | £20.47 plus their shipping |
 | Farnell PPK2 | £87.56 |
@@ -200,7 +201,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | Magnets | about £25 |
 | Inserts and screws | about £33 plus Accu's delivery |
 | Cover test pieces | £48.50 (LION) plus the film quote |
-| **Everything except the boards, case and covers** | **about £520**, plus the unread charges above |
+| **Everything except the boards, case and covers** | **about £500**, plus the unread charges above |
 | Plus leatherette | £23.09 |
 
 ---
