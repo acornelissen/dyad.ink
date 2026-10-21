@@ -52,13 +52,14 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Item | Exact product | Option | Qty | Cost |
 |---|---|---|---|---|
 | E-ink panel | [GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | USD 24.38 each (sale; list 28.68), 3% off for 3: USD 70.95, about £53 |
-| Shipping | DHL, FedEx or UPS, by weight | | | not stated until checkout |
+| Shipping | Economy Shipping, carrier not named, tracked on 17track | | | included in the USD 77.15 |
 
 - Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 including shipping, about £57.
 - The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
 - The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
 - buyepaper.com and buy-oled.com now redirect to buy-lcd.com.
-- **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT). Budget about £25: £11.47 VAT on £57.34, plus £13.20 for the fee, so about £82 in total.
+- **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT; Royal Mail, if economy arrives by post: £8). Budget about £25: £11.47 VAT on £57.34, plus £13.20 for the fee, so about £82 in total.
+- Economy takes 10 to 30 working days worldwide ([store's shipping page](https://buy-lcd.com/pages/shipping-information)), so expect the panels between 4 Nov and 2 Dec 2026, possibly after the boards.
 - Diode-test each panel's frontlight FPC before first power (dip-uiz).
 
 ---
