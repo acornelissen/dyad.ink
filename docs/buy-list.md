@@ -54,7 +54,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | E-ink panel | [GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c), 4.26" 800×480, cool/warm frontlight | EPD only | 3 | USD 24.38 each (sale; list 28.68), 3% off for 3: USD 70.95, about £53 |
 | Shipping | DHL, FedEx or UPS, by weight | | | not stated until checkout |
 
-- Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels.
+- Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 paid.
 - The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
 - The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
 - buyepaper.com now redirects to buy-lcd.com.
