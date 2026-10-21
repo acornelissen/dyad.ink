@@ -57,7 +57,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 - Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 paid.
 - The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
 - The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
-- buyepaper.com now redirects to buy-lcd.com.
+- buyepaper.com and buy-oled.com now redirect to buy-lcd.com.
 - **VAT isn't charged at checkout,** so the courier collects 20% VAT on goods plus shipping, plus its fee (DHL and UPS: £11 plus VAT). Budget about £100 in total, an estimate: shipping isn't shown until checkout.
 - Diode-test each panel's frontlight FPC before first power (dip-uiz).
 
