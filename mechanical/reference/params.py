@@ -439,29 +439,3 @@ TRIGGER_BOSS_WALL = 1.0  # print
 # covering; the strip is the recess depth taller.
 LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
-
-# --------------------------------------------------------------------------
-# Book-spine coupon (dip-2w6): a test print, not a decision. Two pivots, one
-# per half, with a spine plate between them and the leatherette running over
-# the spine, to judge against the 11 mm barrel. Stub halves on the full-length
-# spine. 1.5 mm pins now; the knuckles are sized for the ST-4A cartridge so a
-# later print can take them. Values marked "coupon" are choices for this
-# print; MEC-04 and MEC-15 still govern the case.
-# --------------------------------------------------------------------------
-
-# The ST-4A is keyhole-shaped (J-ST-4A rev G): a 4 mm round body with one
-# 1.5 mm key tab. Round the body a knuckle needs the bore plus MEC-07's wall;
-# the key's 3.8 mm reach needs that wall in one direction only, a lobe into
-# the knuckle's own part. coupon: 0.2 mm over the minimum.
-SPINE_KNUCKLE_RADIUS = HINGE_CARTRIDGE["bore"] / 2 + MIN_WALL + 0.2
-SPINE_STUB_WIDTH = 25.0  # coupon: each half, from its spine edge
-# coupon: the plain and pleated leather pieces meet at this y, FLEX_GAP above
-# the flex span. Below it both joints are plain, the leather unbonded across
-# them; above it both joints have a slot the leather pleats into. The flex
-# crosses in the plain section, where a pleat would sit in its path.
-SPINE_PLEAT_FROM = 49.25
-SPINE_PLEAT_SLOT = 1.4  # coupon: two layers of covering plus 0.2
-SPINE_PLEAT_DEPTH = 2.4  # coupon: up from the plastic face; leaves 1.0 of stop face under the pivot
-SPINE_FLEX_CHANNEL = 1.0  # coupon: height of the flex's tunnel through the plate
-SPINE_FLEX_POCKET = 14.0  # coupon: open-top recess in each stub, from its spine edge, to watch the flex
-SPINE_PIN_LENGTH = 13.0  # coupon: 1.5 mm piano wire, one per joint per end
