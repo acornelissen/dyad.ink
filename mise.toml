@@ -90,10 +90,6 @@ exit $rc
 description = "Write the Rev A print case STLs, cover DXFs and closed-book STEP into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
-[tasks.spine]
-description = "Write the book-spine coupon STLs, leather DXFs and STEPs into mechanical/exports/spine (dip-2w6)"
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build_spine.py"
-
 [tasks."case:parts"]
 description = "Re-read every part's footprint and height from both boards' STEP into board_parts.json"
 run = """

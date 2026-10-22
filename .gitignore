@@ -49,5 +49,3 @@ skidl_REPL.*
 
 # Rev A print case: build output for the printer (mise run case).
 /mechanical/exports/case/
-# Book-spine coupon (mise run spine, dip-2w6).
-/mechanical/exports/spine/
