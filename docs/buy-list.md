@@ -73,18 +73,15 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 | Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/detail/sharp-microelectronics/LS032B7DD02/23349498), DigiKey 425-LS032B7DD02-ND | 1 | £29.48 |
 | Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/detail/jauch-quartz/LP305166JH-PCM-2-WIRES-70MM/21725126), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | £8.53 each, £17.06 |
 | Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/detail/semitec-usa-corp/103JT-075/16578993), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | £1.00 each, £3.00 |
-| Battery plug housing | [JST SHR-03V-S](https://www.digikey.co.uk/en/products/detail/jst-sales-america-inc/SHR-03V-S/759882), DigiKey 455-1393-ND | 10 | £0.066 each, £0.66; **out of stock until 28 Dec 2026** |
-| Battery plug leads | [JST ASSHSSH28K51](https://www.digikey.co.uk/en/products/detail/jst-sales-america-inc/ASSHSSH28K51/6009451), pre-crimped SSH-003T-P0.2-H both ends, AWG28, 51 mm, DigiKey 455-3075-ND | 5 | £0.35 each, £1.75 |
 | Antenna (M1) | [Kyocera AVX W3P35X8W04-U150D3B0A](https://www.digikey.co.uk/en/products/detail/kyocera-avx/W3P35X8W04-U150D3B0A/14825432), 35.2 × 8.5 × 0.4 mm, 150 mm cable, U.FL, DigiKey 478-W3P35X8W04-U150D3B0A-ND | 1 | £2.49 |
 | Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) (296-47323-1-ND) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) (296-DRV5032DUDBZRCT-ND), cut tape | 5 each | £0.218 each, £1.09 each line; **FB out of stock until 8 Mar 2027** |
 | Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N8R8/15295894), DigiKey 1965-ESP32-S3-DEVKITC-1-N8R8-ND | 1 | £11.30 |
 
-- **Delivery:** free from £65, otherwise £22. The DigiKey-shipped lines (all but the cell) come to £50.86, so either pay the £22 or add £14 of parts you'll use.
+- **Delivery:** free from £65, otherwise £22. The DigiKey-shipped lines (all but the cell) come to £48.45, so either pay the £22 or add £17 of parts you'll use.
 - **The cell is a Marketplace item:** Jauch Quartz UK ships it separately, by ground only (lithium), in about 10 days. It doesn't count towards the £65. Jauch's free shipping starts at £56.50 and its charge below that wasn't shown, so expect a separate shipping charge.
-- **SHR-03V-S is out of stock until 28 Dec 2026,** and the battery re-termination needs it. Find another source before the boards arrive.
 - LS032B7DD02: 375 in stock, manufacturer lead time 28 weeks, so don't wait on it.
-- The second cell is a spare in case the re-termination goes wrong. Cut each pre-crimped lead in half. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4). The leads are all black, so mark VBAT and NTC before inserting them.
-- No crimp tool: the pre-crimped leads avoid one.
+- The second cell is a spare in case the re-termination goes wrong. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4).
+- Battery plug: Albert has the JST SH 3-pin plugs and crimps the leads himself (2026-10-22), so neither the SHR-03V-S housings nor the pre-crimped leads are bought. Crimp AWG28: the splice's voltage-drop figures in `schematic.md` J4 assume it.
 - Antenna, M1 only: the printed case is transparent to RF, so the antenna sticks to the inside of a face near Half A's top edge, with no window. The case needs a flat 35 × 9 mm spot there, 10 mm clear of metal (MCU-03). The cable covers the 110 to 136 mm route from U1's U.FL. Peak gain is under 2.3 dBi (Kyocera AVX W3 datasheet, in a PC/ABS housing), inside the module's 2.33 dBi limit (dip-2m8). Molex 146153-0150 is 2.8 dBi, over it.
 - Antenna, M2: the 9 mm radiator won't fit the 8.6 mm half body, and no stock 7 mm-wide part has a cable long enough. M2 adds the `antenna-relay` board (`docs/schematic.md` 3.10): two Hirose U.FL-R-SMT-1(10) receptacles (C88373) joined by a 50 Ω coplanar trace, 16 × 7 mm, in the same package run as main (`mise run fab`, `hardware/antenna-relay/production/`). A U.FL-to-U.FL lead, TE 2118651-1 (140 mm, 1.13 mm coax), runs from U1 to the board; TE's page listed it as unavailable on 2026-10-06, so check DigiKey before ordering. Budget 1 dB of added loss. No stock 7 mm-wide antenna is confirmed under the 2.33 dBi limit, so measure the chosen one's peak gain in the case (dip-2m8).
 - Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB's restock moved from 22 Oct 2026 to 8 Mar 2027; DU has 4,072 in stock. Keep the FA on the board.
@@ -194,7 +191,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | JLC3DP case and JLCCNC PMMA covers | quote needed (upload the Fusion model) |
 | Good Display panels and shipping (ordered) | £57 |
 | Good Display import VAT and courier fee | about £25 |
-| DigiKey, including the dev kit and £22 delivery | £83 (£69 without the dev kit) |
+| DigiKey, including the dev kit and £22 delivery | £80 (£67 without the dev kit) |
 | Jauch cells (DigiKey Marketplace) | £20.47 plus their shipping |
 | Farnell PPK2 | £87.56 |
 | Southco cartridges | free as samples, or about EUR 188 |
@@ -216,7 +213,6 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [x] Good Display order placed
 - [ ] Good Display courier's VAT and clearance fee paid
-- [ ] Second source found for SHR-03V-S (DigiKey out until 28 Dec 2026)
 - [ ] DigiKey order placed (and the Jauch cells from the Marketplace)
 - [ ] PPK2 ordered (Farnell)
 - [x] Southco samples requested (dip-c3o)
