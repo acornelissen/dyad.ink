@@ -62,6 +62,35 @@ How it departs from the spec, on purpose:
 
 Things to check on the print: that a USB-C plug's overmould enters the 11 x 5 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that the microSD card can be pulled with a nail through the finger notch; that J4's battery plug clears the floor pocket; that Half B's bezel stays down along the spine, where the middle knuckle's sweep leaves its spine wall low and only the snaps on the other three sides hold it.
 
+## Book-spine coupon
+
+A test print, not a decision (dip-2w6, 2026-10-22). It tries a book-style spine against the 11 mm barrel: two pivots, one per half, with a spine plate between them, so the leatherette can run over the spine and the flex can cross inside the plate. Built in `spine.py`, asserted by `tests/test_spine.py`. MEC-04, MEC-15, PHY-01 and spec 4.7 still describe the case.
+
+```sh
+mise run spine   # STLs, leather DXFs and two STEPs into mechanical/exports/spine (not committed)
+```
+
+The full 118 mm spine with 25 mm stubs of each half at full thickness. Each pivot sits 4.0 mm above the covering, so the pivots are 9.2 mm apart. The knuckles are 6.8 mm across: the ST-4A is keyhole-shaped (J-ST-4A rev G), so its 4 mm body needs only the MEC-07 wall all round, and its key tab needs a lobe into the knuckle's own part. This print runs on 1.5 mm pins, so it has no friction; the lobes come with the cartridge print.
+
+| Piece | Prints | Notes |
+|---|---|---|
+| `stub-a.stl`, `stub-b.stl` | Outer face down | Support under the knuckles. An open pocket shows the flex. |
+| `plate.stl` | Outer face down | Support under the knuckles. The flex tunnel's roof bridges 14 mm. |
+| `leather-plain.dxf` | Cut one | 68.8 x 35.0, 0.5 mm leatherette |
+| `leather-pleated.dxf` | Cut one | 68.8 x 54.5, same |
+
+Bench parts: four 13 mm lengths of 1.5 mm piano wire, pressed into each half's knuckles from the ends; a spare hinge flex.
+
+1. Fit the plate between the stubs and press a pin into each of the four pin holes. Each joint turns 0 to 90 degrees and stops at both ends; nothing links the two joints.
+2. Thread the flex through the plate's tunnel. Closed, it needs 5.3 mm more length than flat, because it wraps a quarter turn round each pivot. A 36 mm flex: centre it, tape each end at 10.5 mm from its stub's spine edge, open flat, and let the spare buckle in the pockets.
+3. Glue the leather on the outer faces, open flat, with each piece's long edge across the spine. The two pieces meet 49.25 mm from the bottom; the knuckles at each end stay bare.
+   - **Plain, the bottom piece:** glue up to the `BOND` lines and leave the leather free between each pair. Closed, it spans the notch at each joint; open, it has 4.8 mm of slack there.
+   - **Pleated, the top piece:** press the leather into each slot between the plate and a half, with the `FOLD` line at the top of the slot, and glue both walls up to 0.5 mm from the fold.
+
+What to judge: how the closed spine looks, notched in the middle and rounded at the knuckles; the 9.2 mm gutter when open; whether the plain leather's slack or the pleat is acceptable, and whether the pleat cracks; how the flex behaves at each joint (its bend is 1.7 mm in radius, under NextPCB's 3 mm guide); how the plate settles with nothing linking the joints.
+
+The real flex would differ from the 36 mm Rev A flex: J6 and J1 sit 4.5 mm from the spine at 4.3 mm up, so a book-spine flex is about 24.5 mm long and drops 2 mm to the plate's tunnel before the spine.
+
 ## Frames
 
 - **Half, local:** x from the spine, y up from the bottom edge, z from the outer face towards the inner cover. Half A reads the panel drawing mirrored, because its inside faces the other way when the book is closed.
