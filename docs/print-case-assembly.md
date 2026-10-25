@@ -23,13 +23,14 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 **Bench parts:**
 
-- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell re-terminated to its JST SH plug, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
+- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
 - Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
+- For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
-**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers.
+**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
 
 ## 2. Prepare the prints
 
@@ -63,7 +64,35 @@ Polarity first: snap two discs together and mark the faces that touch. Those fac
 1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, opening downwards towards where the board will sit. Slide each disc in under its block with tweezers, marked face up towards the rim, and fix it with epoxy or CA. The board's corner caps the pocket later.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
 
-## 5. Build each half's sandwich
+## 5. Re-terminate the cell
+
+The Jauch cell comes with two bare leads and no NTC. Its plug goes into half-b's J4: **pin 1 VBAT, pin 2 NTC, pin 3 GND** (`schematic.md` J4, VERIFY 22). Do this before the cell goes near a board. There is a spare cell and two spare NTCs if a joint goes wrong.
+
+| J4 pin | Tail (AWG28) | Joined to |
+|---|---|---|
+| 1 | One tail | Red cell lead |
+| 2 | One tail | One NTC leg (either: it isn't polarised) |
+| 3 | One tail, **14 mm or shorter** | Black cell lead and the other NTC leg, in one splice |
+
+1. **Find pin 1 on the housing.** The housing is keyed, so the order the contacts go in sets the polarity, and swapping pins 1 and 3 puts the cell on VBAT backwards. Hold the empty housing up to J4 on half-b, mated the way it will plug in, and mark the cavity over pad 1. The clone has no datasheet: don't go by marks on the housing.
+2. **Crimp three AWG28 tails**, one wire per contact; don't crimp two wires into one SH contact. Pull-test each crimp. AWG28 is what the voltage-drop figures in `schematic.md` assume.
+   - Pins 1 and 2: long enough to reach their joints once the cell is dry-fitted in Half B's tray beside half-b.
+   - Pin 3: no longer than 14 mm, so the splice sits within 14 mm of the contact.
+3. **Dry-fit** the cell in the tray and half-b on its ledges, and cut the cell leads and NTC legs so the joints land with a little slack.
+4. **Solder one lead at a time**, and heatshrink each joint before you cut the next, so red and black are never bare together. Keep the iron off the pouch and the protection board, and be quick.
+   - Red lead to the pin 1 tail.
+   - One NTC leg to the pin 2 tail.
+   - Black lead and the other NTC leg together to the end of the pin 3 tail. This splice must be at the plug, never at the cell: joined at the cell, the 70 mm lead carries charge current and adds about 9 mV to the 185 mV warm threshold, so a hot cell reads cooler (PWR-07).
+5. **Push the contacts into the housing**, pin 1 into the cavity you marked, until each one latches.
+6. **Fit the NTC.** Lay it flat on the face of the pouch that will be on top once the cell is taped to the tray floor, on the pouch itself rather than the protection board, and hold it down with Kapton. It is 0.5 mm thick and there is 0.7 mm above the cell, so nothing else goes over it. Don't press on the pouch.
+7. **Check with a meter** before it goes near a board:
+   - Pin 1 to pin 3: the cell voltage, 3.0 to 4.2 V, with pin 1 positive.
+   - Pin 2 to pin 3: about 10 kΩ at room temperature, on the resistance range.
+   - Pin 1 to pin 2: no short.
+
+At bring-up, measure the drop from the splice to J4's pad while charging (VERIFY 22): the contact figures are JST's, and only the measurement confirms them for the clone.
+
+## 6. Build each half's sandwich
 
 Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then dropped into the tray. The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
 
@@ -81,9 +110,9 @@ For each half:
 
 **Half B only:**
 
-5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, and plug its lead into J4.
+5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, and plug its lead into J4 (section 5).
 
-## 6. Hinge flex and install
+## 7. Hinge flex and install
 
 1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
 2. Lower Half A's sandwich into its tray, bezel up. The display drops into the floor cut-out and the board lands on the ledges. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
@@ -91,18 +120,18 @@ For each half:
 4. Lower Half B's sandwich into its tray and press it down until it clicks.
 5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector.
 
-## 7. Outside
+## 8. Outside
 
 1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face, about flush with the leatherette, which goes round it.
 2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
 3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
 4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
 
-## 8. Taking it apart
+## 9. Taking it apart
 
 Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Lift the fore-edge side first on Half A, so the spine edge comes out from under the middle knuckle. Unplug the FPCs before lifting a sandwich clear.
 
-## 9. What to check on this print
+## 10. What to check on this print
 
 Record findings on dip-3jm.1, and on the bead named.
 
