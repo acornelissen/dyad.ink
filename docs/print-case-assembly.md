@@ -16,7 +16,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 **Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. 0.5 mm PETG or polycarbonate works too.
 
-- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles: score each line several times along a steel rule and snap it over a table edge. Acrylic is past the H2D blade's 0.5 mm limit and does not cut on a blue diode laser (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
+- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles: score each line several times along a steel rule and snap it over a table edge. Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
 - Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm), cut the same way.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 
