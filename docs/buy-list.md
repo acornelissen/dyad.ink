@@ -70,14 +70,15 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 
 | Item | Exact product | Qty | Cost (ex VAT) |
 |---|---|---|---|
-| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/detail/sharp-microelectronics/LS032B7DD02/23349498), DigiKey 425-LS032B7DD02-ND | 1 | £29.48 |
+| Cover display | [LS032B7DD02](https://www.digikey.co.uk/en/products/detail/sharp-microelectronics/LS032B7DD02/23349498), DigiKey 425-LS032B7DD02-ND | 2 | £29.48 each, £58.96 |
 | Cell | [Jauch LP305166JH+PCM](https://www.digikey.co.uk/en/products/detail/jauch-quartz/LP305166JH-PCM-2-WIRES-70MM/21725126), DigiKey 5386-LP305166JH+PCM+2WIRES70MM-ND | 2 | £8.53 each, £17.06 |
 | Cell NTC | [Semitec 103JT-075](https://www.digikey.co.uk/en/products/detail/semitec-usa-corp/103JT-075/16578993), DigiKey 4316-103JT-075-ND, thin-film 10 kΩ, B 3435 K (VERIFY 22) | 3 | £1.00 each, £3.00 |
-| Antenna (M1) | [Kyocera AVX W3P35X8W04-U150D3B0A](https://www.digikey.co.uk/en/products/detail/kyocera-avx/W3P35X8W04-U150D3B0A/14825432), 35.2 × 8.5 × 0.4 mm, 150 mm cable, U.FL, DigiKey 478-W3P35X8W04-U150D3B0A-ND | 1 | £2.49 |
+| Antenna (M1) | [Kyocera AVX W3P35X8W04-U150D3B0A](https://www.digikey.co.uk/en/products/detail/kyocera-avx/W3P35X8W04-U150D3B0A/14825432), 35.2 × 8.5 × 0.4 mm, 150 mm cable, U.FL, DigiKey 478-W3P35X8W04-U150D3B0A-ND | 2 | £2.49 each, £4.98 |
 | Hall sensor spares | [DRV5032FBDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032FBDBZR/7173718) (296-47323-1-ND) and [DRV5032DUDBZR](https://www.digikey.co.uk/en/products/detail/texas-instruments/DRV5032DUDBZR/10434639) (296-DRV5032DUDBZRCT-ND), cut tape | 5 each | £0.218 each, £1.09 each line; **FB out of stock until 8 Mar 2027** |
 | Dev kit (optional) | [ESP32-S3-DevKitC-1-N8R8](https://www.digikey.co.uk/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N8R8/15295894), DigiKey 1965-ESP32-S3-DEVKITC-1-N8R8-ND | 1 | £11.30 |
 
-- **Delivery:** free from £65, otherwise £22. The DigiKey-shipped lines (all but the cell) come to £48.45, so either pay the £22 or add £17 of parts you'll use.
+- **Ordered 2026-10-25:** 2 cover displays, 2 cells, 3 NTCs and 2 antennas; the second display and antenna are spares. The hall spares and the dev kit were not ordered. At list price the DigiKey-shipped lines come to £66.94 ex VAT, £80.33 with VAT, which clears free delivery.
+- **Delivery:** free from £65, otherwise £22.
 - **The cell is a Marketplace item:** Jauch Quartz UK ships it separately, by ground only (lithium), in about 10 days. It doesn't count towards the £65. Jauch's free shipping starts at £56.50 and its charge below that wasn't shown, so expect a separate shipping charge.
 - LS032B7DD02: 375 in stock, manufacturer lead time 28 weeks, so don't wait on it.
 - The second cell is a spare in case the re-termination goes wrong. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4).
@@ -191,8 +192,8 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | JLC3DP case and JLCCNC PMMA covers | quote needed (upload the Fusion model) |
 | Good Display panels and shipping (ordered) | £57 |
 | Good Display import VAT and courier fee | about £25 |
-| DigiKey, including the dev kit and £22 delivery | £80 (£67 without the dev kit) |
-| Jauch cells (DigiKey Marketplace) | £20.47 plus their shipping |
+| DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
+| Jauch cells (DigiKey Marketplace, ordered) | £20.47 plus their shipping |
 | Farnell PPK2 | £87.56 |
 | Southco cartridges | free as samples, or about EUR 188 |
 | Amazon analyser and header | £120.21 |
@@ -213,7 +214,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [x] Good Display order placed
 - [ ] Good Display courier's VAT and clearance fee paid
-- [ ] DigiKey order placed (and the Jauch cells from the Marketplace)
+- [x] DigiKey order placed (and the Jauch cells from the Marketplace)
 - [ ] PPK2 ordered (Farnell)
 - [x] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
