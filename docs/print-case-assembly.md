@@ -44,8 +44,10 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
    - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
    - `jig-2-cover`: across the strip, from a factory end, twice: the two inner covers.
    - `jig-3-window-length`: across the offcut (about 74 × 107.6 mm), hooked on its factory end, giving 79 mm.
-   - `jig-4-window-width`: across that piece, hooked on its factory edge, giving the 50 × 79 mm window.
+   - `jig-4-window-width`: across that piece, giving the 50 × 79 mm window. Neither of its long edges is a factory edge, so file any lip off the one you hook on.
    - Check each piece in its pocket, or on the cover display for the window, before peeling the film.
+
+   ![Using the scoring bars: the bar in section, the cut order, and the snap](figures/scoring-jig.svg)
 
 ## 3. Join the trays
 
