@@ -138,6 +138,7 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 - Magnet Store sells packs of 5 to 1,000 and shows only a "from" price, probably the 5-pack; pick the pack size in the basket. Delivery £1.99. First4Magnets delivery from £2.81.
 - MEC-18 tests 5×2, 6×2 and 8×2 mm discs. No UK source found has 6×2 mm in N52, so that size is N42. First4Magnets has no N52 in any of these sizes.
 - The hall trigger is a 5×2 mm N52 disc behind Half B's panel (`schematic.md` U8, decided 2026-09-30).
+- **Albert already has 5×2 mm discs (2026-10-25),** enough for the Rev A print case's four closure magnets and the trigger, so MS0149 isn't needed for it. The 6 and 8 mm discs are only for the MEC-18 test.
 - Rated pull is against a steel plate, so it doesn't predict pull between a pair through the case skin. The printed test still decides.
 
 ---
