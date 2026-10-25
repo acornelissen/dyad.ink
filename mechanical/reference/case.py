@@ -713,3 +713,30 @@ def lip_strip(height):
     strip = extrude(face, height + p.PRINT_FACE_Z)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)
+
+
+# --------------------------------------------------------------------------
+# Scoring jig (dip-3wu)
+# --------------------------------------------------------------------------
+
+
+def scoring_bars():
+    """(name, width, score line length) for each cut, in cutting order."""
+    cover = cover_outline().bounding_box().size
+    window = window_outline().bounding_box().size
+    short = min(p.SHEET_SIZE)
+    return [
+        ("1-strip", cover.Y, short),
+        ("2-cover", cover.X, cover.Y),
+        ("3-window-length", window.Y, short - 2 * cover.X),
+        ("4-window-width", window.X, window.Y),
+    ]
+
+
+def scoring_bar(width, line):
+    """A bar whose hook catches the sheet's edge at x = 0; the knife runs
+    along its far edge at x = width. Underside on the sheet at z = 0."""
+    y1 = line + 2 * p.JIG_OVERRUN
+    bar = box(0, width, 0, y1, 0, p.JIG_THICKNESS)
+    bar += box(-p.JIG_HOOK_WIDTH, 0, 0, y1, -p.JIG_HOOK_DROP, p.JIG_THICKNESS)
+    return bar.clean()

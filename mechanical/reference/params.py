@@ -439,3 +439,15 @@ TRIGGER_BOSS_WALL = 1.0  # print
 # covering; the strip is the recess depth taller.
 LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
+
+# Scoring jig for the clear sheet (Albert, 2026-10-25, dip-3wu). 0.6 mm
+# acrylic is past the H2D blade's 0.5 mm limit, so it is scored by hand and
+# snapped. Each cut has its own bar: its hook catches a straight edge of the
+# sheet and the knife runs along its far edge, so the piece is the bar's
+# width. Cut order: a strip the cover's length off the sheet's short side,
+# both covers off the strip, then the window from the offcut.
+SHEET_SIZE = (304.8, 203.2)  # print: 12 x 8 inch picture-frame acrylic (Albert, 2026-10-25)
+JIG_THICKNESS = 3.0  # print
+JIG_HOOK_WIDTH = 2.0  # print: hook lip in plan
+JIG_HOOK_DROP = 0.4  # print: under the thinnest sheet (0.5 mm PETG), so the bar sits flat on it
+JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife starts off the sheet

@@ -7,6 +7,8 @@ way it prints on the H2D, flat face on the bed:
 - tray-a.stl, tray-b.stl: outer face down. Support under the barrel only.
 - bezel-a.stl, bezel-b.stl: floor down, rim up. No support.
 - lip-<height>.stl: one grip lip strip per height, flat side down.
+- jig-<n>-<cut>.stl: one scoring bar per cut of the clear sheet, upside
+  down so the hook prints on top. No support.
 
 case-closed.step is the closed book with both boards and panels, for a look
 in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
@@ -15,7 +17,7 @@ cover-window.dxf (the same sheet) are the clear sheet parts.
 
 from pathlib import Path
 
-from build123d import Compound, ExportDXF, Location, export_step, export_stl
+from build123d import Axis, Compound, ExportDXF, Location, export_step, export_stl
 
 import case
 import model
@@ -55,6 +57,9 @@ def main():
         export_stl(on_bed(case.bezel(half)), OUT / f"bezel-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
     for height in p.LIP_VARIANTS:
         export_stl(case.lip_strip(height), OUT / f"lip-{height:g}.stl", tolerance=0.01, angular_tolerance=0.1)
+    for name, width, line in case.scoring_bars():
+        bar = on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180))
+        export_stl(bar, OUT / f"jig-{name}.stl", tolerance=0.01, angular_tolerance=0.1)
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)

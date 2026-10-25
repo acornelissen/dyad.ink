@@ -46,6 +46,7 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 | `tray-a.stl`, `tray-b.stl` | Outer face down | Support under the barrel only |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 0.3 mm floor: use 0.1 or 0.15 mm layers |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat | MEC-20 lips, glued on the fore-edge; try each height |
+| `jig-1-strip.stl` to `jig-4-window-width.stl` | Hook up | Scoring bars, one per cut of the clear sheet: the hook catches the sheet's edge and the piece is the bar's width (dip-3wu) |
 | `inner-cover.dxf` | Cut two | 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
 | `cover-window.dxf` | Cut one | Same sheet, 50.0 x 79.0, glued on Half A's face |
 
