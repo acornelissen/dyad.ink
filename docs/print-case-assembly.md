@@ -13,11 +13,12 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA. Support under the hinge barrel only (tree, from the plate) |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
+| `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
 **Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. 0.5 mm PETG or polycarbonate works too.
 
-- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles: score each line several times along a steel rule and snap it over a table edge. Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
-- Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm), cut the same way.
+- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
+- Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm), from the same sheet.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 
 **Bench parts:**
@@ -28,7 +29,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
 - Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
 
-**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, calipers.
+**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers.
 
 ## 2. Prepare the prints
 
@@ -39,6 +40,12 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 3. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
 4. **Snaps.** With nothing inside, press each bezel into its tray until it clicks, then lift it out with the blade in the notch on the fore-edge. Do it once now so the snaps are known to work before there is a panel to break.
 5. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
+6. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
+   - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
+   - `jig-2-cover`: across the strip, from a factory end, twice: the two inner covers.
+   - `jig-3-window-length`: across the offcut (about 74 × 107.6 mm), hooked on its factory end, giving 79 mm.
+   - `jig-4-window-width`: across that piece, hooked on its factory edge, giving the 50 × 79 mm window.
+   - Check each piece in its pocket, or on the cover display for the window, before peeling the film.
 
 ## 3. Join the trays
 
