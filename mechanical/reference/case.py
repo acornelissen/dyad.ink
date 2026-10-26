@@ -663,12 +663,13 @@ def tray(half):
     for pocket in floor_pockets(half):
         shape -= pocket
     # Corner blocks: keep clear of the panel and cover pockets, and pocket
-    # the closure magnets from below.
+    # the closure magnets from the rim.
     shape -= slab(rect(*panel_pocket()), Z_PCB_B, Z_PANEL_FRONT)
     shape -= slab(rect(*cover_pocket()), Z_PANEL_FRONT, Z_RIM + 1.0)
     d, t = p.CLOSURE_MAGNET
+    floor = Z_RIM - p.MAGNET_SKIN - t
     for x, y in closure_magnet_centres():
-        shape -= magnet_solid(x, y, Z_PCB_B - 0.01, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM - p.MAGNET_SKIN - Z_PCB_B + 0.01)
+        shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     shape.label = f"tray {half}"
     return shape
 

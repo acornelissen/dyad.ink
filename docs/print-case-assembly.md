@@ -10,7 +10,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA. Support under the hinge barrel only (tree, from the plate) |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the hinge barrel, and painted support under the two corner blocks at the fore-edge, standing on the tray floor. Nothing else |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -25,7 +25,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
-- Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
+- Four 4 × 2 mm N52 discs for closure, and one 5 × 2 mm N52 disc to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
 - Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
@@ -34,7 +34,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 ## 2. Prepare the prints
 
-1. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
+1. Remove the support under each barrel and under the corner blocks; the board's corners sit there. Clean the pin bores at both ends of each tray.
 2. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
@@ -61,7 +61,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
 
-1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, opening downwards towards where the board will sit. Slide each disc in under its block with tweezers, marked face up towards the rim, and fix it with epoxy or CA. The board's corner caps the pocket later.
+1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, open at the rim. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
 
 ## 5. Re-terminate the cell
@@ -137,7 +137,7 @@ Record findings on dip-3jm.1, and on the bead named.
 
 - **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03).
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
-- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18).
+- **Closure** (dip-hpb): opening force with 4 × 2 discs, against 3 to 5 N (MEC-18). A 5 × 2 disc has about 1.5 times the volume, so roughly that much more pull.
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
