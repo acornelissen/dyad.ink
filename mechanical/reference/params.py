@@ -288,6 +288,10 @@ CELL_TO_BOARD = 1.0
 # spec values; the spec still governs the CNC case.
 # --------------------------------------------------------------------------
 
+# print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
+# under two, prints ragged or not at all (dip-3jm.2).
+PRINT_NOZZLE = 0.4
+
 # The leather recess is not printed: a 0.6 mm recess on the bed face would
 # be a bridge across the whole face. The plastic outer face sits at the
 # recess floor instead and the covering is glued on to it, so the book is
@@ -329,8 +333,10 @@ INNER_COVER_SHEET = 0.6
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
 # segments clear of the buttons, openings and corner blocks. (wall, centre).
-SNAP_BEAD = 0.25  # print: how far the bead stands off the bezel edge
-SNAP_GROOVE = 0.35  # print: groove depth into the wall from its inside face
+# The bead reaches 0.35 mm into the wall past BEZEL_GAP, well past the
+# 0.4 mm nozzle's error; 0.65 mm of wall stays behind the groove (dip-3jm.2).
+SNAP_BEAD = 0.45  # print: how far the bead stands off the bezel edge
+SNAP_GROOVE = 0.55  # print: groove depth into the wall from its inside face
 SNAP_LENGTH = 10.0  # print
 SNAPS = [("fore", 20.0), ("fore", 80.0), ("fore", 98.0), ("top", 20.0), ("top", 42.0), ("bottom", 40.0), ("bottom", 52.0)]
 PRY_NOTCH = (62.0, 66.0)  # print: y span of a notch in the bezel's fore-edge, for a thin blade
@@ -418,14 +424,17 @@ TALL_PARTS = {
     "B": [((37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0), 3.15 + 0.2, "J4, Megastar ZX-SH1.0-3PWT v2.0: 3.15 +/- 0.2")],
 }
 
-# Magnets. Closure (MEC-17): one in each fore-edge corner block, under a
-# 0.4 mm skin at the rim (MEC-17 asks 0.3 to 0.5). Beside a centred panel
-# the corner has 4.9 mm between the panel pocket and the wall, so only the
-# 5 mm candidate of MEC-18 fits; 6 and 8 do not (dip bead filed 2026-10-20).
-CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
-MAGNET_POCKET_GAP = 0.1  # print: radial
-MAGNET_SKIN = 0.4  # MEC-17
-MAGNET_SIDE_SKIN = 0.4  # print: to the outside faces
+# Magnets. Closure (MEC-17): one in each fore-edge corner block. Beside a
+# centred panel the corner has 4.9 mm between the panel pocket and the wall,
+# so 6 and 8 mm discs (MEC-18) do not fit (dip-hpb). On the print, 5 mm fits
+# only with walls one 0.4 mm line thick, which print ragged, so the print
+# uses 4 x 2 discs (Albert, 2026-10-26, dip-3jm.2). The pocket opens at the
+# rim, so nothing bridges over it, and the disc sits MEC-17's skin below the
+# rim: the same gap between the closed halves' discs, in air.
+CLOSURE_MAGNET = (4.0, 2.0)  # print: diameter, thickness
+MAGNET_POCKET_GAP = 0.15  # print: radial; printed holes come out small
+MAGNET_SKIN = 0.4  # MEC-17 asks 0.3 to 0.5; on the print, the disc's recess below the rim
+MAGNET_SIDE_SKIN = 2 * PRINT_NOZZLE  # print: pocket to the outside faces
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
 # N52 disc behind Half B's panel, facing U8, which main's place.toml puts at
 # (68.0, 70.0). The schematic sizes it for a 7.5 to 8.3 mm closed gap.
