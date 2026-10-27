@@ -27,7 +27,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
-- Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
+- Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape) (it also holds the cover display on its ledge and the window on the face), and epoxy or CA for the magnets and pins.
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
 **Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
@@ -115,14 +115,14 @@ For each half:
 ## 7. Hinge flex and install
 
 1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
-2. Lower Half A's sandwich into its tray, bezel up. The display drops into the floor cut-out and the board lands on the ledges. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
+2. Put thin double-sided tape on the ledge round the display aperture in Half A's floor, on the ledge only, never across the aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the display drops face down into its floor pocket on to the tape, and the board lands on the ledges. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift and seat it again. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
 3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
 4. Lower Half B's sandwich into its tray and press it down until it clicks.
 5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector.
 
 ## 8. Outside
 
-1. **Cover window.** Put 0.3 mm tape on the cover display's front border (its inactive margin, outside the active area) and on the window's edge. Centre the window on Half A's outer face over the cut-out and press: it bonds to the face round its edge and to the display through the cut-out. It sits on the plastic face, about flush with the leatherette, which goes round it.
+1. **Cover window.** The display is already held by its ledge; the window only covers the aperture. Clean the display's face through the aperture, put thin clear tape on the plastic face round the aperture, centre the window over it and press. It sits on the plastic face, about flush with the leatherette, which goes round it.
 2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
 3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
 4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
