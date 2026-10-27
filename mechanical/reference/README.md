@@ -50,14 +50,14 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 | `inner-cover.dxf` | Cut two | 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
 | `cover-window.dxf` | Cut one | Same sheet, 50.0 x 79.0, glued on Half A's face |
 
-Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 4 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
+Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
 
 How it departs from the spec, on purpose:
 
 - **No leather recess.** A 0.6 mm recess on the bed face would print as a bridge across the whole face. The plastic face sits at the recess floor instead, so the book is the same thickness once covered, with no metal border.
 - **Hinge on pins.** Three knuckles at each end as in MEC-04, a pin through each end, pressed into the owning half (1.4 mm bore; drill to 1.5 if tight) and running in the other (1.7 mm). The middle knuckle (`MIDDLE_KNUCKLE_HALF`, A first) stops short of the flex span: the other half's flex enters the knuckle at every angle from 0 to 180 degrees, so a closed tube there would cut it. Stop feet under the barrel meet on the axis plane at 180 degrees (dip-ctw); the rims stop it at 0.
 - **Buttons are tongues** cut in the wall on three sides, thinned to 0.8 mm, with a nub 0.1 mm off each knob and a cap outside: elongated for the page pairs, round for MENU and SELECT (ERG-03). Knob heights come from the switch's STEP body; the 2.8 mm tongue covers the error.
-- **Closure magnets** are 4 x 2 mm, in tray corner blocks at the fore-edge corners. 6 and 8 mm (MEC-18) do not fit beside a centred panel, and 5 mm fits only with walls one 0.4 mm line thick, which print ragged (dip-3jm.2). The pockets open at the rim, so nothing bridges over them, and each disc sits 0.4 mm below it: MEC-17's skin as an air gap.
+- **Closure magnets** are 5 x 2 mm only, in tray corner blocks at the fore-edge corners. 6 and 8 mm (MEC-18) do not fit beside a centred panel. The pockets open at the rim, because a 0.4 mm skin over them printed as a ragged bridge (dip-3jm.2), and each disc sits 0.4 mm below it: MEC-17's skin as an air gap.
 - **Grip lips** are separate strips, so the height can be tuned (ERG-05).
 - **Clear sheet** is what a hobbyist can buy: 0.6 mm picture-frame acrylic for the inner covers, 0.3 mm below the rim (MEC-19 asks 0.2), and for the cover window. 0.7 mm acrylic (3.3) is hard to find.
 

@@ -25,7 +25,7 @@ Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hi
 
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
-- Four 4 × 2 mm N52 discs for closure, and one 5 × 2 mm N52 disc to trigger the hall sensor.
+- Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
 - Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape), double-sided tape about 0.3 mm thick for the cover display (two layers of thin tape will do), and epoxy or CA for the magnets and pins.
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
@@ -137,7 +137,7 @@ Record findings on dip-3jm.1, and on the bead named.
 
 - **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03).
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
-- **Closure** (dip-hpb): opening force with 4 × 2 discs, against 3 to 5 N (MEC-18). A 5 × 2 disc has about 1.5 times the volume, so roughly that much more pull.
+- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18).
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
