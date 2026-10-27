@@ -238,6 +238,28 @@ def test_cover_display_shows_through_the_floor():
     assert not inside(tray("A"), cx, cy, case.Z_FACE + 0.1)
 
 
+def test_cover_display_rests_on_a_ledge():
+    # Face down, on its border: it cannot fall through the floor (dip-3jm.4).
+    display = model.cover_display()
+    d = display.bounding_box()
+    ax0, ax1, ay0, ay1 = case.display_active_area()
+    cx, cy = (d.min.X + d.max.X) / 2, (d.min.Y + d.max.Y) / 2
+    z = d.min.Z - 0.05
+    for x, y in [((d.min.X + ax0) / 2, cy), ((d.max.X + ax1) / 2, cy), (cx, (d.min.Y + ay0) / 2), (cx, (d.max.Y + ay1) / 2)]:
+        assert inside(tray("A"), x, y, z), (x, y)
+    assert overlap(display, tray("A")) < 1e-3
+
+
+def test_cover_display_active_area_shows_at_every_tolerance():
+    ax0, ax1, ay0, ay1 = case.display_active_area()
+    m = p.COVER_DISPLAY_ACTIVE_TOL + p.DISPLAY_GAP - 0.01
+    front = model.cover_display().bounding_box().min.Z
+    for x in (ax0 - m, ax1 + m):
+        for y in (ay0 - m, ay1 + m):
+            for z in (case.Z_FACE + 0.05, front - 0.05):
+                assert not inside(tray("A"), x, y, z), (x, y, z)
+
+
 # --------------------------------------------------------------------------
 # Magnets (MEC-17, MEC-18, INP-03)
 # --------------------------------------------------------------------------

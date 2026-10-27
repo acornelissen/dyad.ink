@@ -503,6 +503,22 @@ def display_cutout():
     return rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
 
 
+def display_active_area():
+    """(x0, x1, y0, y1) of the cover display's active area, nominal."""
+    d = model.cover_display().bounding_box()
+    w, h = p.COVER_DISPLAY_ACTIVE
+    cx = (d.min.X + d.max.X) / 2
+    cy = d.min.Y + p.COVER_DISPLAY_ACTIVE_FROM_FPC_EDGE
+    return cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+
+
+def display_aperture():
+    """Through the outer face: the active area at every tolerance."""
+    x0, x1, y0, y1 = display_active_area()
+    m = p.COVER_DISPLAY_ACTIVE_TOL + p.DISPLAY_GAP
+    return rect(x0 - m, x1 + m, y0 - m, y1 + m)
+
+
 def display_fpc_pocket():
     """The display FPC's loop below the display's bottom edge (dip-d9r)."""
     zone = model.cover_display_fpc_zone().bounding_box()
@@ -615,7 +631,10 @@ def floor_pockets(half):
             raise ValueError(f"a part at ({x0:.1f}, {y0:.1f}) needs more floor than there is")
         out.append(box(x0 - c, x1 + c, y0 - c, y1 + c, Z_FLOOR - depth, Z_FLOOR + 0.1))
     if half == "A":
-        out.append(slab(display_cutout(), Z_FACE - 1.0, Z_FLOOR + 0.1))
+        # The display rests face down on a ledge round the aperture.
+        front = model.cover_display().bounding_box().min.Z
+        out.append(slab(display_cutout(), front, Z_FLOOR + 0.1))
+        out.append(slab(display_aperture(), Z_FACE - 1.0, front + 0.01))
         out.append(slab(display_fpc_pocket(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1))
         x0, x1, y0, y1 = antenna_pocket()
         out.append(box(x0, x1, y0, y1, Z_FLOOR - p.ANTENNA_POCKET_DEPTH, Z_FLOOR + 0.1))

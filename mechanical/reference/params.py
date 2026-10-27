@@ -45,6 +45,12 @@ COVER_DISPLAY_FPC_BEND_RADIUS = 0.45  # Fig. 14-1 note: recommended bend radius
 # more, never towards the front polariser. The shortest tail bends at 0.8.
 COVER_DISPLAY_FPC_STRAIGHT = 0.8
 COVER_DISPLAY_FPC_BEND_MAX = 6.0
+# Active area (Sharp LD-29205C Figure 14-1, read 2026-10-27, dip-3jm.4):
+# centred across the glass (23.51 +/- 0.15 of 47.02), its centre 39.784
+# +/- 0.15 from the glass's FPC (bottom) edge.
+COVER_DISPLAY_ACTIVE = (42.672, 68.072)  # DSP-05: width, length
+COVER_DISPLAY_ACTIVE_FROM_FPC_EDGE = 39.784  # Fig. 14-1: to the active area's centre
+COVER_DISPLAY_ACTIVE_TOL = 0.15  # Fig. 14-1
 
 # --------------------------------------------------------------------------
 # Stack per half, spec 3.3. Listed from the inner face outwards.
@@ -407,7 +413,11 @@ COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (M
 # the outer face, so its thickness only sets how it stands against the
 # covering: flush at 0.6. The tape sets the gap to the display.
 WINDOW_SHEET = INNER_COVER_SHEET
-DISPLAY_GAP = 0.2  # print: floor cut-out round the cover display
+DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
+# print: the display rests face down on a ledge in the floor, the first
+# layers on the bed, which also shades its border (SUN-06). The aperture
+# through the face is the active area plus its position tolerance and
+# DISPLAY_GAP, so no pixel is hidden (dip-3jm.4).
 # M1 antenna (buy-list): Kyocera AVX W3P35X8W04-U150D3B0A, 35.2 x 8.5 x 0.4,
 # on a flat spot inside Half A's top edge. print: a 0.3 mm locating pocket.
 ANTENNA_SIZE = (35.2, 8.5)
