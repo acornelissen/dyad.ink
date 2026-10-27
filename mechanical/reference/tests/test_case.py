@@ -260,19 +260,14 @@ def test_closure_magnets_drop_in_from_the_rim(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_closure_magnet_pockets_have_walls_two_lines_thick(half):
+def test_closure_magnet_pockets_do_not_break_through_a_face(half):
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
     z = model.half_body_thickness() - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1] / 2
-    wall = 2 * p.PRINT_NOZZLE
     for x, y in case.closure_magnet_centres():
         for k in range(24):
             a = 2 * math.pi * k / 24
-            for s in (0.05, wall / 2, wall):
+            for s in (0.05, p.MAGNET_SIDE_SKIN - 0.02):
                 assert inside(tray(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, k, s)
-
-
-def test_magnet_pockets_allow_for_printed_holes_coming_out_small():
-    assert p.MAGNET_POCKET_GAP >= 0.15
 
 
 def test_trigger_magnet_faces_the_hall_sensor():

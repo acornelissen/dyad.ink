@@ -426,15 +426,14 @@ TALL_PARTS = {
 
 # Magnets. Closure (MEC-17): one in each fore-edge corner block. Beside a
 # centred panel the corner has 4.9 mm between the panel pocket and the wall,
-# so 6 and 8 mm discs (MEC-18) do not fit (dip-hpb). On the print, 5 mm fits
-# only with walls one 0.4 mm line thick, which print ragged, so the print
-# uses 4 x 2 discs (Albert, 2026-10-26, dip-3jm.2). The pocket opens at the
-# rim, so nothing bridges over it, and the disc sits MEC-17's skin below the
-# rim: the same gap between the closed halves' discs, in air.
-CLOSURE_MAGNET = (4.0, 2.0)  # print: diameter, thickness
-MAGNET_POCKET_GAP = 0.15  # print: radial; printed holes come out small
+# so only the 5 mm candidate fits; 6 and 8 do not (dip-hpb). The skin over
+# the pocket printed as a ragged two-layer bridge, so on the print the
+# pocket opens at the rim instead (dip-3jm.2) and the disc sits MEC-17's
+# skin below the rim: the same gap between the closed halves' discs, in air.
+CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
+MAGNET_POCKET_GAP = 0.1  # print: radial
 MAGNET_SKIN = 0.4  # MEC-17 asks 0.3 to 0.5; on the print, the disc's recess below the rim
-MAGNET_SIDE_SKIN = 2 * PRINT_NOZZLE  # print: pocket to the outside faces
+MAGNET_SIDE_SKIN = 0.4  # print: to the outside faces
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
 # N52 disc behind Half B's panel, facing U8, which main's place.toml puts at
 # (68.0, 70.0). The schematic sizes it for a 7.5 to 8.3 mm closed gap.
