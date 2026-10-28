@@ -122,7 +122,7 @@
 <text x="40" y="1070" class="note">     The frontlight tail does the same into J4, beside it.</text>
 <text x="40" y="1087" class="note">FPC path drawn by hand; the rest is the model.</text>
 <text x="500" y="680" class="head">D  A snap, in detail</text>
-<text x="500" y="698" class="small">Half A at y = 80, on the fore-edge; to scale, 40 times life size</text>
+<text x="500" y="698" class="small">Half A at y = 80, on the fore-edge; to scale</text>
 <clipPath id="clipD"><rect x="500" y="705" width="440" height="250"/></clipPath>
 <path d="M-2100.0,966.0 L-2100.0,910.4 L-2149.3,934.3 L-2202.9,945.3 L-2257.6,942.8 L-2310.0,926.7 L-2356.8,898.3 L-2395.2,859.1 L-2422.6,811.7 L-2437.5,759.0 L-2438.9,704.3 L-2426.8,650.8 L-2401.8,602.1 L-2365.6,561.0 L-2320.3,530.2 L-2268.8,511.5 L-2214.3,506.1 L-2160.1,514.3 L-2109.7,535.6 L-2066.1,568.8 L-2032.0,611.7 L-2009.6,661.7 L-2000.2,715.6 L-2004.5,770.3 L-2022.1,822.1 L-2052.0,868.0 L-2052.0,878.0 L-1992.0,878.0 L-1992.0,1006.0 L-1548.4,1006.0 L-1548.4,1030.0 L-1467.4,1030.0 L-1467.4,1046.0 L-2220.0,1046.0 L-2220.0,966.0 Z " class="tray" fill-rule="evenodd" clip-path="url(#clipD)"/>
 <path d="M900.0,726.0 L900.0,1046.0 L267.4,1046.0 L267.4,1030.0 L348.4,1030.0 L348.4,1006.0 L792.0,1006.0 L792.0,878.0 L852.0,878.0 L852.0,802.0 L874.0,780.0 L852.0,758.0 L852.0,726.0 Z " class="tray" fill-rule="evenodd" clip-path="url(#clipD)"/>
