@@ -70,6 +70,8 @@ Polarity first: snap two discs together and mark the faces that touch. Those fac
 1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, open at the rim. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
 
+![Both halves open flat, inner faces up: the closure magnets in the corner blocks, the trigger magnet on Half B's boss opposite U8, the snaps, the pry notches and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
+
 ## 5. Re-terminate the cell
 
 The Jauch cell comes with two bare leads and no NTC. Its plug goes into half-b's J4: **pin 1 VBAT, pin 2 NTC, pin 3 GND** (`schematic.md` J4, VERIFY 22). Do this before the cell goes near a board. There is a spare cell and two spare NTCs if a joint goes wrong.
@@ -135,7 +137,7 @@ For each half:
 
 ## 9. Taking it apart
 
-Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Lift the fore-edge side first on Half A, so the spine edge comes out from under the middle knuckle. Unplug the FPCs before lifting a sandwich clear.
+Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Lift the fore-edge side first on Half A, so the spine edge comes out from under the middle knuckle. Unplug the FPCs before lifting a sandwich clear. The figure in section 4 shows the notch, the snaps and the order they let go.
 
 ## 10. What to check on this print
 

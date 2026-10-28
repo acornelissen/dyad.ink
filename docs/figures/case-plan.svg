@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="980" viewBox="0 0 960 980" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+  <title>Both halves as the open book lies: magnets, snaps and the pry notch</title>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#222"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .wall { fill: #cfd8dc; stroke: #546e7a; stroke-width: 1; }
+      .cavity { fill: #f4f6f7; stroke: #546e7a; stroke-width: 1; }
+      .pocket { fill: none; stroke: #90a4ae; stroke-width: 1; stroke-dasharray: 5 3; }
+      .block { fill: #b0bec5; stroke: #546e7a; stroke-width: 1; }
+      .magnet { fill: #c62828; stroke: #7f0000; stroke-width: 1; }
+      .boss { fill: #b0bec5; stroke: #546e7a; stroke-width: 1; }
+      .sensor { fill: none; stroke: #1b5e20; stroke-width: 1.5; stroke-dasharray: 3 2; }
+      .snap { fill: #a0700a; }
+      .notch { fill: #222; }
+      .ka { fill: #b0bec5; stroke: #546e7a; stroke-width: 1; }
+      .kb { fill: #ffcc80; stroke: #b26a00; stroke-width: 1; }
+      .cell { fill: none; stroke: #9e9d24; stroke-width: 1; stroke-dasharray: 5 3; }
+      .lead { stroke: #222; stroke-width: 1; fill: none; }
+      .tray { fill: #cfd8dc; stroke: #546e7a; stroke-width: 1; }
+      .bezel { fill: #ffd98a; stroke: #a0700a; stroke-width: 1; }
+      .head { font-size: 16px; font-weight: 600; }
+      .cap { font-size: 13.5px; font-weight: 600; }
+      .note { font-size: 12.5px; fill: #444; }
+      .small { font-size: 11.5px; fill: #555; }
+    </style>
+  </defs>
+  <rect width="960" height="980" fill="#ffffff"/>
+<text x="20.0" y="30.0" class="head">A  Both halves open flat, inner faces up, before the bezels go in</text>
+<text x="940.0" y="30.0" class="small" text-anchor="end">To scale</text>
+<path d="M476.0,128.0 L476.0,600.0 L186.8,600.0 L185.4,599.9 L184.0,599.6 L182.7,599.2 L181.4,598.6 L180.2,597.8 L179.2,596.8 L178.2,595.8 L177.4,594.6 L176.8,593.3 L176.4,592.0 L176.1,590.6 L176.0,589.2 L176.0,138.8 L176.1,137.4 L176.4,136.0 L176.8,134.7 L177.4,133.4 L178.2,132.2 L179.2,131.2 L180.2,130.2 L181.4,129.4 L182.7,128.8 L184.0,128.4 L185.4,128.1 L186.8,128.0 Z" class="wall"/>
+<path d="M471.2,132.8 L471.2,595.2 L186.8,595.2 L186.0,595.1 L185.2,595.0 L184.5,594.7 L183.8,594.4 L183.1,594.0 L182.6,593.4 L182.0,592.9 L181.6,592.2 L181.3,591.5 L181.0,590.8 L180.9,590.0 L180.8,589.2 L180.8,138.8 L180.9,138.0 L181.0,137.2 L181.3,136.5 L181.6,135.8 L182.0,135.1 L182.6,134.6 L183.1,134.0 L183.8,133.6 L184.5,133.3 L185.2,133.0 L186.0,132.9 L186.8,132.8 Z" class="cavity"/>
+<rect x="200.3" y="152.1" width="251.5" height="423.7" class="pocket"/>
+<rect x="180.8" y="575.9" width="19.5" height="19.4" class="block"/>
+<rect x="180.8" y="132.8" width="19.5" height="19.4" class="block"/>
+<circle cx="188.0" cy="588.0" r="10.0" class="magnet"/>
+<circle cx="188.0" cy="140.0" r="10.0" class="magnet"/>
+<rect x="180.8" y="500.0" width="3.6" height="40.0" class="snap"/>
+<rect x="180.8" y="260.0" width="3.6" height="40.0" class="snap"/>
+<rect x="180.8" y="188.0" width="3.6" height="40.0" class="snap"/>
+<rect x="376.0" y="129.2" width="40.0" height="3.6" class="snap"/>
+<rect x="288.0" y="129.2" width="40.0" height="3.6" class="snap"/>
+<rect x="296.0" y="595.2" width="40.0" height="3.6" class="snap"/>
+<rect x="248.0" y="595.2" width="40.0" height="3.6" class="snap"/>
+<rect x="173.6" y="336.0" width="13.6" height="16.0" class="notch"/>
+<path d="M500.0,128.0 L500.0,600.0 L789.2,600.0 L790.6,599.9 L792.0,599.6 L793.3,599.2 L794.6,598.6 L795.8,597.8 L796.8,596.8 L797.8,595.8 L798.6,594.6 L799.2,593.3 L799.6,592.0 L799.9,590.6 L800.0,589.2 L800.0,138.8 L799.9,137.4 L799.6,136.0 L799.2,134.7 L798.6,133.4 L797.8,132.2 L796.8,131.2 L795.8,130.2 L794.6,129.4 L793.3,128.8 L792.0,128.4 L790.6,128.1 L789.2,128.0 Z" class="wall"/>
+<path d="M504.8,132.8 L504.8,595.2 L789.2,595.2 L790.0,595.1 L790.8,595.0 L791.5,594.7 L792.2,594.4 L792.9,594.0 L793.4,593.4 L794.0,592.9 L794.4,592.2 L794.7,591.5 L795.0,590.8 L795.1,590.0 L795.2,589.2 L795.2,138.8 L795.1,138.0 L795.0,137.2 L794.7,136.5 L794.4,135.8 L794.0,135.1 L793.4,134.6 L792.9,134.0 L792.2,133.6 L791.5,133.3 L790.8,133.0 L790.0,132.9 L789.2,132.8 Z" class="cavity"/>
+<rect x="524.3" y="152.1" width="251.5" height="423.7" class="pocket"/>
+<rect x="775.7" y="575.9" width="19.5" height="19.4" class="block"/>
+<rect x="775.7" y="132.8" width="19.5" height="19.4" class="block"/>
+<circle cx="788.0" cy="588.0" r="10.0" class="magnet"/>
+<circle cx="788.0" cy="140.0" r="10.0" class="magnet"/>
+<rect x="791.6" y="500.0" width="3.6" height="40.0" class="snap"/>
+<rect x="791.6" y="260.0" width="3.6" height="40.0" class="snap"/>
+<rect x="791.6" y="188.0" width="3.6" height="40.0" class="snap"/>
+<rect x="560.0" y="129.2" width="40.0" height="3.6" class="snap"/>
+<rect x="648.0" y="129.2" width="40.0" height="3.6" class="snap"/>
+<rect x="640.0" y="595.2" width="40.0" height="3.6" class="snap"/>
+<rect x="688.0" y="595.2" width="40.0" height="3.6" class="snap"/>
+<rect x="788.8" y="336.0" width="13.6" height="16.0" class="notch"/>
+<circle cx="772.0" cy="320.0" r="14.4" class="boss"/>
+<circle cx="772.0" cy="320.0" r="10.0" class="magnet"/>
+<rect x="198.0" y="314.0" width="12.0" height="12.0" class="sensor"/>
+<rect x="506.8" y="134.8" width="206.0" height="264.0" class="cell"/>
+<rect x="466.0" y="586.0" width="44.0" height="14.0" rx="3" class="ka"/>
+<rect x="466.0" y="559.2" width="44.0" height="25.6" rx="3" class="kb"/>
+<rect x="466.0" y="461.4" width="44.0" height="96.6" rx="3" class="ka"/>
+<rect x="466.0" y="170.0" width="44.0" height="235.0" rx="3" class="ka"/>
+<rect x="466.0" y="143.2" width="44.0" height="25.6" rx="3" class="kb"/>
+<rect x="466.0" y="128.0" width="44.0" height="14.0" rx="3" class="ka"/>
+<text x="326.0" y="114.0" class="cap" text-anchor="middle">Half A (front cover)</text>
+<text x="650.0" y="114.0" class="cap" text-anchor="middle">Half B</text>
+<text x="488.0" y="622.0" class="small" text-anchor="middle">bottom edge</text>
+<text x="488.0" y="114.0" class="small" text-anchor="middle">top edge</text>
+<text x="20.0" y="72.0" class="note"><tspan class="cap">Closure magnets</tspan>, two per</text>
+<text x="20.0" y="88.0" class="note">half, in the corner blocks.</text>
+<text x="20.0" y="104.0" class="note">Pockets open at the rim;</text>
+<text x="20.0" y="120.0" class="note">each disc 0.4 mm below it.</text>
+<text x="20.0" y="136.0" class="note">The same on Half B</text>
+<line x1="170.0" y1="104.0" x2="182.0" y2="136.0" class="lead" marker-end="url(#dot)"/>
+<text x="330.0" y="72.0" class="note"><tspan class="cap">Snaps</tspan>, seven per half: three on the fore-edge,</text>
+<text x="330.0" y="88.0" class="note">two on the top, two on the bottom; none on the spine</text>
+<line x1="380.0" y1="94.0" x2="396.0" y2="134.8" class="lead" marker-end="url(#dot)"/>
+<text x="20.0" y="230.0" class="note"><tspan class="cap">U8</tspan> on Half A's board,</text>
+<text x="20.0" y="246.0" class="note">facing the floor. It</text>
+<text x="20.0" y="262.0" class="note">trips when the trigger</text>
+<text x="20.0" y="278.0" class="note">magnet closes over it</text>
+<line x1="150.0" y1="242.0" x2="196.0" y2="320.0" class="lead" marker-end="url(#dot)"/>
+<text x="940.0" y="230.0" class="note" text-anchor="end"><tspan class="cap">Trigger magnet</tspan>,</text>
+<text x="940.0" y="246.0" class="note" text-anchor="end">Half B only: in the</text>
+<text x="940.0" y="262.0" class="note" text-anchor="end">boss on the floor,</text>
+<text x="940.0" y="278.0" class="note" text-anchor="end">top flush with it.</text>
+<text x="940.0" y="294.0" class="note" text-anchor="end">Either face up</text>
+<line x1="830.0" y1="242.0" x2="790.0" y2="320.0" class="lead" marker-end="url(#dot)"/>
+<text x="609.8" y="154.8" class="small" text-anchor="middle">cell (section 6)</text>
+<text x="20.0" y="400.0" class="note"><tspan class="cap">Pry notch</tspan>, in the</text>
+<text x="20.0" y="416.0" class="note">bezel's fore-edge</text>
+<text x="20.0" y="432.0" class="note">(section 9)</text>
+<line x1="80.0" y1="388.0" x2="172.0" y2="348.0" class="lead" marker-end="url(#dot)"/>
+<text x="940.0" y="400.0" class="note" text-anchor="end"><tspan class="cap">Pry notch</tspan></text>
+<text x="940.0" y="416.0" class="note" text-anchor="end">(section 9)</text>
+<line x1="900.0" y1="388.0" x2="806.0" y2="348.0" class="lead" marker-end="url(#dot)"/>
+<text x="488.0" y="660.0" class="note" text-anchor="middle"><tspan class="cap">Barrel</tspan>: grey knuckles are Half A's, orange Half B's.</text>
+<text x="488.0" y="676.0" class="note" text-anchor="middle">The gap is where the hinge flex crosses.</text>
+<line x1="488.0" y1="646.0" x2="488.0" y2="424.0" class="lead" marker-end="url(#dot)"/>
+<circle cx="206.0" cy="344.0" r="9" fill="#c62828"/>
+<text x="206.0" y="348.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">1</text>
+<circle cx="210.0" cy="500.0" r="9" fill="#c62828"/>
+<text x="210.0" y="504.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">2</text>
+<circle cx="210.0" cy="220.0" r="9" fill="#c62828"/>
+<text x="210.0" y="224.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">2</text>
+<circle cx="352.0" cy="156.0" r="9" fill="#c62828"/>
+<text x="352.0" y="160.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">3</text>
+<circle cx="292.0" cy="572.0" r="9" fill="#c62828"/>
+<text x="292.0" y="576.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">3</text>
+<text x="20.0" y="712.0" class="note"><tspan class="cap">Taking a bezel out</tspan> (section 9): <tspan fill="#c62828" font-weight="600">1</tspan> blade in the pry notch and lift;</text>
+<text x="20.0" y="728.0" class="note"><tspan fill="#c62828" font-weight="600">2</tspan> the fore-edge snaps let go; <tspan fill="#c62828" font-weight="600">3</tspan> then the top and bottom. On Half A, lift the fore-edge</text>
+<text x="20.0" y="744.0" class="note">side first, so the spine edge comes out from under the middle knuckle.</text>
+<text x="20.0" y="800.0" class="head">B  Closure magnet polarity, closed, cut through a corner</text>
+<text x="940.0" y="800.0" class="small" text-anchor="end">Not to scale</text>
+<rect x="210" y="905" width="180" height="54" class="tray"/>
+<rect x="210" y="849" width="180" height="54" class="tray"/>
+<rect x="255" y="912" width="90" height="36" fill="#c62828" stroke="#7f0000"/>
+<line x1="255" y1="912" x2="345" y2="912" stroke="#fff" stroke-width="3"/>
+<text x="200.0" y="941.0" class="cap" text-anchor="end">Half B</text>
+<rect x="255" y="860" width="90" height="36" fill="#c62828" stroke="#7f0000"/>
+<line x1="255" y1="896" x2="345" y2="896" stroke="#fff" stroke-width="3"/>
+<text x="200.0" y="878.0" class="cap" text-anchor="end">Half A</text>
+<text x="410.0" y="867.0" class="note">White line: the face you marked, where the two</text>
+<text x="410.0" y="883.0" class="note">discs touched when you snapped them together.</text>
+<text x="410.0" y="899.0" class="note">It points to the rim in both halves, so the halves</text>
+<text x="410.0" y="915.0" class="note">attract. Each disc sits 0.4 mm below its rim.</text>
+<line x1="406.0" y1="897.0" x2="336.0" y2="912.2" class="lead" marker-end="url(#dot)"/>
+<text x="410.0" y="945.0" class="note">Glue goes under the disc, never on its top face.</text>
+</svg>
