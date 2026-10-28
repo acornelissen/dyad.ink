@@ -32,6 +32,19 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
+def print_piece(half, name):
+    """A tray or bezel as it goes on the bed: as it lies in the open book.
+
+    Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
+    are turned about the hinge first; printed in the local frame they would
+    come out as their mirror image.
+    """
+    shape = case.tray(half) if name == "tray" else case.bezel(half)
+    if half == "A":
+        shape = case.place_a(shape, 180)
+    return on_bed(shape)
+
+
 def closed_book():
     solids = []
     for half in ("A", "B"):
@@ -53,8 +66,8 @@ def write_dxf(face, path):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for half in ("A", "B"):
-        export_stl(on_bed(case.tray(half)), OUT / f"tray-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
-        export_stl(on_bed(case.bezel(half)), OUT / f"bezel-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
+        for name in ("tray", "bezel"):
+            export_stl(print_piece(half, name), OUT / f"{name}-{half.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
     for height in p.LIP_VARIANTS:
         export_stl(case.lip_strip(height), OUT / f"lip-{height:g}.stl", tolerance=0.01, angular_tolerance=0.1)
     for name, width, line in case.scoring_bars():

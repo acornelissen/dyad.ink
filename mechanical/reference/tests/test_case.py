@@ -9,8 +9,9 @@ import functools
 import math
 
 import pytest
-from build123d import Vector
+from build123d import Location, Vector
 
+import build_case
 import case
 import model
 import params as p
@@ -320,3 +321,21 @@ def test_lip_strip_stands_its_height_above_the_covering(height):
     assert bb.size.Z == pytest.approx(height + p.PRINT_FACE_Z)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
     assert bb.size.Y == pytest.approx(p.HALF_LENGTH)
+
+
+# --------------------------------------------------------------------------
+# On the bed
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("name", ["tray", "bezel"])
+def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
+    # Half A's local frame is mirrored (model.panel_x_to_local): seen from
+    # inside, its spine is on the right. Printing the local frame prints its
+    # mirror image, which the main board fits only turned end for end.
+    local = tray(half) if name == "tray" else bezel(half)
+    flat = case.place_a(local, 180) if half == "A" else local
+    printed = build_case.print_piece(half, name)
+    shift = flat.bounding_box().min - printed.bounding_box().min
+    assert overlap(printed.moved(Location(shift)), flat) == pytest.approx(flat.volume, rel=1e-6)
