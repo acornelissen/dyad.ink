@@ -61,6 +61,8 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 3. Push a pin in from each end face until it is flush. It runs through Half B's knuckle into a blind hole in Half A's middle knuckle.
 4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180. Nothing should bind on the way.
 
+![The knuckles along the spine, and one end cut along the axis showing the pin through Half A's end knuckle and Half B's knuckle into a blind hole in Half A's middle knuckle](figures/hinge-pins.svg)
+
 ## 4. Magnets
 
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
