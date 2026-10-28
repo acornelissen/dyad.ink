@@ -82,6 +82,8 @@ The Jauch cell comes with two bare leads and no NTC. Its plug goes into half-b's
 | 2 | One tail | One NTC leg (either: it isn't polarised) |
 | 3 | One tail, **14 mm or shorter** | Black cell lead and the other NTC leg, in one splice |
 
+![The SH housing's three tails: pin 1 to the red lead, pin 2 to one NTC leg, and a short pin 3 tail to the splice with the black lead and the other NTC leg at the plug; the NTC under Kapton on the pouch; and the meter checks](figures/cell-wiring.svg)
+
 1. **Find pin 1 on the housing.** The housing is keyed, so the order the contacts go in sets the polarity, and swapping pins 1 and 3 puts the cell on VBAT backwards. Hold the empty housing up to J4 on half-b, mated the way it will plug in, and mark the cavity over pad 1. The clone has no datasheet: don't go by marks on the housing.
 2. **Crimp three AWG28 tails**, one wire per contact; don't crimp two wires into one SH contact. Pull-test each crimp. AWG28 is what the voltage-drop figures in `schematic.md` assume.
    - Pins 1 and 2: long enough to reach their joints once the cell is dry-fitted in Half B's tray beside half-b.

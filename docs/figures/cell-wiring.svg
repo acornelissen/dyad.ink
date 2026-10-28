@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+  <title>Re-terminating the cell: three tails from the SH plug, the splice at the plug, and the NTC on the pouch</title>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#222"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .housing { fill: #f5f5f5; stroke: #424242; stroke-width: 1.5; }
+      .cavity { fill: #fff; stroke: #757575; stroke-width: 1; }
+      .pouch { fill: #e0e0e0; stroke: #757575; stroke-width: 1.2; }
+      .pcm { fill: #2e7d32; stroke: #1b5e20; stroke-width: 1; }
+      .ntc { fill: #37474f; }
+      .kapton { fill: #ffb300; opacity: 0.45; stroke: #c68400; stroke-width: 1; }
+      .red { fill: none; stroke: #d32f2f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .black { fill: none; stroke: #212121; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .tail { fill: none; stroke: #8d6e63; stroke-width: 2.4; stroke-linecap: round; }
+      .leg { fill: none; stroke: #9e9e9e; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .shrink { fill: #263238; opacity: 0.75; }
+      .lead { stroke: #222; stroke-width: 1; fill: none; }
+      .dim { stroke: #555; stroke-width: 1; fill: none; }
+      .warn { fill: #fdecea; stroke: #c62828; stroke-width: 1; }
+      .box { fill: #f4f6f7; stroke: #90a4ae; stroke-width: 1; }
+      .head { font-size: 16px; font-weight: 600; }
+      .cap { font-size: 13.5px; font-weight: 600; }
+      .note { font-size: 12.5px; fill: #444; }
+      .small { font-size: 11.5px; fill: #555; }
+    </style>
+  </defs>
+  <rect width="960" height="580" fill="#ffffff"/>
+<text x="20" y="30" class="head">Re-terminating the cell for half-b's J4</text>
+<text x="940" y="30" class="small" text-anchor="end">Schematic, not to scale</text>
+<rect x="70" y="120" width="60" height="160" rx="4" class="housing"/>
+<rect x="104" y="141" width="20" height="18" class="cavity"/>
+<text x="62" y="154" class="cap" text-anchor="end">1  VBAT</text>
+<rect x="104" y="191" width="20" height="18" class="cavity"/>
+<text x="62" y="204" class="cap" text-anchor="end">2  NTC</text>
+<rect x="104" y="241" width="20" height="18" class="cavity"/>
+<text x="62" y="254" class="cap" text-anchor="end">3  GND</text>
+<circle cx="86" cy="150" r="5" fill="#c62828"/>
+<text x="20" y="320" class="note"><tspan class="cap">SH 1.0 housing</tspan>. Mark the cavity over</text>
+<text x="20" y="336" class="note">J4's pad 1 by holding it up to J4, mated</text>
+<text x="20" y="352" class="note">the way it plugs in (red dot). Don't go</text>
+<text x="20" y="368" class="note">by marks on the clone housing.</text>
+<line x1="90" y1="306" x2="86" y2="276" class="lead" marker-end="url(#dot)"/>
+<path d="M124,150 L430,150" class="tail"/>
+<path d="M124,200 L430,200" class="tail"/>
+<path d="M124,250 L230,250" class="tail"/>
+<line x1="124" y1="276" x2="230" y2="276" class="dim" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="177" y="294" class="small" text-anchor="middle">14 mm or shorter</text>
+<text x="300" y="140" class="small" text-anchor="middle">AWG28 tails, one wire per contact</text>
+<rect x="640" y="110" width="270" height="270" rx="8" class="pouch"/>
+<rect x="612" y="140" width="28" height="150" rx="3" class="pcm"/>
+<text x="775" y="136" class="cap" text-anchor="middle">Jauch LP305166JH+PCM</text>
+<text x="775" y="154" class="small" text-anchor="middle">pouch face that will be on top once taped down</text>
+<text x="630" y="215" transform="rotate(-90 630 215)" text-anchor="middle" font-size="11.5" fill="#fff">protection board</text>
+<path d="M612,150 L430,150" class="red"/>
+<path d="M612,232 L560,232 L560,290 L230,290 L230,250" class="black"/>
+<text x="520" y="140" class="small" text-anchor="middle">red cell lead</text>
+<text x="420" y="283" class="small" text-anchor="middle">black cell lead, back to the plug</text>
+<rect x="760" y="268" width="80" height="44" rx="2" class="kapton"/>
+<rect x="791" y="285" width="18" height="10" rx="2" class="ntc"/>
+<path d="M791,288 L600,288 L600,200 L430,200" class="leg"/>
+<path d="M791,292 L590,292 L590,302 L224,302 L224,252" class="leg"/>
+<text x="730" y="332" class="note"><tspan class="cap">NTC</tspan> flat on the pouch, not</text>
+<text x="730" y="348" class="note">the protection board, under</text>
+<text x="730" y="364" class="note">Kapton. Nothing goes over it</text>
+<text x="520" y="192" class="small" text-anchor="middle">NTC leg (either)</text>
+<text x="420" y="318" class="small" text-anchor="middle">other NTC leg</text>
+<rect x="413" y="143" width="34" height="14" rx="5" class="shrink"/>
+<rect x="413" y="193" width="34" height="14" rx="5" class="shrink"/>
+<rect x="215" y="243" width="30" height="14" rx="5" class="shrink"/>
+<text x="410" y="90" class="note"><tspan class="cap">Joints</tspan>: one at a time, each heatshrunk</text>
+<text x="410" y="106" class="note">before you cut the next, so red and black</text>
+<text x="410" y="122" class="note">are never bare together</text>
+<line x1="430" y1="128" x2="430" y2="142" class="lead" marker-end="url(#dot)"/>
+<rect x="20" y="440" width="560" height="74" rx="4" class="warn"/>
+<text x="34" y="462" class="note"><tspan class="cap">Splice at the plug, never at the cell.</tspan> Black lead, the other NTC leg and the</text>
+<text x="34" y="478" class="note">pin 3 tail meet here. Joined at the cell, the 70 mm lead carries charge current and adds</text>
+<text x="34" y="494" class="note">about 9 mV to the 185 mV warm threshold, so a hot cell reads cooler (PWR-07).</text>
+<line x1="300" y1="440" x2="236" y2="260" class="lead" marker-end="url(#dot)"/>
+<rect x="610" y="440" width="320" height="120" rx="4" class="box"/>
+<text x="624" y="462" class="note"><tspan class="cap">Meter checks</tspan>, before it goes near a board</text>
+<text x="624" y="481" class="note">pin 1 to pin 3: 3.0 to 4.2 V, pin 1 positive</text>
+<text x="624" y="500" class="note">pin 2 to pin 3: about 10 kΩ at room temperature</text>
+<text x="624" y="519" class="note">pin 1 to pin 2: no short</text>
+<text x="624" y="538" class="note">with the contacts latched in the housing (step 7)</text>
+</svg>
