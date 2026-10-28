@@ -4,6 +4,10 @@ How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A 
 
 Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel and its cover, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
+Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel, and the cover display is taped face down on a ledge in Half A's floor. The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
+
+![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, a snap, and the hinge flex in the closed book](figures/case-stack.svg)
+
 ## 1. What you need
 
 **Printed** (from `mise run case`, in `mechanical/exports/case/`):
@@ -101,7 +105,7 @@ For each half:
 1. Peel the panel's protective film by its pull tabs.
 2. Lay the bezel floor down, the way it printed. Put two or three thin tape strips on the floor inside the panel pocket, along where the panel's border lands, never under the active area. Lay the panel in the pocket face up, FPC edge towards the bezel's bottom edge, and press it down on the tape.
 3. Turn the bezel over on to a soft cloth, rim down. Lay the board on the bezel's floor, panel side down, component side up. The panel FPC and the frontlight tail pass through the cut in the bezel floor and the notch in the board's bottom edge.
-4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
+4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06; figure at the top, B), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
 
 **Half A only:**
 
@@ -118,7 +122,7 @@ For each half:
 2. Put thin double-sided tape on the ledge round the display aperture in Half A's floor, on the ledge only, never across the aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the display drops face down into its floor pocket on to the tape, and the board lands on the ledges. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift and seat it again. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
 3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
 4. Lower Half B's sandwich into its tray and press it down until it clicks.
-5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector.
+5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
 ## 8. Outside
 
