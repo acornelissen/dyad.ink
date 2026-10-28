@@ -113,6 +113,8 @@ For each half:
 3. Turn the bezel over on to a soft cloth, rim down. Lay the board on the bezel's floor, panel side down, component side up. The panel FPC and the frontlight tail pass through the cut in the bezel floor and the notch in the board's bottom edge.
 4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06; figure at the top, B), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
 
+![The sandwich in three steps, cut along through the panel FPC: panel taped into the bezel face up; turned over on a cloth with the board on and the tail folded into J3; lowered into the tray](figures/sandwich.svg)
+
 **Half A only:**
 
 5. Plug the cover display's FPC into J5. The display hangs from it face down. Bend it only 0.8 to 6 mm from the glass edge, never towards the front polariser, and no more than three times in its life (DSP-11): plug it once and leave it.
