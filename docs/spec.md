@@ -333,7 +333,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ### 6.1 Basis
 
-- **Repo:** `diptynch-firmware`, a GitHub fork of `crosspoint-reader/crosspoint-reader` (MIT). Keep the licence notice.
+- **Repo:** `diptynch-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
 - **PlatformIO environments:** `diptynch` for the device, `native` for host tests.
 - **Isolation:** device-specific code sits behind the HAL, in its own board directory.
 - **Upstream:** merge on a fixed cadence (every release or weekly), and push generic improvements upstream.
