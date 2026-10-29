@@ -229,7 +229,7 @@ Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DI
 
 | Ref | Part | Notes |
 |---|---|---|
-| U5 | RV-3032-C7, LCSC C5127802 | Replaces the RV-3028-C7, which JLCPCB does not stock (decided 2026-09-25). I²C 0x51 (app manual Rev 1.3 §6). CLKOUT push-pull, factory default 32.768 kHz enabled (§3.20.3). INT open-drain. Firmware sets 1 Hz with EEPROM Clkout 2 (C3h) OS = 0, FD = 11, stored with EECMD = 11h under EERD = 1 (§4.6.3). 100 nF (C37) at VDD (§8.1) |
+| U5 | RV-3032-C7, LCSC C5127802 | Replaces the RV-3028-C7, which JLCPCB does not stock (decided 2026-09-25). I²C 0x51 (app manual Rev 1.3 §6). CLKOUT push-pull, factory default 32.768 kHz enabled (§3.20.3). INT open-drain. Firmware sets 1 Hz with EEPROM Clkout 2 (C3h) OS = 0, FD = 11, written as one EEPROM byte with EECMD = 21h under EERD = 1 (§4.6.5), only when it differs. *Changed 2026-10-29:* EECMD = 11h (§4.6.3) would also copy back the factory TREF and the password bytes. 100 nF (C37) at VDD (§8.1) |
 | R31 | 10 kΩ | U5 EVI to GND. EVI must not float, nor be tied to VBACKUP (app manual §2.2) |
 | R32 | 10 kΩ | U5 VBACKUP to GND, as app manual §2.2 requires. No backup cell; switchover stays disabled (factory default BSM = 00) |
 | R17 | 100 kΩ | RTC INT pull-up to 3V3 |
