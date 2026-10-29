@@ -334,7 +334,8 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 ### 6.1 Basis
 
 - **Repo:** `diptynch-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
-- **PlatformIO environments:** `diptynch` for the device, `native` for host tests.
+- **Builds:** the PlatformIO environment `diptynch` for the device. Host tests are upstream's CMake and GoogleTest project in `test/`, run by `pio run -t unit-tests`.
+- **SDK:** board profiles live in the FreeInk SDK, CrossPoint's `freeink-sdk` submodule. It points at a private copy of `Free-Ink/freeink-sdk`, which holds the board profile and the SDK changes, such as multi-panel display support.
 - **Isolation:** device-specific code sits behind the HAL, in its own board directory.
 - **Upstream:** merge on a fixed cadence (every release or weekly), and push generic improvements upstream.
 - **Links:** the hardware repo is the source of truth for this spec; the firmware repo links to it.
@@ -398,7 +399,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ### 6.4 HAL additions
 
-Each interface has a fake for host tests. New code receives upstream singletons through injected wrappers rather than calling them directly.
+Upstream already has `HalClock`, `HalFrontlight` and `HalPowerManager`, each for one device of its kind; `HalRtc`, `HalFrontlight` and `HalPower` below extend them rather than adding parallel classes. Each interface has a fake for host tests. New code receives upstream singletons through injected wrappers rather than calling them directly.
 
 | Interface | Responsibility |
 |---|---|
@@ -411,7 +412,7 @@ Each interface has a fake for host tests. New code receives upstream singletons 
 
 ### 6.5 Quality
 
-- New code is written test-first. Domain logic runs in the `native` environment: spread presenter, cover dither and scaler, cover display layout engine, button mapper, power policy.
+- New code is written test-first. Domain logic runs in the host tests: spread presenter, cover dither and scaler, cover display layout engine, button mapper, power policy.
 - Upstream modules get characterisation tests before they are modified, wherever their coverage is thin.
 - CI runs the host tests and a `diptynch` build on every push.
 - Trunk-based development with atomic conventional commits, in both repos.
