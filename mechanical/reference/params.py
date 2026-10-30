@@ -277,11 +277,18 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # points only.
 BUTTON_SWITCH = "Panasonic EVQP7A01P"
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
-# LP305166JH+PCM datasheet maxima; 3.3 is the thickness after cycling (3.0 new).
+# LP305166JH+PCM. Width and thickness are datasheet maxima; 3.3 is the thickness
+# after cycling (3.0 new). Length is the delivered cell, PCM included, measured
+# 2026-10-30: 1.34 mm over the datasheet's 66.0 (dip-3jm.8).
 # It stands portrait in Half B's top corner by the spine; the board is an L round it.
-CELL_SIZE = (51.5, 66.0, 3.3)
-# PLACEHOLDER: gap between the cell and Half B's board not in the spec; room for the leads and a pouch that swells.
-CELL_TO_BOARD = 1.0
+CELL_SIZE = (51.5, 67.34, 3.3)
+# Rev A's half-b was ordered round the datasheet cell plus a 1.0 mm gap: the L
+# is cut this far (across, down) from the board's top spine corner at the inset.
+REV_A_CELL_CUT = (52.5, 67.0)
+# Rev A print (dip-3jm.8): the cell's top end sits this deep in the top wall,
+# leaving 0.7 mm of wall there, under MEC-07, so the measured cell fits the
+# ordered board. Not for the CNC case.
+CELL_WALL_POCKET = 0.5
 
 # --------------------------------------------------------------------------
 # Rev A print case (FDM, matte PLA on the H2D), decided with Albert
