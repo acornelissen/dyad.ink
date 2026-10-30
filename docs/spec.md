@@ -1,7 +1,7 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.42 (draft)
-**Date:** 20 October 2026
+**Spec version:** 0.43 (draft)
+**Date:** 30 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -220,7 +220,7 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine coiled insi
 | ID | Requirement |
 |---|---|
 | SUN-01 | No added shielding over the panel's driver area: no tape on the die and no printed border on the inner covers (decided 2026-10-08). Good Display says the light bar already covers the driver IC. |
-| SUN-02 | No light paths to the panel edges or driver area. The aluminium pockets enclose each panel fully, with no translucent parts next to the panels. |
+| SUN-02 | No light paths to the panel edges or driver area. Each panel is fully enclosed by its aluminium half and the opaque black inner frame that holds it (decided 2026-10-30, dip-kh4), with no translucent parts next to the panels. |
 | SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: 0.7 mm chemically strengthened AG-etched glass with UV blocking, per MEC-23. |
 | SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
 | SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
