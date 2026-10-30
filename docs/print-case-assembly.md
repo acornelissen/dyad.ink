@@ -4,7 +4,7 @@ How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A 
 
 Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel and its cover, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
-Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel, and the cover display is taped face down on a ledge in Half A's floor. The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
+Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
 
 ![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, a snap, and the hinge flex in the closed book](figures/case-stack.svg)
 
@@ -19,7 +19,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
-**Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. 0.5 mm PETG or polycarbonate works too.
+**Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. 0.5 mm PETG works too. Polycarbonate fits but scratches easily: if that is what you have, put a gloss hard-coated screen protector film on its outer face before cutting (never matte, SUN-07).
 
 - Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
 - Cover window, `cover-window.dxf`, once (50.0 × 79.0 mm), from the same sheet.
@@ -31,7 +31,10 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
 - 0.5 mm PU leatherette for both outer faces (MEC-14).
-- Thin clear double-sided tape (3M VHB or 300LSE if you have it, otherwise any thin double-sided tape) (it also holds the cover display on its ledge and the window on the face), and epoxy or CA for the magnets and pins.
+- Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers, the cover window and the leatherette.
+- Double-sided foam tape for the cover display's four pads, about 3 mm in all, in one layer or stacked (section 6).
+- Epoxy or CA for the magnets and pins only.
+- Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
 **Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
@@ -69,6 +72,8 @@ Polarity first: snap two discs together and mark the faces that touch. Those fac
 
 1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, open at the rim. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
+
+Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).
 
 ![Both halves open flat, inner faces up: the closure magnets in the corner blocks, the trigger magnet on Half B's boss opposite U8, the snaps, the pry notches and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
 
@@ -109,7 +114,7 @@ Each half goes in as one sandwich: bezel, panel and board, plugged together upsi
 For each half:
 
 1. Peel the panel's protective film by its pull tabs.
-2. Lay the bezel floor down, the way it printed. Put two or three thin tape strips on the floor inside the panel pocket, along where the panel's border lands, never under the active area. Lay the panel in the pocket face up, FPC edge towards the bezel's bottom edge, and press it down on the tape.
+2. Lay the bezel floor down, the way it printed. Put two or three strips of transfer tape on the floor inside the panel pocket, along where the panel's border lands, never under the active area. Lay the panel in the pocket face up, FPC edge towards the bezel's bottom edge, and press it down on the tape.
 3. Turn the bezel over on to a soft cloth, rim down. Lay the board on the bezel's floor, panel side down, component side up. The panel FPC and the frontlight tail pass through the cut in the bezel floor and the notch in the board's bottom edge.
 4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06; figure at the top, B), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
 
@@ -117,8 +122,10 @@ For each half:
 
 **Half A only:**
 
-5. Plug the cover display's FPC into J5. The display hangs from it face down. Bend it only 0.8 to 6 mm from the glass edge, never towards the front polariser, and no more than three times in its life (DSP-11): plug it once and leave it.
-6. Stick the antenna in its locating pocket on Half A's tray floor, inside the top edge, and plug its cable into U1's U.FL. Coil the spare cable clear of the module.
+5. **Measure the pad height.** In Half A's empty tray, lay a steel rule across the board ledges over the display pocket. With the calipers' depth rod, measure from the top of the rule down to the ledge round the aperture, and take off the rule's thickness: nominally 3.8 mm. Take off another 0.7 mm for the display and 0.1 to 0.3 mm of clearance. That is the pad height, nominally 2.8 to 3.0 mm, so 3 mm foam tape usually fits in one layer. The display then sits just clear of its ledge, and the pads never squeeze its back (Sharp LD-29205C, set-design precaution 5).
+6. **Stick four pads to the board**, each about 2 × 5 mm, cut from the foam tape and checked with calipers without squeezing. They go on bare board behind the display's rear glass edge, each within 2 mm of where a glass edge lands, so they hold only its perimeter (DSP-12): one at each of the two corners away from the FPC, and one on each long edge about 30 mm from the FPC edge. The display's glass lands 28.3 mm from the board's bottom edge (the one with the notch), 10.3 mm from its top edge and 12.3 mm from each side. Check that no part sits under a pad, and leave the top liners on.
+7. **Plug the cover display's FPC into J5.** Support the display flat on the cloth or in your hand while you plug it; never let it hang from the FPC. Peel the pads' liners, then fold the display over face up on to the pads. Bend the FPC only 0.8 to 6 mm from the glass edge, never towards the front polariser, and no more than three times in its life (DSP-11): this fold is its bend, so plug it once and leave it. Square the glass to the distances above and press each pad lightly through a clean cloth, on the glass edge only.
+8. Stick the antenna in its locating pocket on Half A's tray floor, inside the top edge, and plug its cable into U1's U.FL. Coil the spare cable clear of the module.
 
 **Half B only:**
 
@@ -127,17 +134,17 @@ For each half:
 ## 7. Hinge flex and install
 
 1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
-2. Put thin double-sided tape on the ledge round the display aperture in Half A's floor, on the ledge only, never across the aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the display drops face down into its floor pocket on to the tape, and the board lands on the ledges. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift and seat it again. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
+2. Nothing goes on the ledge round the display aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the board lands on the ledges and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift the sandwich and move the display on its pads. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
 3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
 4. Lower Half B's sandwich into its tray and press it down until it clicks.
 5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
 ## 8. Outside
 
-1. **Cover window.** The display is already held by its ledge; the window only covers the aperture. Clean the display's face through the aperture, put thin clear tape on the plastic face round the aperture, centre the window over it and press. It sits on the plastic face, about flush with the leatherette, which goes round it.
+1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put transfer tape on the plastic face round the aperture, never on the display, centre the window over it and press. It sits on the plastic face, about flush with the leatherette, which goes round it.
 2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
 3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
-4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put thin tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
+4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
 
 ## 9. Taking it apart
 
@@ -157,6 +164,7 @@ Record findings on dip-3jm.1, and on the bead named.
 - **J4**: that the battery plug clears the floor pocket.
 - **Half B's bezel**: that it stays down along the spine, where only the snaps on the other three sides hold it.
 - **Antenna** (MCU-02): RSSI against the dev kit.
+- **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
 - **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.
 
 Safety: N52 discs pinch hard and snap together from a distance; keep them apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (1 mm round it, 0.7 mm above it).
