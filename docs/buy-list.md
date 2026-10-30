@@ -98,7 +98,7 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 | Power profiler | [Nordic NRF-PPK2](https://uk.farnell.com/nordic-semiconductor/nrf-ppk2/power-profiler-kit-ii/dp/3595499), order code 3595499 | 1 | £72.97 ex VAT, £87.56 with VAT |
 
 - 377 in stock. Free standard delivery from £40, so the PPK2 ships free.
-- Not ordered (2026-10-30): Albert has an oscilloscope (Fnirsi 2D15P), which covers the battery-path peaks (VERIFY 21) across the shunt test lead (section 3). It does not cover standby current (POW-01, ≤75 µA): 50 µA across 0.1 Ω is 5 µV, and a shunt big enough to read browns the board out when it wakes. Without the PPK2, standby is estimated as a multimeter reading of the sleep floor plus the wake pulses' charge from the scope (dip-83m). The PPK2 measures it in one capture.
+- Albert is ordering it (decided 2026-10-30). It is the standby measurement (POW-01, ≤75 µA): the oscilloscope (Fnirsi 2D15P) cannot resolve it, since 50 µA across 0.1 Ω is 5 µV and a shunt big enough to read browns the board out when it wakes. The scope across the shunt test lead (section 3) is a second check on the battery-path peaks (VERIFY 21).
 - The spec measures standby across the R30 link (§4.10), but lifting R30 is hand soldering on the board, which Rev A rules out. Instead, use the PPK2 as a source meter at J4 in place of the cell: that measures the whole device from the battery side with no rework. Check its supply current limit against the 1.8 A peaks; for those, use its ammeter mode in series with the cell, or the scope.
 
 ---
@@ -197,7 +197,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | Good Display import VAT and courier fee | about £25 |
 | DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
 | Jauch cells (DigiKey Marketplace, ordered) | £20.47 plus their shipping |
-| Farnell PPK2 (not ordered, optional: section 4) | £87.56 |
+| Farnell PPK2 (to order) | £87.56 |
 | Southco cartridges | free as samples, or about EUR 188 |
 | Amazon analyser and header | £120.21 |
 | Magnets | about £25 |
@@ -218,7 +218,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [x] Good Display order placed
 - [ ] Good Display courier's VAT and clearance fee paid
 - [x] DigiKey order placed (and the Jauch cells from the Marketplace)
-- [ ] PPK2 ordered (Farnell), or standby measured the scope and multimeter way (section 4)
+- [ ] PPK2 ordered (Farnell)
 - [ ] Battery leads ordered: SH 1.0 3-pin pre-crimped, AWG28 (section 3)
 - [x] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
