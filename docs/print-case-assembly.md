@@ -15,7 +15,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 | File | Orientation | Settings |
 |---|---|---|
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the hinge barrel, and painted support under the two corner blocks at the fore-edge, standing on the tray floor. Nothing else |
-| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 or 0.15 mm layers: the floor is 0.3 mm. No support |
+| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 mm layers: the floor is 0.3 mm, three layers. No support. If a floor tears while you assemble, reprint that bezel in PETG, which is tougher |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
@@ -41,14 +41,15 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 ## 2. Prepare the prints
 
-1. Remove the support under each barrel and under the corner blocks; the board's corners sit there. Clean the pin bores at both ends of each tray.
-2. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
+1. **Check Half A's handedness** (dip-3jm.6). STLs exported before 28 October 2026 printed `tray-a` and `bezel-a` as mirror images; reprint them if yours are older. Lay `tray-a` inner face up with its bottom edge, the one with the USB-C and microSD openings, towards you: the knuckles must be on the right, and the USB-C opening near them. On `bezel-a`, floor down, the USB-C cut-out in its bottom edge must also be at the right-hand end. Half B's pieces, the lips and the jigs were never affected.
+2. Remove the support under each barrel and under the corner blocks; the board's corners sit there. Clean the pin bores at both ends of each tray.
+3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
-3. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
-4. **Snaps.** With nothing inside, press each bezel into its tray until it clicks, then lift it out with the blade in the notch on the fore-edge. Do it once now so the snaps are known to work before there is a panel to break.
-5. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
-6. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
+4. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
+5. **Snaps.** With nothing inside, press each bezel into its tray until it clicks, then lift it out with the blade in the notch on the fore-edge. Do it once now so the snaps are known to work before there is a panel to break.
+6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
+7. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
    - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
    - `jig-2-cover`: across the strip, from a factory end, twice: the two inner covers.
    - `jig-3-window-length`: across the offcut (about 74 × 107.6 mm), hooked on its factory end, giving 79 mm.
