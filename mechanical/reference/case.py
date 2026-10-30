@@ -148,6 +148,13 @@ def cell_solid():
     return box(x0, x1, y0, y1, Z_FLOOR, Z_FLOOR + p.STACK_HALF_B["cell"])
 
 
+def cell_wall_pocket():
+    """Where the cell's top end goes into the top wall (dip-3jm.8)."""
+    bb = cell_solid().bounding_box()
+    c = p.PART_CLEARANCE
+    return box(W - 0.01, bb.max.X + c, L - W - 0.01, L - W + p.CELL_WALL_POCKET, Z_FLOOR, bb.max.Z)
+
+
 def panel_pocket():
     """In plan: the panel's worst-case outline plus PANEL_POCKET_GAP."""
     bb = model.panel("A").bounding_box()
@@ -679,6 +686,7 @@ def tray(half):
         r = d / 2 + p.MAGNET_POCKET_GAP
         shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * (r + p.TRIGGER_BOSS_WALL), top - Z_FLOOR + 0.01)
         shape -= magnet_solid(x, y, top - t, 2 * r, t + 0.1)
+        shape -= cell_wall_pocket()
     for pocket in floor_pockets(half):
         shape -= pocket
     # Corner blocks: keep clear of the panel and cover pockets, and pocket

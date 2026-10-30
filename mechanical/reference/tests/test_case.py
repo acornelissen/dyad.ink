@@ -81,6 +81,27 @@ def test_case_clears_board_panel_and_parts(half, piece):
     assert hits == {}
 
 
+def test_cell_pocket_keeps_the_top_wall():
+    # dip-3jm.8: the measured cell is longer than the room the Rev A board
+    # left it, so its end sits in a pocket in the top wall. The wall behind
+    # the pocket is thinner than MEC-07 but must still print solid.
+    bb = case.cell_solid().bounding_box()
+    x = (bb.min.X + bb.max.X) / 2
+    z = (bb.min.Z + bb.max.Z) / 2
+    wall = p.MIN_WALL - p.CELL_WALL_POCKET
+    assert wall >= 0.7
+    assert inside(tray("B"), x, p.HALF_LENGTH - wall + 0.05, z)
+    assert not inside(tray("B"), x, p.HALF_LENGTH - wall - 0.05, z)
+
+
+def test_cell_clears_the_board_edge():
+    # Room at the board end for the leads, and to tip the cell in.
+    cell = case.cell_solid().bounding_box()
+    board = case.board_slab("B")
+    probe = case.box(cell.min.X, cell.max.X, cell.min.Y - p.PART_CLEARANCE, cell.min.Y, cell.min.Z, case.Z_PCB_B)
+    assert overlap(probe, board) < 1e-6
+
+
 # --------------------------------------------------------------------------
 # Stack (3.3, MEC-19)
 # --------------------------------------------------------------------------

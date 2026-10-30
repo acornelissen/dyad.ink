@@ -102,7 +102,6 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
 - `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
-- `CELL_TO_BOARD` = 1.0: gap between the cell and Half B's board, for the leads and pouch swell.
 
 ## Known conflicts
 

@@ -137,7 +137,7 @@ For each half:
 
 **Half B only:**
 
-5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, and plug its lead into J4 (section 5).
+5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, its far end in the shallow pocket in the top wall, and plug its lead into J4 (section 5). The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at each end: tip it in protection-board end first and don't force it.
 
 ## 7. Hinge flex and install
 
@@ -175,4 +175,4 @@ Record findings on dip-3jm.1, and on the bead named.
 - **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
 - **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.
 
-Safety: N52 discs pinch hard and snap together from a distance; keep them apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (1 mm round it, 0.7 mm above it).
+Safety: N52 discs pinch hard and snap together from a distance; keep them apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (0.3 mm at its ends, 0.7 mm above it).

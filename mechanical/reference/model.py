@@ -431,18 +431,20 @@ def fpc_corridors(half):
 
 def cell_outline():
     """Half B's cell in the board view: portrait against the top wall and
-    the spine wall (PWR-01, decided 2026-09-27), which is on the right."""
+    the spine wall (PWR-01, decided 2026-09-27), which is on the right. Its
+    top end sits in the wall's CELL_WALL_POCKET, PART_CLEARANCE short of the
+    pocket's face (dip-3jm.8)."""
     width, length, _ = p.CELL_SIZE
-    inset = p.MIN_WALL + p.BOARD_TO_WALL
-    right, top = p.HALF_WIDTH - inset, p.HALF_LENGTH - inset
+    right = p.HALF_WIDTH - p.MIN_WALL - p.BOARD_TO_WALL
+    top = p.HALF_LENGTH - p.MIN_WALL + p.CELL_WALL_POCKET - p.PART_CLEARANCE
     return rect_between(right - width, right, top - length, top)
 
 
 def board_outline(half):
     """The board inside the MEC-07 wall, with a PLACEHOLDER clearance, and
     the notch the panel FPCs fold through. Half A's has the USB-C notch in
-    its bottom edge; Half B's is an L round the cell, keeping CELL_TO_BOARD
-    from it."""
+    its bottom edge; Half B's is an L round the cell, cut REV_A_CELL_CUT as
+    ordered."""
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     board = RectangleRounded(
         p.HALF_WIDTH - 2 * inset,
@@ -456,10 +458,10 @@ def board_outline(half):
             x0, x0 + p.USB_NOTCH_WIDTH, inset - 1.0, inset + p.USB_NOTCH_DEPTH
         )
     else:
-        cell = cell_outline().bounding_box()
-        gap = p.CELL_TO_BOARD
+        across, down = p.REV_A_CELL_CUT
         board -= rect_between(
-            cell.min.X - gap, p.HALF_WIDTH, cell.min.Y - gap, p.HALF_LENGTH
+            p.HALF_WIDTH - inset - across, p.HALF_WIDTH,
+            p.HALF_LENGTH - inset - down, p.HALF_LENGTH,
         )
     return board - fpc_notch(half)
 

@@ -151,25 +151,30 @@ def test_menu_is_clear_of_the_antenna_keep_out():
 def test_half_b_cell_sits_in_the_top_spine_corner():
     # PWR-01 (decided 2026-09-27): the cell stands portrait against the top
     # wall and the spine wall. Half B's spine is on the right in board view.
+    # Its top end sits in a CELL_WALL_POCKET pocket in the top wall, PART_CLEARANCE
+    # short of the pocket's face (dip-3jm.8).
     width, length, _ = p.CELL_SIZE
-    inset = p.MIN_WALL + p.BOARD_TO_WALL
-    right = p.HALF_WIDTH - inset
-    top = p.HALF_LENGTH - inset
+    right = p.HALF_WIDTH - p.MIN_WALL - p.BOARD_TO_WALL
+    top = p.HALF_LENGTH - p.MIN_WALL + p.CELL_WALL_POCKET - p.PART_CLEARANCE
     assert bounds(model.cell_outline()) == pytest.approx(
         (right - width, top - length, right, top)
     )
 
 
-def test_half_b_board_is_an_l_round_the_cell():
-    # The board keeps CELL_TO_BOARD from the cell, and still reaches the
-    # bottom edge (FPCs, hinge flex), the fore-edge (page pair) and the top
-    # edge by the fore-edge corner (SELECT).
+def test_half_b_board_is_the_l_as_ordered():
+    # Rev A's half-b was ordered round the datasheet cell (51.5 x 66.0) with
+    # a 1.0 mm gap. The measured cell must not move the board's outline. It
+    # still reaches the bottom edge (FPCs, hinge flex), the fore-edge (page
+    # pair) and the top edge by the fore-edge corner (SELECT).
     from build123d import Vector
 
     board = model.board_outline("B")
-    cell = model.cell_outline()
-    grown = model.rect_between(*_grow(bounds(cell), p.CELL_TO_BOARD - 1e-6))
-    assert (board & grown).area == pytest.approx(0, abs=1e-6)
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    right, top = p.HALF_WIDTH - inset, p.HALF_LENGTH - inset
+    cut = model.rect_between(right - 52.5 + 1e-6, right, top - 67.0 + 1e-6, top)
+    assert (board & cut).area == pytest.approx(0, abs=1e-6)
+    assert board.is_inside(Vector(right - 52.5 - 0.01, top - 1.0, 0))
+    assert board.is_inside(Vector(right - 1.0, top - 67.0 - 0.01, 0))
     inset = p.MIN_WALL + p.BOARD_TO_WALL
 
     def inside(x, y):
