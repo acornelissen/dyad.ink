@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.43 (draft)
+**Spec version:** 0.44 (draft)
 **Date:** 30 October 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -166,7 +166,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 | ID | Requirement |
 |---|---|
-| PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. **Rev A:** no UK-stocked cell had all of ≤4.0 mm, ~1,500 mAh, a protection circuit and an NTC, so Rev A uses the Jauch LP305166JH+PCM (1,200 mAh minimum, 51.5 × 66.0 × 3.3 mm maximum after cycling, protection circuit, two leads) with a 10 kΩ NTC fitted to the pouch by hand and the leads re-terminated to a JST SH 3-pin plug. |
+| PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. **Rev A:** no UK-stocked cell had all of ≤4.0 mm, ~1,500 mAh, a protection circuit and an NTC, so Rev A uses the Jauch LP305166JH+PCM (1,200 mAh minimum, protection circuit, two leads) with a 10 kΩ NTC fitted to the pouch by hand and the leads re-terminated to a JST SH 3-pin plug. Its datasheet gives 51.5 × 66.0 × 3.3 mm maximum after cycling, but the delivered cell measures 67.34 mm long with its protection board (measured 2026-10-30, dip-3jm.8), so the case allows 51.5 × 67.34 × 3.3 mm until width and thickness are measured too. The Rev A half-b board was ordered round the datasheet length, so the Rev A print case sets the cell's end 0.5 mm into its top wall. |
 | PWR-02 | BQ25180 linear charger with power path; charge current no higher than the cell's rating (750 mA for a ~1,500 mAh cell; 300 mA for the Rev A cell, half its 0.5 C limit, because the NTC's return shares J4's GND contact and at 600 mA that contact adds up to 24 mV to the TS reading (`schematic.md` VERIFY 22)); NTC on the TS input. |
 | PWR-03 | TPS63802 buck-boost, or an equivalent with ≤15 µA quiescent current, giving a 3V3 rail across the full 3.0 to 4.2 V cell range. |
 | PWR-04 | MAX17048 fuel gauge. Its ALRT is wired-OR with the charger's INT onto PWR_INT. |
