@@ -124,7 +124,14 @@ For each half:
 **Half A only:**
 
 5. **Measure the pad height.** In Half A's empty tray, lay a steel rule across the board ledges over the display pocket. With the calipers' depth rod, measure from the top of the rule down to the ledge round the aperture, and take off the rule's thickness: nominally 3.8 mm. Take off another 0.7 mm for the display and 0.1 to 0.3 mm of clearance. That is the pad height, nominally 2.8 to 3.0 mm, so 3 mm foam tape usually fits in one layer. The display then sits just clear of its ledge, and the pads never squeeze its back (Sharp LD-29205C, set-design precaution 5).
-6. **Stick four pads to the board**, each about 2 × 5 mm, cut from the foam tape and checked with calipers without squeezing. They go on bare board behind the display's rear glass edge, each within 2 mm of where a glass edge lands, so they hold only its perimeter (DSP-12): one at each of the two corners away from the FPC, and one on each long edge about 30 mm from the FPC edge. The display's glass lands 28.3 mm from the board's bottom edge (the one with the notch), 10.3 mm from its top edge and 12.3 mm from each side. Check that no part sits under a pad, and leave the top liners on.
+6. **Stick four pads to the board**, each about 2 × 5 mm, cut from the foam tape and checked with calipers without squeezing. The figure below shows where, with the board component side up as it lies on the cloth: on bare board behind the display's rear glass edge, so they hold only its perimeter (DSP-12), each with its outer edge on the line where a glass edge lands.
+   - Two near the corners away from the FPC, on the long edges, ending 0.5 mm below the glass's top edge.
+   - Two on the long edges, centred 30 mm above the glass's FPC edge.
+   - The glass lands 28.3 mm from the board's bottom edge (the one with the notches), 10.3 mm from its top edge and 12.3 mm from each side.
+   - The figure is full size: print it at 100 % and check the 50 mm bar, cut out the board outline and the four pad rectangles, lay it on the board and stick each pad through its window. Check that no part sits under a pad, and leave the top liners on.
+
+   ![Main board component side up at full size: the display's glass outline, the four pads inside its long edges, the FPC fold over J5, and the distances to the board edges](figures/display-pads.svg)
+
 7. **Plug the cover display's FPC into J5.** Support the display flat on the cloth or in your hand while you plug it; never let it hang from the FPC. Peel the pads' liners, then fold the display over face up on to the pads. Bend the FPC only 0.8 to 6 mm from the glass edge, never towards the front polariser, and no more than three times in its life (DSP-11): this fold is its bend, so plug it once and leave it. Square the glass to the distances above and press each pad lightly through a clean cloth, on the glass edge only.
 8. Stick the antenna in its locating pocket on Half A's tray floor, inside the top edge, and plug its cable into U1's U.FL. Coil the spare cable clear of the module.
 
