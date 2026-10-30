@@ -1,6 +1,6 @@
 # Reference model
 
-A parametric model of the Diptynch envelope, written in build123d. It is not the CNC case design: Fusion 360 is where that is modelled. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. It also builds the Rev A print case (below), an FDM case round the boards as ordered.
+A parametric model of the Diptynch envelope, written in build123d. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. It also builds the Rev A print case (below), an FDM case round the boards as ordered, and is where the M2 CNC case is built (decided 2026-10-30, dip-ydb): that geometry is rehearsed in black MJF PA12 (MEC-09), and Fusion imports its STEP only for the brushed finish, the MEC-02 drawing and the JLCCNC order (dip-s5l).
 
 ## Outputs
 
@@ -80,11 +80,11 @@ Every dimension that the spec constrains is asserted in `tests/`. Write the asse
 
 Neutral, provisional values so the exports build. None of them is decided.
 
-Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' outlines and placements follow from them, and the Rev A case is designed in Fusion round those boards. They stay open for Rev B.
+Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' outlines and placements follow from them, and the Rev A cases are built round those boards. They stay open for Rev B.
 
 - `HALF_WIDTH` = 75.0: PHY-01 says approximately 75 mm.
 - `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
-- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the case in Fusion sets it.
+- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the CNC case sets it.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
 - `FPC_THICKNESS` = 0.3: not stated at the fold; 0.3 is the thickness at the contacts, stiffener included (Good Display, 2026-10-08), so it errs thick.
 - `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. Good Display's minimum is 1.0 (2026-10-08), so this is only how loosely the real fold may set; if the fit check shows it sets looser, the connectors move down.
@@ -96,7 +96,7 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
-- `RELAY_BOARD_SIZE` = 16.0 × 7.0: M2's antenna relay board, sized round two U.FL-R-SMT-1 courtyards 10 mm apart with 1.2 mm to each edge, and mounted by tape. Its place in the case is set in Fusion (dip-4dx).
+- `RELAY_BOARD_SIZE` = 16.0 × 7.0: M2's antenna relay board, sized round two U.FL-R-SMT-1 courtyards 10 mm apart with 1.2 mm to each edge, and mounted by tape. Its place in the case is set in `case.py` (dip-4dx, dip-s5l.6).
 - `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm.
 - `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
