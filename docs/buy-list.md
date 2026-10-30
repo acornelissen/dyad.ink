@@ -82,7 +82,8 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 - **The cell is a Marketplace item:** Jauch Quartz UK ships it separately, by ground only (lithium), in about 10 days. It doesn't count towards the £65. Jauch's free shipping starts at £56.50 and its charge below that wasn't shown, so expect a separate shipping charge.
 - LS032B7DD02: 375 in stock, manufacturer lead time 28 weeks, so don't wait on it.
 - The second cell is a spare in case the re-termination goes wrong. Red goes to J4 pin 1, black to pin 3, the NTC to pin 2. The NTC's return and the black lead share one splice no more than 14 mm from the contact (`schematic.md` J4).
-- Battery plug: Albert has clone SH 1.0 3-pin plugs and crimps the leads himself (2026-10-22), so neither the SHR-03V-S housings nor the pre-crimped leads are bought. Crimp AWG28: the splice's voltage-drop figures in `schematic.md` J4 assume it.
+- Battery plug: Albert has clone SH 1.0 3-pin plugs (2026-10-22) and is buying pre-crimped leads for them (2026-10-30). What to look for: JST SH, 1.0 mm pitch, 3 circuits. The genuine parts are the SHR-03V-S housing and SSH-003T-P0.2-H contacts, which take AWG 32 to 28 with 0.4 to 0.8 mm insulation (JST SH datasheet, `docs/datasheets/jst_eSH.pdf`); JST's own pre-crimped lead is ASSHSSH28K51. Buy **AWG28**: the splice's voltage-drop figures in `schematic.md` J4 assume it, and thinner leads raise them. Generic "SH 1.0 3-pin pre-crimped" leads are fine; check that their contacts lock in the clone housing. Cut each lead short enough that the NTC return and black lead splice sits no more than 14 mm from the contact.
+- Shunt test lead (VERIFY 21, dip-83m): on the spare cell, a second plug with a 0.1 Ω resistor of at least 0.5 W in series in the **red** lead (1.8 A peaks put 0.32 W in it), with a scope probe point at each end. Not in the black lead: it carries the NTC return, so a shunt there would shift the TS reading. The spare cell needs its own NTC (three were bought). Use it for the peak measurement only; the board runs from the plain lead.
 - Antenna, M1 only: the printed case is transparent to RF, so the antenna sticks to the inside of a face near Half A's top edge, with no window. The case needs a flat 35 × 9 mm spot there, 10 mm clear of metal (MCU-03). The cable covers the 110 to 136 mm route from U1's U.FL. Peak gain is under 2.3 dBi (Kyocera AVX W3 datasheet, in a PC/ABS housing), inside the module's 2.33 dBi limit (dip-2m8). Molex 146153-0150 is 2.8 dBi, over it.
 - Antenna, M2: the 9 mm radiator won't fit the 8.6 mm half body, and no stock 7 mm-wide part has a cable long enough. M2 adds the `antenna-relay` board (`docs/schematic.md` 3.10): two Hirose U.FL-R-SMT-1(10) receptacles (C88373) joined by a 50 Ω coplanar trace, 16 × 7 mm, in the same package run as main (`mise run fab`, `hardware/antenna-relay/production/`). A U.FL-to-U.FL lead, TE 2118651-1 (140 mm, 1.13 mm coax), runs from U1 to the board; TE's page listed it as unavailable on 2026-10-06, so check DigiKey before ordering. Budget 1 dB of added loss. No stock 7 mm-wide antenna is confirmed under the 2.33 dBi limit, so measure the chosen one's peak gain in the case (dip-2m8).
 - Hall spares are push-pull, so R34 stays unfitted: FB samples at 5 Hz, DU responds to a south pole only. FB's restock moved from 22 Oct 2026 to 8 Mar 2027; DU has 4,072 in stock. Keep the FA on the board.
@@ -97,7 +98,8 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 | Power profiler | [Nordic NRF-PPK2](https://uk.farnell.com/nordic-semiconductor/nrf-ppk2/power-profiler-kit-ii/dp/3595499), order code 3595499 | 1 | £72.97 ex VAT, £87.56 with VAT |
 
 - 377 in stock. Free standard delivery from £40, so the PPK2 ships free.
-- It measures standby current across the R30 link (spec §4.10) and the battery-path peaks (VERIFY 21).
+- Not ordered (2026-10-30): Albert has an oscilloscope (Fnirsi 2D15P), which covers the battery-path peaks (VERIFY 21) across the shunt test lead (section 3). It does not cover standby current (POW-01, ≤75 µA): 50 µA across 0.1 Ω is 5 µV, and a shunt big enough to read browns the board out when it wakes. Without the PPK2, standby is estimated as a multimeter reading of the sleep floor plus the wake pulses' charge from the scope (dip-83m). The PPK2 measures it in one capture.
+- The spec measures standby across the R30 link (§4.10), but lifting R30 is hand soldering on the board, which Rev A rules out. Instead, use the PPK2 as a source meter at J4 in place of the cell: that measures the whole device from the battery side with no rework. Check its supply current limit against the 1.8 A peaks; for those, use its ammeter mode in series with the cell, or the scope.
 
 ---
 
@@ -195,7 +197,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | Good Display import VAT and courier fee | about £25 |
 | DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
 | Jauch cells (DigiKey Marketplace, ordered) | £20.47 plus their shipping |
-| Farnell PPK2 | £87.56 |
+| Farnell PPK2 (not ordered, optional: section 4) | £87.56 |
 | Southco cartridges | free as samples, or about EUR 188 |
 | Amazon analyser and header | £120.21 |
 | Magnets | about £25 |
@@ -216,7 +218,8 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [x] Good Display order placed
 - [ ] Good Display courier's VAT and clearance fee paid
 - [x] DigiKey order placed (and the Jauch cells from the Marketplace)
-- [ ] PPK2 ordered (Farnell)
+- [ ] PPK2 ordered (Farnell), or standby measured the scope and multimeter way (section 4)
+- [ ] Battery leads ordered: SH 1.0 3-pin pre-crimped, AWG28 (section 3)
 - [x] Southco samples requested (dip-c3o)
 - [ ] Amazon order placed
 - [ ] Magnets ordered (Magnet Store, First4Magnets)
