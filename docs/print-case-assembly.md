@@ -10,7 +10,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 ## 1. What you need
 
-**Printed** (from `mise run case`, in `mechanical/exports/case/`):
+**Printed** (from `mise run case`, in `mechanical/exports/case/`; each piece comes as an `.stl` and a `.3mf`, the same mesh):
 
 | File | Orientation | Settings |
 |---|---|---|
