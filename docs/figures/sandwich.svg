@@ -65,8 +65,8 @@
 <text x="672" y="380" class="small" text-anchor="middle">board, component side up, parts on top</text>
 <text x="740" y="490" class="small" text-anchor="middle">cloth</text>
 <text x="20" y="540" class="head">3</text>
-<text x="44" y="540" class="note">Half A (section 7): lowered into the tray bezel up, straight down. The cover display, hanging from J5, lands face down</text>
-<text x="44" y="557" class="note">on its taped ledge in the floor; the board lands on the ledges. Spine edge under the middle knuckle, then the fore-edge down until it clicks</text>
+<text x="44" y="540" class="note">Half A (section 7): lowered into the tray bezel up, straight down. The cover display, on its foam pads, drops face down</text>
+<text x="44" y="557" class="note">into its pocket just clear of the ledge; the board lands on the ledges. Spine edge under the middle knuckle, then the fore-edge down until it clicks</text>
 <path d="M862.4,751.8 L862.4,643.0 L854.2,643.0 L854.2,653.9 L858.0,661.4 L854.2,668.9 L854.2,736.9 L854.3,736.9 L854.3,742.3 L792.4,742.3 L792.4,738.2 L782.2,738.2 L782.2,746.4 L768.4,746.4 L768.4,751.8 Z " class="tray" fill-rule="evenodd" clip-path="url(#c3)"/>
 <path d="M68.2,643.0 L60.0,643.0 L60.0,751.8 L300.7,751.8 L300.7,746.4 L246.7,746.4 L246.7,738.2 L68.2,738.2 L68.2,668.9 L64.4,661.4 L68.2,653.9 Z " class="tray" fill-rule="evenodd" clip-path="url(#c3)"/>
 <path d="M780.8,736.8 L264.0,736.8 L264.0,746.4 L780.8,746.4 Z " class="display" fill-rule="evenodd" clip-path="url(#c3)"/>
@@ -83,5 +83,5 @@
 <line x1="298.0" y1="599.5" x2="298.0" y2="637.6" class="move" marker-end="url(#arrow)"/>
 <line x1="638.0" y1="599.5" x2="638.0" y2="637.6" class="move" marker-end="url(#arrow)"/>
 <line x1="646.0" y1="781.6" x2="536.0" y2="741.6" class="lead" marker-end="url(#dot)"/>
-<text x="650" y="786" class="small">cover display on its ledge</text>
+<text x="650" y="786" class="small">cover display, just clear of its ledge</text>
 </svg>

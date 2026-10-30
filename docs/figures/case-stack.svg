@@ -71,8 +71,8 @@
 <text x="250" y="632" class="note">the aperture</text>
 <line x1="300" y1="586" x2="320.0" y2="511.0" class="lead" marker-end="url(#dot)"/>
 <text x="430" y="600" class="note"><tspan class="cap">Cover display</tspan>, face down on a</text>
-<text x="430" y="616" class="note">0.4 mm ledge in the floor, taped to it.</text>
-<text x="430" y="632" class="note">Its FPC hangs it from J5 (not in this cut)</text>
+<text x="430" y="616" class="note">0.4 mm ledge, just clear of it. Foam pads</text>
+<text x="430" y="632" class="note">on the board hold its back (not in this cut)</text>
 <line x1="500" y1="586" x2="540.0" y2="479.5" class="lead" marker-end="url(#dot)"/>
 <text x="690" y="600" class="note"><tspan class="cap">Leatherette</tspan>, 0.5 mm,</text>
 <text x="690" y="616" class="note">on the face; stops</text>
