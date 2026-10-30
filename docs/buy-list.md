@@ -14,7 +14,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Half B board, assembled | NextPCB PCBA, package in `hardware/half-b/production/nextpcb/` | 5 | USD 186.31 (2026-10-09 quote) |
 | Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; M2's, quoted with the boards (dip-4dx), **deferred to M2** (Albert, 2026-10-09, on cost) | 0 | USD 260.90 for 5 (2026-10-09 quote) |
 | Hinge flex | NextPCB flex, rolled-annealed copper, **hinge-flex-36 only** (Albert, 2026-10-09, on cost; dip-jky, dip-0qh) | 5 | USD 184.61 (2026-10-09 quote; 32 and 34 quoted at 164.61 and 184.61 and dropped) |
-| Case | JLC3DP, MJF PA12 in black, from the Fusion 360 model | 1 | quote |
+| Case | JLC3DP, MJF PA12 in black: the CNC case's geometry from `case.py`, as the MEC-09 rehearsal (dip-wvq, dip-s5l.7) | 1 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
 - Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped. **Ordered 2026-10-16:** main, half-b and hinge-flex-36, USD 810 including shipping, DFA passed, 14 working days. Main's first working Gerbers (2026-10-17) were not approved: C35 sat in the microSD card path (dip-aqb). The fixed package moves C35 and TP13 behind the socket; it changes F.Cu, B.Cu, mask, paste and silk near J2 and C35's CPL row, and the BOM is unchanged. **Resubmitted and its new working Gerbers approved** (dip-dw0, confirmed 2026-10-25).
@@ -192,7 +192,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 |---|---|
 | NextPCB boards and flex (ordered) | £602 |
 | NextPCB import VAT and courier fee | about £134 |
-| JLC3DP case and JLCCNC PMMA covers | quote needed (upload the Fusion model) |
+| JLC3DP case and JLCCNC PMMA covers | quote needed (upload the STEP from `case.py`) |
 | Good Display panels and shipping (ordered) | £57 |
 | Good Display import VAT and courier fee | about £25 |
 | DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
