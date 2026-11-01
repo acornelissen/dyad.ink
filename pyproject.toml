@@ -16,7 +16,11 @@ package = false
 # tied to the interpreter version, which has no place in that container.
 [dependency-groups]
 hardware = ["pytest>=8", "pyyaml>=6", "kicad-forge", "skidl==2.3.0"]
-mechanical = ["pytest>=8", "build123d>=0.9"]
+mechanical = [
+    "pytest>=8",
+    "build123d>=0.9",
+    "shapely>=2",
+]
 dev = [{ include-group = "hardware" }, { include-group = "mechanical" }]
 
 # Private repo. Cloning needs git credentials locally, and in CI a PAT in the
