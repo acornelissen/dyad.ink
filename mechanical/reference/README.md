@@ -64,6 +64,27 @@ How it departs from the spec, on purpose:
 
 Things to check on the print: that a USB-C plug's overmould enters the 11 x 5 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that the microSD card can be pulled with a nail through the finger notch; that J4's battery plug clears the floor pocket; that Half B's bezel stays down along the spine, where the middle knuckle's sweep leaves its spine wall low and only the snaps on the other three sides hold it.
 
+## M2 CNC case
+
+Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a snap-in black inner frame, built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
+
+```sh
+mise run cnc   # tray-a and tray-b as STEP and STL into mechanical/exports/cnc (not committed)
+```
+
+The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), antenna window (.6), and the frame and its snap (.3).
+
+- **Machinable by construction.** Every cut goes straight in from the rim, the outer face or through a wall, and its plan is a union of shapes a cutter sweeps: R1.5 from the rim, R0.5 from the face and through the walls (JLCCNC: depth / 10 + 0.5, R0.5 to 3 mm deep). `tests/test_cnc_case.py` slices each tray and checks every slice against the cutter, and that each cut from the rim or face has no undercut.
+- **0.5 mm longer at the top** (118.5, `CNC_HALF_LENGTH`), so Half B's measured cell needs no pocket in the 1.2 mm top wall (MEC-07). The boards and panels keep their places. The cell is centred across its slot, so its square corner clears the cavity's R1.5 corner.
+- **Board pads, not ledges.** A band round the walls, from each wall to 1 mm under the board's edge, notched clear of every part, connector and switch by the cutter's own sweep.
+- **Floors.** 1.0 mm under the recess (MEC-11), 0.8 mm under the module and J4, which then clear by 0.05 mm at datasheet maximum. That is inside JLCCNC's ±0.1 mm standard tolerance, so the MEC-02 drawing must call out those two pockets' depth.
+- **Leather recess.** 0.6 deep, a 2.0 mm border on three sides (MEC-16's radius is under the R0.5 cutter past 2.2), and the lip's foot on the fourth (MEC-21).
+- **Grip lip.** 1.2 high, 6 wide at half height. At 1.2 high there is no room for a 1 mm foot cove under a 1 mm top round, so the inner flank is an S of two R1 arcs. Its ends round down to the end faces.
+- **Cover display.** As on the print: the display rests face down on a 0.3 mm ledge round the aperture (the stack's tape layer), under a window the display's size, flush in a 0.7 mm pocket. The print's 1.5 mm window border would leave 4.9 mm of leather beside the lip, against MEC-21's 6. The FPC's pocket leaves 0.4 mm over the recess.
+- **Trigger magnet** in a rib from the fore wall: a boss on its own would leave a gap to the wall narrower than the cutter.
+- **No closure magnets.** The print carries them in corner blocks over the board, which a cutter cannot reach from the rim. They go in the frame (dip-s5l.3).
+- **Walls round USB-C and microSD** stay 1.2 mm. MEC-07 asks for thicker, but the board is 0.5 mm from the wall, so there is no room inside. A full 1.2 mm wall is left above each opening to the rim.
+
 ## Frames
 
 - **Half, local:** x from the spine, y up from the bottom edge, z from the outer face towards the inner cover. Half A reads the panel drawing mirrored, because its inside faces the other way when the book is closed. The same holds for Half A's solids: built in this frame they are its mirror image, so the print STLs write each half as it lies in the open book (`build_case.print_piece`, dip-3jm.6).

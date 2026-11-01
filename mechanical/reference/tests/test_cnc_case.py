@@ -1,0 +1,388 @@
+"""The M2 CNC case's trays (dip-s5l.2).
+
+Each tray is machined from the solid: from the rim, from the outer face and
+through the walls. These tests hold it to the cutter (JLCCNC's corner rule,
+no undercuts), to the spec's floors, recess, window and lip, and to the
+Rev A boards, panels and parts as ordered.
+
+Plans are compared as shapely polygons, from the tray sliced at a height.
+A cut is machinable at a height if every point of it is reached by a disc
+of the cutter's radius that stays inside it.
+"""
+
+import functools
+
+import pytest
+import shapely
+from build123d import Plane, Vector
+from shapely.geometry import Polygon
+
+import case
+import cnc_case
+import model
+import params as p
+
+HALVES = ["A", "B"]
+HW = p.HALF_WIDTH
+L = p.CNC_HALF_LENGTH
+# Tessellation leaves slivers along arcs; anything under this is not a corner.
+SLIVER = 0.02
+EVERYWHERE = shapely.box(-20, -20, HW + 20, L + 20)
+NEAR = shapely.box(-5, -5, HW + 5, L + 5)  # away from EVERYWHERE's own corners
+
+
+@functools.cache
+def tray(half):
+    return cnc_case.tray(half)
+
+
+@functools.cache
+def from_rim(half):
+    return cnc_case.from_rim(half)
+
+
+@functools.cache
+def from_face(half):
+    return cnc_case.from_face(half)
+
+
+def plan(faces):
+    """Faces in the xy plane, as one shapely geometry."""
+    triangles = []
+    for face in faces:
+        vertices, tris = face.tessellate(0.005, 0.05)
+        for a, b, c in tris:
+            triangles.append(Polygon([(vertices[i].X, vertices[i].Y) for i in (a, b, c)]))
+    return shapely.union_all(triangles).buffer(0)
+
+
+def section(shape, z):
+    return plan(shape.intersect(Plane.XY.offset(z)).faces())
+
+
+def cavity(shape, z):
+    """Everything that is not material at height z, outside included."""
+    return EVERYWHERE.difference(section(shape, z))
+
+
+def unreachable(region, radius):
+    """Area of region no disc of radius can reach while staying inside it."""
+    r = radius - 0.02  # arcs tessellate inside their true radius
+    opened = region.buffer(-r, quad_segs=32).buffer(r, quad_segs=32)
+    return region.difference(opened).intersection(NEAR).area
+
+
+def overlap(a, b):
+    common = a & b
+    return sum(s.volume for s in common.solids())
+
+
+def inside(shape, x, y, z):
+    return shape.is_inside(Vector(x, y, z))
+
+
+# --------------------------------------------------------------------------
+# One piece
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_is_one_solid(half):
+    assert len(tray(half).solids()) == 1
+
+
+# --------------------------------------------------------------------------
+# Machinable: JLCCNC's corner rule, and every cut straight in from one side
+# --------------------------------------------------------------------------
+
+
+def test_corner_rule():
+    # JLCCNC design guideline: R = depth / 10 + 0.5, and R0.5 to 3 mm deep.
+    assert cnc_case.corner_radius(3.0) == 0.5
+    assert cnc_case.corner_radius(30.0) == pytest.approx(3.5)
+    assert p.CNC_RADIUS_DEEP >= cnc_case.corner_radius(cnc_case.Z_RIM - cnc_case.Z_DISPLAY)
+
+
+# Heights inside each cut from the rim: the display pocket, the tall-part
+# pockets, the floor, the pads and the rim.
+RIM_LEVELS = [1.1, 1.5, case.Z_FLOOR + 0.1, case.Z_PCB_F - 0.1, case.Z_RIM - 0.1]
+# Heights inside each cut from the outer face: the lip, the recess, the
+# window pocket and the aperture through the ledge.
+FACE_LEVELS = [-0.6, 0.3, 0.65, 0.85]
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("z", RIM_LEVELS)
+def test_cuts_from_the_rim_take_the_deep_cutter(half, z):
+    assert unreachable(cavity(from_rim(half), z), p.CNC_RADIUS_DEEP) < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_cuts_from_the_rim_have_no_undercut(half):
+    levels = [cavity(from_rim(half), z) for z in RIM_LEVELS]
+    for lower, upper in zip(levels, levels[1:]):
+        assert lower.difference(upper).area < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("z", FACE_LEVELS)
+def test_cuts_from_the_face_take_the_shallow_cutter(half, z):
+    assert unreachable(cavity(from_face(half), z), p.CNC_RADIUS_SHALLOW) < SLIVER
+
+
+def test_finger_notch_takes_a_cutter_for_its_depth():
+    z = case.sd_slot_z()[0]
+    radius = cnc_case.corner_radius(z - cnc_case.Z_LIP)
+    assert unreachable(cavity(from_face("A"), z - 0.1), radius) < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_cuts_from_the_face_have_no_undercut(half):
+    levels = [cavity(from_face(half), z) for z in FACE_LEVELS]
+    for outer, deeper in zip(levels, levels[1:]):
+        assert deeper.difference(outer).area < SLIVER
+
+
+def test_microsd_slot_corners_are_rounded():
+    """The slot is cut through the wall from outside: its profile's
+    corners take the shallow cutter, so its very corner is material."""
+    z0, z1 = case.sd_slot_z()
+    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
+    y = p.MIN_WALL / 2
+    assert inside(tray("A"), p.SD_CENTRE_X + w - 0.05, y, z1 - 0.05)
+    assert not inside(tray("A"), p.SD_CENTRE_X, y, (z0 + z1) / 2)
+
+
+# --------------------------------------------------------------------------
+# Clear of everything inside
+# --------------------------------------------------------------------------
+
+
+def obstacles(half):
+    out = {"board": case.board_slab(half), "panel": case.panel_worst_case(half)}
+    for zone in model.fpc_fold_zones(half):
+        out[zone.label] = zone
+    out["parts"] = case.parts_solid(half)
+    if half == "A":
+        out["cover display"] = model.cover_display()
+    else:
+        out["cell"] = cnc_case.cell_solid()
+    return out
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_clears_board_panel_and_parts(half):
+    hits = {name: v for name, solid in obstacles(half).items() if (v := overlap(tray(half), solid)) > 1e-3}
+    assert hits == {}
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_walls_are_full_thickness_above_the_openings(half):
+    """MEC-07 everywhere, Half B's cell included: the halves are 0.5 mm
+    longer so the measured cell needs no pocket in the top wall."""
+    walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline()]))
+    gaps = walls.difference(section(tray(half), case.Z_RIM - 0.5))
+    assert gaps.area < SLIVER
+    assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
+    assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
+
+
+def test_wall_openings_leave_a_full_wall_to_the_rim():
+    tops = [case.usb_centre_z() + p.USB_OPENING[1] / 2, case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
+    assert max(tops) <= case.Z_RIM - p.MIN_WALL
+
+
+# --------------------------------------------------------------------------
+# Floors (MEC-11)
+# --------------------------------------------------------------------------
+
+
+def floor_holes(half, z):
+    """Holes in the floor at height z, inside the outline."""
+    return plan([cnc_case.outer_outline()]).difference(section(tray(half), z))
+
+
+def allowed(faces):
+    return plan(faces).buffer(0.01) if faces else Polygon()
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_floor_is_at_least_mec11_tall_part_floor(half):
+    """Nothing reaches below 0.8 mm of floor except the cover display's
+    column on Half A (3.3: window, ledge, display) and the microSD finger
+    notch. The display FPC's pocket leaves 0.4 mm over the recess: it is
+    in the display's column, not under the leather's 1.0 mm floor rule."""
+    z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
+    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan()] if half == "A" else []
+    assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_floor_is_mec11_floor_except_under_tall_parts(half):
+    z = case.Z_FLOOR - 0.01
+    assert case.Z_FLOOR - cnc_case.Z_RECESS == pytest.approx(p.STACK_HALF_A_MODULE["floor"])
+    ok = list(cnc_case.tall_pockets(half))
+    if half == "A":
+        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan()]
+    assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tall_parts_clear_their_pockets_at_datasheet_maximum(half):
+    pocket_floor = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR
+    pockets = plan(cnc_case.tall_pockets(half))
+    for courtyard, height, source in p.TALL_PARTS[half]:
+        assert case.Z_PCB_F - height - pocket_floor >= 0.05 - 1e-9, source
+        x0, x1, y0, y1 = case.to_local(half, *courtyard)
+        clear = shapely.box(x0, y0, x1, y1).buffer(p.PART_CLEARANCE)
+        assert clear.difference(pockets).area < 1e-3, source
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_only_tall_parts_reach_the_floor(half):
+    """Every part that would come within PART_FLOOR_GAP of the floor stands
+    over a tall-part pocket."""
+    pockets = plan(cnc_case.tall_pockets(half))
+    for x0, x1, y0, y1, h in case.part_boxes(half):
+        if case.Z_PCB_F - h < case.Z_FLOOR + p.PART_FLOOR_GAP:
+            assert pockets.contains(shapely.box(x0, y0, x1, y1)), (x0, y0, h)
+
+
+# --------------------------------------------------------------------------
+# Board support
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_pads_hold_the_board_on_three_sides_or_more(half):
+    walls = {wall for wall, _, _ in cnc_case.pads(half)}
+    assert len(walls) >= 3
+    for wall, s0, s1 in cnc_case.pads(half):
+        assert s1 - s0 >= p.PAD_MIN
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_pads_reach_the_board(half):
+    """Each pad's top meets the board's component face."""
+    board = plan([case.board_local(half)])
+    tops = section(tray(half), case.Z_PCB_F - 0.01).intersection(board)
+    assert tops.area > 50.0
+
+
+# --------------------------------------------------------------------------
+# Outer face: leather recess and grip lip (MEC-10, 11, 16, 20, 21)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_recess_depth_and_border(half):
+    t, b, z = p.LEATHER_BORDER, cnc_case.Z_RECESS, cnc_case.Z_RECESS / 2
+    y = 20.0
+    assert inside(tray(half), t - 0.05, y, z)
+    assert not inside(tray(half), t + 0.05, y, z)
+    assert not inside(tray(half), 8.0, y, b - 0.05)
+    assert inside(tray(half), 8.0, y, b + 0.05)
+    assert inside(tray(half), 30.0, t - 0.05, z)
+    assert not inside(tray(half), 30.0, t + 0.05, z)
+    assert inside(tray(half), 30.0, L - t + 0.05, z)
+    assert not inside(tray(half), 30.0, L - t - 0.05, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_recess_stops_at_the_lip(half):
+    """MEC-21: the recess ends where the lip's foot meets the face."""
+    edge = cnc_case.lip_foot_x()
+    z = cnc_case.Z_RECESS / 2
+    assert cnc_case.recess_fore_edge() == pytest.approx(edge)
+    assert inside(tray(half), edge + 0.05, 20.0, -0.001)
+    assert not inside(tray(half), edge - 0.05, 20.0, -0.001)
+    assert not inside(tray(half), edge - 0.05, 20.0, z)
+    assert inside(tray(half), edge + 0.05, 20.0, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_recess_corners_follow_mec16(half):
+    """MEC-16: the outer corner radius less the border, but never under the
+    cutter. The spine corners are square outside, so they take R0.5."""
+    assert cnc_case.recess_corner_radii() == {
+        "spine": p.CNC_RADIUS_SHALLOW,
+        "fore": pytest.approx(p.CASE_CORNER_RADIUS - p.LEATHER_BORDER),
+    }
+    t, z = p.LEATHER_BORDER, cnc_case.Z_RECESS / 2
+    assert inside(tray(half), t + 0.1, t + 0.1, z)
+    assert not inside(tray(half), t + 0.4, t + 0.4, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_lip_is_machined_from_the_solid(half):
+    """MEC-20: 1.2 high, 6 wide at half height, 1 mm radius on every
+    transition."""
+    x, y, h = HW - p.LIP_WIDTH / 2, 50.0, p.LIP_HEIGHT
+    assert inside(tray(half), x, y, -h + 0.05)
+    assert not inside(tray(half), x, y, -h - 0.05)
+    assert inside(tray(half), HW - p.LIP_WIDTH + 0.05, y, -h / 2)
+    assert not inside(tray(half), HW - p.LIP_WIDTH - 0.05, y, -h / 2)
+    # Top edges rounded: a sharp corner would hold these points.
+    assert not inside(tray(half), HW - 0.1, y, -h + 0.1)
+    assert not inside(tray(half), HW - p.LIP_WIDTH + 0.1, y, -h + 0.1)
+    # Foot rounded into the face: the cove holds this point.
+    assert inside(tray(half), HW - p.LIP_WIDTH - 0.1, y, -0.1)
+    # The lip's ends blend down to the corners.
+    assert not inside(tray(half), x, 0.1, -h + 0.1)
+    assert not inside(tray(half), x, L - 0.1, -h + 0.1)
+
+
+# --------------------------------------------------------------------------
+# Cover display window (MEC-13, MEC-14, MEC-21, SUN-06, DSP-12)
+# --------------------------------------------------------------------------
+
+
+def test_window_sits_flush_and_the_display_rests_on_the_ledge():
+    d = model.cover_display().bounding_box()
+    x, y = d.min.X + 0.6, (d.min.Y + d.max.Y) / 2
+    assert not inside(tray("A"), x, y, p.WINDOW_THICKNESS - 0.05)
+    assert inside(tray("A"), x, y, p.WINDOW_THICKNESS + 0.05)
+    assert inside(tray("A"), x, y, cnc_case.Z_DISPLAY - 0.05)
+    assert not inside(tray("A"), x, y, cnc_case.Z_DISPLAY + 0.05)
+    assert cnc_case.Z_DISPLAY == pytest.approx(d.min.Z)
+    assert cnc_case.Z_DISPLAY - p.WINDOW_THICKNESS == pytest.approx(p.DISPLAY_LEDGE)
+
+
+def test_aperture_shows_the_active_area_at_every_tolerance():
+    x0, x1, y0, y1 = case.display_active_area()
+    t = p.COVER_DISPLAY_ACTIVE_TOL
+    active = shapely.box(x0 - t, y0 - t, x1 + t, y1 + t)
+    assert cavity(tray("A"), cnc_case.Z_DISPLAY - 0.1).contains(active)
+
+
+def test_window_covers_the_display():
+    d = model.cover_display().bounding_box()
+    w = plan([cnc_case.window_outline()])
+    assert w.bounds == pytest.approx((d.min.X, d.min.Y, d.max.X, d.max.Y))
+    assert plan([cnc_case.window_pocket()]).contains(w)
+
+
+def test_leather_beside_the_lip_meets_mec21():
+    window_edge = cnc_case.window_pocket().bounding_box().max.X
+    leather = cnc_case.recess_fore_edge() - (window_edge + max(p.MEC14_LEATHER_TO_WINDOW))
+    assert leather >= p.MEC21_LEATHER_BESIDE_LIP
+
+
+def test_recess_surrounds_the_window():
+    """MEC-10: Half A's recess runs all round the window."""
+    assert plan([cnc_case.recess()]).contains(plan([cnc_case.window_pocket()]))
+
+
+# --------------------------------------------------------------------------
+# Trigger magnet (INP-03)
+# --------------------------------------------------------------------------
+
+
+def test_trigger_magnet_sits_in_its_boss():
+    x, y = p.HALL_SENSOR_XY
+    top = case.trigger_magnet_top_z()
+    t = p.TRIGGER_MAGNET[1]
+    assert not inside(tray("B"), x, y, top - t / 2)
+    assert inside(tray("B"), x, y, top - t - 0.2)
+    lo, hi = p.HALL_GAP_RANGE
+    assert lo <= case.hall_gap() <= hi
