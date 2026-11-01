@@ -40,9 +40,10 @@ W = p.MIN_WALL
 HW = p.HALF_WIDTH
 L = p.HALF_LENGTH
 
-# Heights, from the outer face (3.3 stack, model.py).
+# Heights, from the outer face (3.3 stack, model.py). The print fills the
+# leather recess, so its floor is that much thicker (dip-3jm.11).
 Z_FACE = p.PRINT_FACE_Z
-Z_FLOOR = Z_FACE + p.STACK_HALF_A_MODULE["floor"]
+Z_FLOOR = p.STACK_HALF_A_MODULE["leather recess"] + p.STACK_HALF_A_MODULE["floor"]
 Z_PANEL_BACK = model.panel_back_z("A")
 Z_PCB_B = Z_PANEL_BACK - p.STACK_HALF_A_MODULE["clearance"]
 Z_PCB_F = Z_PCB_B - p.STACK_HALF_A_MODULE["pcb"]
@@ -177,10 +178,17 @@ def cover_outline():
 
 
 def window_outline():
-    """Half A's cover display window, glued on the outer face (MEC-13)."""
+    """Half A's cover display window, to cut (MEC-13)."""
     bb = model.cover_display().bounding_box()
     b = p.COVER_WINDOW_BORDER
     return rect(bb.min.X - b, bb.max.X + b, bb.min.Y - b, bb.max.Y + b)
+
+
+def window_pocket():
+    """Where the window sits flush in Half A's face (dip-3jm.11)."""
+    bb = window_outline().bounding_box()
+    g = p.COVER_GAP
+    return rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
 
 
 # --------------------------------------------------------------------------
@@ -649,7 +657,8 @@ def floor_pockets(half):
         front = model.cover_display().bounding_box().min.Z
         out.append(slab(display_cutout(), front, Z_FLOOR + 0.1))
         out.append(slab(display_aperture(), Z_FACE - 1.0, front + 0.01))
-        out.append(slab(display_fpc_pocket(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1))
+        out.append(slab(window_pocket(), Z_FACE - 1.0, Z_FACE + p.WINDOW_SHEET))
+        out.append(slab(display_fpc_pocket(), Z_FACE + p.WINDOW_SHEET + p.FLOOR_MIN, Z_FLOOR + 0.1))
         x0, x1, y0, y1 = antenna_pocket()
         out.append(box(x0, x1, y0, y1, Z_FLOOR - p.ANTENNA_POCKET_DEPTH, Z_FLOOR + 0.1))
     for courtyard, height, _ in p.TALL_PARTS[half]:
@@ -741,11 +750,11 @@ def bezel(half):
 
 
 def lip_strip(height):
-    """A grip lip (MEC-20) to glue along the fore-edge: height above the
-    covering, so the strip is PRINT_FACE_Z taller. In its own frame, the
-    fore-edge at x = LIP_WIDTH, printed flat."""
+    """A grip lip (MEC-20) to glue along the fore-edge, height above the
+    outer face. In its own frame, the fore-edge at x = LIP_WIDTH, printed
+    flat."""
     face = fore_corners(rect(HW - p.LIP_WIDTH, HW, 0, L), p.CASE_CORNER_RADIUS).moved(Location((p.LIP_WIDTH - HW, 0)))
-    strip = extrude(face, height + p.PRINT_FACE_Z)
+    strip = extrude(face, height)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)
 

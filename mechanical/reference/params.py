@@ -310,11 +310,11 @@ CELL_LEADS_FROM = 30.0
 # under two, prints ragged or not at all (dip-3jm.2).
 PRINT_NOZZLE = 0.4
 
-# The leather recess is not printed: a 0.6 mm recess on the bed face would
-# be a bridge across the whole face. The plastic outer face sits at the
-# recess floor instead and the covering is glued on to it, so the book is
-# the same thickness once covered (MEC-11, MEC-14); there is no metal border.
-PRINT_FACE_Z = STACK_HALF_A_MODULE["leather recess"]
+# No covering on the print (Albert, 2026-11-01, dip-3jm.11). The plastic
+# outer face takes the covering's place at the stack's outer plane, so both
+# floors are the 0.6 mm leather recess thicker and the halves lie level
+# open flat. The cover window sits flush in a pocket in Half A's face.
+PRINT_FACE_Z = 0.0
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
 CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
@@ -421,9 +421,9 @@ SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the 
 
 # Half A's floor.
 COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
-# print: the same sheet as the inner covers (Albert, 2026-10-20). It sits on
-# the outer face, so its thickness only sets how it stands against the
-# covering: flush at 0.6. The tape sets the gap to the display.
+# print: the same sheet as the inner covers (Albert, 2026-10-20). It sits
+# flush in a pocket this deep in Half A's face, COVER_GAP clear all round,
+# on the face of the display's ledge (dip-3jm.11).
 WINDOW_SHEET = INNER_COVER_SHEET
 DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # print: the display rests face down on a ledge in the floor, the first
@@ -466,7 +466,7 @@ TRIGGER_BOSS_WALL = 1.0  # print
 
 # Grip lips (MEC-20) print as separate strips, glued to the outer face along
 # the fore-edge, so each height can be tried (ERG-05). Heights above the
-# covering; the strip is the recess depth taller.
+# outer face, which takes the covering's place on the print.
 LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 

@@ -14,7 +14,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the hinge barrel, and painted support under the two corner blocks at the fore-edge, standing on the tray floor. Nothing else |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, painted support under the two corner blocks at the fore-edge, standing on the tray floor, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 mm layers: the floor is 0.3 mm, three layers. No support. If a floor tears while you assemble, reprint that bezel in PETG, which is tougher |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -30,8 +30,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
-- 0.5 mm PU leatherette for both outer faces (MEC-14).
-- Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers, the cover window and the leatherette.
+- Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers and the cover window.
 - Double-sided foam tape for the cover display's four pads, about 3 mm in all, in one layer or stacked (section 6).
 - Epoxy or CA for the magnets and pins only.
 - Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
@@ -149,10 +148,9 @@ For each half:
 
 ## 8. Outside
 
-1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put transfer tape on the plastic face round the aperture, never on the display, centre the window over it and press. It sits on the plastic face, about flush with the leatherette, which goes round it.
-2. **Leatherette.** Cut a piece for each outer face on the H2D (blade, StrongGrip mat; never laser it). Half A's has an aperture 0.3 to 0.5 mm clear of the window (MEC-14). Leave the fore-edge strip bare for the lip: the covering stops at the lip's inner edge (MEC-21). Glue it to the whole face with transfer tape.
-3. **Lips.** Glue a lip strip, flat side down, along each fore-edge on the bare strip, its rounded ends at the corners. They stand their nominal height above the covering.
-4. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
+1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put transfer tape on the pocket's floor round the aperture, never on the display, and press the window into its pocket in Half A's face. It sits flush with the face. The print has no leatherette.
+2. **Lips.** Glue a lip strip, flat side down, along each fore-edge, its rounded ends at the corners. They stand their nominal height above the face.
+3. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
 
 ## 9. Taking it apart
 
@@ -167,6 +165,8 @@ Record findings on dip-3jm.1, and on the bead named.
 - **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18).
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
+- **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat; the window sits flush.
+- **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
 - **microSD**: that a card can be pulled with a nail through the finger notch.
 - **J4**: that the battery plug clears the floor pocket.
