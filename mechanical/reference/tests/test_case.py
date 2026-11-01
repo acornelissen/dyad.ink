@@ -188,6 +188,22 @@ def test_stop_feet_meet_past_flat():
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_stop_feet_reach_the_barrel(half):
+    # dip-3jm.9: no crevice between the stop foot and the barrel to dig
+    # support out of. Between the axis and the spine the foot runs up to its
+    # own knuckle or to the other half's sweep, at every y but the flex span.
+    ax, az = model.hinge_axis()
+    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    f0, f1 = case.flex_span()
+    for y in (2.0, 7.0, 20.0, 60.0, 111.0, 116.0):
+        assert not f0 <= y <= f1
+        for x in (ax + 0.2, ax / 2, -0.2):
+            top = az - math.sqrt(r**2 - (x - ax) ** 2) - 0.05
+            for z in (p.STOP_FOOT_TOP + 0.05, top):
+                assert inside(tray(half), x, y, z), (x, y, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_pin_runs_through_every_knuckle(half):
     x, z = model.hinge_axis()
     r = p.HINGE_BARREL_DIAMETER / 2

@@ -248,8 +248,13 @@ def hinge(half):
     """(added, removed) solids for this half's tray."""
     ax, az = model.hinge_axis()
     added = [along_y(BARREL_R, y0, y1, ax, az) for y0, y1 in knuckle_spans(half)]
-    # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw).
+    # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
+    # the flex span they run up to the rim, so the barrel and the other
+    # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
+    # Opening turns them through air outside the spine, so they clear.
+    f0, f1 = flex_span()
     added.append(box(ax, 0.0, 0.0, L, Z_FACE, p.STOP_FOOT_TOP))
+    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((0.0, f0), (f1, L))]
     removed = []
     g = p.KNUCKLE_GAP
     for y0, y1 in knuckle_spans(other(half)):
@@ -259,7 +264,6 @@ def hinge(half):
     removed += [along_y(bore / 2, -1.0, r, ax, az), along_y(bore / 2, L - r, L + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
-    f0, f1 = flex_span()
     z = model.hinge_flex_z()
     h = p.FLEX_SLOT_HEIGHT / 2
     # The other half's spine wall is cut away above the board either side
