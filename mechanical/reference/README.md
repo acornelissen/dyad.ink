@@ -43,19 +43,19 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 
 | Piece | Prints | Notes |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down | Support under the barrel only |
+| `tray-a.stl`, `tray-b.stl` | Outer face down | Support under the outside of the barrel, and in Half A's window pocket |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 0.3 mm floor: use 0.1 or 0.15 mm layers |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat | MEC-20 lips, glued on the fore-edge; try each height |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | Hook up | Scoring bars, one per cut of the clear sheet: the hook catches the sheet's edge and the piece is the bar's width (dip-3wu) |
 | `inner-cover.dxf` | Cut two | 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
-| `cover-window.dxf` | Cut one | Same sheet, 50.0 x 79.0, glued on Half A's face |
+| `cover-window.dxf` | Cut one | Same sheet, 50.0 x 79.0, flush in a pocket in Half A's face |
 
-Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet; the 0.5 mm leatherette, glued to the whole outer face.
+Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet.
 
 How it departs from the spec, on purpose:
 
-- **No leather recess.** A 0.6 mm recess on the bed face would print as a bridge across the whole face. The plastic face sits at the recess floor instead, so the book is the same thickness once covered, with no metal border.
-- **Hinge on pins.** Three knuckles at each end as in MEC-04, a pin through each end, pressed into the owning half (1.4 mm bore; drill to 1.5 if tight) and running in the other (1.7 mm). The middle knuckle (`MIDDLE_KNUCKLE_HALF`, A first) stops short of the flex span: the other half's flex enters the knuckle at every angle from 0 to 180 degrees, so a closed tube there would cut it. Stop feet under the barrel meet on the axis plane at 180 degrees (dip-ctw); the rims stop it at 0.
+- **No covering.** The FDM case is bare plastic (Albert, 2026-11-01). The outer face takes the covering's place, so each floor is the 0.6 mm leather recess thicker and the halves lie level open flat. The cover window sits flush in a 0.6 mm pocket over the display's ledge; the ledge overhangs the pocket, so it prints on support (dip-3jm.11).
+- **Hinge on pins.** Three knuckles at each end as in MEC-04, a pin through each end, pressed into the owning half (1.4 mm bore; drill to 1.5 if tight) and running in the other (1.7 mm). The middle knuckle (`MIDDLE_KNUCKLE_HALF`, A first) stops short of the flex span: the other half's flex enters the knuckle at every angle from 0 to 180 degrees, so a closed tube there would cut it. Stop feet under the barrel meet on the axis plane at 180 degrees (dip-ctw); the rims stop it at 0. Off the flex span the feet run up to the barrel, so no support is trapped under it (dip-3jm.9).
 - **Buttons are tongues** cut in the wall on three sides, thinned to 0.8 mm, with a nub 0.1 mm off each knob and a cap outside: elongated for the page pairs, round for MENU and SELECT (ERG-03). Knob heights come from the switch's STEP body; the 2.8 mm tongue covers the error.
 - **Closure magnets** are 5 x 2 mm only, in tray corner blocks at the fore-edge corners. 6 and 8 mm (MEC-18) do not fit beside a centred panel. The pockets open at the rim, because a 0.4 mm skin over them printed as a ragged bridge (dip-3jm.2), and each disc sits 0.4 mm below it: MEC-17's skin as an air gap.
 - **Cover display on a ledge.** The display sits face down over a 0.4 mm ledge in Half A's floor, which also shades its border (SUN-06); the aperture is the active area at every tolerance (Sharp LD-29205C Fig. 14-1). The window only covers the aperture, instead of holding the display through 0.3 mm tape (dip-3jm.4). Nothing is stuck to the display's face (DSP-12): foam pads on the board hold its rear glass perimeter, cut so it sits 0.1 to 0.3 mm clear of the ledge and the pads never squeeze its back (dip-3jm.7, assembly guide section 6).

@@ -141,6 +141,17 @@ def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_outer_face_takes_the_coverings_place(half):
+    # dip-3jm.11: no leatherette on the print. Both faces reach the covering's
+    # plane, so the halves lie level open flat, and the floor's inside stays
+    # where the stack puts it.
+    assert tray(half).bounding_box().min.Z == pytest.approx(0.0)
+    assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, 0.05)
+    stack = p.STACK_HALF_A_MODULE
+    assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_board_is_clamped_between_ledge_and_rib(half):
     # On a free stretch of the fore-edge: ledge under the board's component
     # face, the bezel's rib on its other face.
@@ -300,6 +311,21 @@ def test_cover_display_rests_on_a_ledge():
     assert overlap(display, tray("A")) < 1e-3
 
 
+def test_cover_window_sits_flush_in_the_face():
+    # dip-3jm.11: let into Half A's face, on a seat the sheet's thickness down.
+    w = case.window_outline().bounding_box()
+    t = p.WINDOW_SHEET
+    cy = (w.min.Y + w.max.Y) / 2
+    for x in (w.min.X + 0.1, w.max.X - 0.1):
+        assert not inside(tray("A"), x, cy, t - 0.05), x
+        assert inside(tray("A"), x, cy, t + 0.05), x
+    for y in (w.min.Y + 0.1, w.max.Y - 0.1):
+        assert not inside(tray("A"), 40.0, y, t - 0.05), y
+    g = p.COVER_GAP
+    assert not inside(tray("A"), w.min.X - g + 0.05, cy, 0.05)
+    assert inside(tray("A"), w.min.X - g - 0.1, cy, 0.05)
+
+
 def test_cover_display_active_area_shows_at_every_tolerance():
     ax0, ax1, ay0, ay1 = case.display_active_area()
     m = p.COVER_DISPLAY_ACTIVE_TOL + p.DISPLAY_GAP - 0.01
@@ -365,9 +391,10 @@ def test_no_closure_magnet_near_the_hall_sensor():
 
 
 @pytest.mark.parametrize("height", p.LIP_VARIANTS)
-def test_lip_strip_stands_its_height_above_the_covering(height):
+def test_lip_strip_stands_its_height_above_the_face(height):
+    # No covering on the print (dip-3jm.11): the strip is its height.
     bb = case.lip_strip(height).bounding_box()
-    assert bb.size.Z == pytest.approx(height + p.PRINT_FACE_Z)
+    assert bb.size.Z == pytest.approx(height)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
     assert bb.size.Y == pytest.approx(p.HALF_LENGTH)
 
