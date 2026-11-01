@@ -476,3 +476,40 @@ JIG_THICKNESS = 3.0  # print
 JIG_HOOK_WIDTH = 2.0  # print: hook lip in plan
 JIG_HOOK_DROP = 0.4  # print: under the thinnest sheet (0.5 mm PETG), so the bar sits flat on it
 JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife starts off the sheet
+
+# --------------------------------------------------------------------------
+# M2 CNC case (dip-s5l): a 6061 tray per half and a snap-in black inner
+# frame (dip-kh4), built in cnc_case.py (dip-ydb) and printed first in black
+# MJF PA12 as the MEC-09 fit check (dip-wvq). Values marked "cnc" are choices
+# for the machined case, not spec values.
+# --------------------------------------------------------------------------
+
+# Half B's measured cell leaves 0.7 mm of top wall at 118 long
+# (CELL_WALL_POCKET). The CNC halves are that much longer instead, at the
+# top only, so MEC-07's 1.2 mm wall holds and the boards and panels keep
+# their places (Albert, 2026-11-01).
+CNC_HALF_LENGTH = HALF_LENGTH + CELL_WALL_POCKET
+# JLCCNC's CNC machining design guideline (read 2026-11-01): the smallest
+# inside corner radius is depth / 10 + 0.5, and R0.5 is possible down to
+# 3 mm deep. Metal walls: 0.8 mm recommended, 0.5 the absolute minimum.
+CNC_RADIUS_SHALLOW = 0.5  # cnc: cuts up to 3 mm deep, from the outer face or through a wall
+CNC_RADIUS_DEEP = 1.5  # cnc: cuts from the rim, up to 7.6 mm deep (1.26 by the rule)
+# MEC-11 asks 2 to 3 mm. MEC-16 takes the border off the 2.7 mm outer corner
+# radius, which leaves under R0.5 past a 2.2 mm border; 2.0 leaves R0.7.
+LEATHER_BORDER = 2.0
+MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
+# The cover display rests face down on an aluminium ledge round the
+# aperture, as on the print, and the window sits flush in a pocket in the
+# outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm
+# tape layer (3.3). The window is the display's outline, so MEC-21's 6 mm of
+# leather fits between it and the lip; the print's 1.5 mm border would leave 4.9.
+WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
+DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
+WINDOW_CORNER = 0.5  # cnc: the window's corner radius, so its pocket takes an R0.5 cutter
+MEC14_LEATHER_TO_WINDOW = (0.3, 0.5)  # MEC-14: the covering's aperture, clear of the window
+MEC21_LEATHER_BESIDE_LIP = 6.0  # MEC-21: leather between the lip and the window, at least
+# Board support: pads along the walls under the board's edge, clear of the
+# keep-outs. A pad shorter than this along the wall is left out.
+PAD_MIN = 2.0  # cnc
+# No pad within this of a switch along its wall, for the caps' bores (dip-s5l.5).
+BUTTON_KEEPOUT = 4.0  # cnc

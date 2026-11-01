@@ -1,0 +1,485 @@
+"""The M2 CNC case's trays (dip-s5l.2).
+
+Each half of the machined case is a 6061 tray and a snap-in black inner
+frame (dip-kh4). The trays are built here, round the Rev A boards as
+ordered, so tests/test_cnc_case.py holds them to the boards (dip-ydb).
+Fusion only brushes them and draws them for JLCCNC (dip-s5l.8). Before the
+CNC order they are printed in black MJF PA12 as the MEC-09 fit check
+(dip-wvq).
+
+Not here yet: the hinge knuckles (dip-s5l.4), the button bores (.5), the
+antenna window (.6), and the frame and its snap (.3). The closure magnets
+have no place in the tray: on the print they sit in corner blocks over the
+board, which a cutter cannot reach from the rim.
+
+Every cut goes straight in from one side, as a cutter would:
+
+- from the rim: the cavity, the board pads, the floor pockets and the
+  display pocket;
+- from the outer face: the leather recess, the window pocket, the aperture
+  and the microSD finger notch;
+- through a wall from outside: USB-C, microSD and reset.
+
+Each cut's plan is a union of shapes a cutter of the right radius sweeps
+(corner_radius), so no inside corner is sharper than the cutter.
+
+Same frame as case.py: x from the spine, y up from the bottom edge, z from
+the outer face (the border's face, z = 0) towards the inner cover. The
+halves are CNC_HALF_LENGTH long, longer than the print at the top only, so
+everything else keeps its place.
+"""
+
+import functools
+import math
+
+from build123d import Axis, Circle, Edge, Face, Location, Pos, Vector, Wire, extrude, fillet
+
+import case
+import model
+import params as p
+
+W = p.MIN_WALL
+HW = p.HALF_WIDTH
+L = p.CNC_HALF_LENGTH
+R_DEEP = p.CNC_RADIUS_DEEP
+R_SHALLOW = p.CNC_RADIUS_SHALLOW
+
+Z_LIP = -p.LIP_HEIGHT
+Z_RECESS = p.STACK_HALF_A_MODULE["leather recess"]
+Z_DISPLAY = model.cover_display().bounding_box().min.Z
+Z_RIM = case.Z_RIM
+
+
+def corner_radius(depth):
+    """JLCCNC: the smallest inside corner radius a cut this deep takes."""
+    return R_SHALLOW if depth <= 3.0 else depth / 10 + 0.5
+
+
+# --------------------------------------------------------------------------
+# Plan shapes
+# --------------------------------------------------------------------------
+
+
+def rounded_rect(x0, x1, y0, y1, radius):
+    return fillet(case.rect(x0, x1, y0, y1).vertices(), radius)
+
+
+def around(x0, x1, y0, y1, gap, radius):
+    """A pocket round a sharp-cornered rectangle, cut with a cutter of this
+    radius, that keeps gap from it at the corners too."""
+    g = max(gap, radius - (radius - gap) / math.sqrt(2))
+    return rounded_rect(x0 - g, x1 + g, y0 - g, y1 + g, radius)
+
+
+def dogboned(x0, x1, y0, y1, radius):
+    """A rectangular pocket with a cutter's circle at each corner, so a
+    sharp-cornered part fits right to its edges."""
+    face = case.rect(x0, x1, y0, y1)
+    for x in (x0, x1):
+        for y in (y0, y1):
+            face += Pos(x, y) * Circle(radius)
+    return face
+
+
+def outer_outline():
+    return case.fore_corners(case.rect(0, HW, 0, L), p.CASE_CORNER_RADIUS)
+
+
+def cavity_outline():
+    """Inside of the walls. The fore corners keep the print's radius, which
+    is also the deep cutter's."""
+    return rounded_rect(W, HW - W, W, L - W, R_DEEP)
+
+
+# --------------------------------------------------------------------------
+# Board pads
+# --------------------------------------------------------------------------
+
+
+def wall_frame(wall):
+    """(along-axis, inside face, outward sign) of a wall."""
+    return {
+        "fore": ("y", HW - W, 1),
+        "spine": ("y", W, -1),
+        "top": ("x", L - W, 1),
+        "bottom": ("x", W, -1),
+    }[wall]
+
+
+def pad_depth(wall):
+    """From the wall to LEDGE_REACH under the board's edge. The top wall is
+    further from the board by the halves' extra length."""
+    extra = L - p.HALF_LENGTH if wall == "top" else 0.0
+    return p.BOARD_TO_WALL + extra + p.LEDGE_REACH
+
+
+def wall_rect(wall, s0, s1, n0, n1):
+    """A rectangle given along the wall (s) and across it (n, absolute)."""
+    if wall_frame(wall)[0] == "y":
+        return case.rect(min(n0, n1), max(n0, n1), s0, s1)
+    return case.rect(s0, s1, min(n0, n1), max(n0, n1))
+
+
+def wall_disc(wall, s, depth, radius):
+    """A circle centred depth in from the wall's inside face, at s along it."""
+    _, inner, sign = wall_frame(wall)
+    n = inner - sign * depth
+    centre = (n, s) if wall_frame(wall)[0] == "y" else (s, n)
+    return Pos(*centre) * Circle(radius)
+
+
+def notch_face(wall, a, b):
+    """What a cutter takes out of the pad band to clear a keep-out from a to
+    b along the wall: its sweep at the wall, and everything further in,
+    short of the pads along the walls at either end."""
+    axis, inner, sign = wall_frame(wall)
+    sweep = wall_rect(wall, a, b, inner + sign, inner - sign * 2 * R_DEEP)
+    sweep += wall_disc(wall, a, R_DEEP, R_DEEP) + wall_disc(wall, b, R_DEEP, R_DEEP)
+    ends = ("bottom", "top") if axis == "y" else ("spine", "fore")
+    lo = W + pad_depth(ends[0])
+    hi = WALL_LENGTH[wall] - W - pad_depth(ends[1])
+    beyond = wall_rect(wall, max(a - R_DEEP, lo), min(b + R_DEEP, hi), inner - sign * R_DEEP, inner - sign * (pad_depth(wall) + 1.0))
+    return sweep + beyond
+
+
+def switch_keepouts(half):
+    out = []
+    for wall, pos in p.SWITCHES[half].values():
+        _, inner, sign = wall_frame(wall)
+        k = p.BUTTON_KEEPOUT
+        out.append(wall_rect(wall, pos - k, pos + k, inner + sign, inner - sign * 4.0))
+    return out
+
+
+def keepouts(half):
+    """Where no pad goes, in plan: the print's keep-outs, the tall-part
+    pockets (a pad over one would be an undercut), the switches' caps, and
+    on Half B the trigger magnet's boss."""
+    out = case.keepouts(half) + list(tall_pockets(half)) + switch_keepouts(half)
+    if half == "B":
+        bb = cell_solid().bounding_box()
+        c = p.PART_CLEARANCE
+        out += [boss_keepout(), case.rect(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c)]
+    return out
+
+
+WALL_LENGTH = {"fore": L, "spine": L, "top": HW, "bottom": HW}
+
+
+@functools.cache
+def notches(half):
+    """(wall, a, b): where a keep-out crosses each wall's pad band, merged
+    where the pad left between two would be under PAD_MIN at the board."""
+    out = []
+    for wall in ("fore", "spine", "top", "bottom"):
+        axis, inner, sign = wall_frame(wall)
+        n0, n1 = sorted((inner, inner - sign * pad_depth(wall)))
+        blocked = []
+        for face in keepouts(half):
+            bb = face.bounding_box()
+            if axis == "y":
+                hit, a, b = bb.min.X < n1 and bb.max.X > n0, bb.min.Y, bb.max.Y
+            else:
+                hit, a, b = bb.min.Y < n1 and bb.max.Y > n0, bb.min.X, bb.max.X
+            if hit:
+                blocked.append([max(a, W), min(b, WALL_LENGTH[wall] - W)])
+        merged = []
+        for a, b in sorted(blocked):
+            if merged and a - merged[-1][1] < 2 * R_DEEP + p.PAD_MIN:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        out += [(wall, a, b) for a, b in merged]
+    return out
+
+
+@functools.cache
+def pads(half):
+    """(wall, s0, s1): each pad's stretch at the board, between notches."""
+    out = []
+    for wall in ("fore", "spine", "top", "bottom"):
+        s = W
+        cuts = [(a, b) for w, a, b in notches(half) if w == wall]
+        for a, b in cuts + [(WALL_LENGTH[wall] - W + R_DEEP, None)]:
+            if a - R_DEEP - s >= p.PAD_MIN:
+                out.append((wall, s, a - R_DEEP))
+            if b is not None:
+                s = b + R_DEEP
+    return out
+
+
+def pad_band(half):
+    """The board's support: a band round the walls, from each wall to
+    LEDGE_REACH under the board's edge, its inner corners rounded for the
+    cutter and notched clear of every keep-out."""
+    d = {wall: pad_depth(wall) for wall in WALL_LENGTH}
+    inner = rounded_rect(W + d["spine"], HW - W - d["fore"], W + d["bottom"], L - W - d["top"], R_DEEP)
+    band = cavity_outline() - inner
+    for wall, a, b in notches(half):
+        band -= notch_face(wall, a, b)
+    return band
+
+
+# --------------------------------------------------------------------------
+# Floor pockets
+# --------------------------------------------------------------------------
+
+
+@functools.cache
+def tall_pockets(half):
+    """Plans of the pockets under TALL_PARTS, which leave MEC-11's 0.8 mm."""
+    out = []
+    for courtyard, _, _ in p.TALL_PARTS[half]:
+        out.append(around(*case.to_local(half, *courtyard), p.PART_CLEARANCE, R_DEEP))
+    return out
+
+
+def display_pocket():
+    """Half A: the cover display's pocket, cut from the rim down to its face."""
+    d = model.cover_display().bounding_box()
+    g = p.DISPLAY_GAP
+    return dogboned(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g, R_DEEP)
+
+
+def fpc_pocket():
+    """Half A: room for the display FPC's loop below its bottom edge
+    (dip-d9r), joined to the display pocket."""
+    zone = model.cover_display_fpc_zone().bounding_box()
+    d = model.cover_display().bounding_box()
+    return around(zone.min.X, zone.max.X, zone.min.Y, d.min.Y + 2 * R_DEEP, 0.0, R_DEEP)
+
+
+def cell_solid():
+    """Half B's cell, centred across the slot between the spine wall and
+    the board's cut, so its square top corner clears the cavity's R1.5
+    corner. Along the slot it sits as on the print."""
+    cell = case.cell_solid()
+    bb = cell.bounding_box()
+    cut = W + p.BOARD_TO_WALL + p.REV_A_CELL_CUT[0]
+    shift = (W + cut) / 2 - (bb.min.X + bb.max.X) / 2
+    return cell.moved(Location((shift, 0, 0)))
+
+
+# --------------------------------------------------------------------------
+# Trigger magnet (Half B)
+# --------------------------------------------------------------------------
+
+
+def boss_radius():
+    return p.TRIGGER_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + p.TRIGGER_BOSS_WALL
+
+
+def boss_face():
+    """A rib from the fore wall to the magnet, round-ended, with a cove at
+    the wall each side. Standing alone it would leave a gap to the wall
+    narrower than the cutter."""
+    x, y = p.HALL_SENSOR_XY
+    r = boss_radius()
+    _, inner, _ = wall_frame("fore")
+    face = case.rect(x, inner + 0.01, y - r, y + r) + Pos(x, y) * Circle(r)
+    for s, side in ((y - r, -1), (y + r, 1)):
+        cove = wall_rect("fore", s, s + side * R_DEEP, inner + 0.01, inner - R_DEEP)
+        face += cove - wall_disc("fore", s + side * R_DEEP, R_DEEP, R_DEEP)
+    return face
+
+
+def boss_keepout():
+    x, y = p.HALL_SENSOR_XY
+    r = boss_radius() + R_DEEP
+    return case.rect(x - r, HW, y - r, y + r)
+
+
+# --------------------------------------------------------------------------
+# Outer face
+# --------------------------------------------------------------------------
+
+
+def recess_fore_edge():
+    """MEC-21: the recess stops where the lip's foot meets the face."""
+    return lip_foot_x()
+
+
+def recess_corner_radii():
+    """MEC-16: the outer corner radius less the border, never under the
+    cutter. The spine corners are square outside."""
+    fore = max(p.CASE_CORNER_RADIUS - p.LEATHER_BORDER, R_SHALLOW)
+    return {"spine": R_SHALLOW, "fore": fore}
+
+
+def recess():
+    """The leather recess (MEC-10, 11): border on three sides, the lip on
+    the fourth. Half A's runs all round the window."""
+    t = p.LEATHER_BORDER
+    radii = recess_corner_radii()
+    face = case.rect(t, recess_fore_edge(), t, L - t)
+    spine = face.vertices().filter_by(lambda v: v.X < HW / 2)
+    face = fillet(spine, radii["spine"])
+    return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2), radii["fore"])
+
+
+def window_outline():
+    """The cover window: the display's outline, corners rounded for the
+    cutter (MEC-13, MEC-21)."""
+    d = model.cover_display().bounding_box()
+    return rounded_rect(d.min.X, d.max.X, d.min.Y, d.max.Y, p.WINDOW_CORNER)
+
+
+def window_pocket():
+    d = model.cover_display().bounding_box()
+    g = p.COVER_GAP
+    return rounded_rect(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g, p.WINDOW_CORNER + g)
+
+
+def aperture():
+    """Through the ledge: the active area at every tolerance (case.py)."""
+    bb = case.display_aperture().bounding_box()
+    return rounded_rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, R_SHALLOW)
+
+
+def sd_notch_plan():
+    """The microSD finger notch, cut from the outer face up to the slot."""
+    nw, reach = p.SD_FINGER_NOTCH
+    x = p.SD_CENTRE_X
+    r = corner_radius(case.sd_slot_z()[0] - Z_LIP)
+    return rounded_rect(x - nw / 2, x + nw / 2, -1.0 - r, reach, r)
+
+
+def lip_run():
+    """Across the lip's inner flank. At 1.2 high it has no room for a 1 mm
+    cove and a 1 mm round one above the other, so the flank is an S of two
+    R1 arcs, 6 mm in from the fore-edge at half height (MEC-20)."""
+    r, h = p.LIP_RADIUS, p.LIP_HEIGHT
+    return 2 * r * math.sin(math.acos(1 - h / (2 * r)))
+
+
+def lip_foot_x():
+    return HW - p.LIP_WIDTH - lip_run() / 2
+
+
+def lip_section(s0, s1, outer, axis):
+    """The lip's section on a plane through z, as a face: from s0 to s1
+    along axis, z from 0 out to Z_LIP. With outer, s0 is the foot of the S
+    and s1 the fore-edge, rounded R1; otherwise both ends are rounded R1
+    down to the end faces."""
+    r, h = p.LIP_RADIUS, p.LIP_HEIGHT
+    top = r - h  # height of the centres of the R1 rounds under the top
+
+    def v(s, z):
+        return Vector(s, 0, z) if axis == "x" else Vector(0, s, z)
+
+    def arc(cs, cz, a0, a1):
+        ends = (a0, (a0 + a1) / 2, a1)
+        return Edge.make_three_point_arc(*(v(cs + r * math.cos(a), cz + r * math.sin(a)) for a in ends))
+
+    if outer:
+        theta = math.acos(1 - h / (2 * r))
+        run = lip_run()
+        edges = [
+            Edge.make_line(v(s0, 0.05), v(s0, 0.0)),
+            arc(s0, -r, math.pi / 2, math.pi / 2 - theta),
+            arc(s0 + run, top, -math.pi / 2 - theta, -math.pi / 2),
+            Edge.make_line(v(s0 + run, -h), v(s1 - r, -h)),
+        ]
+    else:
+        edges = [
+            Edge.make_line(v(s0, 0.05), v(s0, top)),
+            arc(s0 + r, top, math.pi, 3 * math.pi / 2),
+            Edge.make_line(v(s0 + r, -h), v(s1 - r, -h)),
+        ]
+    edges += [
+        arc(s1 - r, top, -math.pi / 2, 0.0),
+        Edge.make_line(v(s1, top), v(s1, 0.05)),
+        Edge.make_line(v(s1, 0.05), v(s0, 0.05)),
+    ]
+    return Face(Wire(edges))
+
+
+def lip():
+    """MEC-20: along the fore-edge, 1.2 high, every transition R1 or more,
+    its ends rounded down to the end faces, clipped to the outline in plan."""
+    x0 = lip_foot_x()
+    across = extrude(lip_section(x0, HW, True, "x"), amount=L, dir=(0, 1, 0))
+    along = extrude(lip_section(0.0, L, False, "y"), amount=HW - x0 + 1.0, dir=(1, 0, 0))
+    along = along.moved(Location((x0 - 0.5, 0, 0)))
+    return across & along & case.slab(outer_outline(), Z_LIP - 1.0, 0.05)
+
+
+# --------------------------------------------------------------------------
+# Through the walls (Half A)
+# --------------------------------------------------------------------------
+
+
+def sd_slot():
+    z0, z1 = case.sd_slot_z()
+    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
+    x = p.SD_CENTRE_X
+    slot = case.box(x - w, x + w, -1.0, W + p.BOARD_TO_WALL + 0.1, z0, z1)
+    return fillet(slot.edges().filter_by(Axis.Y), R_SHALLOW)
+
+
+def usb_plan():
+    w, _ = p.USB_OPENING
+    x = p.USB_NOTCH_CENTRE_X
+    return case.rect(x - w / 2, x + w / 2, -1.0, W + p.BOARD_TO_WALL + 0.1)
+
+
+# --------------------------------------------------------------------------
+# The tray
+# --------------------------------------------------------------------------
+
+
+@functools.cache
+def blank(half):
+    """The stock once its outside is shaped: body and lip (MEC-20)."""
+    return case.slab(outer_outline(), 0.0, Z_RIM) + lip()
+
+
+@functools.cache
+def from_rim(half):
+    """The blank with every cut from the rim."""
+    shape = blank(half) - case.slab(cavity_outline(), case.Z_FLOOR, Z_RIM + 1.0)
+    shape += case.slab(pad_band(half), case.Z_FLOOR - 0.01, case.Z_PCB_F)
+    floor = Z_RECESS + p.MEC11_TALL_PART_FLOOR
+    for face in tall_pockets(half):
+        shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
+    if half == "A":
+        shape -= case.slab(display_pocket() + fpc_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
+    else:
+        top = case.trigger_magnet_top_z()
+        shape += case.slab(boss_face(), case.Z_FLOOR - 0.01, top)
+        x, y = p.HALL_SENSOR_XY
+        d, t = p.TRIGGER_MAGNET
+        shape -= case.magnet_solid(x, y, top - t, d + 2 * p.MAGNET_POCKET_GAP, t + 0.1)
+    return shape
+
+
+def face_cuts(half):
+    """Solids cut from the outer face."""
+    cuts = [case.slab(recess(), Z_LIP - 1.0, Z_RECESS)]
+    if half == "A":
+        cuts.append(case.slab(window_pocket(), Z_LIP - 1.0, p.WINDOW_THICKNESS))
+        cuts.append(case.slab(aperture(), Z_LIP - 1.0, Z_DISPLAY + 0.01))
+        cuts.append(case.slab(sd_notch_plan(), Z_LIP - 1.0, case.sd_slot_z()[0] + 0.01))
+    return cuts
+
+
+@functools.cache
+def from_face(half):
+    """The blank with every cut from the outer face."""
+    shape = blank(half)
+    for cut in face_cuts(half):
+        shape -= cut
+    return shape
+
+
+@functools.cache
+def tray(half):
+    shape = from_rim(half)
+    for cut in face_cuts(half):
+        shape -= cut
+    if half == "A":
+        shape -= case.usb_opening()
+        shape -= sd_slot()
+        shape -= case.reset_hole()
+    shape.label = f"cnc tray {half}"
+    return shape

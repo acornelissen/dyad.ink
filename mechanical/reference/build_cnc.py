@@ -1,0 +1,40 @@
+"""Write the M2 CNC case into mechanical/exports/cnc (dip-s5l).
+
+Run with `mise run cnc`. Build output, not committed: regenerate after a
+change. Each tray is written as it lies in the open book, outer face down,
+as STEP for Fusion (dip-s5l.8) and STL for a look. Not yet orderable: the
+hinge, buttons, antenna window and frame are still to come (dip-s5l.3 to .6).
+"""
+
+from pathlib import Path
+
+from build123d import export_step, export_stl
+
+import build_case
+import case
+import cnc_case
+
+OUT = Path(__file__).resolve().parents[1] / "exports" / "cnc"
+
+
+def piece(half):
+    """A tray as it lies in the open book; Half A's frame is mirrored, so
+    it is turned about the hinge first (build_case.print_piece)."""
+    shape = cnc_case.tray(half)
+    if half == "A":
+        shape = case.place_a(shape, 180)
+    return build_case.on_bed(shape)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for half in ("A", "B"):
+        shape = piece(half)
+        stem = f"tray-{half.lower()}"
+        export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
+        export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
+    print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()

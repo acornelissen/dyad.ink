@@ -49,3 +49,5 @@ skidl_REPL.*
 
 # Rev A print case: build output for the printer (mise run case).
 /mechanical/exports/case/
+# M2 CNC case trays (mise run cnc).
+/mechanical/exports/cnc/
