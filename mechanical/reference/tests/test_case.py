@@ -102,6 +102,18 @@ def test_cell_clears_the_board_edge():
     assert overlap(probe, board) < 1e-6
 
 
+def test_cell_leads_lie_flat_past_the_ledge():
+    # dip-3jm.10: the leads and the NTC's leave the PCM end on its far side
+    # from the spine. No ledge there, so they lie flat on the floor; the
+    # spine side keeps its ledge under the board's cut edge.
+    cell = case.cell_solid().bounding_box()
+    y = cell.min.Y - p.PART_CLEARANCE - 0.5
+    z = (case.Z_FLOOR + case.Z_PCB_F) / 2
+    for x in (p.CELL_LEADS_FROM + 0.1, 40.0, cell.max.X - 0.1):
+        assert not inside(tray("B"), x, y, z), x
+    assert inside(tray("B"), 10.0, y, z)
+
+
 # --------------------------------------------------------------------------
 # Stack (3.3, MEC-19)
 # --------------------------------------------------------------------------

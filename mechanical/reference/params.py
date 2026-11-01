@@ -289,6 +289,11 @@ REV_A_CELL_CUT = (52.5, 67.0)
 # leaving 0.7 mm of wall there, under MEC-07, so the measured cell fits the
 # ordered board. Not for the CNC case.
 CELL_WALL_POCKET = 0.5
+# Rev A print (dip-3jm.10): the cell's leads and NTC leads leave its PCM end
+# on the side away from the spine. The ledge under the board's cut edge
+# stops this far from the spine, so they lie flat on the floor; Albert cut
+# it back to about here on the bench (2026-11-01).
+CELL_LEADS_FROM = 30.0
 
 # --------------------------------------------------------------------------
 # Rev A print case (FDM, matte PLA on the H2D), decided with Albert

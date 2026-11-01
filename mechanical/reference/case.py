@@ -614,6 +614,9 @@ def keepouts(half):
     else:
         bb = cell_solid().bounding_box()
         faces.append(rect(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c))
+        # The cell's leads leave its PCM end here and lie on the floor, past
+        # the ledge under the board's cut edge (dip-3jm.10).
+        faces.append(rect(p.CELL_LEADS_FROM, bb.max.X + c, bb.min.Y - 3.0, bb.min.Y))
     return faces
 
 
