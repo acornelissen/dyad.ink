@@ -60,7 +60,7 @@
   <line x1="140" y1="280" x2="140" y2="300" class="lead"/>
   <line x1="600" y1="280" x2="600" y2="300" class="lead"/>
   <line x1="142" y1="292" x2="598" y2="292" class="lead" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <text x="370" y="312" text-anchor="middle">The piece is the bar's width: 107.6, 64.6, 79.0 or 50.0 mm</text>
+  <text x="370" y="312" text-anchor="middle">The piece is the bar's width: 107.6, 64.6, 76.0 or 47.0 mm</text>
   <text x="730" y="292" text-anchor="middle" class="small">offcut side</text>
 
   <!-- B: cut order -->
@@ -102,28 +102,28 @@
   <g class="scaled" transform="translate(40,646) scale(0.8)">
     <rect x="0" y="0" width="304.8" height="203.2" class="spare"/>
     <rect x="0" y="64.6" width="107.6" height="74" class="sheet"/>
-    <rect x="0" y="59.6" width="79" height="84" class="bar" opacity="0.85"/>
+    <rect x="0" y="59.6" width="76" height="84" class="bar" opacity="0.85"/>
     <rect x="-3" y="59.6" width="3" height="84" class="hook"/>
-    <line x1="79" y1="56.6" x2="79" y2="146.6" class="score"/>
+    <line x1="76" y1="56.6" x2="76" y2="146.6" class="score"/>
   </g>
   <text x="150" y="700" class="note">Hook on the</text>
   <text x="150" y="716" class="note">factory end and</text>
-  <text x="150" y="732" class="note">score at 79.0 mm.</text>
+  <text x="150" y="732" class="note">score at 76.0 mm.</text>
 
   <!-- step 4 -->
   <text x="330" y="632" class="cap">4  jig-4-window-width</text>
   <g class="scaled" transform="translate(350,646) scale(0.8)">
     <rect x="0" y="0" width="304.8" height="203.2" class="spare"/>
-    <rect x="0" y="64.6" width="79" height="74" class="sheet"/>
-    <rect x="-5" y="64.6" width="89" height="50" class="bar" opacity="0.85"/>
-    <rect x="-5" y="61.6" width="89" height="3" class="hook"/>
-    <line x1="-8" y1="114.6" x2="87" y2="114.6" class="score"/>
+    <rect x="0" y="64.6" width="76" height="74" class="sheet"/>
+    <rect x="-5" y="64.6" width="86" height="47" class="bar" opacity="0.85"/>
+    <rect x="-5" y="61.6" width="86" height="3" class="hook"/>
+    <line x1="-8" y1="111.6" x2="84" y2="111.6" class="score"/>
   </g>
   <text x="430" y="700" class="note">Hook on a snapped</text>
   <text x="430" y="716" class="note">edge: neither long</text>
   <text x="430" y="732" class="note">edge is factory, so</text>
   <text x="430" y="748" class="note">file any lip off first.</text>
-  <text x="430" y="764" class="note">Window: 50 × 79 mm.</text>
+  <text x="430" y="764" class="note">Window: 47 × 76 mm.</text>
 
   <!-- C: snap -->
   <text x="660" y="352" class="head">C  Snap</text>

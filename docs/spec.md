@@ -1,6 +1,6 @@
 # Diptynch: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.45 (draft)
+**Spec version:** 0.46 (draft)
 **Date:** 2 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -325,7 +325,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
 | MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
-| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking. Every cover gets a black border printed on its inner face: the cover display window to shield the display (MEC-13, SUN-06), the panel covers as a frame round the viewing area (SUN-01). Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
+| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking. Every cover gets a black border printed on its inner face: the cover display window to shield the display (MEC-13, SUN-06), the panel covers as a frame round the viewing area (SUN-01). One set fits the FDM print case, the MJF rehearsal and the CNC case (decided 2026-11-02): the panel covers are the panel's pocket plus its 1 mm ledge, less a 0.15 mm fit gap; the window is the cover display's outline; every corner is R0.5. `mechanical/reference/model.py` holds the outlines. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
 
 ---
 
