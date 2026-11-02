@@ -124,7 +124,7 @@ def test_cell_leads_lie_flat_past_the_ledge():
 def test_rim_is_the_half_body_thickness(half):
     # The tray's walls and the bezel both end at the rim plane.
     rim = model.half_body_thickness()
-    assert inside(tray(half), p.HALF_WIDTH - 0.6, 80.0, rim - 0.05)
+    assert inside(tray(half), case.fore_face() - 0.6, 80.0, rim - 0.05)
     assert inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim - 0.05)
     assert not inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim + 0.05)
 
@@ -152,6 +152,14 @@ def test_outer_face_takes_the_coverings_place(half):
     assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, p.PRINT_FACE_Z + 0.05)
     stack = p.STACK_HALF_A_MODULE
     assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_board_drops_straight_in(half):
+    # dip-3jm.15: the board had to bend under the magnet corner blocks and
+    # past the knuckle barrels. Nothing of the tray stands over its outline.
+    board = case.slab(case.board_local(half), case.Z_PCB_F, case.Z_RIM + 10.0)
+    assert overlap(tray(half), board) < 1e-3
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -346,8 +354,9 @@ def test_cover_display_active_area_shows_at_every_tolerance():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_closure_magnets_drop_in_from_the_rim(half):
-    # Open at the rim, so there is no bridge to print over the pocket. The
-    # disc sits MEC-17's skin below the rim: the same gap, in air.
+    # In the bezel's corners, so nothing in the tray stands over the board
+    # (dip-3jm.15). Open at the rim, so there is no bridge to print over the
+    # pocket. The disc sits MEC-17's skin below the rim: the same gap, in air.
     rim = model.half_body_thickness()
     d, t = p.CLOSURE_MAGNET
     top = rim - p.MAGNET_SKIN
@@ -355,16 +364,16 @@ def test_closure_magnets_drop_in_from_the_rim(half):
         magnet = case.magnet_solid(x, y, top - t, d, t)
         assert overlap(magnet, tray(half)) < 1e-3
         assert overlap(magnet, bezel(half)) < 1e-3
-        assert not inside(tray(half), x, y, rim - 0.05)
-        assert inside(tray(half), x, y, top - t - 0.1)  # it has a floor to sit on
+        assert not inside(bezel(half), x, y, rim - 0.05)
+        assert inside(bezel(half), x, y, top - t - 0.1)  # it has a floor to sit on
         assert 0.3 <= p.MAGNET_SKIN <= 0.5  # MEC-17
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
     # dip-3jm.13: a 0.4 mm skin to the outside broke. MEC-07's wall, three
-    # lines of the nozzle, all round each pocket and over its whole depth:
-    # to the faces, the rounded corner, and the panel and cover pockets.
+    # lines of the nozzle, all round each pocket in the bezel and over its
+    # whole depth: to the bezel's edges and to the panel and cover pockets.
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
     rim = model.half_body_thickness()
     floor = rim - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1]
@@ -373,7 +382,7 @@ def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
             for k in range(36):
                 a = 2 * math.pi * k / 36
                 for s in (0.05, p.MIN_WALL - 0.02):
-                    assert inside(tray(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, z, k, s)
+                    assert inside(bezel(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, z, k, s)
 
 
 def test_trigger_magnet_faces_the_hall_sensor():

@@ -363,13 +363,14 @@ COVER_GLASS_TOL = 0.1
 COVER_PRINT_REGISTRATION = 0.1
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
-# segments clear of the buttons, openings and corner blocks. (wall, centre).
+# segments clear of the buttons and openings. (wall, centre). One fore snap
+# beside each closure magnet holds the bezel's corner against its pull.
 # The bead reaches 0.35 mm into the wall past BEZEL_GAP, well past the
 # 0.4 mm nozzle's error; 0.65 mm of wall stays behind the groove (dip-3jm.2).
 SNAP_BEAD = 0.45  # print: how far the bead stands off the bezel edge
 SNAP_GROOVE = 0.55  # print: groove depth into the wall from its inside face
 SNAP_LENGTH = 10.0  # print
-SNAPS = [("fore", 20.0), ("fore", 80.0), ("fore", 98.0), ("top", 20.0), ("top", 42.0), ("bottom", 40.0), ("bottom", 52.0)]
+SNAPS = [("fore", 9.0), ("fore", 20.0), ("fore", 80.0), ("fore", 98.0), ("fore", 109.0), ("top", 20.0), ("top", 42.0), ("bottom", 40.0), ("bottom", 52.0)]
 PRY_NOTCH = (62.0, 66.0)  # print: y span of a notch in the bezel's fore-edge, for a thin blade
 
 # Hinge (MEC-04 layout, pins instead of cartridges). Each end keeps the
@@ -454,14 +455,16 @@ TALL_PARTS = {
     "B": [((37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0), 3.15 + 0.2, "J4, Megastar ZX-SH1.0-3PWT v2.0: 3.15 +/- 0.2")],
 }
 
-# Magnets. Closure (MEC-17): one in each fore-edge corner block. Beside a
-# centred panel the corner has 4.9 mm between the panel pocket and the wall,
-# so only the 5 mm candidate fits; 6 and 8 do not (dip-hpb). The skin over
+# Magnets. Closure (MEC-17): one in each of the bezel's fore-edge corners.
+# Beside a centred panel the corner has 4.9 mm between the panel pocket and
+# the wall, so only the 5 mm candidate fits; 6 and 8 do not (dip-hpb). The skin over
 # the pocket printed as a ragged two-layer bridge, so on the print the
 # pocket opens at the rim instead (dip-3jm.2) and the disc sits MEC-17's
 # skin below the rim: the same gap between the closed halves' discs, in air.
-# A 0.4 mm side skin broke on the print, so the print's fore wall stands out
-# past HALF_WIDTH far enough for a full wall all round (dip-3jm.13).
+# A 0.4 mm side skin broke on the print, so the print's fore-edge stands out
+# past HALF_WIDTH far enough for a full wall all round (dip-3jm.13). The
+# magnets sit in the bezel, not the tray, so nothing in the tray stands over
+# the board and it drops straight in (dip-3jm.15).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
 MAGNET_POCKET_GAP = 0.1  # print: radial
 MAGNET_SKIN = 0.4  # MEC-17 asks 0.3 to 0.5; on the print, the disc's recess below the rim

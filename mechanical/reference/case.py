@@ -40,8 +40,9 @@ W = p.MIN_WALL
 HW = p.HALF_WIDTH
 L = p.HALF_LENGTH
 # The print's top face. The top wall stands out past HALF_LENGTH so MEC-07's
-# wall stays behind the cell's pocket (dip-3jm.13); fore_face() does the
-# same for the closure magnets. The cavity keeps the half's outline.
+# wall stays behind the cell's pocket (dip-3jm.13). The cavity keeps the
+# half's outline except at the fore-edge, where it reaches out to
+# fore_face() for the closure magnets in the bezel (dip-3jm.15).
 TOP = L + p.CELL_WALL_POCKET
 
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
@@ -109,7 +110,7 @@ def outer_outline():
 
 def cavity_outline():
     """Inside of the walls."""
-    return fore_corners(rect(W, HW - W, W, L - W), p.CASE_CORNER_RADIUS - W)
+    return fore_corners(rect(W, fore_face() - W, W, L - W), p.CASE_CORNER_RADIUS - W)
 
 
 # --------------------------------------------------------------------------
@@ -260,7 +261,10 @@ def pin_ends():
 def hinge(half):
     """(added, removed) solids for this half's tray."""
     ax, az = model.hinge_axis()
-    added = [along_y(BARREL_R, y0, y1, ax, az) for y0, y1 in knuckle_spans(half)]
+    # The barrels stop at the spine wall's inside face, so the board drops
+    # in past them (dip-3jm.15).
+    inboard = box(W, ax + BARREL_R + 1.0, -1.0, TOP + 1.0, az - BARREL_R - 1.0, az + BARREL_R + 1.0)
+    added = [along_y(BARREL_R, y0, y1, ax, az) - inboard for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
     # the flex span they run up to the rim, so the barrel and the other
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
@@ -303,7 +307,7 @@ def place_a(shape, angle):
 def wall_frame(wall):
     """(along-axis, inside face, outside face, outward sign) of a wall."""
     return {
-        "fore": ("y", HW - W, fore_face(), 1),
+        "fore": ("y", fore_face() - W, fore_face(), 1),
         "spine": ("y", W, 0.0, -1),
         "top": ("x", L - W, TOP, 1),
         "bottom": ("x", W, 0.0, -1),
@@ -343,13 +347,20 @@ def snaps():
     return beads, grooves
 
 
+def board_edge(half, wall):
+    """Where the board's edge facing a wall is, across that wall."""
+    bb = board_local(half).bounding_box()
+    return {"fore": bb.max.X, "spine": bb.min.X, "top": bb.max.Y, "bottom": bb.min.Y}[wall]
+
+
 def crush_ribs(half):
+    """From the wall to CRUSH_RIB_GAP off the board's edge."""
     out = []
-    reach = p.BOARD_TO_WALL - p.CRUSH_RIB_GAP
     for wall, c in p.CRUSH_RIBS[half]:
         _, inner, _, sign = wall_frame(wall)
         w = p.CRUSH_RIB_WIDTH / 2
-        out.append(wall_box(wall, c - w, c + w, Z_PCB_F, Z_PCB_B - 0.1, inner + sign * 0.01, inner - sign * reach))
+        edge = board_edge(half, wall) + sign * p.CRUSH_RIB_GAP
+        out.append(wall_box(wall, c - w, c + w, Z_PCB_F, Z_PCB_B - 0.1, inner + sign * 0.01, edge))
     return out
 
 
@@ -557,31 +568,23 @@ def magnet_pocket_reach():
 
 
 def fore_face():
-    """The fore wall stands out past HALF_WIDTH until a closure magnet,
-    clear of the cover pocket, has its side skin to both (dip-3jm.13)."""
-    return cover_pocket()[1] + magnet_pocket_reach()
+    """The fore-edge stands out past HALF_WIDTH until a closure magnet in
+    the bezel, clear of the cover pocket, has its side skin to both, with
+    the bezel gap and a wall beyond (dip-3jm.13, dip-3jm.15)."""
+    return cover_pocket()[1] + magnet_pocket_reach() + p.BEZEL_GAP + W
 
 
 def closure_magnet_centres():
-    """One in each fore-edge corner block (MEC-17)."""
+    """One in each of the bezel's fore-edge corners (MEC-17), clear of
+    the board's outline so it drops into the tray past them (dip-3jm.15)."""
     h = magnet_pocket_reach() / 2
-    x = fore_face() - h
-    return [(x, h), (x, TOP - h)]
+    g = p.BEZEL_GAP
+    x = fore_face() - W - g - h
+    return [(x, W + g + h), (x, L - W - g - h)]
 
 
 def magnet_solid(x, y, z0, diameter, thickness):
     return Cylinder(diameter / 2, thickness, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, z0)))
-
-
-def corner_blocks():
-    """Solid corners at the fore-edge, from the board up to the rim, that
-    carry the closure magnets."""
-    x1 = panel_pocket()[1]
-    reach = magnet_pocket_reach()
-    return [
-        box(x1, HW - W + 0.01, W - 0.01, reach, Z_PCB_B, Z_RIM),
-        box(x1, HW - W + 0.01, TOP - reach, L - W + 0.01, Z_PCB_B, Z_RIM),
-    ]
 
 
 def trigger_magnet_top_z():
@@ -683,13 +686,11 @@ def floor_pockets(half):
 
 @functools.cache
 def tray(half):
-    """Outer face, walls, ledges, corner blocks, knuckles and feet."""
+    """Outer face, walls, ledges, knuckles and feet."""
     shape = slab(outer_outline(), Z_FACE, Z_RIM) - slab(cavity_outline(), Z_FLOOR, Z_RIM + 1.0)
     shape += ledges(half)
     for rib in crush_ribs(half):
         shape += rib
-    for block in corner_blocks():
-        shape += block
     added, removed = hinge(half)
     for solid in added:
         shape += solid
@@ -718,14 +719,6 @@ def tray(half):
         shape -= cell_wall_pocket()
     for pocket in floor_pockets(half):
         shape -= pocket
-    # Corner blocks: keep clear of the panel and cover pockets, and pocket
-    # the closure magnets from the rim.
-    shape -= slab(rect(*panel_pocket()), Z_PCB_B, Z_PANEL_FRONT)
-    shape -= slab(rect(*cover_pocket()), Z_PANEL_FRONT, Z_RIM + 1.0)
-    d, t = p.CLOSURE_MAGNET
-    floor = Z_RIM - p.MAGNET_SKIN - t
-    for x, y in closure_magnet_centres():
-        shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     shape.label = f"tray {half}"
     return shape
 
@@ -736,12 +729,9 @@ def bezel(half):
     Printed floor down."""
     g = p.BEZEL_GAP
     plate = offset(cavity_outline(), -g)
-    for block in corner_blocks():
-        bb = block.bounding_box()
-        plate -= rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
     # The floor fills the stack's 0.3 mm between board and panel: it presses
     # the whole board down on to the ledges, carries the panel (taped to it,
-    # MEC-05), and ties the frame together round the corner blocks.
+    # MEC-05), and ties the frame together.
     shape = slab(plate, Z_PCB_B, Z_RIM)
     shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, Z_PANEL_FRONT)
     shape -= slab(rect(*cover_pocket()), Z_PANEL_FRONT, Z_RIM + 1.0)
@@ -755,7 +745,12 @@ def bezel(half):
     for bead in beads:
         shape += bead
     y0, y1 = p.PRY_NOTCH
-    shape -= box(HW - W - g - 0.8, HW, y0, y1, Z_RIM - 0.8, Z_RIM + 1.0)
+    shape -= box(fore_face() - W - g - 0.8, fore_face(), y0, y1, Z_RIM - 0.8, Z_RIM + 1.0)
+    # The closure magnets, pocketed from the rim.
+    d, t = p.CLOSURE_MAGNET
+    floor = Z_RIM - p.MAGNET_SKIN - t
+    for x, y in closure_magnet_centres():
+        shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     if half == "A":
         shape -= usb_opening()
     shape.label = f"bezel {half}"
