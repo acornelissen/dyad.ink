@@ -79,3 +79,20 @@ def test_stl_matches_the_outer_body():
     assert (got.size.X, got.size.Y, got.size.Z) == pytest.approx(
         (want.size.X, want.size.Y, want.size.Z), abs=1e-3
     )
+
+
+@pytest.mark.parametrize(
+    "name, glass, opening",
+    [
+        ("panel", model.cover_glass, model.cover_glass_opening),
+        ("window", model.window_glass, model.window_glass_opening),
+    ],
+)
+def test_cover_glass_dxf_matches_the_model(name, glass, opening):
+    # For the glass maker (MEC-23): origin at the glass's corner, the
+    # printed border's clear opening on its own layer.
+    doc = ezdxf.readfile(EXPORTS / f"cover-glass-{name}.dxf")
+    gx0, gy0, gx1, gy1 = shape_bounds([glass()])
+    ox0, oy0, ox1, oy1 = shape_bounds([opening()])
+    assert layer_bounds(doc, "OUTLINE") == pytest.approx((0, 0, gx1 - gx0, gy1 - gy0))
+    assert layer_bounds(doc, "PRINT_OPENING") == pytest.approx((ox0 - gx0, oy0 - gy0, ox1 - gx0, oy1 - gy0))
