@@ -170,7 +170,7 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 - Stockfilms sells the film by the 1524 mm × 30 m roll on quote. The sample form asks for a company name and shows no charge.
 - The film blocks 99.5 % from 300 to 380 nm with 86 % visible transmission and no tint ([datasheet](https://www.stockfilms.co.uk/sites/default/files/product-datasheets/SO-CLUV-iSR.pdf)).
 - UV100 passes 0.3 % from 280 to 380 nm and 92 % visible, at 3 mm (Röhm datasheet). **Not the AR version:** it is etched and hazes across a gap (SUN-07). Both shops list a separate AR product, and neither page says "gloss", so check before ordering. At 2 to 3 mm it won't fit the cover step, so lay it over the panel for the test. LION sells to framers and may want a 10-sheet mixed order; ask on 0121 773 1230. EasyFrame's small cut piece will likely be cheaper.
-- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with the black border printed on the cover display window only (MEC-23).
+- For M2, quote 0.7 mm AG-etched, UV-blocking, chemically strengthened glass from [Optical Filters](https://www.opticalfilters.co.uk/products/cover-glass-and-display-lens), etched on the outer face only, with a black border printed on the inner face of every piece: a frame round the viewing area on the panel covers, and the shield border on the cover display window (MEC-23).
 
 ---
 
