@@ -290,8 +290,9 @@ CELL_SIZE = (51.5, 67.34, 3.3)
 # is cut this far (across, down) from the board's top spine corner at the inset.
 REV_A_CELL_CUT = (52.5, 67.0)
 # Rev A print (dip-3jm.8): the cell's top end sits this deep in the top wall,
-# leaving 0.7 mm of wall there, under MEC-07, so the measured cell fits the
-# ordered board. Not for the CNC case.
+# so the measured cell fits the ordered board. The print's top wall stands
+# out as far again, so MEC-07's wall stays behind it (dip-3jm.13). Not for
+# the CNC case.
 CELL_WALL_POCKET = 0.5
 # Rev A print (dip-3jm.10): the cell's leads and NTC leads leave its PCM end
 # on the side away from the spine. The ledge under the board's cut edge
@@ -459,17 +460,19 @@ TALL_PARTS = {
 # the pocket printed as a ragged two-layer bridge, so on the print the
 # pocket opens at the rim instead (dip-3jm.2) and the disc sits MEC-17's
 # skin below the rim: the same gap between the closed halves' discs, in air.
+# A 0.4 mm side skin broke on the print, so the print's fore wall stands out
+# past HALF_WIDTH far enough for a full wall all round (dip-3jm.13).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
 MAGNET_POCKET_GAP = 0.1  # print: radial
 MAGNET_SKIN = 0.4  # MEC-17 asks 0.3 to 0.5; on the print, the disc's recess below the rim
-MAGNET_SIDE_SKIN = 0.4  # print: to the outside faces
+MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
 # N52 disc behind Half B's panel, facing U8, which main's place.toml puts at
 # (68.0, 70.0). The schematic sizes it for a 7.5 to 8.3 mm closed gap.
 TRIGGER_MAGNET = (5.0, 2.0)
 HALL_SENSOR_XY = (68.0, 70.0)  # main place.toml, U8; Half A's local frame is the board view
 HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
-TRIGGER_BOSS_WALL = 1.0  # print
+TRIGGER_BOSS_WALL = MIN_WALL  # print
 
 # Grip lips (MEC-20) print as separate strips, glued to the outer face along
 # the fore-edge, so each height can be tried (ERG-05). Heights above the

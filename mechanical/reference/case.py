@@ -39,6 +39,10 @@ PARTS_FILE = Path(__file__).resolve().parent / "board_parts.json"
 W = p.MIN_WALL
 HW = p.HALF_WIDTH
 L = p.HALF_LENGTH
+# The print's top face. The top wall stands out past HALF_LENGTH so MEC-07's
+# wall stays behind the cell's pocket (dip-3jm.13); fore_face() does the
+# same for the closure magnets. The cavity keeps the half's outline.
+TOP = L + p.CELL_WALL_POCKET
 
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
@@ -100,7 +104,7 @@ def fore_corners(face, radius):
 
 
 def outer_outline():
-    return fore_corners(rect(0, HW, 0, L), p.CASE_CORNER_RADIUS)
+    return fore_corners(rect(0, fore_face(), 0, TOP), p.CASE_CORNER_RADIUS)
 
 
 def cavity_outline():
@@ -220,9 +224,9 @@ def knuckle_layout():
         (own, 0.0, e),
         (oth, e + g, 3 * e - g),
         (own, 3 * e, f0),
-        (own, f1, L - 3 * e),
-        (oth, L - 3 * e + g, L - e - g),
-        (own, L - e, L),
+        (own, f1, TOP - 3 * e),
+        (oth, TOP - 3 * e + g, TOP - e - g),
+        (own, TOP - e, TOP),
     ]
 
 
@@ -240,7 +244,7 @@ def pinned_spans(half):
     r = pin_reach()
     out = []
     for y0, y1 in knuckle_spans(half):
-        for a, b in ((0.0, r), (L - r, L)):
+        for a, b in ((0.0, r), (TOP - r, TOP)):
             lo, hi = max(y0, a), min(y1, b)
             if hi > lo:
                 out.append((lo, hi))
@@ -250,7 +254,7 @@ def pinned_spans(half):
 def pin_ends():
     """Points on the axis, just short of each pin's end, inside the middle knuckle."""
     r = pin_reach()
-    return [r - 0.5, L - r + 0.5]
+    return [r - 0.5, TOP - r + 0.5]
 
 
 def hinge(half):
@@ -262,15 +266,15 @@ def hinge(half):
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
     # Opening turns them through air outside the spine, so they clear.
     f0, f1 = flex_span()
-    added.append(box(ax, 0.0, 0.0, L, Z_FACE, p.STOP_FOOT_TOP))
-    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((0.0, f0), (f1, L))]
+    added.append(box(ax, 0.0, 0.0, TOP, Z_FACE, p.STOP_FOOT_TOP))
+    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((0.0, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
     for y0, y1 in knuckle_spans(other(half)):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
     bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
     r = pin_reach()
-    removed += [along_y(bore / 2, -1.0, r, ax, az), along_y(bore / 2, L - r, L + 1.0, ax, az)]
+    removed += [along_y(bore / 2, -1.0, r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -299,9 +303,9 @@ def place_a(shape, angle):
 def wall_frame(wall):
     """(along-axis, inside face, outside face, outward sign) of a wall."""
     return {
-        "fore": ("y", HW - W, HW, 1),
+        "fore": ("y", HW - W, fore_face(), 1),
         "spine": ("y", W, 0.0, -1),
-        "top": ("x", L - W, L, 1),
+        "top": ("x", L - W, TOP, 1),
         "bottom": ("x", W, 0.0, -1),
     }[wall]
 
@@ -398,7 +402,7 @@ def buttons(half):
         tongue = wall_box(wall, lo, hi, z - hz, z + hz, *cut_n)
         removed.append(slot - tongue)
         # Thin the tongue from inside.
-        back = inner + out_sign * (W - p.TONGUE_THICKNESS)
+        back = outer - out_sign * p.TONGUE_THICKNESS
         removed.append(wall_box(wall, lo, hi, z - hz, z + hz, inner - out_sign * 0.01, back))
         # Nub: from the tongue's back to KNOB_GAP off the knob tip.
         tip = knob_tip(half, wall, pos)
@@ -433,8 +437,8 @@ def tongue_slot_points(half):
     s = p.TONGUE_SLOT
     for name, t in tongues(half).items():
         wall, free, anchor = t["wall"], t["free"], t["anchor"]
-        _, inner, _, out_sign = wall_frame(wall)
-        n = inner + out_sign * W / 2
+        _, inner, outer, _ = wall_frame(wall)
+        n = (inner + outer) / 2
         mid = (free + anchor) / 2
         end = free - (s / 2 if free < anchor else -s / 2)
         pts = [(mid, z + hz + s / 2), (mid, z - hz - s / 2), (end, z)]
@@ -547,11 +551,22 @@ def display_fpc_pocket():
 # --------------------------------------------------------------------------
 
 
+def magnet_pocket_reach():
+    """Across a closure magnet's pocket and a side skin either side."""
+    return p.CLOSURE_MAGNET[0] + 2 * (p.MAGNET_POCKET_GAP + p.MAGNET_SIDE_SKIN)
+
+
+def fore_face():
+    """The fore wall stands out past HALF_WIDTH until a closure magnet,
+    clear of the cover pocket, has its side skin to both (dip-3jm.13)."""
+    return cover_pocket()[1] + magnet_pocket_reach()
+
+
 def closure_magnet_centres():
     """One in each fore-edge corner block (MEC-17)."""
-    r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
-    x = HW - p.MAGNET_SIDE_SKIN - r
-    return [(x, p.MAGNET_SIDE_SKIN + r), (x, L - p.MAGNET_SIDE_SKIN - r)]
+    h = magnet_pocket_reach() / 2
+    x = fore_face() - h
+    return [(x, h), (x, TOP - h)]
 
 
 def magnet_solid(x, y, z0, diameter, thickness):
@@ -561,10 +576,11 @@ def magnet_solid(x, y, z0, diameter, thickness):
 def corner_blocks():
     """Solid corners at the fore-edge, from the board up to the rim, that
     carry the closure magnets."""
-    x0, x1, y0, y1 = panel_pocket()
+    x1 = panel_pocket()[1]
+    reach = magnet_pocket_reach()
     return [
-        box(x1, HW - W + 0.01, W - 0.01, y0, Z_PCB_B, Z_RIM),
-        box(x1, HW - W + 0.01, y1, L - W + 0.01, Z_PCB_B, Z_RIM),
+        box(x1, HW - W + 0.01, W - 0.01, reach, Z_PCB_B, Z_RIM),
+        box(x1, HW - W + 0.01, TOP - reach, L - W + 0.01, Z_PCB_B, Z_RIM),
     ]
 
 
@@ -750,7 +766,8 @@ def lip_strip(height):
     """A grip lip (MEC-20) to glue along the fore-edge, height above the
     outer face. In its own frame, the fore-edge at x = LIP_WIDTH, printed
     flat."""
-    face = fore_corners(rect(HW - p.LIP_WIDTH, HW, 0, L), p.CASE_CORNER_RADIUS).moved(Location((p.LIP_WIDTH - HW, 0)))
+    x = fore_face()
+    face = fore_corners(rect(x - p.LIP_WIDTH, x, 0, TOP), p.CASE_CORNER_RADIUS).moved(Location((p.LIP_WIDTH - x, 0)))
     strip = extrude(face, height)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)
