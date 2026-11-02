@@ -14,8 +14,8 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, painted support under the two corner blocks at the fore-edge, standing on the tray floor, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else |
-| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 mm layers: the floor is 0.3 mm, three layers. No support. If a floor tears while you assemble, reprint that bezel in PETG, which is tougher |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else |
+| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 mm layers: the floor is 0.3 mm, three layers. The closure magnet pockets open upwards. No support. If a floor tears while you assemble, reprint that bezel in PETG, which is tougher |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
@@ -41,7 +41,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 ## 2. Prepare the prints
 
 1. **Check Half A's handedness** (dip-3jm.6). STLs exported before 28 October 2026 printed `tray-a` and `bezel-a` as mirror images; reprint them if yours are older. Lay `tray-a` inner face up with its bottom edge, the one with the USB-C and microSD openings, towards you: the knuckles must be on the right, and the USB-C opening near them. On `bezel-a`, floor down, the USB-C cut-out in its bottom edge must also be at the right-hand end. Half B's pieces, the lips and the jigs were never affected.
-2. Remove the support under each barrel and under the corner blocks; the board's corners sit there. Clean the pin bores at both ends of each tray.
+2. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
 3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
@@ -70,7 +70,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
 
-1. **Closure magnets**, two per tray. The pockets are in the solid corner blocks at the fore-edge corners, open at the rim. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
+1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
 
 Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).
