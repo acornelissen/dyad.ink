@@ -1,4 +1,4 @@
-# Diptynch
+# Pahink
 
 A dual-panel e-ink reader: two 4.26" frontlit e-paper panels facing each other across a friction hinge, a 3.16" memory LCD on the front cover, button navigation only, in a brushed aluminium case with inset leather panels.
 

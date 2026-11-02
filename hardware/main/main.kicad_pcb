@@ -1122,7 +1122,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:VSON-10_L3.0-W2.0-P0.50-TL"
+	(footprint "pahink:VSON-10_L3.0-W2.0-P0.50-TL"
 		(layer "F.Cu")
 		(uuid "0c6cc775-030f-4275-bea9-57c10a779322")
 		(at 47.5 122.5 90)
@@ -1428,7 +1428,7 @@
 			(uuid "6556adc3-7cfa-436b-95a9-0872c0ecde7f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/VSON-10_L3.0-W2.0-P0.50-TL.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/VSON-10_L3.0-W2.0-P0.50-TL.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1440,7 +1440,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:IND-SMD_L5.0-W5.0_SWPA5040S"
+	(footprint "pahink:IND-SMD_L5.0-W5.0_SWPA5040S"
 		(layer "F.Cu")
 		(uuid "0f8728be-e4ef-4088-a205-70d1dd8da9e4")
 		(at 81.5 103 -90)
@@ -1670,7 +1670,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"
+	(footprint "pahink:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"
 		(layer "F.Cu")
 		(uuid "11873be4-a4e1-4fc1-92ad-750c8f3e4c79")
 		(at 38.5 139.2)
@@ -1899,7 +1899,7 @@
 			(uuid "e5fb82fb-5b8c-4c83-8ba1-29d429060beb")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2105,7 +2105,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2"
+	(footprint "pahink:TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2"
 		(layer "F.Cu")
 		(uuid "18dd50b3-6346-4173-8ee2-97b0fee94873")
 		(at 49 105)
@@ -2374,7 +2374,7 @@
 			(uuid "1301b607-5942-4484-8a20-100c5611b080")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4506,7 +4506,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SW-SMD_EVQP7J01P"
+	(footprint "pahink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "264ad135-6239-43ed-a8b6-43580f775427")
 		(at 43.6 142.4)
@@ -4758,7 +4758,7 @@
 			(uuid "fd349837-8753-4358-a1a1-a988cc3c92be")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4770,7 +4770,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:DSBGA-8_L1.6-W0.9-R2-C4-P0.40-BL"
+	(footprint "pahink:DSBGA-8_L1.6-W0.9-R2-C4-P0.40-BL"
 		(layer "F.Cu")
 		(uuid "291dc61b-2895-4528-8be8-98fa4e6e04e6")
 		(at 43 110)
@@ -5169,7 +5169,7 @@
 			(uuid "9534da4a-f7eb-4ab5-a49d-9a2918f16393")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/DSBGA-8_L1.6-W0.9-H0.5-R2-C4-P0.40-BL.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/DSBGA-8_L1.6-W0.9-H0.5-R2-C4-P0.40-BL.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5303,7 +5303,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "diptynch:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+	(footprint "pahink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 		(layer "F.Cu")
 		(uuid "2a893c47-af47-4ddb-9f39-46a8853f9820")
 		(at 24.5 104 -90)
@@ -5868,7 +5868,7 @@
 			(uuid "30009d52-d427-4bce-b30a-c0d8a45c8998")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6074,7 +6074,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
+	(footprint "pahink:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
 		(layer "F.Cu")
 		(uuid "2af5fa7a-dee1-4bce-98f1-4345a1617fef")
 		(at 57.5 107.605)
@@ -6382,7 +6382,7 @@
 			(uuid "49b3d7cb-c4ba-4b52-a9e5-2bdb413e3ca5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/FFC-SMD_P0.50-WS-10P-H1.0.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/FFC-SMD_P0.50-WS-10P-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7098,7 +7098,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR"
+	(footprint "pahink:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR"
 		(layer "F.Cu")
 		(uuid "3b8e811a-19c2-42f7-9d2b-7b60dead2b9a")
 		(at 73.02 135.485 90)
@@ -7332,7 +7332,7 @@
 			(uuid "e06ee2b8-5f8b-4bb1-ba59-7a9f34a0d37d")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8048,7 +8048,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:IND-SMD_L2.0-W1.6-1"
+	(footprint "pahink:IND-SMD_L2.0-W1.6-1"
 		(layer "F.Cu")
 		(uuid "49bc9e71-6b72-487f-a134-9c461bb15297")
 		(at 47.5 119.85)
@@ -8346,7 +8346,7 @@
 			(uuid "1e006306-99a1-4824-a1e8-d1b0d770fd2a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/IND-SMD_L2.0-W1.6-H1.2.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/IND-SMD_L2.0-W1.6-H1.2.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8746,7 +8746,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:IND-SMD_SWPA3015S"
+	(footprint "pahink:IND-SMD_SWPA3015S"
 		(layer "F.Cu")
 		(uuid "5001937e-29c5-47e2-9c45-c11d1a933859")
 		(at 67.9 121.4 -90)
@@ -9222,7 +9222,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+	(footprint "pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 		(layer "F.Cu")
 		(uuid "53b1b986-9761-4c0d-9872-57b265e7b442")
 		(at 76.935 124.89)
@@ -9512,7 +9512,7 @@
 			(uuid "3c192f15-9744-4e99-9789-fe495efada0c")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -10940,7 +10940,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SW-SMD_EVQP7J01P"
+	(footprint "pahink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "6931f889-6560-4085-83da-676ee1738a09")
 		(at 91.3 102.6 90)
@@ -11192,7 +11192,7 @@
 			(uuid "e9ecbab3-30b2-4717-b350-ccc791f0b59b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11592,7 +11592,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:IND-SMD_L2.0-W1.6"
+	(footprint "pahink:IND-SMD_L2.0-W1.6"
 		(layer "F.Cu")
 		(uuid "6f8871a6-6fa9-4abd-97c3-a94ef0fc9811")
 		(at 67 106)
@@ -11799,7 +11799,7 @@
 			(uuid "a0544415-7b69-4de9-b4e1-1cf6da15e1a5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/IND-SMD_L2.0-W1.6-H1.0.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/IND-SMD_L2.0-W1.6-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13535,7 +13535,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+	(footprint "pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP"
 		(layer "F.Cu")
 		(uuid "7be22602-1289-4515-b6d2-5ed7816e8797")
 		(at 77.5 108.5)
@@ -13777,7 +13777,7 @@
 			(uuid "913d6425-ac6e-4585-97dc-638b1559a5f6")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/WSON-6_L2.0-W2.0-H0.8-P0.65.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/WSON-6_L2.0-W2.0-H0.8-P0.65.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14501,7 +14501,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+	(footprint "pahink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 		(layer "F.Cu")
 		(uuid "7f5bef7b-192a-4186-b1b4-fe6590188b5b")
 		(at 57.585 125.24)
@@ -15066,7 +15066,7 @@
 			(uuid "533e5a90-d0bc-4139-a272-20bd959e1364")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -15078,7 +15078,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SOT-23_SOT-323_Dual"
+	(footprint "pahink:SOT-23_SOT-323_Dual"
 		(layer "F.Cu")
 		(uuid "818b9250-9297-4d35-8a3a-6ee5e684edd6")
 		(at 66.4 126.9 90)
@@ -16309,7 +16309,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:OSC-SMD_8P-L3.2-W1.5-P0.90-BL"
+	(footprint "pahink:OSC-SMD_8P-L3.2-W1.5-P0.90-BL"
 		(layer "F.Cu")
 		(uuid "8e958b89-1bcc-427d-bfdd-6fc0e667cfcc")
 		(at 58 100)
@@ -16540,7 +16540,7 @@
 			(uuid "6db0a333-4005-44f2-af44-45dbc6d32fcd")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/OSC-SMD_8P-L3.2-W1.5-P0.90-BL.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/OSC-SMD_8P-L3.2-W1.5-P0.90-BL.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17062,7 +17062,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:WIRELM-SMD_ESP32-S3-WROOM-1U"
+	(footprint "pahink:WIRELM-SMD_ESP32-S3-WROOM-1U"
 		(layer "F.Cu")
 		(uuid "a07d1ece-23df-4ad9-b41f-d72e941b5c75")
 		(at 32.5 125.6 180)
@@ -17641,7 +17641,7 @@
 			(uuid "ae724358-c875-4989-9fad-dc746e300954")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/WIRELM-SMD_ESP32-S3-WROOM-1U.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/WIRELM-SMD_ESP32-S3-WROOM-1U.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19011,7 +19011,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR"
+	(footprint "pahink:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR"
 		(layer "F.Cu")
 		(uuid "b0c5a7f2-b9ea-4ed9-842c-9bf4f5cb6666")
 		(at 88 76)
@@ -19240,7 +19240,7 @@
 			(uuid "e8471e7c-54a1-4e18-b016-2eb35465bb5e")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21422,7 +21422,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SIM-SMD_8P-1040310811"
+	(footprint "pahink:SIM-SMD_8P-1040310811"
 		(layer "F.Cu")
 		(uuid "c97dddac-faaa-4951-b512-000dffc11c05")
 		(at 86.3 134.6)
@@ -21775,7 +21775,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SIM-SMD_8P-1040310811.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SIM-SMD_8P-1040310811.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21787,7 +21787,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+	(footprint "pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP"
 		(layer "F.Cu")
 		(uuid "c99f1c01-b8bf-47d7-94d6-ca11495dbd0e")
 		(at 77.5 113.5)
@@ -22029,7 +22029,7 @@
 			(uuid "da0e6562-4769-49b5-8a6f-67a3a11dc5c8")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/WSON-6_L2.0-W2.0-H0.8-P0.65.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/WSON-6_L2.0-W2.0-H0.8-P0.65.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22041,7 +22041,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SW-SMD_EVQP7J01P"
+	(footprint "pahink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "cb8ac3c4-d723-40d2-988b-9b008dd6f8b1")
 		(at 82.7 31.6 180)
@@ -22293,7 +22293,7 @@
 			(uuid "079703ef-6acb-4aa6-ba00-9dec31e51f83")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22499,7 +22499,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:USB-C-SMD_TYPE-C-16P-CB0.8-073"
+	(footprint "pahink:USB-C-SMD_TYPE-C-16P-CB0.8-073"
 		(layer "F.Cu")
 		(uuid "ce864aa0-107e-4c8e-a64d-97b1aacc2696")
 		(at 30 139.59)
@@ -22785,7 +22785,7 @@
 			(uuid "b8c69cb2-4642-44cc-a16a-c56d05017424")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/USB-C-SMD_TYPE-C-16P-CB0.8-073.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/USB-C-SMD_TYPE-C-16P-CB0.8-073.wrl"
 			(offset
 				(xyz 0 -1.46 0.79)
 			)
@@ -23573,7 +23573,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:SW-SMD_EVQP7J01P"
+	(footprint "pahink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "daa656a7-7550-469e-9659-66723ddab291")
 		(at 91.3 95 90)
@@ -23825,7 +23825,7 @@
 			(uuid "56d340fe-ea52-4b0a-9ded-a1bb7f08c2bc")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24153,7 +24153,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
+	(footprint "pahink:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
 		(layer "F.Cu")
 		(uuid "e08e1d4f-38dd-40ac-829d-45d78c02ba18")
 		(at 67 110)
@@ -24496,7 +24496,7 @@
 			(uuid "ce95dd4e-6efa-4184-afd5-a280dcb0b876")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/DSBGA-6_L1.2-W0.9-H0.5-R3-C2-P0.40-BL.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/DSBGA-6_L1.2-W0.9-H0.5-R3-C2-P0.40-BL.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25284,7 +25284,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:USON-10_L2.5-W1.0-P0.50-BL"
+	(footprint "pahink:USON-10_L2.5-W1.0-P0.50-BL"
 		(layer "F.Cu")
 		(uuid "eb1e711e-e639-44a5-8e44-c3f4d58a72c6")
 		(at 86 126.4)
@@ -25540,7 +25540,7 @@
 			(uuid "1d3ceaa6-45d2-4d82-ab66-ff43cd865ee0")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/diptynch.3dshapes/USON-10_L2.5-W1.0-H0.6-P0.50.wrl"
+		(model "${KIPRJMOD}/../lib/pahink.3dshapes/USON-10_L2.5-W1.0-H0.6-P0.50.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25552,7 +25552,7 @@
 			)
 		)
 	)
-	(footprint "diptynch:IND-SMD_L5.0-W5.0_SWPA5040S"
+	(footprint "pahink:IND-SMD_L5.0-W5.0_SWPA5040S"
 		(layer "F.Cu")
 		(uuid "ed0ccbe1-2920-4d29-ab2a-9f0bd6d640ef")
 		(at 80 118.6 90)

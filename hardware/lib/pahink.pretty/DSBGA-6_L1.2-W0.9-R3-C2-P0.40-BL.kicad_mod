@@ -287,7 +287,7 @@
 		(uuid "5e50b607-05f8-49df-ac5e-807260fde168")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/DSBGA-6_L1.2-W0.9-H0.5-R3-C2-P0.40-BL.wrl"
+	(model "${KIPRJMOD}/../lib/pahink.3dshapes/DSBGA-6_L1.2-W0.9-H0.5-R3-C2-P0.40-BL.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

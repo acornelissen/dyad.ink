@@ -382,55 +382,6 @@ wheels = [
 ]
 
 [[package]]
-name = "diptynch-hardware"
-version = "0"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "build123d" },
-    { name = "kicad-forge" },
-    { name = "pytest" },
-    { name = "pyyaml" },
-    { name = "shapely" },
-    { name = "skidl" },
-]
-hardware = [
-    { name = "kicad-forge" },
-    { name = "pytest" },
-    { name = "pyyaml" },
-    { name = "skidl" },
-]
-mechanical = [
-    { name = "build123d" },
-    { name = "pytest" },
-    { name = "shapely" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pyyaml", specifier = ">=6" },
-    { name = "shapely", specifier = ">=2" },
-    { name = "skidl", specifier = "==2.3.0" },
-]
-hardware = [
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pyyaml", specifier = ">=6" },
-    { name = "skidl", specifier = "==2.3.0" },
-]
-mechanical = [
-    { name = "build123d", specifier = ">=0.9" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "shapely", specifier = ">=2" },
-]
-
-[[package]]
 name = "diskcache"
 version = "5.6.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1008,6 +959,55 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz", hash = "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79", size = 313412, upload-time = "2026-08-04T18:15:28.737Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c", size = 129956, upload-time = "2026-08-04T18:15:27.159Z" },
+]
+
+[[package]]
+name = "pahink-hardware"
+version = "0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "build123d" },
+    { name = "kicad-forge" },
+    { name = "pytest" },
+    { name = "pyyaml" },
+    { name = "shapely" },
+    { name = "skidl" },
+]
+hardware = [
+    { name = "kicad-forge" },
+    { name = "pytest" },
+    { name = "pyyaml" },
+    { name = "skidl" },
+]
+mechanical = [
+    { name = "build123d" },
+    { name = "pytest" },
+    { name = "shapely" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "build123d", specifier = ">=0.9" },
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "shapely", specifier = ">=2" },
+    { name = "skidl", specifier = "==2.3.0" },
+]
+hardware = [
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "skidl", specifier = "==2.3.0" },
+]
+mechanical = [
+    { name = "build123d", specifier = ">=0.9" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "shapely", specifier = ">=2" },
 ]
 
 [[package]]

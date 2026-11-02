@@ -210,7 +210,7 @@
 		(uuid "f8c400d5-7a7e-4cf4-b6d4-c9a31b8fac02")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/USB-C-SMD_TYPE-C-16P-CB0.8-073.wrl"
+	(model "${KIPRJMOD}/../lib/pahink.3dshapes/USB-C-SMD_TYPE-C-16P-CB0.8-073.wrl"
 		(offset
 			(xyz 0 -1.46 0.79)
 		)

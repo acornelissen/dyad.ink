@@ -573,7 +573,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "diptynch:EVQP7J01P"
+		(symbol "pahink:EVQP7J01P"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "SW"
@@ -594,7 +594,7 @@
 					)
 				)
 			)
-			(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+			(property "Footprint" "pahink:SW-SMD_EVQP7J01P"
 				(id 2)
 				(at 0 -11.43 0)
 				(effects
@@ -827,7 +827,7 @@
 				)
 			)
 		)
-		(symbol "diptynch:FH34SRJ-6S-0.5SH"
+		(symbol "pahink:FH34SRJ-6S-0.5SH"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "FPC"
@@ -848,7 +848,7 @@
 					)
 				)
 			)
-			(property "Footprint" "diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+			(property "Footprint" "pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 				(id 2)
 				(at 0 -19.05 0)
 				(effects
@@ -1087,7 +1087,7 @@
 				)
 			)
 		)
-		(symbol "diptynch:SM03B-SRSS-TB"
+		(symbol "pahink:SM03B-SRSS-TB"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "U"
@@ -1108,7 +1108,7 @@
 					)
 				)
 			)
-			(property "Footprint" "diptynch:CONN-SMD_SM03B-SRSS-TB-LF-SN-P"
+			(property "Footprint" "pahink:CONN-SMD_SM03B-SRSS-TB-LF-SN-P"
 				(id 2)
 				(at 0 -15.24 0)
 				(effects
@@ -1501,7 +1501,7 @@
 		)
 	)
 	(symbol
-		(lib_id "diptynch:FH34SRJ-6S-0.5SH")
+		(lib_id "pahink:FH34SRJ-6S-0.5SH")
 		(at 35.56 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -1531,7 +1531,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+		(property "Footprint" "pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 			(at 35.56 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -1807,7 +1807,7 @@
 		)
 	)
 	(symbol
-		(lib_id "diptynch:SM03B-SRSS-TB")
+		(lib_id "pahink:SM03B-SRSS-TB")
 		(at 33.02 77.47 0)
 		(unit 1)
 		(body_style 1)
@@ -1837,7 +1837,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
+		(property "Footprint" "pahink:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
 			(at 33.02 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -2202,7 +2202,7 @@
 		)
 	)
 	(symbol
-		(lib_id "diptynch:EVQP7J01P")
+		(lib_id "pahink:EVQP7J01P")
 		(at 38.1 105.41 0)
 		(unit 1)
 		(body_style 1)
@@ -2232,7 +2232,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+		(property "Footprint" "pahink:SW-SMD_EVQP7J01P"
 			(at 38.1 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -3459,7 +3459,7 @@
 		)
 	)
 	(symbol
-		(lib_id "diptynch:EVQP7J01P")
+		(lib_id "pahink:EVQP7J01P")
 		(at 38.1 167.64 0)
 		(unit 1)
 		(body_style 1)
@@ -3489,7 +3489,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+		(property "Footprint" "pahink:SW-SMD_EVQP7J01P"
 			(at 38.1 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -3909,7 +3909,7 @@
 		)
 	)
 	(symbol
-		(lib_id "diptynch:EVQP7J01P")
+		(lib_id "pahink:EVQP7J01P")
 		(at 38.1 182.88 0)
 		(unit 1)
 		(body_style 1)
@@ -3939,7 +3939,7 @@
 				)
 			)
 		)
-		(property "Footprint" "diptynch:SW-SMD_EVQP7J01P"
+		(property "Footprint" "pahink:SW-SMD_EVQP7J01P"
 			(at 38.1 182.88 0)
 			(hide yes)
 			(show_name no)

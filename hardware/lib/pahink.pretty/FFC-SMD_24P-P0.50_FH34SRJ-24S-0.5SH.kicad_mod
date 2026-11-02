@@ -489,7 +489,7 @@
 		(uuid "ebb434e2-7329-4ef0-bde1-2682a4782692")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
+	(model "${KIPRJMOD}/../lib/pahink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
 		(offset
 			(xyz 0 0 0)
 		)
