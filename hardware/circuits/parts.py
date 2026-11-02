@@ -1,4 +1,4 @@
-"""Every part Diptynch uses, chosen once.
+"""Every part Pahink uses, chosen once.
 
 Each function returns a SKiDL part with its value, footprint, and the LCSC and
 MPN fields JLCPCB assembly needs. A choice made here was checked against
@@ -136,8 +136,8 @@ def test_pad(*, ref):
 def usb_c(*, ref):
     """Mid-mount for a 0.8 mm board, 2.36 mm above it (decided 2026-09-25).
     easyeda's SUB1/SUB2 typo renamed SBU1/SBU2 and the shell pin SHIELD."""
-    return _part("diptynch", "TYPE-C16PCB0.8073", value="TYPE-C 16P CB0.8 073",
-                 footprint="diptynch:USB-C-SMD_TYPE-C-16P-CB0.8-073", lcsc="C2906289",
+    return _part("pahink", "TYPE-C16PCB0.8073", value="TYPE-C 16P CB0.8 073",
+                 footprint="pahink:USB-C-SMD_TYPE-C-16P-CB0.8-073", lcsc="C2906289",
                  mpn="TYPE-C 16P CB0.8 073", ref=ref)
 
 
@@ -150,34 +150,34 @@ def vbus_tvs(*, ref):
 
 def usb_esd(*, ref):
     """Pins named from ST's USBLC6-2SC6 datasheet; easyeda numbered them only."""
-    return _part("diptynch", "USBLC6-2SC6", value="USBLC6-2SC6",
-                 footprint="diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL", lcsc="C7519",
+    return _part("pahink", "USBLC6-2SC6", value="USBLC6-2SC6",
+                 footprint="pahink:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL", lcsc="C7519",
                  mpn="USBLC6-2SC6", ref=ref)
 
 
 def charger(*, ref):
-    return _part("diptynch", "BQ25180YBGR", value="BQ25180YBGR",
-                 footprint="diptynch:DSBGA-8_L1.6-W0.9-R2-C4-P0.40-BL", lcsc="C3682423",
+    return _part("pahink", "BQ25180YBGR", value="BQ25180YBGR",
+                 footprint="pahink:DSBGA-8_L1.6-W0.9-R2-C4-P0.40-BL", lcsc="C3682423",
                  mpn="BQ25180YBGR", ref=ref)
 
 
 def buck_boost(*, ref):
-    return _part("diptynch", "TPS63802DLAR", value="TPS63802DLAR",
-                 footprint="diptynch:VSON-10_L3.0-W2.0-P0.50-TL", lcsc="C2845237",
+    return _part("pahink", "TPS63802DLAR", value="TPS63802DLAR",
+                 footprint="pahink:VSON-10_L3.0-W2.0-P0.50-TL", lcsc="C2845237",
                  mpn="TPS63802DLAR", ref=ref)
 
 
 def buck_boost_inductor(*, ref):
     """0.47 uH, 5.5 A saturation: TI Table 10-2 lists it. Eq. 2 peak at 1.5 A
     load (DSP-18) from 3.0 V is about 2.0 A, 2.45 A with TI's 20 % margin."""
-    return _part("Device", "L", value="0.47uH", footprint="diptynch:IND-SMD_L2.0-W1.6-1",
+    return _part("Device", "L", value="0.47uH", footprint="pahink:IND-SMD_L2.0-W1.6-1",
                  lcsc="C668312", mpn="DFE201612E-R47M=P2", ref=ref)
 
 
 def fuel_gauge(*, ref):
     """Pin 5 renamed ALRT from easyeda's ~{ALRT}, as the datasheet names it."""
-    return _part("diptynch", "MAX17048G+T10", value="MAX17048G+T10",
-                 footprint="diptynch:TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2", lcsc="C2682616",
+    return _part("pahink", "MAX17048G+T10", value="MAX17048G+T10",
+                 footprint="pahink:TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2", lcsc="C2682616",
                  mpn="MAX17048G+T10", ref=ref)
 
 
@@ -190,15 +190,15 @@ def net_tie(*, ref):
 
 def led_driver(*, ref):
     """TPS61161: 1 FB, 2 COMP, 3 GND, 4 SW, 5 CTRL, 6 VIN, 7 exposed pad."""
-    return _part("diptynch", "TPS61161DRVR", value="TPS61161DRVR",
-                 footprint="diptynch:WSON-6_L2.0-W2.0-P0.65-TL-EP", lcsc="C324075",
+    return _part("pahink", "TPS61161DRVR", value="TPS61161DRVR",
+                 footprint="pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP", lcsc="C324075",
                  mpn="TPS61161DRVR", ref=ref)
 
 
 def led_inductor(*, ref):
     """22 uH, 1.15 A saturation: above the TPS61161's 0.84 A maximum switch
     current limit, which TI's own 0.75 A example part is not."""
-    return _part("Device", "L", value="22uH", footprint="diptynch:IND-SMD_L5.0-W5.0_SWPA5040S",
+    return _part("Device", "L", value="22uH", footprint="pahink:IND-SMD_L5.0-W5.0_SWPA5040S",
                  lcsc="C96915", mpn="SWPA5020S220MT", ref=ref)
 
 
@@ -217,27 +217,27 @@ def r_rset(*, ref):
 
 def lcd_boost(*, ref):
     """TPS610997, fixed 5.0 V. Balls A1 VIN, A2 GND, B1 SW, B2 VOUT, C1 EN, C2 FB."""
-    return _part("diptynch", "TPS610997YFFR", value="TPS610997YFFR",
-                 footprint="diptynch:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL", lcsc="C2072359",
+    return _part("pahink", "TPS610997YFFR", value="TPS610997YFFR",
+                 footprint="pahink:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL", lcsc="C2072359",
                  mpn="TPS610997YFFR", ref=ref)
 
 
 def lcd_boost_inductor(*, ref):
     """2.2 uH, 1.31 A saturation, 1.0 mm tall: covers the 1.25 A maximum current
     limit, and TI lists the VLS201610CX family for VOUT above 3 V."""
-    return _part("Device", "L", value="2.2uH", footprint="diptynch:IND-SMD_L2.0-W1.6",
+    return _part("Device", "L", value="2.2uH", footprint="pahink:IND-SMD_L2.0-W1.6",
                  lcsc="C2041554", mpn="VLS201610CX-2R2M-1", ref=ref)
 
 
 def fpc_10(*, ref):
-    return _part("diptynch", "FH34SRJ-10S-0.5SH", value="FH34SRJ-10S-0.5SH(50)",
-                 footprint="diptynch:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH",
+    return _part("pahink", "FH34SRJ-10S-0.5SH", value="FH34SRJ-10S-0.5SH(50)",
+                 footprint="pahink:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH",
                  lcsc="C324723", mpn="FH34SRJ-10S-0.5SH(50)", ref=ref)
 
 
 def fpc_6(*, ref):
-    return _part("diptynch", "FH34SRJ-6S-0.5SH", value="FH34SRJ-6S-0.5SH(50)",
-                 footprint="diptynch:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH",
+    return _part("pahink", "FH34SRJ-6S-0.5SH", value="FH34SRJ-6S-0.5SH(50)",
+                 footprint="pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH",
                  lcsc="C224194", mpn="FH34SRJ-6S-0.5SH(50)", ref=ref)
 
 
@@ -245,23 +245,23 @@ def fpc_6(*, ref):
 
 def rtc(*, ref):
     """RV-3032-C7, replacing the unstocked RV-3028-C7 (decided 2026-09-25)."""
-    return _part("diptynch", "RV-3032-C732.768KHZ-2.5PPM-TA-QC", value="RV-3032-C7",
-                 footprint="diptynch:OSC-SMD_8P-L3.2-W1.5-P0.90-BL", lcsc="C5127802",
+    return _part("pahink", "RV-3032-C732.768KHZ-2.5PPM-TA-QC", value="RV-3032-C7",
+                 footprint="pahink:OSC-SMD_8P-L3.2-W1.5-P0.90-BL", lcsc="C5127802",
                  mpn="RV-3032-C7-32.768kHz-2.5ppm-TA-QC", ref=ref)
 
 
 def sd_switch(*, ref):
     """TPS22917: 1 VIN, 2 GND, 3 ON, 4 CT, 5 QOD, 6 VOUT (TI SLVSDW8B Table 6-1)."""
-    return _part("diptynch", "TPS22917DBVR", value="TPS22917DBVR",
-                 footprint="diptynch:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", lcsc="C2681320",
+    return _part("pahink", "TPS22917DBVR", value="TPS22917DBVR",
+                 footprint="pahink:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", lcsc="C2681320",
                  mpn="TPS22917DBVR", ref=ref)
 
 
 def sd_esd(*, ref):
     """TPD4E05U06: four independent channels on 1, 2, 4, 5; 6, 7, 9, 10 are
     NC pads for straight-through routing (TI Table 4-2)."""
-    return _part("diptynch", "TPD4E05U06DQAR_C138714", value="TPD4E05U06DQAR",
-                 footprint="diptynch:USON-10_L2.5-W1.0-P0.50-BL", lcsc="C138714",
+    return _part("pahink", "TPD4E05U06DQAR_C138714", value="TPD4E05U06DQAR",
+                 footprint="pahink:USON-10_L2.5-W1.0-P0.50-BL", lcsc="C138714",
                  mpn="TPD4E05U06DQAR", ref=ref)
 
 
@@ -269,24 +269,24 @@ def microsd(*, ref):
     """Push-pull, 1.42 mm (decided 2026-09-25). Pads 9, 10, 13, 14 are the shell
     (G1 to G4); 11 and 12 the normally open card-detect switch (Molex
     SD-104031-001), named here by how they are wired."""
-    return _part("diptynch", "1040310811", value="104031-0811",
-                 footprint="diptynch:SIM-SMD_8P-1040310811", lcsc="C585350",
+    return _part("pahink", "1040310811", value="104031-0811",
+                 footprint="pahink:SIM-SMD_8P-1040310811", lcsc="C585350",
                  mpn="104031-0811", ref=ref)
 
 
 def hall(*, ref):
     """DRV5032FA: omnipolar 4.8 mT, 20 Hz, push-pull. The variant is chosen on
     the printed prototype (INP-03); every SOT-23 variant shares this pinout."""
-    return _part("diptynch", "DRV5032FADBZR", value="DRV5032FA",
-                 footprint="diptynch:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR", lcsc="C140921",
+    return _part("pahink", "DRV5032FADBZR", value="DRV5032FA",
+                 footprint="pahink:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR", lcsc="C140921",
                  mpn="DRV5032FADBZR", ref=ref)
 
 
 def button(*, ref):
     """EVQP7A01P, 2.2 N: the reset switch's footprint at a firmer force
     (decided 2026-09-25). Same symbol; pins 1/1' and 2/2' joined inside."""
-    return _part("diptynch", "EVQP7J01P", value="EVQP7A01P",
-                 footprint="diptynch:SW-SMD_EVQP7J01P", lcsc="C79167", mpn="EVQP7A01P",
+    return _part("pahink", "EVQP7J01P", value="EVQP7A01P",
+                 footprint="pahink:SW-SMD_EVQP7J01P", lcsc="C79167", mpn="EVQP7A01P",
                  ref=ref)
 
 
@@ -315,8 +315,8 @@ def battery_connector(*, ref):
     20 mOhm contacts, 3.15 +/-0.2 mm tall, signal pads 0.5 x 1.7 and mount
     pads 1.2 x 2.5 with rows 3.40 apart, which the easyeda footprint matches.
     The JST symbol's pins (1 to 3, MP 4 and 5) fit it unchanged."""
-    return _part("diptynch", "SM03B-SRSS-TB", value="ZX-SH1.0-3PWT",
-                 footprint="diptynch:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT", lcsc="C7430445",
+    return _part("pahink", "SM03B-SRSS-TB", value="ZX-SH1.0-3PWT",
+                 footprint="pahink:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT", lcsc="C7430445",
                  mpn="ZX-SH1.0-3PWT", ref=ref)
 
 
@@ -325,8 +325,8 @@ def battery_connector(*, ref):
 def esp32_module(*, ref):
     """ESP32-S3-WROOM-1U-N16R8 (MCU-01). Symbol pins checked against Espressif's
     WROOM-1/1U datasheet Table 3-1, 2026-09-25: 41 pins, UART0 named RXD0/TXD0."""
-    return _part("diptynch", "ESP32-S3-WROOM-1U-N16R8", value="ESP32-S3-WROOM-1U-N16R8",
-                 footprint="diptynch:WIRELM-SMD_ESP32-S3-WROOM-1U", lcsc="C3013946",
+    return _part("pahink", "ESP32-S3-WROOM-1U-N16R8", value="ESP32-S3-WROOM-1U-N16R8",
+                 footprint="pahink:WIRELM-SMD_ESP32-S3-WROOM-1U", lcsc="C3013946",
                  mpn="ESP32-S3-WROOM-1U-N16R8", ref=ref)
 
 
@@ -334,8 +334,8 @@ def reset_switch(*, ref):
     """Side-actuated, 1.35 mm tall, 1.6 N: the pinhole reset, pressed through
     the bottom edge (decided 2026-09-25). Pins 1/1' and 2/2' are each joined
     inside the switch (Panasonic EVQP7 datasheet, circuit diagram)."""
-    return _part("diptynch", "EVQP7J01P", value="EVQP7J01P",
-                 footprint="diptynch:SW-SMD_EVQP7J01P", lcsc="C2828254",
+    return _part("pahink", "EVQP7J01P", value="EVQP7J01P",
+                 footprint="pahink:SW-SMD_EVQP7J01P", lcsc="C2828254",
                  mpn="EVQP7J01P", ref=ref)
 
 
@@ -345,7 +345,7 @@ def booster_inductor(*, ref):
     """47 uH, 0.35 A saturation (Sunlord SWPA catalogue, rev 2022-05-15). The
     SSD1677 spec publishes no RESE threshold; its reference L1, Sumida
     CDRH2D18/LDNP-470NC, saturates at 0.20 A (VERIFY 18, decided 2026-09-26)."""
-    return _part("Device", "L", value="47uH", footprint="diptynch:IND-SMD_SWPA3015S",
+    return _part("Device", "L", value="47uH", footprint="pahink:IND-SMD_SWPA3015S",
                  lcsc="C83435", mpn="SWPA3015S470MT", ref=ref)
 
 
@@ -353,7 +353,7 @@ def booster_fet(*, ref):
     """Si1308EDL, Good Display's reference part (decided 2026-09-24), on a land
     that also takes an AO3400A (SOT-23), both 1 G, 2 S, 3 D (VERIFY 15)."""
     return _part("Transistor_FET", "Si1308EDL", value="Si1308EDL",
-                 footprint="diptynch:SOT-23_SOT-323_Dual", lcsc="C469327",
+                 footprint="pahink:SOT-23_SOT-323_Dual", lcsc="C469327",
                  mpn="SI1308EDL-T1-GE3", ref=ref)
 
 
@@ -369,12 +369,12 @@ def fpc_fingers_24(*, ref):
     """One contact end of the hinge flex: bare fingers that mate with an
     FH34SRJ-24S. Part of the flex itself, so nothing to buy or place."""
     return _not_assembled(_part("Connector_Generic", "Conn_01x24", value="FPC 24 fingers",
-                                footprint="diptynch:FPC_Fingers_24P_P0.50_FH34SRJ", ref=ref))
+                                footprint="pahink:FPC_Fingers_24P_P0.50_FH34SRJ", ref=ref))
 
 
 def fpc_24(*, ref):
-    return _part("diptynch", "FH34SRJ-24S-0.5SH", value="FH34SRJ-24S-0.5SH(50)",
-                 footprint="diptynch:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH",
+    return _part("pahink", "FH34SRJ-24S-0.5SH", value="FH34SRJ-24S-0.5SH(50)",
+                 footprint="pahink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH",
                  lcsc="C324726", mpn="FH34SRJ-24S-0.5SH(50)", ref=ref)
 
 

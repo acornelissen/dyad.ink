@@ -1,7 +1,7 @@
 [project]
-name = "diptynch-hardware"
+name = "pahink-hardware"
 version = "0"
-description = "Checks and generators for the Diptynch hardware repository"
+description = "Checks and generators for the Pahink hardware repository"
 requires-python = ">=3.13"
 dependencies = []
 

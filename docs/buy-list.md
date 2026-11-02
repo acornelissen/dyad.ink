@@ -1,4 +1,4 @@
-# Diptynch: Rev A (M1) Buy List
+# Pahink: Rev A (M1) Buy List
 
 Rev A is the first hardware and doubles as the bench (spec §9, dip-2ji), so this list buys what the boards don't carry, plus the tools to bring them up. Prices are in GBP, including VAT, unless stated otherwise, read from each vendor's page on 2026-10-16 unless marked as an estimate or quote. Stock and prices move: recheck at checkout. The list assumes you already have a microSD card, USB cables, a multimeter, a soldering iron and fine wire.
 

@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "diptynch")(type "KiCad")(uri "${KIPRJMOD}/../lib/diptynch.pretty")(options "")(descr "Diptynch project footprints"))
+  (lib (name "pahink")(type "KiCad")(uri "${KIPRJMOD}/../lib/pahink.pretty")(options "")(descr "Pahink project footprints"))
 )

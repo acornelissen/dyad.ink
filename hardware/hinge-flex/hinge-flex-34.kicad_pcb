@@ -128,7 +128,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "diptynch:FPC_Fingers_24P_P0.50_FH34SRJ"
+	(footprint "pahink:FPC_Fingers_24P_P0.50_FH34SRJ"
 		(layer "F.Cu")
 		(uuid "32d184ea-62ab-48bc-91ea-4cca42a9f4d7")
 		(at 20 26.85 90)
@@ -408,7 +408,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "diptynch:FPC_Fingers_24P_P0.50_FH34SRJ"
+	(footprint "pahink:FPC_Fingers_24P_P0.50_FH34SRJ"
 		(layer "F.Cu")
 		(uuid "c0aa360d-89d1-4418-bd28-f090fb81cbc6")
 		(at 54 26.25 -90)

@@ -185,7 +185,7 @@
 		(uuid "3a828b27-4793-4037-b23c-dd11fb9d4790")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/diptynch.3dshapes/CONN-SMD_SR1.00-WS-3P.wrl"
+	(model "${KIPRJMOD}/../lib/pahink.3dshapes/CONN-SMD_SR1.00-WS-3P.wrl"
 		(offset
 			(xyz 0 0 0)
 		)
