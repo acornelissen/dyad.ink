@@ -135,18 +135,20 @@ def test_spec_cover_sits_below_the_rim():
 
 
 def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
-    # The closed covers must never meet (MEC-19), whatever sheet the print uses.
-    top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.INNER_COVER_SHEET
+    # The closed covers must never meet (MEC-19), even with the 0.7 mm glass.
+    top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.COVER_GLASS_THICKNESS
     assert top < model.half_body_thickness()
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_face_takes_the_coverings_place(half):
     # dip-3jm.11: no leatherette on the print. Both faces reach the covering's
-    # plane, so the halves lie level open flat, and the floor's inside stays
-    # where the stack puts it.
-    assert tray(half).bounding_box().min.Z == pytest.approx(0.0)
-    assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, 0.05)
+    # plane and 0.1 past it for the glass window's ledge (dip-s5l.10), so the
+    # halves lie level open flat, and the floor's inside stays where the
+    # stack puts it.
+    assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z)
+    assert p.PRINT_FACE_Z <= 0.0
+    assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, p.PRINT_FACE_Z + 0.05)
     stack = p.STACK_HALF_A_MODULE
     assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
 
@@ -314,7 +316,7 @@ def test_cover_display_rests_on_a_ledge():
 def test_cover_window_sits_flush_in_the_face():
     # dip-3jm.11: let into Half A's face, on a seat the sheet's thickness down.
     w = case.window_outline().bounding_box()
-    t = p.WINDOW_SHEET
+    t = case.Z_FACE + p.COVER_GLASS_THICKNESS
     cy = (w.min.Y + w.max.Y) / 2
     for x in (w.min.X + 0.1, w.max.X - 0.1):
         assert not inside(tray("A"), x, cy, t - 0.05), x
@@ -322,8 +324,8 @@ def test_cover_window_sits_flush_in_the_face():
     for y in (w.min.Y + 0.1, w.max.Y - 0.1):
         assert not inside(tray("A"), 40.0, y, t - 0.05), y
     g = p.COVER_GAP
-    assert not inside(tray("A"), w.min.X - g + 0.05, cy, 0.05)
-    assert inside(tray("A"), w.min.X - g - 0.1, cy, 0.05)
+    assert not inside(tray("A"), w.min.X - g + 0.05, cy, case.Z_FACE + 0.05)
+    assert inside(tray("A"), w.min.X - g - 0.1, cy, case.Z_FACE + 0.05)
 
 
 def test_cover_display_active_area_shows_at_every_tolerance():

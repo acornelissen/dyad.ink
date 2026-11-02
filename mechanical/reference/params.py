@@ -131,6 +131,10 @@ FL_FPC_LENGTH = 24.35  # README panel table: frontlight FPC tail, 24.35 long
 # drawing: unspecified tolerances are +/-0.2.
 PANEL_FPC_TAPER_END = 16.749
 PANEL_DRAWING_TOLERANCE = 0.2
+# DWG: the viewing area, width and length, and its offset from the glass's
+# left edge (front view) and its bottom edge (README panel table).
+PANEL_VIEWING_AREA = (56.88, 94.00)
+PANEL_VIEWING_FROM = (2.74, 9.19)
 # Where the wide part of the tail keep-out ends. Kept at the value the boards
 # were laid out with, which was measured off the JPG; it clears the DWG's
 # taper end by 0.55, more than the tolerance (test_fpc.py).
@@ -314,7 +318,9 @@ PRINT_NOZZLE = 0.4
 # outer face takes the covering's place at the stack's outer plane, so both
 # floors are the 0.6 mm leather recess thicker and the halves lie level
 # open flat. The cover window sits flush in a pocket in Half A's face.
-PRINT_FACE_Z = 0.0
+# Both faces stand 0.1 past that plane, so the 0.7 mm glass window still
+# leaves FLOOR_MIN of ledge under the display (Albert, 2026-11-02, dip-s5l.10).
+PRINT_FACE_Z = -0.1
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
 CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
@@ -339,15 +345,21 @@ CRUSH_RIBS = {
 
 # Bezel
 BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
-PANEL_POCKET_GAP = 0.1  # print: beyond the panel's worst-case outline (README panel table)
-COVER_LEDGE = 1.0  # print: the inner cover overlaps the panel pocket by this all round (MEC-05)
-COVER_GAP = 0.15  # print: cut cover to its pocket, each side
-# print: clear sheet a hobbyist can buy (Albert, 2026-10-20). 0.7 mm acrylic
-# (3.3) is hard to find; 0.6 mm picture-frame acrylic is not (12 x 8 inch
-# sheets). It sits 0.3 below the rim (MEC-19 asks 0.2). Anything under
-# 0.8 clears the rim on the thickest panel; 1 mm would stand proud and the
-# covers would meet when closed. 0.5 mm PETG or polycarbonate also works.
-INNER_COVER_SHEET = 0.6
+# Every case (print, MJF and CNC) seats the same cover glass, so these hold
+# for all of them (dip-s5l.10).
+PANEL_POCKET_GAP = 0.1  # beyond the panel's worst-case outline (README panel table)
+COVER_LEDGE = 1.0  # the inner cover overlaps the panel pocket by this all round (MEC-05)
+COVER_GAP = 0.15  # glass to its pocket, each side
+# MEC-23: one set of glass, two panel covers and the window, fits every case
+# (Albert, 2026-11-02). Corners rounded, since a sharp corner is where
+# strengthened glass chips. On the print, 0.6 mm picture-frame acrylic cut
+# to the same outlines also fits, square-cornered, 0.1 lower.
+COVER_GLASS_THICKNESS = 0.7
+COVER_GLASS_CORNER = 0.5
+# PLACEHOLDER: the glass maker's outline tolerance; set from the quote (dip-s5l.9).
+COVER_GLASS_TOL = 0.1
+# PLACEHOLDER: the printed border's registration to the glass edge; set from the quote (dip-s5l.9).
+COVER_PRINT_REGISTRATION = 0.1
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
 # segments clear of the buttons, openings and corner blocks. (wall, centre).
@@ -420,11 +432,6 @@ SD_SLOT_GAP = 0.3  # print
 SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the card
 
 # Half A's floor.
-COVER_WINDOW_BORDER = 1.5  # print: window beyond the cover display's outline (MEC-13)
-# print: the same sheet as the inner covers (Albert, 2026-10-20). It sits
-# flush in a pocket this deep in Half A's face, COVER_GAP clear all round,
-# on the face of the display's ledge (dip-3jm.11).
-WINDOW_SHEET = INNER_COVER_SHEET
 DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # print: the display rests face down on a ledge in the floor, the first
 # layers on the bed, which also shades its border (SUN-06). The aperture
@@ -507,10 +514,10 @@ MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
 # aperture, as on the print, and the window sits flush in a pocket in the
 # outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm
 # tape layer (3.3). The window is the display's outline, so MEC-21's 6 mm of
-# leather fits between it and the lip; the print's 1.5 mm border would leave 4.9.
+# leather fits between it and the lip, where a 1.5 mm border would leave 4.9.
+# The print takes the same window (dip-s5l.10).
 WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
-WINDOW_CORNER = 0.5  # cnc: the window's corner radius, so its pocket takes an R0.5 cutter
 MEC14_LEATHER_TO_WINDOW = (0.3, 0.5)  # MEC-14: the covering's aperture, clear of the window
 MEC21_LEATHER_BESIDE_LIP = 6.0  # MEC-21: leather between the lip and the window, at least
 # Board support: pads along the walls under the board's edge, clear of the

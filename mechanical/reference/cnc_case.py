@@ -318,16 +318,14 @@ def recess():
 
 
 def window_outline():
-    """The cover window: the display's outline, corners rounded for the
-    cutter (MEC-13, MEC-21)."""
-    d = model.cover_display().bounding_box()
-    return rounded_rect(d.min.X, d.max.X, d.min.Y, d.max.Y, p.WINDOW_CORNER)
+    """The cover window: the shared glass (MEC-13, MEC-23)."""
+    return model.window_glass()
 
 
 def window_pocket():
     d = model.cover_display().bounding_box()
     g = p.COVER_GAP
-    return rounded_rect(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g, p.WINDOW_CORNER + g)
+    return rounded_rect(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g, p.COVER_GLASS_CORNER + g)
 
 
 def aperture():

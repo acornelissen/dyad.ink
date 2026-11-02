@@ -164,31 +164,32 @@ def panel_pocket():
     return bb.min.X - gx, bb.max.X + gx, bb.min.Y - gy, bb.max.Y + gy
 
 
+def square_round(face):
+    """(x0, x1, y0, y1): COVER_GAP round a glass outline's box. Square
+    cornered, so a square-cut sheet fits as well as the glass."""
+    bb = face.bounding_box()
+    g = p.COVER_GAP
+    return bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g
+
+
 def cover_pocket():
-    x0, x1, y0, y1 = panel_pocket()
-    c = p.COVER_LEDGE
-    return x0 - c, x1 + c, y0 - c, y1 + c
+    """The panel cover's seat, on the ledge round the panel pocket (MEC-05)."""
+    return square_round(cover_outline())
 
 
 def cover_outline():
-    """The inner cover to cut, 0.7 mm clear sheet (SUN-03, MEC-05)."""
-    x0, x1, y0, y1 = cover_pocket()
-    g = p.COVER_GAP
-    return rect(x0 + g, x1 - g, y0 + g, y1 - g)
+    """The inner cover: the shared glass (MEC-23), or clear sheet cut to it."""
+    return model.cover_glass()
 
 
 def window_outline():
-    """Half A's cover display window, to cut (MEC-13)."""
-    bb = model.cover_display().bounding_box()
-    b = p.COVER_WINDOW_BORDER
-    return rect(bb.min.X - b, bb.max.X + b, bb.min.Y - b, bb.max.Y + b)
+    """Half A's cover display window: the shared glass (MEC-13, MEC-23)."""
+    return model.window_glass()
 
 
 def window_pocket():
     """Where the window sits flush in Half A's face (dip-3jm.11)."""
-    bb = window_outline().bounding_box()
-    g = p.COVER_GAP
-    return rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
+    return rect(*square_round(window_outline()))
 
 
 # --------------------------------------------------------------------------
@@ -524,11 +525,7 @@ def display_cutout():
 
 def display_active_area():
     """(x0, x1, y0, y1) of the cover display's active area, nominal."""
-    d = model.cover_display().bounding_box()
-    w, h = p.COVER_DISPLAY_ACTIVE
-    cx = (d.min.X + d.max.X) / 2
-    cy = d.min.Y + p.COVER_DISPLAY_ACTIVE_FROM_FPC_EDGE
-    return cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+    return model.cover_display_active_area()
 
 
 def display_aperture():
@@ -657,8 +654,8 @@ def floor_pockets(half):
         front = model.cover_display().bounding_box().min.Z
         out.append(slab(display_cutout(), front, Z_FLOOR + 0.1))
         out.append(slab(display_aperture(), Z_FACE - 1.0, front + 0.01))
-        out.append(slab(window_pocket(), Z_FACE - 1.0, Z_FACE + p.WINDOW_SHEET))
-        out.append(slab(display_fpc_pocket(), Z_FACE + p.WINDOW_SHEET + p.FLOOR_MIN, Z_FLOOR + 0.1))
+        out.append(slab(window_pocket(), Z_FACE - 1.0, Z_FACE + p.COVER_GLASS_THICKNESS))
+        out.append(slab(display_fpc_pocket(), Z_FACE + p.COVER_GLASS_THICKNESS + p.FLOOR_MIN, Z_FLOOR + 0.1))
         x0, x1, y0, y1 = antenna_pocket()
         out.append(box(x0, x1, y0, y1, Z_FLOOR - p.ANTENNA_POCKET_DEPTH, Z_FLOOR + 0.1))
     for courtyard, height, _ in p.TALL_PARTS[half]:

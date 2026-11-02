@@ -316,6 +316,82 @@ def antenna_window():
     )
 
 
+def cover_display_active_area():
+    """(x0, x1, y0, y1) of the cover display's active area, nominal (Fig. 14-1)."""
+    d = cover_display().bounding_box()
+    w, h = p.COVER_DISPLAY_ACTIVE
+    cx = (d.min.X + d.max.X) / 2
+    cy = d.min.Y + p.COVER_DISPLAY_ACTIVE_FROM_FPC_EDGE
+    return cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+
+
+# --------------------------------------------------------------------------
+# Cover glass (MEC-23), in plan in the local frame of a half
+#
+# One set fits every case: print, MJF and CNC (dip-s5l.10). Each case cuts
+# its own pockets COVER_GAP round these outlines.
+# --------------------------------------------------------------------------
+
+
+def rounded_rect(x0, x1, y0, y1, radius):
+    return fillet(rect_between(x0, x1, y0, y1).vertices(), radius)
+
+
+def cover_glass():
+    """A panel cover at its nominal outline: the panel's pocket and the
+    ledge round it (MEC-05), less the fit gap. The same in both halves."""
+    mx = p.PANEL_WIDTH_TOL + p.PANEL_POCKET_GAP + p.COVER_LEDGE - p.COVER_GAP
+    my = p.PANEL_LENGTH_TOL + p.PANEL_POCKET_GAP + p.COVER_LEDGE - p.COVER_GAP
+    x0, y0 = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN
+    return rounded_rect(
+        x0 - mx, x0 + p.PANEL_WIDTH + mx, y0 - my, y0 + p.PANEL_LENGTH + my, p.COVER_GLASS_CORNER
+    )
+
+
+def cover_glass_shift():
+    """(x, y) worst-case shift, each way, between the glass's print and the
+    panel's viewing area: glass in its pocket, panel in its pocket, the
+    viewing area on the panel (drawing note 7), and the print on the glass."""
+    common = p.COVER_GAP + p.COVER_GLASS_TOL + p.PANEL_DRAWING_TOLERANCE + p.COVER_PRINT_REGISTRATION
+    return (
+        p.PANEL_WIDTH_TOL + p.PANEL_POCKET_GAP + common,
+        p.PANEL_LENGTH_TOL + p.PANEL_POCKET_GAP + common,
+    )
+
+
+def cover_glass_opening():
+    """The clear opening in a panel cover's printed frame (SUN-01): the
+    viewing area grown by cover_glass_shift. Centred across the panel, so
+    the one cover fits either half."""
+    w, h = p.PANEL_VIEWING_AREA
+    vx, vy = p.PANEL_VIEWING_FROM
+    centre = p.PANEL_WIDTH / 2
+    reach = max(centre - vx, vx + w - centre)
+    sx, sy = cover_glass_shift()
+    cx = p.PANEL_HINGE_MARGIN + centre
+    y0 = p.PANEL_BOTTOM_MARGIN + vy
+    return rect_between(cx - reach - sx, cx + reach + sx, y0 - sy, y0 + h + sy)
+
+
+def window_glass():
+    """The cover display window at its nominal outline (MEC-13): the
+    display's own, since MEC-21 leaves the CNC case no room for more."""
+    d = cover_display().bounding_box()
+    return rounded_rect(d.min.X, d.max.X, d.min.Y, d.max.Y, p.COVER_GLASS_CORNER)
+
+
+def window_glass_opening():
+    """The clear opening in the window's printed border (SUN-06): the active
+    area at its tolerance, grown by the worst-case shift of glass in its
+    pocket, display in its pocket, and print on the glass."""
+    x0, x1, y0, y1 = cover_display_active_area()
+    m = (
+        p.COVER_DISPLAY_ACTIVE_TOL + p.DISPLAY_GAP
+        + p.COVER_GAP + p.COVER_GLASS_TOL + p.COVER_PRINT_REGISTRATION
+    )
+    return rect_between(x0 - m, x1 + m, y0 - m, y1 + m)
+
+
 def half_parts(half):
     """Every reference solid in one half, in its local frame."""
     parts = [half_body(f"half {half}"), lip(f"lip {half}"), panel(half)]

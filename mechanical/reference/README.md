@@ -47,14 +47,15 @@ Each half is a **tray** (outer face, walls, board ledges, corner blocks, knuckle
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 0.3 mm floor: use 0.1 or 0.15 mm layers |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat | MEC-20 lips, glued on the fore-edge; try each height |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | Hook up | Scoring bars, one per cut of the clear sheet: the hook catches the sheet's edge and the piece is the bar's width (dip-3wu) |
-| `inner-cover.dxf` | Cut two | 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
-| `cover-window.dxf` | Cut one | Same sheet, 50.0 x 79.0, flush in a pocket in Half A's face |
+| `inner-cover.dxf` | Cut two | The M2 glass, or 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
+| `cover-window.dxf` | Cut one | Same sheet, 47.0 x 76.0 (the display's outline), flush in a pocket in Half A's face |
 
 Bench parts: 1.5 mm piano wire, two pins 16.5 mm long; four 5 x 2 mm closure magnets; one 5 x 2 mm trigger magnet.
 
 How it departs from the spec, on purpose:
 
-- **No covering.** The FDM case is bare plastic (Albert, 2026-11-01). The outer face takes the covering's place, so each floor is the 0.6 mm leather recess thicker and the halves lie level open flat. The cover window sits flush in a 0.6 mm pocket over the display's ledge; the ledge overhangs the pocket, so it prints on support (dip-3jm.11).
+- **Cover glass.** One set, two panel covers and the window, fits this case, the MJF rehearsal and the CNC case (MEC-23). `model.cover_glass()` and `model.window_glass()` are the outlines, 0.7 mm with R0.5 corners; each case cuts its pockets COVER_GAP round them. The print's pockets stay square, so a square-cut acrylic sheet fits too. The printed frame's opening, `model.cover_glass_opening()`, hides the panel's ledge, LED strip and light-guide edges at every worst-case shift and never reaches the viewing area (dip-s5l.10).
+- **No covering.** The FDM case is bare plastic (Albert, 2026-11-01). The outer face takes the covering's place and stands 0.1 mm past it, so each floor is 0.7 mm thicker and the halves lie level open flat. The cover window sits flush in a 0.7 mm pocket, leaving a 0.4 mm ledge under the display; the ledge overhangs the pocket, so it prints on support (dip-3jm.11, dip-s5l.10).
 - **Hinge on pins.** Three knuckles at each end as in MEC-04, a pin through each end, pressed into the owning half (1.4 mm bore; drill to 1.5 if tight) and running in the other (1.7 mm). The middle knuckle (`MIDDLE_KNUCKLE_HALF`, A first) stops short of the flex span: the other half's flex enters the knuckle at every angle from 0 to 180 degrees, so a closed tube there would cut it. Stop feet under the barrel meet on the axis plane at 180 degrees (dip-ctw); the rims stop it at 0. Off the flex span the feet run up to the barrel, so no support is trapped under it (dip-3jm.9).
 - **Buttons are tongues** cut in the wall on three sides, thinned to 0.8 mm, with a nub 0.1 mm off each knob and a cap outside: elongated for the page pairs, round for MENU and SELECT (ERG-03). Knob heights come from the switch's STEP body; the 2.8 mm tongue covers the error.
 - **Closure magnets** are 5 x 2 mm only, in tray corner blocks at the fore-edge corners. 6 and 8 mm (MEC-18) do not fit beside a centred panel. The pockets open at the rim, because a 0.4 mm skin over them printed as a ragged bridge (dip-3jm.2), and each disc sits 0.4 mm below it: MEC-17's skin as an air gap.
@@ -80,7 +81,7 @@ The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), 
 - **Floors.** 1.0 mm under the recess (MEC-11), 0.8 mm under the module and J4, which then clear by 0.05 mm at datasheet maximum. That is inside JLCCNC's ±0.1 mm standard tolerance, so the MEC-02 drawing must call out those two pockets' depth.
 - **Leather recess.** 0.6 deep, a 2.0 mm border on three sides (MEC-16's radius is under the R0.5 cutter past 2.2), and the lip's foot on the fourth (MEC-21).
 - **Grip lip.** 1.2 high, 6 wide at half height. At 1.2 high there is no room for a 1 mm foot cove under a 1 mm top round, so the inner flank is an S of two R1 arcs. Its ends round down to the end faces.
-- **Cover display.** As on the print: the display rests face down on a 0.3 mm ledge round the aperture (the stack's tape layer), under a window the display's size, flush in a 0.7 mm pocket. The print's 1.5 mm window border would leave 4.9 mm of leather beside the lip, against MEC-21's 6. The FPC's pocket leaves 0.4 mm over the recess.
+- **Cover display.** As on the print: the display rests face down on a 0.3 mm ledge round the aperture (the stack's tape layer), under a window the display's size, flush in a 0.7 mm pocket. A 1.5 mm window border would leave 4.9 mm of leather beside the lip, against MEC-21's 6. The FPC's pocket leaves 0.4 mm over the recess.
 - **Trigger magnet** in a rib from the fore wall: a boss on its own would leave a gap to the wall narrower than the cutter.
 - **No closure magnets.** The print carries them in corner blocks over the board, which a cutter cannot reach from the rim. They go in the frame (dip-s5l.3).
 - **Walls round USB-C and microSD** stay 1.2 mm. MEC-07 asks for thicker, but the board is 0.5 mm from the wall, so there is no room inside. A full 1.2 mm wall is left above each opening to the rim.
@@ -123,6 +124,8 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
 - `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
+- `COVER_GLASS_TOL` = 0.1: the glass maker's outline tolerance, until the quote (dip-s5l.9).
+- `COVER_PRINT_REGISTRATION` = 0.1: the printed border's registration to the glass edge, until the quote (dip-s5l.9).
 
 ## Known conflicts
 
