@@ -83,15 +83,16 @@ def test_case_clears_board_panel_and_parts(half, piece):
 
 def test_cell_pocket_keeps_the_top_wall():
     # dip-3jm.8: the measured cell is longer than the room the Rev A board
-    # left it, so its end sits in a pocket in the top wall. The wall behind
-    # the pocket is thinner than MEC-07 but must still print solid.
+    # left it, so its end sits in a pocket in the top wall. The top wall
+    # stands out that much further, so MEC-07's wall stays behind the pocket
+    # (dip-3jm.13).
     bb = case.cell_solid().bounding_box()
     x = (bb.min.X + bb.max.X) / 2
     z = (bb.min.Z + bb.max.Z) / 2
-    wall = p.MIN_WALL - p.CELL_WALL_POCKET
-    assert wall >= 0.7
-    assert inside(tray("B"), x, p.HALF_LENGTH - wall + 0.05, z)
-    assert not inside(tray("B"), x, p.HALF_LENGTH - wall - 0.05, z)
+    end = case.cell_wall_pocket().bounding_box().max.Y
+    assert not inside(tray("B"), x, end - 0.05, z)
+    for y in (end + 0.05, end + p.MIN_WALL - 0.05):
+        assert inside(tray("B"), x, y, z)
 
 
 def test_cell_clears_the_board_edge():
@@ -360,14 +361,19 @@ def test_closure_magnets_drop_in_from_the_rim(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_closure_magnet_pockets_do_not_break_through_a_face(half):
+def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
+    # dip-3jm.13: a 0.4 mm skin to the outside broke. MEC-07's wall, three
+    # lines of the nozzle, all round each pocket and over its whole depth:
+    # to the faces, the rounded corner, and the panel and cover pockets.
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
-    z = model.half_body_thickness() - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1] / 2
+    rim = model.half_body_thickness()
+    floor = rim - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1]
     for x, y in case.closure_magnet_centres():
-        for k in range(24):
-            a = 2 * math.pi * k / 24
-            for s in (0.05, p.MAGNET_SIDE_SKIN - 0.02):
-                assert inside(tray(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, k, s)
+        for z in (floor + 0.05, (floor + rim) / 2, rim - 0.05):
+            for k in range(36):
+                a = 2 * math.pi * k / 36
+                for s in (0.05, p.MIN_WALL - 0.02):
+                    assert inside(tray(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, z, k, s)
 
 
 def test_trigger_magnet_faces_the_hall_sensor():
@@ -398,7 +404,7 @@ def test_lip_strip_stands_its_height_above_the_face(height):
     bb = case.lip_strip(height).bounding_box()
     assert bb.size.Z == pytest.approx(height)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
-    assert bb.size.Y == pytest.approx(p.HALF_LENGTH)
+    assert bb.size.Y == pytest.approx(case.outer_outline().bounding_box().size.Y)
 
 
 # --------------------------------------------------------------------------
