@@ -354,7 +354,7 @@ def board_edge(half, wall):
 
 
 def crush_ribs(half):
-    """From the wall to CRUSH_RIB_GAP off the board's edge."""
+    """From the wall to CRUSH_RIB_GAP off the board's edge, at board height."""
     out = []
     for wall, c in p.CRUSH_RIBS[half]:
         _, inner, _, sign = wall_frame(wall)
@@ -624,7 +624,9 @@ def keepouts(half):
         lo, hi = sorted((t["free"], t["anchor"]))
         _, inner, _, sign = wall_frame(t["wall"])
         lo, hi = lo - p.TONGUE_SLOT - 0.5, hi + p.TONGUE_SLOT + 0.5
-        n0, n1 = inner + sign * 0.5, inner - sign * 3.0
+        # From the wall to well in under the board, so no ledge is left
+        # beside the knob, wherever the wall stands (dip-3jm.15).
+        n0, n1 = inner + sign * 0.5, board_edge(half, t["wall"]) - sign * 2.5
         faces.append(rect(n0, n1, lo, hi) if wall_frame(t["wall"])[0] == "y" else rect(lo, hi, n0, n1))
     if half == "A":
         x = p.USB_NOTCH_CENTRE_X
@@ -652,7 +654,11 @@ def subtract_all(face, faces):
 
 def ledges(half):
     board = board_local(half)
-    band = (offset(board, p.BOARD_TO_WALL + 0.05) & cavity_outline()) - offset(board, -p.LEDGE_REACH)
+    # Along the fore-edge the ledge runs out to the wall, a shelf under the
+    # crush ribs, so neither stands free over the floor (dip-3jm.15).
+    bb = board.bounding_box()
+    shelf = rect(bb.max.X - p.LEDGE_REACH, fore_face(), bb.min.Y, bb.max.Y)
+    band = ((offset(board, p.BOARD_TO_WALL + 0.05) + shelf) & cavity_outline()) - offset(board, -p.LEDGE_REACH)
     return slab(subtract_all(band, keepouts(half)), Z_FLOOR - 0.01, Z_PCB_F)
 
 

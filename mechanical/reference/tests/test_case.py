@@ -9,7 +9,7 @@ import functools
 import math
 
 import pytest
-from build123d import Location, Vector
+from build123d import Location, Mesher, Vector, offset
 
 import build_case
 import case
@@ -163,6 +163,14 @@ def test_board_drops_straight_in(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_bezel_drops_straight_in(half):
+    # Nothing of the tray stands over the bezel either, so it goes in after
+    # the board without hooking under a knuckle (dip-3jm.15).
+    plate = offset(case.cavity_outline(), -p.BEZEL_GAP)
+    assert overlap(tray(half), case.slab(plate, case.Z_PCB_B, case.Z_RIM + 10.0)) < 1e-3
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_board_is_clamped_between_ledge_and_rib(half):
     # On a free stretch of the fore-edge: ledge under the board's component
     # face, the bezel's rib on its other face.
@@ -279,6 +287,24 @@ def test_each_nub_rests_just_off_its_knob(half):
 def test_each_tongue_is_free_on_three_sides(half):
     for name, points in case.tongue_slot_points(half).items():
         assert not any(inside(tray(half), *pt) for pt in points), name
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_nub_moves_freely(half):
+    # Nothing of the tray but the nub itself within 0.3 mm of it, from the
+    # knob to the tongue, so the tongue can flex. A ledge sliver left beside
+    # the knobs would hold it (dip-3jm.15).
+    n = p.NUB_SIZE / 2
+    c = 0.3
+    z = case.switch_z()
+    for name, t in case.tongues(half).items():
+        wall, pos = t["wall"], t["pos"]
+        _, _, outer, sign = case.wall_frame(wall)
+        tip = case.knob_tip(half, wall, pos) + sign * p.KNOB_GAP
+        back = outer - sign * (p.TONGUE_THICKNESS + 0.05)
+        around = case.wall_box(wall, pos - n - c, pos + n + c, z - n - c, z + n + c, tip, back)
+        nub = case.wall_box(wall, pos - n, pos + n, z - n, z + n, tip - sign * 0.01, back + sign * 0.01)
+        assert overlap(tray(half), around - nub) < 1e-3, name
 
 
 # --------------------------------------------------------------------------
@@ -432,3 +458,11 @@ def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
     printed = build_case.print_piece(half, name)
     shift = flat.bounding_box().min - printed.bounding_box().min
     assert overlap(printed.moved(Location(shift)), flat) == pytest.approx(flat.volume, rel=1e-6)
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("name", ["tray", "bezel"])
+def test_each_piece_meshes_to_a_valid_3mf(half, name):
+    # The slicer gets the mesh, not the solid. A face OCCT can't triangulate
+    # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
+    Mesher().add_shape(build_case.print_piece(half, name), linear_deflection=0.01, angular_deflection=0.1)
