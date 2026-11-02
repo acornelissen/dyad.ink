@@ -2,9 +2,9 @@
 
 How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
 
-Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel and its cover, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
+Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel, its cover and the closure magnets, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
-Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
+Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel. Nothing in the tray stands over the board or the bezel, so each drops straight in. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
 
 ![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, a snap, and the hinge flex in the closed book](figures/case-stack.svg)
 
@@ -70,12 +70,12 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
 
-1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face.
+1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face. From here on, keep the two bezels apart: their corners snap together.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
 
 Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).
 
-![Both halves open flat, inner faces up: the closure magnets in the corner blocks, the trigger magnet on Half B's boss opposite U8, the snaps, the pry notches and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
+![Both halves open flat, inner faces up, bezels in: the closure magnets in the bezels' fore-edge corners, the trigger magnet on Half B's boss opposite U8, the snaps, the pry notches and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
 
 ## 5. Re-terminate the cell
 
@@ -141,7 +141,7 @@ For each half:
 ## 7. Hinge flex and install
 
 1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
-2. Nothing goes on the ledge round the display aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the board lands on the ledges and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift the sandwich and move the display on its pads. Hook the bezel's spine edge under the middle knuckle first, then press the fore-edge side down until the snaps click all round.
+2. Nothing goes on the ledge round the display aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the board lands on the ledges and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift the sandwich and move the display on its pads. Press the bezel straight down until the snaps click all round; nothing hooks over it.
 3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
 4. Lower Half B's sandwich into its tray and press it down until it clicks.
 5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
@@ -154,15 +154,16 @@ For each half:
 
 ## 9. Taking it apart
 
-Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Lift the fore-edge side first on Half A, so the spine edge comes out from under the middle knuckle. Unplug the FPCs before lifting a sandwich clear. The figure in section 4 shows the notch, the snaps and the order they let go.
+Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Nothing hooks over the bezel, so it lifts straight out, with the closure magnets in it. Unplug the FPCs before lifting a sandwich clear. The figure in section 4 shows the notch, the snaps and the order they let go.
 
 ## 10. What to check on this print
 
 Record findings on dip-3jm.1, and on the bead named.
 
-- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03).
+- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03). The page buttons' nubs are 4.5 mm long, out from the tongue over air: check they printed straight and still reach their knobs.
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
-- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18).
+- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens: the magnets pull on the bezels, and one snap beside each corner holds it (dip-3jm.15).
+- **Seating** (dip-3jm.15): that each board and bezel drops straight in, with no bending.
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat; the window sits flush.
@@ -175,4 +176,4 @@ Record findings on dip-3jm.1, and on the bead named.
 - **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
 - **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.
 
-Safety: N52 discs pinch hard and snap together from a distance; keep them apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (0.3 mm at its ends, 0.7 mm above it).
+Safety: N52 discs pinch hard and snap together from a distance; keep them, and the bezels once they carry them, apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (0.3 mm at its ends, 0.7 mm above it).
