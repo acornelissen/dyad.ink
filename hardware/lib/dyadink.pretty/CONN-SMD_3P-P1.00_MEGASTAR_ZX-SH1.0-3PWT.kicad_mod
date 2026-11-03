@@ -198,7 +198,7 @@
 		(uuid "c43d7383-0dc0-4111-8481-84e23dfbe256")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
 		(offset
 			(xyz 0 0 -0.23)
 		)

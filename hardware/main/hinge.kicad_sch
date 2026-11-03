@@ -10,7 +10,7 @@
 		(comment 2 "Generated: change the netlist and re-render, not this sheet")
 	)
 	(lib_symbols
-		(symbol "dyadix:FH34SRJ-24S-0.5SH"
+		(symbol "dyadink:FH34SRJ-24S-0.5SH"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "FPC"
@@ -31,7 +31,7 @@
 					)
 				)
 			)
-			(property "Footprint" "dyadix:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+			(property "Footprint" "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 				(id 2)
 				(at 0 -36.83 0)
 				(effects
@@ -1454,7 +1454,7 @@
 		)
 	)
 	(symbol
-		(lib_id "dyadix:FH34SRJ-24S-0.5SH")
+		(lib_id "dyadink:FH34SRJ-24S-0.5SH")
 		(at 40.64 46.99 0)
 		(unit 1)
 		(body_style 1)
@@ -1484,7 +1484,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadix:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+		(property "Footprint" "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 			(at 40.64 46.99 0)
 			(hide yes)
 			(show_name no)

@@ -200,7 +200,7 @@
 		(uuid "16b2932e-5b41-459b-8571-7d9676b43e2b")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2.wrl"
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/TDFN-8_L2.0-W2.0-P0.50-BL-EP1.2.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

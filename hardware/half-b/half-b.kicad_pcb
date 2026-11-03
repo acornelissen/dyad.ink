@@ -468,7 +468,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:SW-SMD_EVQP7J01P"
+	(footprint "dyadink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "01dc14a6-8135-47d9-88ca-389ca34e8891")
 		(at 23.7 95 -90)
@@ -720,7 +720,7 @@
 			(uuid "eff1c867-85cd-4f90-bf02-dd40487c79c9")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1436,7 +1436,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
+	(footprint "dyadink:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT"
 		(layer "F.Cu")
 		(uuid "1ee8cbcd-34df-497d-8e19-df445ed3f9d5")
 		(at 60 100.5 180)
@@ -1717,7 +1717,7 @@
 			(uuid "f1222f77-7b20-45b8-b9dd-98cea910b519")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT.wrl"
 			(offset
 				(xyz 0 0 -0.23)
 			)
@@ -2635,7 +2635,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:SW-SMD_EVQP7J01P"
+	(footprint "dyadink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "34f2f798-e5c7-4628-b2a2-fb013f58443b")
 		(at 32.3 31.6 180)
@@ -2887,7 +2887,7 @@
 			(uuid "3eddb1a4-20c1-438f-8dab-1200c04731bf")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3797,7 +3797,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+	(footprint "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 		(layer "F.Cu")
 		(uuid "79a9b7d5-fb2f-45dd-9bc4-46dde34c47b8")
 		(at 90.5 104.6 90)
@@ -4362,7 +4362,7 @@
 			(uuid "ce6ba1f9-45e2-4470-90be-b6365f25b00a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4484,7 +4484,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "dyadix:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+	(footprint "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
 		(layer "F.Cu")
 		(uuid "7e964405-6afc-48ba-bc7e-80faee7fe538")
 		(at 57.585 125.24)
@@ -5049,7 +5049,7 @@
 			(uuid "5d724efe-7827-4521-9c24-203941fb9137")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7555,7 +7555,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "dyadix:IND-SMD_SWPA3015S"
+	(footprint "dyadink:IND-SMD_SWPA3015S"
 		(layer "F.Cu")
 		(uuid "dc085013-bf70-4a4c-b7f6-7c3057c0c6c6")
 		(at 67.9 121.4)
@@ -7837,7 +7837,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:SOT-23_SOT-323_Dual"
+	(footprint "dyadink:SOT-23_SOT-323_Dual"
 		(layer "F.Cu")
 		(uuid "dda848da-bc9e-48bc-8f01-7d7c93205e8b")
 		(at 66.4 126.9 90)
@@ -8162,7 +8162,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+	(footprint "dyadink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 		(layer "F.Cu")
 		(uuid "e2e61ea7-fb83-400e-a80c-7f4cc1cdd2e0")
 		(at 76.935 124.89)
@@ -8452,7 +8452,7 @@
 			(uuid "68c5cd52-d3c9-43b1-906f-3b5272bb96ac")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9240,7 +9240,7 @@
 			)
 		)
 	)
-	(footprint "dyadix:SW-SMD_EVQP7J01P"
+	(footprint "dyadink:SW-SMD_EVQP7J01P"
 		(layer "F.Cu")
 		(uuid "fe6407fe-0bcc-4704-ba4b-cb5310bc7138")
 		(at 23.7 102.6 -90)
@@ -9492,7 +9492,7 @@
 			(uuid "f5bededa-be70-4ab9-8af1-3e62b50fe728")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+		(model "${KIPRJMOD}/../lib/dyadink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

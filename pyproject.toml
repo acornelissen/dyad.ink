@@ -1,7 +1,7 @@
 [project]
-name = "dyadix-hardware"
+name = "dyadink-hardware"
 version = "0"
-description = "Checks and generators for the Dyadix hardware repository"
+description = "Checks and generators for the Dyadink hardware repository"
 requires-python = ">=3.13"
 dependencies = []
 

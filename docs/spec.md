@@ -1,4 +1,4 @@
-# Dyadix: Dual-Panel E-Ink Reader
+# Dyadink: Dual-Panel E-Ink Reader
 
 **Spec version:** 0.46 (draft)
 **Date:** 2 November 2026
@@ -11,7 +11,7 @@
 
 ## 1. Overview
 
-Dyadix is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
+Dyadink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
 
 - **Controls:** physical buttons only.
 - **Case:** brushed aluminium, with recesses for leather.

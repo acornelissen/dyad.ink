@@ -470,7 +470,7 @@
 		(uuid "4d314e53-a337-4bb2-82df-8a2e26dc507e")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/WIRELM-SMD_ESP32-S3-WROOM-1U.wrl"
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/WIRELM-SMD_ESP32-S3-WROOM-1U.wrl"
 		(offset
 			(xyz 0 0 0)
 		)
