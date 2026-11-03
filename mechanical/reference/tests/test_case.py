@@ -316,6 +316,18 @@ def test_each_screw_head_sits_below_the_rim(half):
     assert depth >= 2.0  # ISO 4762 M2 head height
 
 
+@pytest.mark.parametrize("half", HALVES)
+def test_bezel_keeps_a_full_wall_round_each_counterbore(half):
+    # dip-3jm.17: the bezels were too thin; MEC-07's 1.2 mm round each head.
+    r = p.SCREW_HEAD_BORE[0] / 2
+    z = case.Z_RIM - p.SCREW_HEAD_BORE[1] / 2
+    for x, y in case.screw_points():
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            for s_ in (0.05, p.MIN_WALL - 0.05):
+                assert inside(bezel(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (x, y, k, s_)
+
+
 def test_screw_length_engages_the_insert():
     seat = case.Z_RIM - p.SCREW_HEAD_BORE[1]
     tip = seat - p.SCREW_LENGTH

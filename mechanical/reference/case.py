@@ -601,10 +601,11 @@ def screw_points():
 
 
 def fore_face():
-    """The fore-edge stands out past HALF_WIDTH until each insert has
-    MEC-07's wall outside it too, and a closure magnet in the bezel, clear
-    of the cover pocket, has its side skin to both (dip-3jm.13, .17)."""
-    screws = insert_x() + p.INSERT_HOLE / 2 + W
+    """The fore-edge stands out past HALF_WIDTH until each insert in the
+    tray and each screw head's counterbore in the bezel has MEC-07's wall
+    outside it too, and a closure magnet in the bezel, clear of the cover
+    pocket, has its side skin to both (dip-3jm.13, .17)."""
+    screws = insert_x() + max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2 + W
     magnets = cover_pocket()[1] + magnet_pocket_reach()
     return max(screws, magnets)
 
