@@ -6,9 +6,9 @@ Each half is two printed pieces: a **tray** (outer face, walls up to the board, 
 
 The boards have no holes, so they are clamped. Each sits in a lip at board height, on ledges along the tray walls, component side down; the bezel sits on the walls and its 1.0 mm floor presses the board down. The bezel, panel and board go in as one sandwich, folded down about the hinge like closing a book cover, so the bezel's curved spine edge tucks under the knuckle barrels and they hold it down; three M2 screws into heat-set inserts hold its fore-edge. The panel and the inner cover are taped into the bezel. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors.
 
-This is the second design (dip-3jm.17): the first print's 0.3 mm bezel floor barely printed, its snaps let go and the boards rattled. The case is now 0.7 mm thicker a half and 3 mm longer, 79.1 × 121.5 mm. The figures on this page were drawn for the first design, with snaps and a thin bezel, and dip-3jm.18 redraws them; the text is current.
+This is the second design (dip-3jm.17): the first print's 0.3 mm bezel floor barely printed, its snaps let go and the boards rattled. The case is now 0.7 mm thicker a half and 3 mm longer, 79.7 × 121.5 mm. The case figures are cut from the model by `mise run figures`.
 
-![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, a snap, and the hinge flex in the closed book](figures/case-stack.svg)
+![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, the hinge flex in the closed book, and a button and a screw in detail](figures/case-stack.svg)
 
 ## 1. What you need
 
@@ -79,7 +79,7 @@ Polarity first: snap two discs together and mark the faces that touch. Those fac
 
 Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).
 
-![Both halves open flat, inner faces up, bezels in: the closure magnets in the bezels' fore-edge corners, the trigger magnet on Half B's boss opposite U8, the snaps, the pry notches and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
+![Both halves open flat, inner faces up, bezels in: the closure magnets in the bezels' fore-edge corners, the three screws in each fore-edge, the button plungers, U8 and the trigger magnet opposite it, and the barrel; and the closure magnets' polarity in a closed corner](figures/case-plan.svg)
 
 ## 5. Re-terminate the cell
 
@@ -122,7 +122,7 @@ For each half:
 3. Turn the bezel over on to a soft cloth, rim down. Lay the board on the bezel's floor, panel side down, component side up. The panel FPC and the frontlight tail pass through the cut in the bezel floor and the notch in the board's bottom edge.
 4. Fold each tail 180 degrees over the board edge, no tighter than 1 mm inside radius (MEC-06; figure at the top, B), and lay it flat to its connector: main J3 (panel) and J4 (frontlight); half-b J2 (panel) and J3 (frontlight). Lock each FH34SRJ actuator.
 
-![The sandwich in three steps, cut along through the panel FPC: panel taped into the bezel face up; turned over on a cloth with the board on and the tail folded into J3; lowered into the tray](figures/sandwich.svg)
+![The sandwich in three steps: panel taped into the bezel face up; turned over on a cloth with the board on and the tail folded into J3; then, cut across, folded into the tray about the hinge, its curved spine edge rolling in under the barrels](figures/sandwich.svg)
 
 **Half A only:**
 
