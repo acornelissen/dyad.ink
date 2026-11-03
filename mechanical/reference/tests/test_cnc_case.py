@@ -66,11 +66,21 @@ def cavity(shape, z):
     return EVERYWHERE.difference(section(shape, z))
 
 
-def unreachable(region, radius):
-    """Area of region no disc of radius can reach while staying inside it."""
+def unreachable(region, radius, away=None):
+    """Area of region no disc of radius can reach while staying inside it,
+    leaving out the area away covers."""
     r = radius - 0.02  # arcs tessellate inside their true radius
     opened = region.buffer(-r, quad_segs=32).buffer(r, quad_segs=32)
-    return region.difference(opened).intersection(NEAR).area
+    left = region.difference(opened).intersection(NEAR)
+    return (left.difference(away) if away is not None else left).area
+
+
+@functools.cache
+def chamfer_band():
+    """MEC-24's chamfers round the outline: a chamfer cutter's, not an end
+    mill's, so the end-mill corner rule does not hold there. Their own tests
+    pin them down."""
+    return plan([cnc_case.outer_outline()]).boundary.buffer(p.EDGE_CHAMFER + 0.05)
 
 
 def overlap(a, b):
@@ -128,7 +138,7 @@ def test_cuts_from_the_rim_have_no_undercut(half):
 @pytest.mark.parametrize("half", HALVES)
 @pytest.mark.parametrize("z", FACE_LEVELS)
 def test_cuts_from_the_face_take_the_shallow_cutter(half, z):
-    assert unreachable(cavity(from_face(half), z), p.CNC_RADIUS_SHALLOW) < SLIVER
+    assert unreachable(cavity(from_face(half), z), p.CNC_RADIUS_SHALLOW, chamfer_band()) < SLIVER
 
 
 def test_finger_notch_takes_a_cutter_for_its_depth():
@@ -382,6 +392,32 @@ def test_lip_is_machined_from_the_solid(half):
     # The lip's ends blend down to the corners.
     assert not inside(tray(half), x, 0.1, -h + 0.1)
     assert not inside(tray(half), x, L - 0.1, -h + 0.1)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_rim_edges_are_chamfered(half):
+    """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside."""
+    c, d, z = p.EDGE_CHAMFER, 0.1, case.Z_RIM - 0.1
+    for x, y, inward in ((0.0, 60.0, (1, 0)), (FORE, 60.0, (-1, 0)), (30.0, 0.0, (0, 1)), (30.0, L, (0, -1))):
+        cut, kept = c - d - 0.05, c - d + 0.05
+        assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
+        assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
+    assert inside(tray(half), 0.02, 60.0, case.Z_RIM - c - 0.05)  # no deeper than the chamfer
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_face_edges_are_chamfered_to_the_lip(half):
+    """MEC-24: along the spine and on the end edges out to the lip's foot.
+    Under the lip its R1 round is the edge (MEC-20), so no chamfer there."""
+    c, d = p.EDGE_CHAMFER, 0.1
+    cut, kept = c - d - 0.05, c - d + 0.05
+    for x, y, inward in ((0.0, 60.0, (1, 0)), (30.0, 0.0, (0, 1)), (30.0, L, (0, -1))):
+        assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
+        assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
+    x = (cnc_case.lip_foot_x() + FORE) / 2
+    for y in (0.05, L - 0.05):
+        assert inside(tray(half), x, y, d), y
+    assert inside(tray(half), FORE - 0.05, 60.0, d)
 
 
 # --------------------------------------------------------------------------
