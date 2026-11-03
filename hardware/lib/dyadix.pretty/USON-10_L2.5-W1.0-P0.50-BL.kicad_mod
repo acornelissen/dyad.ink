@@ -186,7 +186,7 @@
 		(uuid "c127b702-2c4a-494f-a5e3-3664a9be675b")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/pahink.3dshapes/USON-10_L2.5-W1.0-H0.6-P0.50.wrl"
+	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/USON-10_L2.5-W1.0-H0.6-P0.50.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

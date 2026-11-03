@@ -188,7 +188,7 @@
 		(uuid "e43abdf1-5884-43b3-a8a2-b0e753ed9cb2")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/pahink.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
+	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SW-SMD_EVQP7A01P-L3.6-W3.5-H1.4-P3.6-LS4.7.wrl"
 		(offset
 			(xyz 0 0 0)
 		)
