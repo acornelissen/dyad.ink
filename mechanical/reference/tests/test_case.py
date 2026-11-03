@@ -1,15 +1,15 @@
 """The Rev A print case (dip-3jm).
 
-Each half is a tray and a bezel. These tests hold them to the boards, the
-panels and the parts on them (board_parts.json), to each other, and to the
-other half as the hinge turns.
+Each half is a tray and a bezel on top of it. These tests hold them to the
+boards, the panels and the parts on them (board_parts.json), to each other,
+and to the other half as the hinge turns.
 """
 
 import functools
 import math
 
 import pytest
-from build123d import Location, Mesher, Vector, offset
+from build123d import Axis, Location, Mesher, Vector
 
 import build_case
 import case
@@ -62,8 +62,11 @@ def test_tray_and_bezel_do_not_overlap(half):
 
 def obstacles(half):
     """What the case must never touch, in the half's local frame."""
-    out = {"board": case.board_slab(half), "panel": case.panel_worst_case(half)}
-    for zone in model.fpc_fold_zones(half):
+    # The board as clamped: the ledges press BOARD_PRELOAD into its nominal
+    # place and the bezel's floor holds its other face (dip-3jm.17).
+    board = case.slab(case.board_local(half), case.Z_PCB_F + p.BOARD_PRELOAD, case.Z_PCB_B)
+    out = {"board": board, "panel": case.panel_worst_case(half)}
+    for zone in case.fold_zones(half):
         out[zone.label] = zone
     out["parts"] = case.parts_solid(half)
     if half == "A":
@@ -103,6 +106,20 @@ def test_cell_clears_the_board_edge():
     assert overlap(probe, board) < 1e-6
 
 
+def test_cell_leaves_room_for_the_plug():
+    # dip-3jm.17: the plug seated in J4 reaches past the board's cut-out
+    # edge. The cell starts PLUG_ROOM past that edge, and nothing of the tray
+    # stands in between over J4's width.
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    cut_edge = p.HALF_LENGTH - inset - p.REV_A_CELL_CUT[1]
+    cell = case.cell_solid().bounding_box()
+    assert cell.min.Y - cut_edge >= p.PLUG_ROOM
+    (x0, x1, _, _), _, _ = p.TALL_PARTS["B"][0]
+    x0, x1, _, _ = case.to_local("B", x0, x1, 0, 1)
+    plug = case.box(x0, x1, cut_edge, cell.min.Y, case.Z_FLOOR + 0.01, case.Z_PCB_F)
+    assert overlap(tray("B"), plug) < 1e-3
+
+
 def test_cell_leads_lie_flat_past_the_ledge():
     # dip-3jm.10: the leads and the NTC's leave the PCM end on its far side
     # from the spine. No ledge there, so they lie flat on the floor; the
@@ -112,7 +129,10 @@ def test_cell_leads_lie_flat_past_the_ledge():
     z = (case.Z_FLOOR + case.Z_PCB_F) / 2
     for x in (p.CELL_LEADS_FROM + 0.1, 40.0, cell.max.X - 0.1):
         assert not inside(tray("B"), x, y, z), x
-    assert inside(tray("B"), 10.0, y, z)
+    # The ledge under the board's cut edge, which the cell now stands
+    # PLUG_ROOM clear of (dip-3jm.17).
+    cut_edge = p.HALF_LENGTH - p.MIN_WALL - p.BOARD_TO_WALL - p.REV_A_CELL_CUT[1]
+    assert inside(tray("B"), 10.0, cut_edge - 0.5, z)
 
 
 # --------------------------------------------------------------------------
@@ -121,24 +141,45 @@ def test_cell_leads_lie_flat_past_the_ledge():
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_rim_is_the_half_body_thickness(half):
-    # The tray's walls and the bezel both end at the rim plane.
-    rim = model.half_body_thickness()
-    assert inside(tray(half), case.fore_face() - 0.6, 80.0, rim - 0.05)
-    assert inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim - 0.05)
-    assert not inside(bezel(half), p.HALF_WIDTH - p.MIN_WALL - 1.0, 80.0, rim + 0.05)
+def test_tray_stops_at_the_board_and_the_bezel_reaches_the_rim(half):
+    # dip-3jm.17: the bezel sits on the tray's walls, so it is the whole
+    # outline wide instead of a thin frame inside them.
+    x = case.fore_face() - 0.6
+    assert inside(tray(half), x, 80.0, case.Z_PCB_B - 0.05)
+    assert not inside(tray(half), x, 80.0, case.Z_PCB_B + 0.05)
+    assert inside(bezel(half), x, 80.0, case.Z_PCB_B + 0.05)
+    assert inside(bezel(half), x, 80.0, case.Z_RIM - 0.05)
+    assert not inside(bezel(half), x, 80.0, case.Z_RIM + 0.05)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_bezel_has_a_full_floor_under_the_panel(half):
+    # dip-3jm.17: the first print's 0.3 mm floor barely printed.
+    assert case.Z_PANEL_BACK - case.Z_PCB_B == pytest.approx(p.PRINT_BEZEL_FLOOR)
+    assert p.PRINT_BEZEL_FLOOR >= 2.5 * p.PRINT_NOZZLE
+    for x, y in ((20.0, 60.0), (50.0, 30.0), (40.0, 100.0)):
+        assert inside(bezel(half), x, y, case.Z_PCB_B + 0.05), (x, y)
+        assert inside(bezel(half), x, y, case.Z_PANEL_BACK - 0.05), (x, y)
+
+
+def test_rim_and_hinge_rise_with_the_floor():
+    lift = p.PRINT_BEZEL_FLOOR - p.STACK_HALF_A_MODULE["clearance"]
+    assert case.Z_RIM == pytest.approx(model.half_body_thickness() + lift)
+    assert case.hinge_axis() == pytest.approx((model.hinge_axis()[0], case.Z_RIM))
+    # The board and everything under it keep the stack's heights.
+    assert case.Z_PCB_B == pytest.approx(model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"])
 
 
 def test_spec_cover_sits_below_the_rim():
     # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
     top = case.Z_PANEL_FRONT + p.STACK_HALF_A_MODULE["inner cover"]
-    assert model.half_body_thickness() - top == pytest.approx(p.COVER_BELOW_RIM)
+    assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM)
 
 
 def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
     # The closed covers must never meet (MEC-19), even with the 0.7 mm glass.
     top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.COVER_GLASS_THICKNESS
-    assert top < model.half_body_thickness()
+    assert top < case.Z_RIM
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -155,55 +196,139 @@ def test_outer_face_takes_the_coverings_place(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_board_drops_straight_in(half):
-    # dip-3jm.15: the board had to bend under the magnet corner blocks and
-    # past the knuckle barrels. Nothing of the tray stands over its outline.
-    board = case.slab(case.board_local(half), case.Z_PCB_F, case.Z_RIM + 10.0)
-    assert overlap(tray(half), board) < 1e-3
+def test_board_sits_in_a_lip(half):
+    # dip-3jm.17: the boards were loose. A lip at board height, BOARD_LIP_GAP
+    # off the outline, on every side, positions each board.
+    z = (case.Z_PCB_F + case.Z_PCB_B) / 2
+    bb = case.board_local(half).bounding_box()
+    g = p.BOARD_LIP_GAP
+    # Points clear of the crush ribs, the keep-outs and Half B's cell cut-out.
+    for x, y, sx, sy in ((bb.max.X, 85.0, 1, 0), (bb.min.X, 20.0, -1, 0), (68.0, bb.max.Y, 0, 1), (3.0, bb.min.Y, 0, -1)):
+        assert not inside(tray(half), x + sx * (g - 0.05), y + sy * (g - 0.05), z), (x, y)
+        assert inside(tray(half), x + sx * (g + 0.05), y + sy * (g + 0.05), z), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_bezel_drops_straight_in(half):
-    # Nothing of the tray stands over the bezel either, so it goes in after
-    # the board without hooking under a knuckle (dip-3jm.15).
-    plate = offset(case.cavity_outline(), -p.BEZEL_GAP)
-    assert overlap(tray(half), case.slab(plate, case.Z_PCB_B, case.Z_RIM + 10.0)) < 1e-3
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_board_is_clamped_between_ledge_and_rib(half):
-    # On a free stretch of the fore-edge: ledge under the board's component
-    # face, the bezel's rib on its other face.
-    x = p.HALF_WIDTH - p.MIN_WALL - p.BOARD_TO_WALL - 0.5
-    assert inside(tray(half), x, 85.0, case.Z_PCB_F - 0.05)
+def test_board_is_clamped_between_ledge_and_bezel_floor(half):
+    # On a free stretch of the fore-edge: the ledge under the board's
+    # component face stands BOARD_PRELOAD into it, the bezel's floor is on
+    # its other face.
+    x = case.board_edge(half, "fore") - 0.5
+    assert inside(tray(half), x, 85.0, case.Z_PCB_F + p.BOARD_PRELOAD - 0.02)
+    assert not inside(tray(half), x, 85.0, case.Z_PCB_F + p.BOARD_PRELOAD + 0.02)
     assert inside(bezel(half), x, 85.0, case.Z_PCB_B + 0.05)
+    assert not inside(bezel(half), x, 85.0, case.Z_PCB_B - 0.05)
+    assert 0.05 <= p.BOARD_PRELOAD <= 0.15
 
 
 # --------------------------------------------------------------------------
-# Snaps
+# Fitting: the sandwich swings in about the hinge axis (dip-3jm.17)
 # --------------------------------------------------------------------------
 
 
-def test_snap_bead_is_a_line_wide_and_engages_past_print_error():
-    # FDM at 0.4 mm holds about 0.15 mm, so the bead must reach well past it.
-    assert p.SNAP_BEAD >= p.PRINT_NOZZLE
-    assert p.SNAP_BEAD - p.BEZEL_GAP >= 0.3
+@functools.cache
+def sandwich(half):
+    """What goes in together: bezel, board and parts, and on Half A the
+    cover display on its pads, at the height the ledges' preload leaves it
+    until the screws pull it down."""
+    out = bezel(half) + case.board_slab(half) + case.parts_solid(half)
+    if half == "A":
+        out += model.cover_display()
+    return out.moved(Location((0, 0, p.BOARD_PRELOAD)))
+
+
+def swung(shape, half, angle):
+    """A piece of a half lifted angle degrees about the hinge axis, fore
+    edge up, in the closed book's frame (Half B's local frame), the book
+    open flat."""
+    ax, az = case.hinge_axis()
+    if half == "A":
+        return case.place_a(shape, 180 - angle)
+    return shape.rotate(Axis((ax, 0, az), (0, 1, 0)), -angle)
+
+
+@functools.cache
+def open_flat(half):
+    """A half's tray at rest, the book open flat, in Half B's frame."""
+    return case.place_a(tray("A"), 180) if half == "A" else tray("B")
+
+
+def test_swing_lifts_the_fore_edge():
+    for half in HALVES:
+        rest, lifted = swung(bezel(half), half, 0).bounding_box(), swung(bezel(half), half, 10).bounding_box()
+        assert lifted.max.Z > rest.max.Z + 5.0, half
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_snap_bead_seats_in_its_groove(half):
-    for wall, c in p.SNAPS:
-        _, inner, _, sign = case.wall_frame(wall)
-        tip = inner + sign * (p.SNAP_BEAD - p.BEZEL_GAP)
+@pytest.mark.parametrize("angle", [1, 3, 8, 20, 60])
+def test_sandwich_swings_in_past_both_trays(half, angle):
+    # Under the knuckles at the spine and into the lip at the fore-edge, with
+    # the halves already joined and open flat.
+    moving = swung(sandwich(half), half, angle)
+    hits = {h: overlap(moving, open_flat(h)) for h in HALVES}
+    assert max(hits.values()) < 1e-3, hits
 
-        def at(n):
-            return (n, c, case.SNAP_Z) if case.wall_frame(wall)[0] == "y" else (c, n, case.SNAP_Z)
 
-        assert inside(bezel(half), *at(tip - sign * 0.05))
-        assert not inside(tray(half), *at(tip + sign * 0.05))
-        # Behind the groove, the wall stays at least one and a half lines thick.
-        assert inside(tray(half), *at(inner + sign * (p.SNAP_GROOVE + 0.05)))
-        assert p.MIN_WALL - p.SNAP_GROOVE >= 1.5 * p.PRINT_NOZZLE
+@pytest.mark.parametrize("half", HALVES)
+def test_knuckles_hold_the_bezels_spine_edge_down(half):
+    # dip-3jm.17: the bezels lifted out. Raised a little, each bezel's spine
+    # edge runs into the barrels over it: its own and the other half's.
+    # The arc reaches 41 degrees under the axis, so 0.45 mm of lift meets
+    # them over every knuckle.
+    lifted = swung(bezel(half), half, 0).moved(Location((0, 0, 0.45)))
+    for h in HALVES:
+        assert overlap(lifted, open_flat(h)) > 1.0, h
+
+
+# --------------------------------------------------------------------------
+# Screws (dip-3jm.17)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_insert_has_a_full_wall(half):
+    r = p.INSERT_HOLE / 2
+    bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
+    assert bottom - case.Z_FACE >= p.MIN_WALL - 1e-9
+    for x, y in case.screw_points():
+        for z in (bottom + 0.1, case.Z_PCB_B - 0.1):
+            assert not inside(tray(half), x, y, z)
+            for k in range(12):
+                a = 2 * math.pi * k / 12
+                for s_ in (0.05, p.MIN_WALL - 0.05):
+                    assert inside(tray(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (x, y, z, k, s_)
+        assert inside(tray(half), x, y, bottom - 0.1)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_screw_head_sits_below_the_rim(half):
+    d, depth = p.SCREW_HEAD_BORE
+    for x, y in case.screw_points():
+        assert not inside(bezel(half), x + d / 2 - 0.1, y, case.Z_RIM - 0.05)
+        assert not inside(bezel(half), x, y, case.Z_PCB_B + 0.1)  # clearance hole
+        seat = case.Z_RIM - depth
+        assert inside(bezel(half), x + p.SCREW_CLEARANCE / 2 + 0.1, y, seat - 0.05)
+        assert inside(bezel(half), x - d / 2 - 0.3, y, case.Z_RIM - 0.05)
+    assert depth >= 2.0  # ISO 4762 M2 head height
+
+
+def test_screw_length_engages_the_insert():
+    seat = case.Z_RIM - p.SCREW_HEAD_BORE[1]
+    tip = seat - p.SCREW_LENGTH
+    hole_bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
+    engaged = case.Z_PCB_B - max(tip, case.Z_PCB_B - p.INSERT_LENGTH)
+    assert tip > hole_bottom
+    assert engaged >= 2.5
+
+
+def test_screws_clear_the_magnets_and_buttons():
+    pts = case.screw_points()
+    for x, y in case.closure_magnet_centres():
+        assert all(math.dist((x, y), q) >= 8.0 for q in pts)
+    for switches in p.SWITCHES.values():
+        for wall, pos in switches.values():
+            if wall == "fore":
+                assert all(abs(q[1] - pos) >= p.TONGUE_LENGTH + 3.0 for q in pts)
 
 
 # --------------------------------------------------------------------------
@@ -234,7 +359,7 @@ def test_stop_feet_reach_the_barrel(half):
     # dip-3jm.9: no crevice between the stop foot and the barrel to dig
     # support out of. Between the axis and the spine the foot runs up to its
     # own knuckle or to the other half's sweep, at every y but the flex span.
-    ax, az = model.hinge_axis()
+    ax, az = case.hinge_axis()
     r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
     f0, f1 = case.flex_span()
     for y in (2.0, 7.0, 20.0, 60.0, 111.0, 116.0):
@@ -247,7 +372,7 @@ def test_stop_feet_reach_the_barrel(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_pin_runs_through_every_knuckle(half):
-    x, z = model.hinge_axis()
+    x, z = case.hinge_axis()
     r = p.HINGE_BARREL_DIAMETER / 2
     for y0, y1 in case.pinned_spans(half):
         y = (y0 + y1) / 2
@@ -256,7 +381,7 @@ def test_pin_runs_through_every_knuckle(half):
 
 
 def test_pin_reaches_the_middle_knuckle():
-    x, z = model.hinge_axis()
+    x, z = case.hinge_axis()
     owner = p.MIDDLE_KNUCKLE_HALF
     for y in case.pin_ends():
         assert not inside(tray(owner), x, y, z)
@@ -285,8 +410,9 @@ def test_each_nub_rests_just_off_its_knob(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_each_tongue_is_free_on_three_sides(half):
+    # The tongue's slot reaches above the wall's top, into the bezel.
     for name, points in case.tongue_slot_points(half).items():
-        assert not any(inside(tray(half), *pt) for pt in points), name
+        assert not any(inside(tray(half), *pt) or inside(bezel(half), *pt) for pt in points), name
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -383,7 +509,7 @@ def test_closure_magnets_drop_in_from_the_rim(half):
     # In the bezel's corners, so nothing in the tray stands over the board
     # (dip-3jm.15). Open at the rim, so there is no bridge to print over the
     # pocket. The disc sits MEC-17's skin below the rim: the same gap, in air.
-    rim = model.half_body_thickness()
+    rim = case.Z_RIM
     d, t = p.CLOSURE_MAGNET
     top = rim - p.MAGNET_SKIN
     for x, y in case.closure_magnet_centres():
@@ -401,7 +527,7 @@ def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
     # lines of the nozzle, all round each pocket in the bezel and over its
     # whole depth: to the bezel's edges and to the panel and cover pockets.
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
-    rim = model.half_body_thickness()
+    rim = case.Z_RIM
     floor = rim - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1]
     for x, y in case.closure_magnet_centres():
         for z in (floor + 0.05, (floor + rim) / 2, rim - 0.05):
@@ -418,8 +544,16 @@ def test_trigger_magnet_faces_the_hall_sensor():
     magnet = case.magnet_solid(x, y, top - t, d, t)
     assert overlap(magnet, tray("B")) < 1e-3
     assert inside(tray("B"), x, y, top - t - 0.1)  # it has a floor to sit on
-    gap = case.hall_gap()
-    assert p.HALL_GAP_RANGE[0] <= gap <= p.HALL_GAP_RANGE[1]
+    # The thicker bezels open the gap past the spec's 7.5 to 8.3 mm, so hold
+    # the print to the field instead (dip-3jm.17).
+    assert case.hall_gap() > p.HALL_GAP_RANGE[1]
+    assert case.hall_field(case.hall_gap()) >= p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
+
+
+def test_hall_field_matches_the_schematic():
+    # docs/schematic.md U8: 10 to 13 mT on axis at the 8.3 to 7.5 mm gap.
+    assert case.hall_field(8.3) == pytest.approx(10e-3, abs=0.5e-3)
+    assert case.hall_field(7.5) == pytest.approx(13e-3, abs=0.5e-3)
 
 
 def test_no_closure_magnet_near_the_hall_sensor():

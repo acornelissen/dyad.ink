@@ -303,12 +303,20 @@ CELL_LEADS_FROM = 30.0
 # --------------------------------------------------------------------------
 # Rev A print case (FDM, matte PLA on the H2D), decided with Albert
 # 2026-10-19 (dip-3jm): each half is a tray (outer face, walls, board
-# ledges, hinge knuckles) and a bezel (panel and cover pockets) that clicks
-# into it. The boards have no holes and reach to 1.7 mm of the outside, so
-# no screw fits; the bezel clamps the board onto the tray's ledges and a
-# bead round its edge snaps into a groove in the walls. The hinge turns on
-# 1.5 mm piano wire. Values marked "print" are choices for this print, not
-# spec values; the spec still governs the CNC case.
+# ledges, hinge knuckles) and a bezel (panel and cover pockets) on top of
+# it. The hinge turns on 1.5 mm piano wire. Values marked "print" are
+# choices for this print, not spec values; the spec still governs the CNC
+# case.
+#
+# Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
+# barely printed, its snaps let go and the boards rattled. The print is for
+# feel and firmware, so it may be thicker and longer (Albert). The tray's
+# walls now stop at the board's back face and the bezel covers the whole
+# outline on top of them, with a full floor under the panel. The board sits
+# in a lip round its edge. Each half's bezel, board and panel swing in about
+# the hinge axis like a closing page, so the bezel's spine edge, an arc round
+# the axis, tucks under the knuckle barrels; M2 screws into heat-set inserts
+# hold its fore-edge.
 # --------------------------------------------------------------------------
 
 # print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
@@ -322,6 +330,38 @@ PRINT_NOZZLE = 0.4
 # Both faces stand 0.1 past that plane, so the 0.7 mm glass window still
 # leaves FLOOR_MIN of ledge under the display (Albert, 2026-11-02, dip-s5l.10).
 PRINT_FACE_Z = -0.1
+
+# print (dip-3jm.17): the bezel's floor between board and panel, in place of
+# the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
+# board stands this much less 0.3 higher, the rim and hinge axis with it.
+PRINT_BEZEL_FLOOR = 1.0
+# print (dip-3jm.17): the cell's plug, seated in J4, reaches past half-b's
+# cut-out edge into where the cell lay. Albert's estimate 2 to 3 mm; check on
+# the bench. Both halves are this much longer at the top and the cell moves
+# up with the top wall.
+PLUG_ROOM = 3.0
+# print: the lip round the board, at board height, this far off its outline.
+BOARD_LIP_GAP = 0.2
+# print: the ledges stand this far into the board's nominal place, so the
+# bezel's floor presses the board down on to them and it can't rattle.
+BOARD_PRELOAD = 0.1
+# print: the bezel's spine edge is an arc round the hinge axis this far
+# outside the barrels, so both halves' knuckles hold it down.
+BEZEL_ARC_GAP = 0.15
+# Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
+# 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
+INSERT_LENGTH = 4.0
+INSERT_OD = 3.5
+INSERT_HOLE = 3.2
+INSERT_HOLE_EXTRA = 0.5  # print: hole past the insert, for melt and the screw tip
+SCREW_LENGTH = 5.0  # M2 x 5, socket or pan head
+SCREW_CLEARANCE = 2.4  # print: through the bezel
+# print: counterbore for the head, below the rim. ISO 4762 M2 heads are 3.8
+# across and 2.0 tall, ISO 7045 pan heads 4.0 and 1.6.
+SCREW_HEAD_BORE = (4.4, 2.2)
+# print: y of the fore-edge screws, clear of the page buttons, the crush
+# ribs and the closure magnets.
+FORE_SCREWS_Y = (20.0, 72.0, 100.0)
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
 CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
@@ -333,8 +373,8 @@ LEDGE_REACH = 1.0  # print: how far the ledges and the bezel's rib reach in unde
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
 FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
-# print: crush ribs on the walls at board height locate the board, 0.1 mm off its edge.
-CRUSH_RIB_GAP = 0.1
+# print: crush ribs on the walls at board height locate the board, touching its edge.
+CRUSH_RIB_GAP = 0.0
 CRUSH_RIB_WIDTH = 2.0
 # (wall, position along it) in the half's local frame, clear of the
 # switches, connectors and notches on each board. "spine" ribs sit where the
@@ -362,16 +402,6 @@ COVER_GLASS_TOL = 0.1
 # PLACEHOLDER: the printed border's registration to the glass edge; set from the quote (dip-s5l.9).
 COVER_PRINT_REGISTRATION = 0.1
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
-# Snap: a 45 degree bead on the bezel's edge in a groove in the wall, in
-# segments clear of the buttons and openings. (wall, centre). One fore snap
-# beside each closure magnet holds the bezel's corner against its pull.
-# The bead reaches 0.35 mm into the wall past BEZEL_GAP, well past the
-# 0.4 mm nozzle's error; 0.65 mm of wall stays behind the groove (dip-3jm.2).
-SNAP_BEAD = 0.45  # print: how far the bead stands off the bezel edge
-SNAP_GROOVE = 0.55  # print: groove depth into the wall from its inside face
-SNAP_LENGTH = 10.0  # print
-SNAPS = [("fore", 9.0), ("fore", 20.0), ("fore", 80.0), ("fore", 98.0), ("fore", 109.0), ("top", 20.0), ("top", 42.0), ("bottom", 40.0), ("bottom", 52.0)]
-PRY_NOTCH = (62.0, 66.0)  # print: y span of a notch in the bezel's fore-edge, for a thin blade
 
 # Hinge (MEC-04 layout, pins instead of cartridges). Each end keeps the
 # cartridge layout's three knuckles: the knuckle's own half, the other's,
@@ -475,6 +505,12 @@ MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 TRIGGER_MAGNET = (5.0, 2.0)
 HALL_SENSOR_XY = (68.0, 70.0)  # main place.toml, U8; Half A's local frame is the board view
 HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
+# docs/schematic.md U8: the DRV5032FA trips at 4.8 mT; the 5 x 2 N52 disc's
+# Br is 1.43 T. The print's thicker bezels open the gap past HALL_GAP_RANGE,
+# so it is held to this much of the trip field instead (dip-3jm.17).
+HALL_TRIP_FIELD = 4.8e-3
+TRIGGER_MAGNET_BR = 1.43
+PRINT_HALL_MARGIN = 1.4
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
 # Grip lips (MEC-20) print as separate strips, glued to the outer face along

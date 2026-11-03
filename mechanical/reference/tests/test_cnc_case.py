@@ -24,7 +24,7 @@ import params as p
 
 HALVES = ["A", "B"]
 HW = p.HALF_WIDTH
-FORE = case.fore_face()  # the outer fore face, as on the print
+FORE = cnc_case.FORE
 L = p.CNC_HALF_LENGTH
 # Tessellation leaves slivers along arcs; anything under this is not a corner.
 SLIVER = 0.02
@@ -116,7 +116,7 @@ def test_corner_rule():
 
 # Heights inside each cut from the rim: the display pocket, the tall-part
 # pockets, the floor, the pads and the rim.
-RIM_LEVELS = [1.1, 1.5, case.Z_FLOOR + 0.1, case.Z_PCB_F - 0.1, case.Z_RIM - 0.1]
+RIM_LEVELS = [1.1, 1.5, case.Z_FLOOR + 0.1, case.Z_PCB_F - 0.1, cnc_case.Z_RIM - 0.1]
 # Heights inside each cut from the outer face: the lip, the recess, the
 # window pocket and the aperture through the ledge.
 FACE_LEVELS = [-0.6, 0.3, 0.65, 0.85]
@@ -170,7 +170,8 @@ def test_microsd_slot_corners_are_rounded():
 
 
 def obstacles(half):
-    out = {"board": case.board_slab(half), "panel": case.panel_worst_case(half)}
+    back = model.panel(half).bounding_box().min.Z
+    out = {"board": case.board_slab(half), "panel": case.panel_worst_case(half, back)}
     for zone in model.fpc_fold_zones(half):
         out[zone.label] = zone
     out["parts"] = case.parts_solid(half)
@@ -188,11 +189,13 @@ def test_tray_clears_board_panel_and_parts(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_fore_face_stands_where_the_prints_does(half):
-    """The halves are as wide as the print's, whose bezel corners hold the
-    closure magnets with MEC-07's wall all round (dip-3jm.15); the frame's
-    corners do the same here (dip-s5l.3)."""
+def test_fore_face_leaves_the_frame_room_for_its_magnets(half):
+    """Wide enough for the frame's fore corners to hold the closure magnets
+    with MEC-07's wall all round and the frame's gap to the wall, as the
+    first print's bezel did (dip-3jm.15, dip-s5l.3)."""
+    need = case.cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + p.MIN_WALL
     assert tray(half).bounding_box().max.X == pytest.approx(FORE)
+    assert FORE == pytest.approx(need)
     assert FORE > HW
 
 
@@ -211,7 +214,7 @@ def test_fore_wall_still_locates_the_board(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_board_drops_straight_in(half):
     """Nothing of the tray stands over the board's outline."""
-    board = case.slab(case.board_local(half), case.Z_PCB_F, case.Z_RIM + 10.0)
+    board = case.slab(case.board_local(half), case.Z_PCB_F, cnc_case.Z_RIM + 10.0)
     assert overlap(tray(half), board) < 1e-3
 
 
@@ -222,7 +225,7 @@ def test_frame_corners_have_room_for_the_closure_magnets(half):
     it and the frame's gap beyond (dip-s5l.3), as the print's bezel does."""
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + p.MAGNET_SIDE_SKIN + p.BEZEL_GAP
     for x, y in cnc_case.closure_magnet_centres():
-        corner = case.magnet_solid(x, y, case.Z_PCB_B, 2 * r, case.Z_RIM - case.Z_PCB_B + 1.0)
+        corner = case.magnet_solid(x, y, case.Z_PCB_B, 2 * r, cnc_case.Z_RIM - case.Z_PCB_B + 1.0)
         assert overlap(tray(half), corner) < 1e-3, (x, y)
 
 
@@ -243,7 +246,7 @@ def test_walls_are_full_thickness_above_the_openings(half):
     """MEC-07 everywhere, Half B's cell included: the halves are 0.5 mm
     longer so the measured cell needs no pocket in the top wall."""
     walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets()]))
-    gaps = walls.difference(section(tray(half), case.Z_RIM - 0.5))
+    gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
     assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
@@ -251,7 +254,7 @@ def test_walls_are_full_thickness_above_the_openings(half):
 
 def test_wall_openings_leave_a_full_wall_to_the_rim():
     tops = [case.usb_centre_z() + p.USB_OPENING[1] / 2, case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
-    assert max(tops) <= case.Z_RIM - p.MIN_WALL
+    assert max(tops) <= cnc_case.Z_RIM - p.MIN_WALL
 
 
 # --------------------------------------------------------------------------
@@ -397,12 +400,12 @@ def test_lip_is_machined_from_the_solid(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_rim_edges_are_chamfered(half):
     """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside."""
-    c, d, z = p.EDGE_CHAMFER, 0.1, case.Z_RIM - 0.1
+    c, d, z = p.EDGE_CHAMFER, 0.1, cnc_case.Z_RIM - 0.1
     for x, y, inward in ((0.0, 60.0, (1, 0)), (FORE, 60.0, (-1, 0)), (30.0, 0.0, (0, 1)), (30.0, L, (0, -1))):
         cut, kept = c - d - 0.05, c - d + 0.05
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
-    assert inside(tray(half), 0.02, 60.0, case.Z_RIM - c - 0.05)  # no deeper than the chamfer
+    assert inside(tray(half), 0.02, 60.0, cnc_case.Z_RIM - c - 0.05)  # no deeper than the chamfer
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -473,4 +476,4 @@ def test_trigger_magnet_sits_in_its_boss():
     assert not inside(tray("B"), x, y, top - t / 2)
     assert inside(tray("B"), x, y, top - t - 0.2)
     lo, hi = p.HALL_GAP_RANGE
-    assert lo <= case.hall_gap() <= hi
+    assert lo <= case.hall_gap(cnc_case.Z_RIM) <= hi

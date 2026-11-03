@@ -4,10 +4,14 @@ Not the CNC case, which is designed in Fusion. This builds a printable
 case round the Rev A boards as ordered, from the numbers in params.py and
 the parts in board_parts.json, so it fits what is on the bench.
 
-Each half is two pieces. The tray is the outer face, the walls, the ledges
-the board sits on and the hinge knuckles. The bezel holds the panel and its
-cover, clamps the board down on to the ledges, and clicks into the walls.
-The hinge turns on 1.5 mm piano wire.
+Each half is two pieces. The tray is the outer face, the walls up to the
+board's back face, the lip and ledges the board sits in and the hinge
+knuckles. The bezel covers the whole outline on top of the walls: it holds
+the panel and its cover on a full floor and clamps the board down on to
+the ledges. The bezel, board and panel swing in together about the hinge
+axis, so the bezel's spine edge, an arc round the axis, tucks under the
+knuckle barrels; M2 screws into heat-set inserts hold its fore-edge
+(dip-3jm.17). The hinge turns on 1.5 mm piano wire.
 
 Every solid is in the local frame of its half (model.py): x from the spine,
 y up from the bottom edge, z from the outer face towards the inner cover.
@@ -42,18 +46,25 @@ L = p.HALF_LENGTH
 # The print's top face. The top wall stands out past HALF_LENGTH so MEC-07's
 # wall stays behind the cell's pocket (dip-3jm.13). The cavity keeps the
 # half's outline except at the fore-edge, where it reaches out to
-# fore_face() for the closure magnets in the bezel (dip-3jm.15).
-TOP = L + p.CELL_WALL_POCKET
+# fore_face() for the screw inserts, and at the top (CAVITY_TOP).
+TOP = L + p.CELL_WALL_POCKET + p.PLUG_ROOM
+# The top wall's inside face: PLUG_ROOM past the half's outline, so the cell
+# moves up clear of its plug in J4 (dip-3jm.17).
+CAVITY_TOP = L + p.PLUG_ROOM - W
 
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
 Z_FACE = p.PRINT_FACE_Z
 Z_FLOOR = p.STACK_HALF_A_MODULE["leather recess"] + p.STACK_HALF_A_MODULE["floor"]
-Z_PANEL_BACK = model.panel_back_z("A")
-Z_PCB_B = Z_PANEL_BACK - p.STACK_HALF_A_MODULE["clearance"]
+# The board and everything under it keep the stack's heights. The bezel's
+# floor is PRINT_BEZEL_FLOOR in place of the stack's 0.3 mm clearance, so the
+# panel, the rim and the hinge axis stand LIFT higher (dip-3jm.17).
+Z_PCB_B = model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"]
 Z_PCB_F = Z_PCB_B - p.STACK_HALF_A_MODULE["pcb"]
+Z_PANEL_BACK = Z_PCB_B + p.PRINT_BEZEL_FLOOR
 Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
-Z_RIM = model.half_body_thickness()
+LIFT = Z_PANEL_BACK - model.panel_back_z("A")
+Z_RIM = model.half_body_thickness() + LIFT
 
 BARREL_R = p.HINGE_BARREL_DIAMETER / 2
 
@@ -87,6 +98,11 @@ def along_x(radius, x0, x1, y, z):
     return rod.rotate(Axis.Y, 90).moved(Location((x0, y, z)))
 
 
+def hinge_axis():
+    """(x, z) of the print's hinge axis: the model's, on the print's rim."""
+    return (model.hinge_axis()[0], Z_RIM)
+
+
 def to_local(half, bx0, bx1, by0, by1):
     """A board-view rectangle in the half's local frame."""
     x0, x1 = sorted((model.to_board_x(half, bx0), model.to_board_x(half, bx1)))
@@ -110,7 +126,7 @@ def outer_outline():
 
 def cavity_outline():
     """Inside of the walls."""
-    return fore_corners(rect(W, fore_face() - W, W, L - W), p.CASE_CORNER_RADIUS - W)
+    return fore_corners(rect(W, fore_face() - W, W, CAVITY_TOP), p.CASE_CORNER_RADIUS - W)
 
 
 # --------------------------------------------------------------------------
@@ -138,27 +154,56 @@ def board_slab(half):
     return slab(board_local(half), Z_PCB_F, Z_PCB_B)
 
 
-def panel_worst_case(half):
+def panel(half):
+    """The panel where the print holds it, LIFT above the stack's place."""
+    return model.panel(half).moved(Location((0, 0, LIFT)))
+
+
+def panel_worst_case(half, back=None):
     """The panel at its largest outline and thickness. It sits on the
-    bezel's floor, so extra thickness lifts the cover (still under the rim)."""
+    bezel's floor, so extra thickness lifts the cover (still under the rim).
+    back is its back face's height, the print's unless given."""
+    back = Z_PANEL_BACK if back is None else back
     bb = model.panel(half).bounding_box()
     tx, ty = p.PANEL_WIDTH_TOL, p.PANEL_LENGTH_TOL
     t = p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL
-    return box(bb.min.X - tx, bb.max.X + tx, bb.min.Y - ty, bb.max.Y + ty, Z_PANEL_BACK, Z_PANEL_BACK + t)
+    return box(bb.min.X - tx, bb.max.X + tx, bb.min.Y - ty, bb.max.Y + ty, back, back + t)
 
 
-def cell_solid():
-    """Half B's cell at the stack's 4 mm column, on the floor."""
+def fold_zones(half):
+    """The panel and frontlight FPC fold zones (model.py), up to the print's
+    panel front."""
+    out = []
+    for zone in model.fpc_fold_zones(half):
+        bb = zone.bounding_box()
+        solid = box(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z, Z_PANEL_FRONT)
+        solid.label = zone.label
+        out.append(solid)
+    return out
+
+
+def cell_solid(plug_room=p.PLUG_ROOM):
+    """Half B's cell at the stack's 4 mm column, on the floor, plug_room
+    further up than model.py has it (dip-3jm.17)."""
     bb = model.cell_outline().bounding_box()
     x0, x1, y0, y1 = to_local("B", bb.min.X, bb.max.X, bb.min.Y, bb.max.Y)
-    return box(x0, x1, y0, y1, Z_FLOOR, Z_FLOOR + p.STACK_HALF_B["cell"])
+    return box(x0, x1, y0 + plug_room, y1 + plug_room, Z_FLOOR, Z_FLOOR + p.STACK_HALF_B["cell"])
 
 
 def cell_wall_pocket():
     """Where the cell's top end goes into the top wall (dip-3jm.8)."""
     bb = cell_solid().bounding_box()
     c = p.PART_CLEARANCE
-    return box(W - 0.01, bb.max.X + c, L - W - 0.01, L - W + p.CELL_WALL_POCKET, Z_FLOOR, bb.max.Z)
+    return box(W - 0.01, bb.max.X + c, CAVITY_TOP - 0.01, CAVITY_TOP + p.CELL_WALL_POCKET, Z_FLOOR, bb.max.Z)
+
+
+def cell_cutout():
+    """Half B's board cut-out round the cell (model.board_outline), in the
+    local frame, out to the walls."""
+    inset = W + p.BOARD_TO_WALL
+    across, down = p.REV_A_CELL_CUT
+    x0, x1, _, _ = to_local("B", HW - inset - across, HW, 0, 1)
+    return rect(x0 - 1.0, x1, L - inset - down, TOP + 1.0)
 
 
 def panel_pocket():
@@ -260,11 +305,11 @@ def pin_ends():
 
 def hinge(half):
     """(added, removed) solids for this half's tray."""
-    ax, az = model.hinge_axis()
-    # The barrels stop at the spine wall's inside face, so the board drops
-    # in past them (dip-3jm.15).
-    inboard = box(W, ax + BARREL_R + 1.0, -1.0, TOP + 1.0, az - BARREL_R - 1.0, az + BARREL_R + 1.0)
-    added = [along_y(BARREL_R, y0, y1, ax, az) - inboard for y0, y1 in knuckle_spans(half)]
+    ax, az = hinge_axis()
+    # Whole barrels: the board, at board height, stands outside their
+    # radius, and the sandwich swings in about their axis, so they hang over
+    # the bezel's spine edge and hold it down (dip-3jm.17).
+    added = [along_y(BARREL_R, y0, y1, ax, az) for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
     # the flex span they run up to the rim, so the barrel and the other
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
@@ -294,13 +339,13 @@ def hinge(half):
 def place_a(shape, angle):
     """Half A's solid in the closed book's frame (Half B's local frame),
     opened by angle degrees about the hinge axis: 0 closed, 180 flat."""
-    ax, az = model.hinge_axis()
+    ax, az = hinge_axis()
     closed = shape.mirror(Plane.XY.offset(az))
     return closed.rotate(Axis((ax, 0, az), (0, 1, 0)), -angle)
 
 
 # --------------------------------------------------------------------------
-# Walls: snaps, crush ribs, buttons
+# Walls: crush ribs, buttons
 # --------------------------------------------------------------------------
 
 
@@ -309,7 +354,7 @@ def wall_frame(wall):
     return {
         "fore": ("y", fore_face() - W, fore_face(), 1),
         "spine": ("y", W, 0.0, -1),
-        "top": ("x", L - W, TOP, 1),
+        "top": ("x", CAVITY_TOP, TOP, 1),
         "bottom": ("x", W, 0.0, -1),
     }[wall]
 
@@ -320,31 +365,6 @@ def wall_box(wall, t0, t1, z0, z1, n0, n1):
     if axis == "y":
         return box(n0, n1, t0, t1, z0, z1)
     return box(t0, t1, n0, n1, z0, z1)
-
-
-def diamond(wall, centre, n, z, half_diag, length):
-    """A square bar turned 45 degrees, its axis along the wall at (n, z)."""
-    s = half_diag * math.sqrt(2)
-    axis = wall_frame(wall)[0]
-    if axis == "y":
-        bar = Box(s, length, s).rotate(Axis.Y, 45)
-        return bar.moved(Location((n, centre, z)))
-    bar = Box(length, s, s).rotate(Axis.X, 45)
-    return bar.moved(Location((centre, n, z)))
-
-
-SNAP_Z = (Z_PANEL_BACK + Z_RIM) / 2
-
-
-def snaps():
-    """(beads on the bezel, grooves in the tray)."""
-    beads, grooves = [], []
-    for wall, c in p.SNAPS:
-        _, inner, _, sign = wall_frame(wall)
-        edge = inner - sign * p.BEZEL_GAP
-        beads.append(diamond(wall, c, edge, SNAP_Z, p.SNAP_BEAD, p.SNAP_LENGTH))
-        grooves.append(diamond(wall, c, inner, SNAP_Z, p.SNAP_GROOVE, p.SNAP_LENGTH + 1.0))
-    return beads, grooves
 
 
 def board_edge(half, wall):
@@ -567,20 +587,34 @@ def magnet_pocket_reach():
     return p.CLOSURE_MAGNET[0] + 2 * (p.MAGNET_POCKET_GAP + p.MAGNET_SIDE_SKIN)
 
 
+def insert_x():
+    """The fore-edge inserts' axis: MEC-07's wall between each hole and the
+    board's lip."""
+    board_edge_x = HW - W - p.BOARD_TO_WALL
+    return board_edge_x + p.BOARD_LIP_GAP + W + p.INSERT_HOLE / 2
+
+
+def screw_points():
+    """(x, y) of the fore-edge screws (dip-3jm.17)."""
+    return [(insert_x(), y) for y in p.FORE_SCREWS_Y]
+
+
 def fore_face():
-    """The fore-edge stands out past HALF_WIDTH until a closure magnet in
-    the bezel, clear of the cover pocket, has its side skin to both, with
-    the bezel gap and a wall beyond (dip-3jm.13, dip-3jm.15)."""
-    return cover_pocket()[1] + magnet_pocket_reach() + p.BEZEL_GAP + W
+    """The fore-edge stands out past HALF_WIDTH until each insert has
+    MEC-07's wall outside it too, and a closure magnet in the bezel, clear
+    of the cover pocket, has its side skin to both (dip-3jm.13, .17)."""
+    screws = insert_x() + p.INSERT_HOLE / 2 + W
+    magnets = cover_pocket()[1] + magnet_pocket_reach()
+    return max(screws, magnets)
 
 
 def closure_magnet_centres():
-    """One in each of the bezel's fore-edge corners (MEC-17), clear of
-    the board's outline so it drops into the tray past them (dip-3jm.15)."""
+    """One in each of the bezel's fore-edge corners (MEC-17), its side skin
+    clear of the cover pocket."""
     h = magnet_pocket_reach() / 2
     g = p.BEZEL_GAP
-    x = fore_face() - W - g - h
-    return [(x, W + g + h), (x, L - W - g - h)]
+    x = cover_pocket()[1] + h
+    return [(x, W + g + h), (x, CAVITY_TOP - g - h)]
 
 
 def magnet_solid(x, y, z0, diameter, thickness):
@@ -592,12 +626,26 @@ def trigger_magnet_top_z():
     return Z_PCB_F - 0.05
 
 
-def hall_gap():
-    """Closed, from the trigger magnet's face to U8's package centre."""
+def hall_gap(rim=None):
+    """Closed, from the trigger magnet's face to U8's package centre, with
+    the rim at rim (the print's unless given)."""
+    rim = Z_RIM if rim is None else rim
     sx, sy = p.HALL_SENSOR_XY
     h = max(b[4] for b in part_boxes("A") if b[0] <= sx <= b[1] and b[2] <= sy <= b[3])
     sensor_z = Z_PCB_F - h / 2
-    return (Z_RIM - sensor_z) + (Z_RIM - trigger_magnet_top_z())
+    return (rim - sensor_z) + (rim - trigger_magnet_top_z())
+
+
+def hall_field(gap):
+    """On-axis field of the trigger magnet at gap from its face, in tesla
+    (DRV5032 datasheet SLVSDC7H, Eq. 2, as docs/schematic.md U8 uses)."""
+    d, t = p.TRIGGER_MAGNET
+    r = d / 2
+
+    def term(z):
+        return z / math.sqrt(r**2 + z**2)
+
+    return p.TRIGGER_MAGNET_BR / 2 * (term(gap + t) - term(gap))
 
 
 # --------------------------------------------------------------------------
@@ -605,10 +653,26 @@ def hall_gap():
 # --------------------------------------------------------------------------
 
 
-def keepouts(half):
-    """Where no ledge goes, in plan."""
+def swing_shift(x, height):
+    """How far fore a part's fore face at x, hanging height under the board,
+    stands from its place while it is still low enough to meet a ledge, as
+    the sandwich swings in about the hinge axis (dip-3jm.17). Lifting a
+    point below the axis moves it fore by (axis height - z) per radian."""
+    ax, az = hinge_axis()
+    bottom = Z_PCB_F - height
+    rise = height + p.BOARD_PRELOAD
+    return rise * (az - bottom) / (x - ax)
+
+
+def keepouts(half, cell=None, swing=True):
+    """Where no ledge or lip goes, in plan. cell is Half B's cell solid, the
+    print's unless given. With swing, each part's keep-out reaches fore by
+    its swing_shift; the CNC case's board drops straight in."""
     c = p.PART_CLEARANCE
-    faces = [rect(x0 - c, x1 + c, y0 - c, y1 + c) for x0, x1, y0, y1, _ in part_boxes(half)]
+    faces = []
+    for x0, x1, y0, y1, h in part_boxes(half):
+        extra = swing_shift(x1, h) if swing else 0.0
+        faces.append(rect(x0 - c, x1 + c + extra, y0 - c, y1 + c))
     notch = model.fpc_notch(half).bounding_box()
     faces.append(rect(*to_local(half, notch.min.X, notch.max.X, notch.min.Y, notch.max.Y)))
     for corridor in model.fpc_corridors(half):
@@ -638,11 +702,16 @@ def keepouts(half):
         x0, x1, y0, y1 = antenna_pocket()
         faces.append(rect(x0 - c, x1 + c, y0 - c, y1 + c))
     else:
-        bb = cell_solid().bounding_box()
+        bb = (cell_solid() if cell is None else cell).bounding_box()
         faces.append(rect(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c))
         # The cell's leads leave its PCM end here and lie on the floor, past
         # the ledge under the board's cut edge (dip-3jm.10).
         faces.append(rect(p.CELL_LEADS_FROM, bb.max.X + c, bb.min.Y - 3.0, bb.min.Y))
+        # The cell's plug, seated in J4, reaches past the board's cut edge
+        # towards the cell (dip-3jm.17).
+        (jx0, jx1, _, _), _, _ = p.TALL_PARTS["B"][0]
+        jx0, jx1, _, _ = to_local("B", jx0, jx1, 0, 1)
+        faces.append(rect(jx0 - c, jx1 + c, L - W - p.BOARD_TO_WALL - p.REV_A_CELL_CUT[1] - p.LEDGE_REACH - 0.5, bb.min.Y))
     return faces
 
 
@@ -652,14 +721,38 @@ def subtract_all(face, faces):
     return face
 
 
-def ledges(half):
+def lip_face(half):
+    """In plan: the tray round the board at board height, BOARD_LIP_GAP off
+    its outline, out to the walls, clear of the keep-outs (dip-3jm.17). It
+    runs round the board's bounding box, so it leaves no slivers in the FPC
+    notches, and on Half B none in the cut-out round the cell."""
+    bb = board_local(half).bounding_box()
+    outline = fillet(rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y).vertices(), p.BOARD_CORNER_RADIUS)
+    face = cavity_outline() - offset(outline, p.BOARD_LIP_GAP)
+    faces = keepouts(half) + ([cell_cutout()] if half == "B" else [])
+    return subtract_all(face, faces)
+
+
+def ledge_face(half):
+    """In plan: under the board's edge, LEDGE_REACH in, clear of the keep-outs."""
     board = board_local(half)
-    # Along the fore-edge the ledge runs out to the wall, a shelf under the
-    # crush ribs, so neither stands free over the floor (dip-3jm.15).
-    bb = board.bounding_box()
-    shelf = rect(bb.max.X - p.LEDGE_REACH, fore_face(), bb.min.Y, bb.max.Y)
-    band = ((offset(board, p.BOARD_TO_WALL + 0.05) + shelf) & cavity_outline()) - offset(board, -p.LEDGE_REACH)
-    return slab(subtract_all(band, keepouts(half)), Z_FLOOR - 0.01, Z_PCB_F)
+    band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
+    return subtract_all(band, keepouts(half))
+
+
+def ledges(half):
+    """The lip, from the floor to the board's back face, and the ledges
+    under the board, BOARD_PRELOAD into its nominal place, so the bezel's
+    floor presses it down on to them."""
+    return [
+        slab(lip_face(half), Z_FLOOR - 0.01, Z_PCB_B),
+        slab(ledge_face(half), Z_FLOOR - 0.01, Z_PCB_F + p.BOARD_PRELOAD),
+    ]
+
+
+def insert_holes():
+    bottom = Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
+    return [magnet_solid(x, y, bottom, p.INSERT_HOLE, Z_PCB_B + 1.0 - bottom) for x, y in screw_points()]
 
 
 def floor_pockets(half):
@@ -692,9 +785,11 @@ def floor_pockets(half):
 
 @functools.cache
 def tray(half):
-    """Outer face, walls, ledges, knuckles and feet."""
-    shape = slab(outer_outline(), Z_FACE, Z_RIM) - slab(cavity_outline(), Z_FLOOR, Z_RIM + 1.0)
-    shape += ledges(half)
+    """Outer face, walls up to the board's back face, lip, ledges, inserts,
+    knuckles and feet."""
+    shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
+    for solid in ledges(half):
+        shape += solid
     for rib in crush_ribs(half):
         shape += rib
     added, removed = hinge(half)
@@ -702,9 +797,8 @@ def tray(half):
         shape += solid
     for solid in removed:
         shape -= solid
-    _, grooves = snaps()
-    for groove in grooves:
-        shape -= groove
+    for hole in insert_holes():
+        shape -= hole
     added, removed = buttons(half)
     for solid in removed:
         shape -= solid
@@ -731,32 +825,39 @@ def tray(half):
 
 @functools.cache
 def bezel(half):
-    """Holds the panel and cover, clamps the board, clicks into the walls.
-    Printed floor down."""
-    g = p.BEZEL_GAP
-    plate = offset(cavity_outline(), -g)
-    # The floor fills the stack's 0.3 mm between board and panel: it presses
-    # the whole board down on to the ledges, carries the panel (taped to it,
-    # MEC-05), and ties the frame together.
-    shape = slab(plate, Z_PCB_B, Z_RIM)
+    """On top of the tray's walls, the whole outline: holds the panel and
+    cover on a full floor and clamps the board. Its spine edge is an arc
+    round the hinge axis under the barrels. Printed floor down."""
+    shape = slab(outer_outline(), Z_PCB_B, Z_RIM)
+    # The floor, PRINT_BEZEL_FLOOR thick, presses the whole board down on to
+    # the ledges and carries the panel (taped to it, MEC-05).
     shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, Z_PANEL_FRONT)
     shape -= slab(rect(*cover_pocket()), Z_PANEL_FRONT, Z_RIM + 1.0)
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
-    ax, az = model.hinge_axis()
-    shape -= along_y(BARREL_R + p.SWEEP_GAP, -1.0, L + 1.0, ax, az)
-    beads, _ = snaps()
-    for bead in beads:
-        shape += bead
-    y0, y1 = p.PRY_NOTCH
-    shape -= box(fore_face() - W - g - 0.8, fore_face(), y0, y1, Z_RIM - 0.8, Z_RIM + 1.0)
+    ax, az = hinge_axis()
+    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, -1.0, TOP + 1.0, ax, az)
     # The closure magnets, pocketed from the rim.
     d, t = p.CLOSURE_MAGNET
     floor = Z_RIM - p.MAGNET_SKIN - t
     for x, y in closure_magnet_centres():
         shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
+    # The fore-edge screws: a clearance hole, the head in a counterbore below the rim.
+    bore, depth = p.SCREW_HEAD_BORE
+    for x, y in screw_points():
+        shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
+        shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
+    # Over each button tongue, clear of its slot.
+    z = switch_z()
+    top = z + p.TONGUE_HEIGHT / 2 + p.TONGUE_SLOT
+    for t_ in tongues(half).values():
+        wall = t_["wall"]
+        _, inner, outer, sign = wall_frame(wall)
+        lo, hi = sorted((t_["free"], t_["anchor"]))
+        s_ = p.TONGUE_SLOT
+        shape -= wall_box(wall, lo - s_, hi + s_, Z_PCB_B - 1.0, top + 0.1, inner - sign * 1.0, outer + sign * 1.0)
     if half == "A":
         shape -= usb_opening()
     shape.label = f"bezel {half}"

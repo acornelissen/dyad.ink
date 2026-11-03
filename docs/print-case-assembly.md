@@ -2,9 +2,11 @@
 
 How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
 
-Each half is two printed pieces: a **tray** (outer face, walls, board ledges, hinge knuckles) and a **bezel** (holds the panel, its cover and the closure magnets, clamps the board, clicks into the tray). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
+Each half is two printed pieces: a **tray** (outer face, walls up to the board, the lip and ledges the board sits in, heat-set inserts, hinge knuckles) and a **bezel** (sits on the tray's walls, holds the panel, its cover and the closure magnets, clamps the board, screws down). Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
-Nothing screws. The board sits on ledges along the tray walls, component side down; the bezel's floor presses it down and the bezel clicks into the walls. The panel and the inner cover are taped into the bezel. Nothing in the tray stands over the board or the bezel, so each drops straight in. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors. The sections below are cut from the model.
+The boards have no holes, so they are clamped. Each sits in a lip at board height, on ledges along the tray walls, component side down; the bezel sits on the walls and its 1.0 mm floor presses the board down. The bezel, panel and board go in as one sandwich, folded down about the hinge like closing a book cover, so the bezel's curved spine edge tucks under the knuckle barrels and they hold it down; three M2 screws into heat-set inserts hold its fore-edge. The panel and the inner cover are taped into the bezel. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors.
+
+This is the second design (dip-3jm.17): the first print's 0.3 mm bezel floor barely printed, its snaps let go and the boards rattled. The case is now 0.7 mm thicker a half and 3 mm longer, 79.1 × 121.5 mm. The figures on this page were drawn for the first design, with snaps and a thin bezel, and dip-3jm.18 redraws them; the text is current.
 
 ![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, a snap, and the hinge flex in the closed book](figures/case-stack.svg)
 
@@ -14,8 +16,8 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else |
-| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.1 mm layers: the floor is 0.3 mm, three layers. The closure magnet pockets open upwards. No support. If a floor tears while you assemble, reprint that bezel in PETG, which is tougher |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2) |
+| `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
@@ -30,13 +32,14 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
+- Six M2 × 4 mm heat-set inserts, 3.5 mm OD, and six M2 × 5 screws, socket or pan head: three of each per half.
 - Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers and the cover window.
 - Double-sided foam tape for the cover display's four pads, about 3 mm in all, in one layer or stacked (section 6).
 - Epoxy or CA for the magnets and pins only.
 - Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
-**Tools:** pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
+**Tools:** a heat-set insert tip for the soldering iron (or a clean conical tip), a driver to suit the M2 screws, pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
 
 ## 2. Prepare the prints
 
@@ -46,7 +49,7 @@ Nothing screws. The board sits on ledges along the tray walls, component side do
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
 4. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
-5. **Snaps.** With nothing inside, press each bezel into its tray until it clicks, then lift it out with the blade in the notch on the fore-edge. Do it once now so the snaps are known to work before there is a panel to break.
+5. **Inserts.** Each tray has three holes in its fore-edge, in the top of the wall the bezel sits on. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PLA, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
 6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
 7. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
    - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
@@ -109,7 +112,7 @@ At bring-up, measure the drop from the splice to J4's pad while charging (VERIFY
 
 ## 6. Build each half's sandwich
 
-Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then dropped into the tray. The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
+Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then folded into the tray about the hinge (section 7). The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
 
 For each half:
 
@@ -122,7 +125,7 @@ For each half:
 
 **Half A only:**
 
-5. **Measure the pad height.** In Half A's empty tray, lay a steel rule across the board ledges over the display pocket. With the calipers' depth rod, measure from the top of the rule down to the ledge round the aperture, and take off the rule's thickness: nominally 3.8 mm. Take off another 0.7 mm for the display and 0.1 to 0.3 mm of clearance. That is the pad height, nominally 2.8 to 3.0 mm, so 3 mm foam tape usually fits in one layer. The display then sits just clear of its ledge, and the pads never squeeze its back (Sharp LD-29205C, set-design precaution 5).
+5. **Measure the pad height.** In Half A's empty tray, lay a steel rule across the tray over the display pocket, from the lip on the spine side to the lip on the fore side; the lip stands level with the clamped board's back face. With the calipers' depth rod, measure from the top of the rule down to the ledge round the aperture, and take off the rule's thickness: nominally 4.6 mm. Take off 0.7 mm for the clamped board, 0.7 mm for the display and 0.1 to 0.3 mm of clearance. That is the pad height, nominally 2.9 to 3.1 mm, so 3 mm foam tape usually fits in one layer. The display then sits just clear of its ledge, and the pads never squeeze its back (Sharp LD-29205C, set-design precaution 5).
 6. **Stick four pads to the board**, each about 2 × 5 mm, cut from the foam tape and checked with calipers without squeezing. The figure below shows where, with the board component side up as it lies on the cloth: on bare board behind the display's rear glass edge, so they hold only its perimeter (DSP-12), each with its outer edge on the line where a glass edge lands.
    - Two near the corners away from the FPC, on the long edges, ending 0.5 mm below the glass's top edge.
    - Two on the long edges, centred 30 mm above the glass's FPC edge.
@@ -136,15 +139,16 @@ For each half:
 
 **Half B only:**
 
-5. Tape the cell to Half B's tray floor in the top corner by the spine, in the outline the ledges leave for it, its far end in the shallow pocket in the top wall, and plug its lead into J4 (section 5). The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at each end: tip it in protection-board end first and don't force it.
+5. Tape the cell to Half B's tray floor in the top corner by the spine, square to the spine wall, its far end in the shallow pocket in the top wall. The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at the far end. At its protection-board end 3 mm stays clear for the plug, which reaches past the board's cut-out edge once seated in J4 (dip-3jm.17); its lead plugs in as the sandwich goes in (section 7).
 
 ## 7. Hinge flex and install
 
 1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
-2. Nothing goes on the ledge round the display aperture. Lower Half A's sandwich into its tray, bezel up, straight down: the board lands on the ledges and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Look through the aperture from outside before pressing: if the display is not square in its pocket, lift the sandwich and move the display on its pads. Press the bezel straight down until the snaps click all round; nothing hooks over it.
-3. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Plug it into J1 on Half B's sandwich.
-4. Lower Half B's sandwich into its tray and press it down until it clicks.
-5. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
+2. Nothing goes on the ledge round the display aperture. With the book open flat, hold Half A's sandwich bezel up and nearly upright along the spine, and set the bezel's spine edge against the barrels: the edge is curved to wrap them. Fold the sandwich down like closing a book cover. Its spine edge rolls in under the barrels, the board drops into the lip on to the ledges, and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Don't push it in sideways or straight down; it only goes in round the hinge.
+3. Look through the aperture from outside: if the display is not square in its pocket, fold the sandwich back up and move the display on its pads.
+4. Drive the three M2 × 5 screws through the bezel's fore-edge into the inserts. Snug them up and stop: the bezel pulls down on the board, which presses 0.1 mm into its ledges, and more torque only crushes the plastic under the heads, which sit below the rim.
+5. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Hold Half B's sandwich up as in step 2, plug the flex into J1 and the cell's lead into J4, and fold it down. Check the plug and its tails lie in the gap in front of the cell, then screw the bezel down.
+6. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
 ## 8. Outside
 
@@ -154,26 +158,27 @@ For each half:
 
 ## 9. Taking it apart
 
-Open the book flat. Slide a thin blade into the notch on the bezel's fore-edge and lift; the snaps let go along the fore-edge, then the top and bottom. Nothing hooks over the bezel, so it lifts straight out, with the closure magnets in it. Unplug the FPCs before lifting a sandwich clear. The figure in section 4 shows the notch, the snaps and the order they let go.
+Open the book flat. Take the three screws out of a bezel's fore-edge and fold the sandwich up about the spine, the way it went in; its spine edge rolls out from under the barrels. It comes out with the closure magnets in it. Unplug the FPCs, and on Half B the cell, before lifting it clear.
 
 ## 10. What to check on this print
 
-Record findings on dip-3jm.1, and on the bead named.
+Record findings on dip-3jm.1, and on the bead named. dip-3jm.17 is the rework this print tests.
 
-- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03). The page buttons' nubs are 4.5 mm long, out from the tongue over air: check they printed straight and still reach their knobs.
+- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03). The nubs reach out from the tongue over air, 4.8 mm for the page buttons and 4.1 for MENU and SELECT: check they printed straight and still reach their knobs (dip-3jm.16).
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
-- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens: the magnets pull on the bezels, and one snap beside each corner holds it (dip-3jm.15).
-- **Seating** (dip-3jm.15): that each board and bezel drops straight in, with no bending.
-- **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04).
+- **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens against the magnets' pull.
+- **Seating** (dip-3jm.17): that each sandwich folds in without forcing or bending, and that the boards don't move or rattle once the screws are in. Shake it.
+- **Spine** (dip-3jm.17): that each bezel stays down along the spine under the knuckles; it should lift no more than about 0.3 mm there.
+- **Inserts**: that they went in straight and flush and hold the screws after a few removals.
+- **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04). The thicker bezels open the closed gap to 9.6 mm, past the schematic's 7.5 to 8.3, which leaves about 1.5 times the trip field: check it trips every time.
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat; the window sits flush.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
 - **microSD**: that a card can be pulled with a nail through the finger notch.
-- **J4**: that the battery plug clears the floor pocket.
-- **Half B's bezel**: that it stays down along the spine, where only the snaps on the other three sides hold it.
+- **J4**: that the battery plug clears the floor pocket and the cell, and how far past the cut-out edge it reaches with its tails; the case allows 3 mm (dip-3jm.17).
 - **Antenna** (MCU-02): RSSI against the dev kit.
 - **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
 - **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.
 
-Safety: N52 discs pinch hard and snap together from a distance; keep them, and the bezels once they carry them, apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (0.3 mm at its ends, 0.7 mm above it).
+Safety: N52 discs pinch hard and snap together from a distance; keep them, and the bezels once they carry them, apart and away from cards and the cell. Don't puncture or crush the cell, and keep its pouch free to swell (0.3 mm at its far end, 0.7 mm above it).
