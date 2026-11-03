@@ -279,7 +279,7 @@
 		)
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/pahink.3dshapes/SIM-SMD_8P-1040310811.wrl"
+	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SIM-SMD_8P-1040310811.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

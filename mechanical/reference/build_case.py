@@ -54,7 +54,7 @@ def closed_book():
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
             solids.append(placed)
-    return Compound(children=solids, label="pahink print case, closed")
+    return Compound(children=solids, label="dyadix print case, closed")
 
 
 def write_print(shape, stem):

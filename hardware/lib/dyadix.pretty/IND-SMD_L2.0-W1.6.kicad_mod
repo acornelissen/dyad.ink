@@ -155,7 +155,7 @@
 		(uuid "c9ab7041-eb98-4e73-b3ae-7e098826425b")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/pahink.3dshapes/IND-SMD_L2.0-W1.6-H1.0.step"
+	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/IND-SMD_L2.0-W1.6-H1.0.step"
 		(offset
 			(xyz 0 0 0)
 		)

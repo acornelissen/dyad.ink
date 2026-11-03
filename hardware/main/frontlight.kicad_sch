@@ -660,7 +660,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "pahink:FH34SRJ-6S-0.5SH"
+		(symbol "dyadix:FH34SRJ-6S-0.5SH"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "FPC"
@@ -681,7 +681,7 @@
 					)
 				)
 			)
-			(property "Footprint" "pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+			(property "Footprint" "dyadix:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 				(id 2)
 				(at 0 -19.05 0)
 				(effects
@@ -920,7 +920,7 @@
 				)
 			)
 		)
-		(symbol "pahink:TPS61161DRVR"
+		(symbol "dyadix:TPS61161DRVR"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "U"
@@ -941,7 +941,7 @@
 					)
 				)
 			)
-			(property "Footprint" "pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+			(property "Footprint" "dyadix:WSON-6_L2.0-W2.0-P0.65-TL-EP"
 				(id 2)
 				(at 0 -11.43 0)
 				(effects
@@ -1370,7 +1370,7 @@
 		)
 	)
 	(symbol
-		(lib_id "pahink:FH34SRJ-6S-0.5SH")
+		(lib_id "dyadix:FH34SRJ-6S-0.5SH")
 		(at 35.56 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -1400,7 +1400,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
+		(property "Footprint" "dyadix:FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH"
 			(at 35.56 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -1742,7 +1742,7 @@
 		)
 	)
 	(symbol
-		(lib_id "pahink:TPS61161DRVR")
+		(lib_id "dyadix:TPS61161DRVR")
 		(at 45.72 69.85 0)
 		(unit 1)
 		(body_style 1)
@@ -1772,7 +1772,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+		(property "Footprint" "dyadix:WSON-6_L2.0-W2.0-P0.65-TL-EP"
 			(at 45.72 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -2354,7 +2354,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:IND-SMD_L5.0-W5.0_SWPA5040S"
+		(property "Footprint" "dyadix:IND-SMD_L5.0-W5.0_SWPA5040S"
 			(at 92.71 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -3299,7 +3299,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:IND-SMD_L5.0-W5.0_SWPA5040S"
+		(property "Footprint" "dyadix:IND-SMD_L5.0-W5.0_SWPA5040S"
 			(at 139.7 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -4001,7 +4001,7 @@
 		)
 	)
 	(symbol
-		(lib_id "pahink:TPS61161DRVR")
+		(lib_id "dyadix:TPS61161DRVR")
 		(at 45.72 135.89 0)
 		(unit 1)
 		(body_style 1)
@@ -4031,7 +4031,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+		(property "Footprint" "dyadix:WSON-6_L2.0-W2.0-P0.65-TL-EP"
 			(at 45.72 135.89 0)
 			(hide yes)
 			(show_name no)

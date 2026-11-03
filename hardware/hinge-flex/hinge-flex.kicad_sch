@@ -1630,7 +1630,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:FPC_Fingers_24P_P0.50_FH34SRJ"
+		(property "Footprint" "dyadix:FPC_Fingers_24P_P0.50_FH34SRJ"
 			(at 36.83 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2589,7 +2589,7 @@
 				)
 			)
 		)
-		(property "Footprint" "pahink:FPC_Fingers_24P_P0.50_FH34SRJ"
+		(property "Footprint" "dyadix:FPC_Fingers_24P_P0.50_FH34SRJ"
 			(at 36.83 115.57 0)
 			(hide yes)
 			(show_name no)
