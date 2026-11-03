@@ -18,6 +18,7 @@ This is the second design (dip-3jm.17): the first print's 0.3 mm bezel floor bar
 |---|---|---|
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | Matte PLA, 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2) |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
+| `button-page.stl`, `button-round.stl` | Standing on the cap, as exported | Four page plungers and two round ones. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
@@ -48,7 +49,7 @@ This is the second design (dip-3jm.17): the first print's 0.3 mm bezel floor bar
 3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
-4. **Buttons.** Each button is a tongue cut on three sides in the wall. Run the blade round each slot to clear strings, and check each tongue flexes inwards and springs back.
+4. **Buttons.** Each button is a printed plunger in a bore through the wall. Clear any strings from the bores with the blade, and push each plunger in from inside the tray, cap first: the four elongated ones go in the fore-edges, the two round ones in the top edges. Each should slide freely and stop on its flange. They stay in from here on; the board holds them once it is in.
 5. **Inserts.** Each tray has three holes in its fore-edge, in the top of the wall the bezel sits on. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PLA, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
 6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
 7. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
@@ -164,7 +165,7 @@ Open the book flat. Take the three screws out of a bezel's fore-edge and fold th
 
 Record findings on dip-3jm.1, and on the bead named. dip-3jm.17 is the rework this print tests.
 
-- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03). The nubs reach out from the tongue over air, 4.8 mm for the page buttons and 4.1 for MENU and SELECT: check they printed straight and still reach their knobs (dip-3jm.16).
+- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03); that each plunger slides without sticking and doesn't rattle; that every press clicks before the cap is flush (dip-3jm.16).
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
 - **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens against the magnets' pull.
 - **Seating** (dip-3jm.17): that each sandwich folds in without forcing or bending, and that the boards don't move or rattle once the screws are in. Shake it.

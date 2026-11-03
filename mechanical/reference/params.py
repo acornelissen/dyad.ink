@@ -421,9 +421,14 @@ FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
 # degrees, so the case sets the stop (dip-ctw); the rims meet at 0.
 STOP_FOOT_TOP = 2.6
 
-# Buttons: a tongue cut in the wall on three sides, with a nub inside that
-# rests just off the switch's knob and a cap outside (ERG-03). The EVQP7A01P
-# travels 0.2 mm at 2.2 N (Panasonic datasheet).
+# Buttons: a printed plunger per switch in a bore through the wall, solid
+# round it back to the board (dip-3jm.16; the CNC case's caps in bores,
+# dip-s5l.5). Its cap stands proud outside (ERG-03), a flange inside stops
+# it falling out, and a nose meets the knob under the board's edge, so the
+# flange stays clear of the board when pressed. It prints standing on its
+# cap, the flange's outward face a 45 degree taper. The first print's nubs
+# on wall tongues spanned 4 to 5 mm of air. The EVQP7A01P travels 0.2 mm at
+# 2.2 N (Panasonic datasheet).
 # Switch positions and the way each knob faces, from main and half-b's
 # place.toml, in each half's local frame. Knob tips come from
 # board_parts.json.
@@ -431,20 +436,18 @@ SWITCHES = {
     "A": {"L-NEXT": ("fore", 43.4), "L-PREV": ("fore", 51.0), "MENU": ("top", 62.7)},
     "B": {"R-NEXT": ("fore", 43.4), "R-PREV": ("fore", 51.0), "SELECT": ("top", 62.7)},
 }
-KNOB_GAP = 0.1  # print: nub to knob at rest, nominal
-TONGUE_LENGTH = 9.0  # print: anchor to free end
-TONGUE_OVERHANG = 1.5  # print: free end past the knob centre
-TONGUE_HEIGHT = 2.8  # print
-TONGUE_SLOT = 0.4  # print
-# print: thinned from the wall's 1.2 so a press is about 3 N with the
-# switch's 2.2 (cantilever, PLA E about 3.5 GPa).
-TONGUE_THICKNESS = 0.8
-NUB_SIZE = 1.5  # print
+SWITCH_TRAVEL = 0.2  # Panasonic EVQP7A01P datasheet
+# print: plunger's nose to the knob at rest. As the sandwich swings in, a
+# knob stands up to 0.12 mm fore of its place while level with the plunger.
+PLUNGER_GAP = 0.15
+PLUNGER_BORE_GAP = 0.2  # print: bore round the plunger's body, each side
+PLUNGER_NOSE = (2.0, 1.2, 0.5)  # print: width along the wall, height, length
+PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
 CAP_PROUD = 0.6  # print: tune on the print (ERG-05)
 PAGE_CAP = (5.0, 1.8)  # print: elongated page caps, length x height (ERG-03)
 ROUND_CAP = 2.6  # print: MENU and SELECT cap diameter (ERG-03)
 # The switch is 1.35 tall (Panasonic datasheet; its STEP model agrees);
-# the knob is taken at mid-height. The tongue's 2.8 mm covers the error.
+# the knob is taken at mid-height.
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6

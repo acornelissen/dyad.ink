@@ -7,6 +7,8 @@ on the bed:
 
 - tray-a, tray-b: outer face down. Support under the barrel only.
 - bezel-a, bezel-b: floor down, rim up. No support.
+- button-page (print four), button-round (print two): the plungers, standing
+  on their caps. No support.
 - lip-<height>: one grip lip strip per height, flat side down.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
@@ -46,10 +48,25 @@ def print_piece(half, name):
     return on_bed(shape)
 
 
+PLUNGER_KINDS = {"button-page": "fore", "button-round": "top"}
+
+
+def plunger_piece(kind):
+    """One kind of plunger as it goes on the bed, cap down. Every switch of
+    that kind takes the same one."""
+    wall = PLUNGER_KINDS[kind]
+    switches = [(half, name) for half in ("A", "B") for name, (w, _) in p.SWITCHES[half].items() if w == wall]
+    depths = {round(case.plunger_frame(half, name)[1], 3) for half, name in switches}
+    if len(depths) != 1:
+        raise ValueError(f"{kind}: switches sit at different depths {depths}")
+    return case.plunger_local(*switches[0])
+
+
 def closed_book():
     solids = []
     for half in ("A", "B"):
         pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
+        pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
@@ -77,6 +94,8 @@ def main():
     for half in ("A", "B"):
         for name in ("tray", "bezel"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
+    for kind in PLUNGER_KINDS:
+        write_print(plunger_piece(kind), kind)
     for height in p.LIP_VARIANTS:
         write_print(case.lip_strip(height), f"lip-{height:g}")
     for name, width, line in case.scoring_bars():

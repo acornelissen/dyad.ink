@@ -249,8 +249,12 @@ def swung(shape, half, angle):
 
 @functools.cache
 def open_flat(half):
-    """A half's tray at rest, the book open flat, in Half B's frame."""
-    return case.place_a(tray("A"), 180) if half == "A" else tray("B")
+    """A half's tray, with its plungers in, at rest, the book open flat, in
+    Half B's frame."""
+    shape = tray(half)
+    for name in p.SWITCHES[half]:
+        shape += case.plunger(half, name)
+    return case.place_a(shape, 180) if half == "A" else shape
 
 
 def test_swing_lifts_the_fore_edge():
@@ -328,7 +332,8 @@ def test_screws_clear_the_magnets_and_buttons():
     for switches in p.SWITCHES.values():
         for wall, pos in switches.values():
             if wall == "fore":
-                assert all(abs(q[1] - pos) >= p.TONGUE_LENGTH + 3.0 for q in pts)
+                reach = p.PAGE_CAP[0] / 2 + p.PLUNGER_FLANGE[0] + 3.0
+                assert all(abs(q[1] - pos) >= reach for q in pts)
 
 
 # --------------------------------------------------------------------------
@@ -402,35 +407,81 @@ def test_hinge_flex_passes_the_spine_wall(half):
 # --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("half", HALVES)
-def test_each_nub_rests_just_off_its_knob(half):
-    for name, gap in case.knob_gaps(half).items():
-        assert 0.0 < gap <= p.KNOB_GAP + 0.05, name
+# Each button is a printed plunger in a bore through the solid wall
+# (dip-3jm.16): the nubs on wall tongues spanned 4 to 5 mm of air.
+
+
+def pressed(shape, half, name, depth):
+    """A plunger pushed depth in towards its switch."""
+    wall, _ = p.SWITCHES[half][name]
+    _, _, _, sign = case.wall_frame(wall)
+    shift = (-sign * depth, 0, 0) if case.wall_frame(wall)[0] == "y" else (0, -sign * depth, 0)
+    return shape.moved(Location(shift))
+
+
+def plunger_ends(half, name):
+    """(inner end, outer end) of a plunger at rest, across its wall."""
+    wall, _ = p.SWITCHES[half][name]
+    bb = case.plunger(half, name).bounding_box()
+    lo, hi = (bb.min.X, bb.max.X) if case.wall_frame(wall)[0] == "y" else (bb.min.Y, bb.max.Y)
+    return (lo, hi) if case.wall_frame(wall)[3] > 0 else (hi, lo)
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_each_tongue_is_free_on_three_sides(half):
-    # The tongue's slot reaches above the wall's top, into the bezel.
-    for name, points in case.tongue_slot_points(half).items():
-        assert not any(inside(tray(half), *pt) or inside(bezel(half), *pt) for pt in points), name
+def test_each_plunger_rests_just_off_its_knob(half):
+    for name, (wall, pos) in p.SWITCHES[half].items():
+        inner, _ = plunger_ends(half, name)
+        sign = case.wall_frame(wall)[3]
+        assert (inner - case.knob_tip(half, wall, pos)) * sign == pytest.approx(p.PLUNGER_GAP), name
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_each_nub_moves_freely(half):
-    # Nothing of the tray but the nub itself within 0.3 mm of it, from the
-    # knob to the tongue, so the tongue can flex. A ledge sliver left beside
-    # the knobs would hold it (dip-3jm.15).
-    n = p.NUB_SIZE / 2
-    c = 0.3
-    z = case.switch_z()
-    for name, t in case.tongues(half).items():
-        wall, pos = t["wall"], t["pos"]
+def test_each_cap_stands_proud_all_the_way_down(half):
+    for name, (wall, _) in p.SWITCHES[half].items():
+        _, outer_end = plunger_ends(half, name)
         _, _, outer, sign = case.wall_frame(wall)
-        tip = case.knob_tip(half, wall, pos) + sign * p.KNOB_GAP
-        back = outer - sign * (p.TONGUE_THICKNESS + 0.05)
-        around = case.wall_box(wall, pos - n - c, pos + n + c, z - n - c, z + n + c, tip, back)
-        nub = case.wall_box(wall, pos - n, pos + n, z - n, z + n, tip - sign * 0.01, back + sign * 0.01)
-        assert overlap(tray(half), around - nub) < 1e-3, name
+        proud = (outer_end - outer) * sign
+        assert proud == pytest.approx(p.CAP_PROUD), name
+        assert proud - p.PLUNGER_GAP - p.SWITCH_TRAVEL >= 0.2, name
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_plunger_slides_free_in_its_bore(half):
+    for name in p.SWITCHES[half]:
+        plunger = case.plunger(half, name)
+        for depth in (0.0, p.PLUNGER_GAP, p.PLUNGER_GAP + p.SWITCH_TRAVEL):
+            moved = pressed(plunger, half, name, depth)
+            assert overlap(moved, tray(half)) < 1e-3, (name, depth)
+            assert overlap(moved, bezel(half)) < 1e-3, (name, depth)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_flange_keeps_its_plunger_in(half):
+    # Pulled out, the flange's taper meets the solid wall round the bore at
+    # once, and is buried in it a little further on.
+    for name in p.SWITCHES[half]:
+        plunger = case.plunger(half, name)
+        assert overlap(pressed(plunger, half, name, -0.1), tray(half)) > 0.01, name
+        assert overlap(pressed(plunger, half, name, -0.4), tray(half)) > 0.5, name
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_a_pressed_plunger_clears_the_board(half):
+    # Fully in, only the nose, under the board's edge, reaches past it.
+    for name in p.SWITCHES[half]:
+        moved = pressed(case.plunger(half, name), half, name, p.PLUNGER_GAP + p.SWITCH_TRAVEL)
+        assert overlap(moved, case.board_slab(half)) < 1e-3, name
+
+
+def test_plungers_print_standing_on_their_caps():
+    # On the bed cap down: nothing overhangs past 45 degrees, so each layer's
+    # outline stays inside the one below by no more than the step up.
+    for name in ("button-page", "button-round"):
+        piece = build_case.plunger_piece(name)
+        bb = piece.bounding_box()
+        assert bb.min.Z == pytest.approx(0.0, abs=1e-6)
+        Mesher().add_shape(piece, linear_deflection=0.01, angular_deflection=0.1)
+        assert len(piece.solids()) == 1
 
 
 # --------------------------------------------------------------------------
