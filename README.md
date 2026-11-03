@@ -1,4 +1,4 @@
-# Dyadink
+# dyad.ink
 
 A dual-panel e-ink reader: two 4.26" frontlit e-paper panels facing each other across a friction hinge, a 3.16" memory LCD on the front cover, button navigation only, in a brushed aluminium case with inset leather panels.
 
@@ -9,7 +9,7 @@ Open hardware. The firmware lives in a separate repository.
 | Spec | [docs/spec.md](docs/spec.md) |
 | Schematic capture | [docs/schematic.md](docs/schematic.md) |
 | Bench buy list | [docs/buy-list.md](docs/buy-list.md) |
-| Firmware | `Dyadix-firmware` (fork of CrossPoint Reader, MIT) |
+| Firmware | `dyad.ink-firmware` (fork of CrossPoint Reader, MIT) |
 | Licence | CERN-OHL-P-2.0 |
 
 ## Layout

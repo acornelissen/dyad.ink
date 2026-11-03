@@ -1,4 +1,4 @@
-"""Every part Dyadink uses, chosen once.
+"""Every part dyad.ink uses, chosen once.
 
 Each function returns a SKiDL part with its value, footprint, and the LCSC and
 MPN fields JLCPCB assembly needs. A choice made here was checked against

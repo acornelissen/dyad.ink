@@ -1,4 +1,4 @@
-"""The Dyadink reference envelope.
+"""The dyad.ink reference envelope.
 
 Not the case design. This builds the few solids and outlines that KiCad and
 Fusion both need, from the numbers in params.py.
