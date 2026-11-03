@@ -26,9 +26,11 @@ from build123d import (
     Align,
     Axis,
     Box,
+    Circle,
     Cylinder,
     Location,
     Plane,
+    SlotOverall,
     Vector,
     extrude,
     fillet,
@@ -345,7 +347,7 @@ def place_a(shape, angle):
 
 
 # --------------------------------------------------------------------------
-# Walls: crush ribs, buttons
+# Walls: crush ribs, buttons (plungers)
 # --------------------------------------------------------------------------
 
 
@@ -402,100 +404,99 @@ def knob_tip(half, wall, pos):
     return max(hits)
 
 
-def tongues(half):
-    """Per switch: dict of its tongue's geometry along the wall."""
-    out = {}
-    switches = p.SWITCHES[half]
-    for name, (wall, pos) in switches.items():
-        # A page pair's tongues anchor away from the pair's centre, so their
-        # free ends meet in the middle; a lone button anchors towards the spine.
-        mates = [q for w, q in switches.values() if w == wall and q != pos]
-        sign = (1 if pos > mates[0] else -1) if mates else -1
-        free = pos - sign * p.TONGUE_OVERHANG
-        anchor = free + sign * p.TONGUE_LENGTH
-        out[name] = {"wall": wall, "pos": pos, "free": free, "anchor": anchor, "sign": sign}
-    return out
-
-
-def buttons(half):
-    """(added, removed) solids for this half's tray."""
-    added, removed = [], []
+def plunger_frame(half, name):
+    """(plane, depth to the knob) for a switch's plunger. The plane's origin
+    is the cap's outer end on the switch's axis, its z runs inwards along
+    the axis, its x along the wall and its y up."""
+    wall, pos = p.SWITCHES[half][name]
+    axis, _, outer, sign = wall_frame(wall)
     z = switch_z()
-    hz = p.TONGUE_HEIGHT / 2
-    s = p.TONGUE_SLOT
-    for name, t in tongues(half).items():
-        wall, pos, free, anchor, sign = t["wall"], t["pos"], t["free"], t["anchor"], t["sign"]
-        _, inner, outer, out_sign = wall_frame(wall)
-        lo, hi = sorted((free, anchor))
-        slo, shi = (lo - s, hi) if free < anchor else (lo, hi + s)
-        cut_n = (inner - out_sign * 0.01, outer + out_sign * 0.01)
-        slot = wall_box(wall, slo, shi, z - hz - s, z + hz + s, *cut_n)
-        tongue = wall_box(wall, lo, hi, z - hz, z + hz, *cut_n)
-        removed.append(slot - tongue)
-        # Thin the tongue from inside.
-        back = outer - out_sign * p.TONGUE_THICKNESS
-        removed.append(wall_box(wall, lo, hi, z - hz, z + hz, inner - out_sign * 0.01, back))
-        # Nub: from the tongue's back to KNOB_GAP off the knob tip.
-        tip = knob_tip(half, wall, pos)
-        n = p.NUB_SIZE / 2
-        added.append(wall_box(wall, pos - n, pos + n, z - n, z + n, tip + out_sign * p.KNOB_GAP, back + out_sign * 0.01))
-        # Cap (ERG-03): elongated for the page pairs, round for MENU and SELECT.
-        added.append(cap(wall, pos, free, sign, z, outer, out_sign))
-    return added, removed
+    inward = Vector(-sign, 0, 0) if axis == "y" else Vector(0, -sign, 0)
+    end = outer + sign * p.CAP_PROUD
+    origin = Vector(end, pos, z) if axis == "y" else Vector(pos, end, z)
+    plane = Plane(origin=origin, x_dir=Vector(0, 0, 1).cross(inward), z_dir=inward)
+    depth = (end - knob_tip(half, wall, pos)) * sign
+    return plane, depth
 
 
-def cap(wall, pos, free, sign, z, outer, out_sign):
-    n0, n1 = outer - out_sign * 0.01, outer + out_sign * p.CAP_PROUD
-    axis = wall_frame(wall)[0]
-    if axis == "x":
-        r = p.ROUND_CAP / 2
-        rod = along_y(r, min(n0, n1), max(n0, n1), pos, z)
-        return rod
-    length, height = p.PAGE_CAP
-    r = height / 2
-    centre = free + sign * (length / 2 + 0.3)
-    a, b = centre - (length / 2 - r), centre + (length / 2 - r)
-    x0, x1 = min(n0, n1), max(n0, n1)
-    body = box(x0, x1, a, b, z - r, z + r)
-    return body + along_x(r, x0, x1, a, z) + along_x(r, x0, x1, b, z)
+def plunger_section(name, grow=0.0):
+    """The plunger's body in its own xy plane: elongated for the page
+    buttons, round for MENU and SELECT (ERG-03)."""
+    wall, _ = p.SWITCHES["A" if name in p.SWITCHES["A"] else "B"][name]
+    if wall == "fore":
+        length, height = p.PAGE_CAP
+        return SlotOverall(length + 2 * grow, height + 2 * grow)
+    return Circle(p.ROUND_CAP / 2 + grow)
 
 
-def tongue_slot_points(half):
-    """Points in the middle of each tongue's slot: both long sides and the free end."""
-    out = {}
-    z = switch_z()
-    hz = p.TONGUE_HEIGHT / 2
-    s = p.TONGUE_SLOT
-    for name, t in tongues(half).items():
-        wall, free, anchor = t["wall"], t["free"], t["anchor"]
-        _, inner, outer, _ = wall_frame(wall)
-        n = (inner + outer) / 2
-        mid = (free + anchor) / 2
-        end = free - (s / 2 if free < anchor else -s / 2)
-        pts = [(mid, z + hz + s / 2), (mid, z - hz - s / 2), (end, z)]
-        out[name] = [(n, tt, zz) if wall_frame(wall)[0] == "y" else (tt, n, zz) for tt, zz in pts]
-    return out
+def plunger_flange_face(name, grow=0.0):
+    """The flange's full section: the body's grown by PLUNGER_FLANGE, so its
+    taper fits the bore's shape, clipped below the board's back face."""
+    f = p.PLUNGER_FLANGE[0] + grow
+    top = Z_PCB_B - 0.1 - switch_z()
+    return offset(plunger_section(name), f) & rect(-20.0, 20.0, -20.0, top)
 
 
-def knob_gaps(half):
-    """Measured on the tray: from each knob's tip to the first material
-    towards the wall, along the knob's line."""
-    shape = tray(half)
-    z = switch_z()
-    out = {}
-    for name, (wall, pos) in p.SWITCHES[half].items():
-        tip = knob_tip(half, wall, pos)
-        _, _, _, out_sign = wall_frame(wall)
-        step = 0.005
-        for i in range(1, 200):
-            n = tip + out_sign * i * step
-            pt = Vector(n, pos, z) if wall_frame(wall)[0] == "y" else Vector(pos, n, z)
-            if shape.is_inside(pt):
-                out[name] = i * step
-                break
-        else:
-            out[name] = math.inf
-    return out
+def plunger_flange_rect(name, grow=0.0):
+    """The flange's full section's bounding rectangle."""
+    bb = plunger_flange_face(name, grow).bounding_box()
+    return rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y)
+
+
+def plunger_depths(half, name):
+    """Along the plunger from its cap's outer end: (taper's small end, where
+    the taper meets the bore, the nose's end)."""
+    _, depth = plunger_frame(half, name)
+    end = depth - p.PLUNGER_GAP
+    taper = end - p.PLUNGER_NOSE[2] - p.PLUNGER_FLANGE[1]
+    return taper, taper + p.PLUNGER_BORE_GAP, end
+
+
+def plunger_local(half, name):
+    """The plunger in its own frame: cap's outer end at z = 0, on the bed."""
+    taper, _, end = plunger_depths(half, name)
+    f_taper = p.PLUNGER_FLANGE[0]
+    nose_w, nose_h, nose_len = p.PLUNGER_NOSE
+    body = extrude(plunger_section(name), taper + 0.01)
+    full = plunger_flange_face(name)
+    cone = extrude(full.moved(Location((0, 0, taper + f_taper))), f_taper, dir=(0, 0, -1), taper=45)
+    straight = extrude(full.moved(Location((0, 0, taper + f_taper))), p.PLUNGER_FLANGE[1] - f_taper)
+    nose = extrude(rect(-nose_w / 2, nose_w / 2, -nose_h / 2, nose_h / 2).moved(Location((0, 0, end - nose_len - 0.01))), nose_len + 0.01)
+    shape = body + cone + straight + nose
+    shape.label = f"plunger {name}"
+    return shape
+
+
+def plunger(half, name):
+    """A switch's plunger at rest in its bore, in the half's frame."""
+    plane, _ = plunger_frame(half, name)
+    return plunger_local(half, name).moved(Location(plane))
+
+
+def plunger_cuts(half, name):
+    """The bore through the wall and the pocket the flange moves in."""
+    plane, _ = plunger_frame(half, name)
+    _, block, end = plunger_depths(half, name)
+    bore = extrude(plunger_section(name, p.PLUNGER_BORE_GAP).moved(Location((0, 0, -1.0))), block + 1.01)
+    pocket_face = plunger_flange_rect(name, 0.3)
+    bb = pocket_face.bounding_box()
+    pocket_face = rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y + 3.0)
+    pocket = extrude(pocket_face.moved(Location((0, 0, block))), end - block + 0.5)
+    return [s_.moved(Location(plane)) for s_ in (bore, pocket)]
+
+
+def plunger_keepout(half, name):
+    """In plan, where no lip or ledge goes: the flange's pocket, from the
+    solid round the bore to well in under the board."""
+    wall, pos = p.SWITCHES[half][name]
+    _, inner, outer, sign = wall_frame(wall)
+    _, block, _ = plunger_depths(half, name)
+    end = outer + sign * p.CAP_PROUD
+    n0 = end - sign * block
+    n1 = board_edge(half, wall) - sign * 2.5
+    half_w = plunger_flange_rect(name, 0.3).bounding_box().max.X
+    lo, hi = sorted((n0, n1))
+    return rect(lo, hi, pos - half_w, pos + half_w) if wall_frame(wall)[0] == "y" else rect(pos - half_w, pos + half_w, lo, hi)
 
 
 # --------------------------------------------------------------------------
@@ -684,14 +685,8 @@ def keepouts(half, cell=None, swing=True):
         faces.append(rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g))
     f0, f1 = flex_span()
     faces.append(rect(0, 8.0, f0, f1))
-    for t in tongues(half).values():
-        lo, hi = sorted((t["free"], t["anchor"]))
-        _, inner, _, sign = wall_frame(t["wall"])
-        lo, hi = lo - p.TONGUE_SLOT - 0.5, hi + p.TONGUE_SLOT + 0.5
-        # From the wall to well in under the board, so no ledge is left
-        # beside the knob, wherever the wall stands (dip-3jm.15).
-        n0, n1 = inner + sign * 0.5, board_edge(half, t["wall"]) - sign * 2.5
-        faces.append(rect(n0, n1, lo, hi) if wall_frame(t["wall"])[0] == "y" else rect(lo, hi, n0, n1))
+    for name in p.SWITCHES[half]:
+        faces.append(plunger_keepout(half, name))
     if half == "A":
         x = p.USB_NOTCH_CENTRE_X
         w = p.USB_OPENING[0] / 2 + c
@@ -799,11 +794,9 @@ def tray(half):
         shape -= solid
     for hole in insert_holes():
         shape -= hole
-    added, removed = buttons(half)
-    for solid in removed:
-        shape -= solid
-    for solid in added:
-        shape += solid
+    for name in p.SWITCHES[half]:
+        for cut in plunger_cuts(half, name):
+            shape -= cut
     if half == "A":
         shape -= usb_opening()
         for solid in sd_openings():
@@ -849,15 +842,6 @@ def bezel(half):
     for x, y in screw_points():
         shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
-    # Over each button tongue, clear of its slot.
-    z = switch_z()
-    top = z + p.TONGUE_HEIGHT / 2 + p.TONGUE_SLOT
-    for t_ in tongues(half).values():
-        wall = t_["wall"]
-        _, inner, outer, sign = wall_frame(wall)
-        lo, hi = sorted((t_["free"], t_["anchor"]))
-        s_ = p.TONGUE_SLOT
-        shape -= wall_box(wall, lo - s_, hi + s_, Z_PCB_B - 1.0, top + 0.1, inner - sign * 1.0, outer + sign * 1.0)
     if half == "A":
         shape -= usb_opening()
     shape.label = f"bezel {half}"
