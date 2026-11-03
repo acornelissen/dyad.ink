@@ -34,7 +34,7 @@ everything inside keeps its place.
 import functools
 import math
 
-from build123d import Axis, Circle, Edge, Face, Location, Pos, Vector, Wire, extrude, fillet
+from build123d import Align, Axis, Circle, Cone, Edge, Face, Location, Pos, Vector, Wire, chamfer, extrude, fillet
 
 import case
 import model
@@ -460,10 +460,27 @@ def usb_plan():
 # --------------------------------------------------------------------------
 
 
+def body():
+    """The outline's slab, its rim and outer-face perimeters chamfered
+    (MEC-24). Under the lip the face's edge is the lip's own R1 round
+    (MEC-20), so the face chamfer is filled back there. It stops at the
+    lip's foot as a 45 degree chamfer cutter lifting out leaves it: a cone
+    round the end of its path."""
+    slab = case.slab(outer_outline(), 0.0, Z_RIM)
+    c = p.EDGE_CHAMFER
+    edges = slab.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6 or abs(e.center().Z - Z_RIM) < 1e-6)
+    shape = chamfer(edges, c)
+    x = lip_foot_x()
+    fill = case.slab(outer_outline() & case.rect(x, FORE + 1.0, -1.0, L + 1.0), 0.0, c + 0.01)
+    for y in (0.0, L):
+        fill -= Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 0.0)))
+    return shape + fill
+
+
 @functools.cache
 def blank(half):
     """The stock once its outside is shaped: body and lip (MEC-20)."""
-    return case.slab(outer_outline(), 0.0, Z_RIM) + lip()
+    return body() + lip()
 
 
 @functools.cache

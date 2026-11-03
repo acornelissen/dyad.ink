@@ -526,6 +526,9 @@ WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
 MEC14_LEATHER_TO_WINDOW = (0.3, 0.5)  # MEC-14: the covering's aperture, clear of the window
 MEC21_LEATHER_BESIDE_LIP = 6.0  # MEC-21: leather between the lip and the window, at least
+# MEC-24: a 45 degree chamfer round the outer-face and rim perimeters. The
+# face chamfer stops at the grip lip's foot, whose edge is MEC-20's R1.
+EDGE_CHAMFER = 0.5
 # Board support: pads along the walls under the board's edge, clear of the
 # keep-outs. A pad shorter than this along the wall is left out.
 PAD_MIN = 2.0  # cnc
