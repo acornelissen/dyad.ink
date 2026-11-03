@@ -20,5 +20,5 @@ for board in main half-b hinge-flex antenna-relay; do
   # Only files the renderer marked as generated; anything else is left alone.
   grep -l "Drawn by forge sch render" "$out/$board"/*.kicad_sch 2>/dev/null | xargs rm -f || true
   "${run[@]}" forge sch render --netlist "$build/$board.net" --out "$out/$board" \
-    --name "$board" --sym-lib "dyadix=hardware/lib/dyadix.kicad_sym"
+    --name "$board" --sym-lib "dyadink=hardware/lib/dyadink.kicad_sym"
 done

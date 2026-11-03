@@ -168,7 +168,7 @@
 		(uuid "fbfc15fa-a605-4b0a-9fe3-13680012904d")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

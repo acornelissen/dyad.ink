@@ -391,7 +391,7 @@ wheels = [
 ]
 
 [[package]]
-name = "dyadix-hardware"
+name = "dyadink-hardware"
 version = "0"
 source = { virtual = "." }
 

@@ -222,7 +222,7 @@
 		(uuid "1f2d31a6-6611-4bd4-8d9d-abec624d5b6d")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/dyadix.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/FFC-SMD_P0.50-WS-6P-H1.0.step"
 		(offset
 			(xyz 0 0 0)
 		)

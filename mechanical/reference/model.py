@@ -1,4 +1,4 @@
-"""The Dyadix reference envelope.
+"""The Dyadink reference envelope.
 
 Not the case design. This builds the few solids and outlines that KiCad and
 Fusion both need, from the numbers in params.py.
@@ -419,7 +419,7 @@ def envelope():
         placed.label = part.label
         solids.append(placed)
     solids.append(barrel())
-    return Compound(children=solids, label="dyadix envelope")
+    return Compound(children=solids, label="dyadink envelope")
 
 
 def barrel():

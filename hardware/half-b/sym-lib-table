@@ -1,4 +1,4 @@
 (sym_lib_table
   (version 7)
-  (lib (name "dyadix")(type "KiCad")(uri "${KIPRJMOD}/../lib/dyadix.kicad_sym")(options "")(descr "Dyadix project symbols"))
+  (lib (name "dyadink")(type "KiCad")(uri "${KIPRJMOD}/../lib/dyadink.kicad_sym")(options "")(descr "Dyadink project symbols"))
 )

@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "dyadix")(type "KiCad")(uri "${KIPRJMOD}/../lib/dyadix.pretty")(options "")(descr "Dyadix project footprints"))
+  (lib (name "dyadink")(type "KiCad")(uri "${KIPRJMOD}/../lib/dyadink.pretty")(options "")(descr "Dyadink project footprints"))
 )

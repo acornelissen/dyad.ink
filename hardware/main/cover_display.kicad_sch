@@ -608,7 +608,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "dyadix:FH34SRJ-10S-0.5SH"
+		(symbol "dyadink:FH34SRJ-10S-0.5SH"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "FPC"
@@ -629,7 +629,7 @@
 					)
 				)
 			)
-			(property "Footprint" "dyadix:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
+			(property "Footprint" "dyadink:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
 				(id 2)
 				(at 0 -19.05 0)
 				(effects
@@ -940,7 +940,7 @@
 				)
 			)
 		)
-		(symbol "dyadix:TPS610997YFFR"
+		(symbol "dyadink:TPS610997YFFR"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "U"
@@ -961,7 +961,7 @@
 					)
 				)
 			)
-			(property "Footprint" "dyadix:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
+			(property "Footprint" "dyadink:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
 				(id 2)
 				(at 0 -10.16 0)
 				(effects
@@ -1562,7 +1562,7 @@
 		)
 	)
 	(symbol
-		(lib_id "dyadix:FH34SRJ-10S-0.5SH")
+		(lib_id "dyadink:FH34SRJ-10S-0.5SH")
 		(at 39.37 29.21 0)
 		(unit 1)
 		(body_style 1)
@@ -1592,7 +1592,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadix:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
+		(property "Footprint" "dyadink:FFC-SMD_10P-P0.50_FH34SRJ-10S-0.5SH"
 			(at 39.37 29.21 0)
 			(hide yes)
 			(show_name no)
@@ -3934,7 +3934,7 @@
 		)
 	)
 	(symbol
-		(lib_id "dyadix:TPS610997YFFR")
+		(lib_id "dyadink:TPS610997YFFR")
 		(at 35.56 85.09 0)
 		(unit 1)
 		(body_style 1)
@@ -3964,7 +3964,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadix:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
+		(property "Footprint" "dyadink:DSBGA-6_L1.2-W0.9-R3-C2-P0.40-BL"
 			(at 35.56 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -4165,7 +4165,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadix:IND-SMD_L2.0-W1.6"
+		(property "Footprint" "dyadink:IND-SMD_L2.0-W1.6"
 			(at 78.74 81.28 0)
 			(hide yes)
 			(show_name no)

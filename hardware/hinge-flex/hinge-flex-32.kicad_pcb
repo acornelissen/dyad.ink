@@ -128,7 +128,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "dyadix:FPC_Fingers_24P_P0.50_FH34SRJ"
+	(footprint "dyadink:FPC_Fingers_24P_P0.50_FH34SRJ"
 		(layer "F.Cu")
 		(uuid "9626c613-a6e0-4e04-83dd-9e9bf90aa9a5")
 		(at 52 26.25 -90)
@@ -408,7 +408,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "dyadix:FPC_Fingers_24P_P0.50_FH34SRJ"
+	(footprint "dyadink:FPC_Fingers_24P_P0.50_FH34SRJ"
 		(layer "F.Cu")
 		(uuid "a9049669-66ce-47a7-a8d7-c1da6d78bee7")
 		(at 20 26.85 90)
