@@ -39,7 +39,7 @@ check_hardware() {
     # (SCH-GOLDEN). Both refuse anything wrong but tolerate what partial
     # capture looks like: a net whose other end is on a sheet not drawn yet.
     # FAB-ERC and FAB-GOLDEN refuse that too, at --stage fab.
-    "${run[@]}" forge gate --stage sch --repo . --sch "$sch" || fail=1
+    "${run[@]}" kforge gate --stage sch --repo . --sch "$sch" || fail=1
   done
 
   if [[ "$captured" == 0 ]]; then

@@ -421,14 +421,14 @@ mechanical = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=67ab512" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "shapely", specifier = ">=2" },
     { name = "skidl", specifier = "==2.3.0" },
 ]
 hardware = [
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085" },
+    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=67ab512" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
@@ -675,7 +675,7 @@ wheels = [
 [[package]]
 name = "kicad-forge"
 version = "0.1.0"
-source = { git = "https://github.com/acornelissen/kicad-forge.git?rev=4613085#4613085ad7a774dc167ba56e4edae92181cf9ae9" }
+source = { git = "https://github.com/acornelissen/kicad-forge.git?rev=67ab512#67ab512150db7f7668359f61c4528a58ad4bd1ad" }
 dependencies = [
     { name = "openpyxl" },
     { name = "pillow" },
