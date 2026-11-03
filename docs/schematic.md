@@ -1,4 +1,4 @@
-# Dyadink Rev A: Schematic Capture Spec
+# dyad.ink Rev A: Schematic Capture Spec
 
 **Version:** 0.1 (draft)
 **Derived from:** `spec.md` v0.29
@@ -11,7 +11,7 @@ This document defines every part and connection that the Rev A schematics must c
 
 ## 1. Projects and sheets
 
-There are four KiCad projects in `Dyadix/hardware/`:
+There are four KiCad projects in `dyad.ink/hardware/`:
 
 | Project | Board | Layers |
 |---|---|---|

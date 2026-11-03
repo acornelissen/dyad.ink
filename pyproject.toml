@@ -1,7 +1,7 @@
 [project]
 name = "dyadink-hardware"
 version = "0"
-description = "Checks and generators for the Dyadink hardware repository"
+description = "Checks and generators for the dyad.ink hardware repository"
 requires-python = ">=3.13"
 dependencies = []
 

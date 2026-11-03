@@ -1,17 +1,17 @@
-# Dyadink: Dual-Panel E-Ink Reader
+# dyad.ink: Dual-Panel E-Ink Reader
 
 **Spec version:** 0.46 (draft)
 **Date:** 2 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
-- `Dyadix`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
-- `Dyadix-firmware`: fork of CrossPoint Reader.
+- `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
+- `dyad.ink-firmware`: fork of CrossPoint Reader.
 
 ---
 
 ## 1. Overview
 
-Dyadink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
+dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
 
 - **Controls:** physical buttons only.
 - **Case:** brushed aluminium, with recesses for leather.
@@ -333,8 +333,8 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ### 6.1 Basis
 
-- **Repo:** `Dyadix-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
-- **Builds:** the PlatformIO environment `dyadix` for the device. Host tests are upstream's CMake and GoogleTest project in `test/`, run by `pio run -t unit-tests`.
+- **Repo:** `dyad.ink-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
+- **Builds:** the PlatformIO environment `dyadink` for the device. Host tests are upstream's CMake and GoogleTest project in `test/`, run by `pio run -t unit-tests`.
 - **SDK:** board profiles live in the FreeInk SDK, CrossPoint's `freeink-sdk` submodule. It points at a private copy of `Free-Ink/freeink-sdk`, which holds the board profile and the SDK changes, such as multi-panel display support.
 - **Isolation:** device-specific code sits behind the HAL, in its own board directory.
 - **Upstream:** merge on a fixed cadence (every release or weekly), and push generic improvements upstream.
@@ -414,7 +414,7 @@ Upstream already has `HalClock`, `HalFrontlight` and `HalPowerManager`, each for
 
 - New code is written test-first. Domain logic runs in the host tests: spread presenter, cover dither and scaler, cover display layout engine, button mapper, power policy.
 - Upstream modules get characterisation tests before they are modified, wherever their coverage is thin.
-- CI runs the host tests and a `dyadix` build on every push.
+- CI runs the host tests and a `dyadink` build on every push.
 - Trunk-based development with atomic conventional commits, in both repos.
 
 ---
