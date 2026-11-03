@@ -11,7 +11,7 @@ This document defines every part and connection that the Rev A schematics must c
 
 ## 1. Projects and sheets
 
-There are four KiCad projects in `diptynch-hardware/hardware/`:
+There are four KiCad projects in `Dyadix/hardware/`:
 
 | Project | Board | Layers |
 |---|---|---|

@@ -4,8 +4,8 @@
 **Date:** 2 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
-- `diptynch-hardware`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
-- `diptynch-firmware`: fork of CrossPoint Reader.
+- `Dyadix`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
+- `Dyadix-firmware`: fork of CrossPoint Reader.
 
 ---
 
@@ -333,7 +333,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ### 6.1 Basis
 
-- **Repo:** `diptynch-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
+- **Repo:** `Dyadix-firmware`, based on `crosspoint-reader/crosspoint-reader` (MIT) and private until release, like this repo. A GitHub fork would be public, so it is a copy: `main` started from upstream `develop`, which stays the `upstream` remote for merges. Keep the licence notice.
 - **Builds:** the PlatformIO environment `diptynch` for the device. Host tests are upstream's CMake and GoogleTest project in `test/`, run by `pio run -t unit-tests`.
 - **SDK:** board profiles live in the FreeInk SDK, CrossPoint's `freeink-sdk` submodule. It points at a private copy of `Free-Ink/freeink-sdk`, which holds the board profile and the SDK changes, such as multi-panel display support.
 - **Isolation:** device-specific code sits behind the HAL, in its own board directory.
