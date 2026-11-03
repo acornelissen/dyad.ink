@@ -24,11 +24,12 @@ import params as p
 
 HALVES = ["A", "B"]
 HW = p.HALF_WIDTH
+FORE = case.fore_face()  # the outer fore face, as on the print
 L = p.CNC_HALF_LENGTH
 # Tessellation leaves slivers along arcs; anything under this is not a corner.
 SLIVER = 0.02
-EVERYWHERE = shapely.box(-20, -20, HW + 20, L + 20)
-NEAR = shapely.box(-5, -5, HW + 5, L + 5)  # away from EVERYWHERE's own corners
+EVERYWHERE = shapely.box(-20, -20, FORE + 20, L + 20)
+NEAR = shapely.box(-5, -5, FORE + 5, L + 5)  # away from EVERYWHERE's own corners
 
 
 @functools.cache
@@ -177,10 +178,61 @@ def test_tray_clears_board_panel_and_parts(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_fore_face_stands_where_the_prints_does(half):
+    """The halves are as wide as the print's, whose bezel corners hold the
+    closure magnets with MEC-07's wall all round (dip-3jm.15); the frame's
+    corners do the same here (dip-s5l.3)."""
+    assert tray(half).bounding_box().max.X == pytest.approx(FORE)
+    assert FORE > HW
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_fore_wall_still_locates_the_board(half):
+    """Only the outside moved: the wall's inside face is still BOARD_TO_WALL
+    off the board's edge at board height, so the board needs no ribs."""
+    edge = case.board_edge(half, "fore")
+    z = (case.Z_PCB_F + case.Z_PCB_B) / 2
+    for y in (30.0, 90.0):
+        assert inside(tray(half), edge + p.BOARD_TO_WALL + 0.05, y, z)
+        assert not inside(tray(half), edge + p.BOARD_TO_WALL - 0.05, y, z)
+        assert inside(tray(half), FORE - 0.05, y, z)  # solid out to the face
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_board_drops_straight_in(half):
+    """Nothing of the tray stands over the board's outline."""
+    board = case.slab(case.board_local(half), case.Z_PCB_F, case.Z_RIM + 10.0)
+    assert overlap(tray(half), board) < 1e-3
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_corners_have_room_for_the_closure_magnets(half):
+    """Above the board, the fore corners are cut back from the rim so the
+    frame's corner can hold a closure magnet with MEC-07's wall all round
+    it and the frame's gap beyond (dip-s5l.3), as the print's bezel does."""
+    r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + p.MAGNET_SIDE_SKIN + p.BEZEL_GAP
+    for x, y in cnc_case.closure_magnet_centres():
+        corner = case.magnet_solid(x, y, case.Z_PCB_B, 2 * r, case.Z_RIM - case.Z_PCB_B + 1.0)
+        assert overlap(tray(half), corner) < 1e-3, (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_corner_pockets_leave_a_full_wall(half):
+    """MEC-07 outside each pocket, to the fore face and the end walls, and
+    the pockets stop above the board so its edge stays located."""
+    for pocket in cnc_case.frame_corner_pockets():
+        bb = pocket.bounding_box()
+        assert FORE - bb.max.X >= p.MIN_WALL - 1e-9
+        assert bb.min.Y >= p.MIN_WALL - 1e-9
+        assert L - bb.max.Y >= p.MIN_WALL - 1e-9
+    assert cnc_case.FRAME_CORNER_FLOOR >= case.Z_PCB_B - 1e-9
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_walls_are_full_thickness_above_the_openings(half):
     """MEC-07 everywhere, Half B's cell included: the halves are 0.5 mm
     longer so the measured cell needs no pocket in the top wall."""
-    walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline()]))
+    walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets()]))
     gaps = walls.difference(section(tray(half), case.Z_RIM - 0.5))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
@@ -317,16 +369,16 @@ def test_recess_corners_follow_mec16(half):
 def test_lip_is_machined_from_the_solid(half):
     """MEC-20: 1.2 high, 6 wide at half height, 1 mm radius on every
     transition."""
-    x, y, h = HW - p.LIP_WIDTH / 2, 50.0, p.LIP_HEIGHT
+    x, y, h = FORE - p.LIP_WIDTH / 2, 50.0, p.LIP_HEIGHT
     assert inside(tray(half), x, y, -h + 0.05)
     assert not inside(tray(half), x, y, -h - 0.05)
-    assert inside(tray(half), HW - p.LIP_WIDTH + 0.05, y, -h / 2)
-    assert not inside(tray(half), HW - p.LIP_WIDTH - 0.05, y, -h / 2)
+    assert inside(tray(half), FORE - p.LIP_WIDTH + 0.05, y, -h / 2)
+    assert not inside(tray(half), FORE - p.LIP_WIDTH - 0.05, y, -h / 2)
     # Top edges rounded: a sharp corner would hold these points.
-    assert not inside(tray(half), HW - 0.1, y, -h + 0.1)
-    assert not inside(tray(half), HW - p.LIP_WIDTH + 0.1, y, -h + 0.1)
+    assert not inside(tray(half), FORE - 0.1, y, -h + 0.1)
+    assert not inside(tray(half), FORE - p.LIP_WIDTH + 0.1, y, -h + 0.1)
     # Foot rounded into the face: the cove holds this point.
-    assert inside(tray(half), HW - p.LIP_WIDTH - 0.1, y, -0.1)
+    assert inside(tray(half), FORE - p.LIP_WIDTH - 0.1, y, -0.1)
     # The lip's ends blend down to the corners.
     assert not inside(tray(half), x, 0.1, -h + 0.1)
     assert not inside(tray(half), x, L - 0.1, -h + 0.1)
