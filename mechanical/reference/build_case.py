@@ -49,7 +49,7 @@ def print_piece(half, name):
 def closed_book():
     solids = []
     for half in ("A", "B"):
-        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), model.panel(half)]
+        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
