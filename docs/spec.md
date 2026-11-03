@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.47 (draft)
+**Spec version:** 0.48 (draft)
 **Date:** 3 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -62,7 +62,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | 78.8 × 118.5 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18) and the top for Half B's measured cell (decided 2026-11-03). Closed, the spine barrel (MEC-04) stands 8.5 mm proud of the spine edge: about 87.3 × 118.5 mm overall |
+| PHY-01 | Size per half | 78.8 × 121.5 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18), and the top for Half B's measured cell and for its plug, which reaches about 3 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03). Closed, the spine barrel (MEC-04) stands 8.5 mm proud of the spine edge: about 87.3 × 121.5 mm overall |
 | PHY-02 | Closed thickness | ≤17.5 mm body; ≤20 mm over the grip lips (MEC-20). The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |

@@ -241,6 +241,21 @@ def test_frame_corner_pockets_leave_a_full_wall(half):
     assert cnc_case.FRAME_CORNER_FLOOR >= case.Z_PCB_B - 1e-9
 
 
+def test_cell_leaves_room_for_the_plug():
+    """dip-s5l.11: the plug seated in J4 reaches past half-b's cut-out edge
+    where the cell lay. The halves are PLUG_ROOM longer and the cell moves
+    up, as on the print (dip-3jm.17); nothing of the tray is in between."""
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    cut_edge = p.HALF_LENGTH - inset - p.REV_A_CELL_CUT[1]
+    cell = cnc_case.cell_solid().bounding_box()
+    assert cell.min.Y - cut_edge >= p.PLUG_ROOM
+    assert L == pytest.approx(p.HALF_LENGTH + p.CELL_WALL_POCKET + p.PLUG_ROOM)
+    (x0, x1, _, _), _, _ = p.TALL_PARTS["B"][0]
+    x0, x1, _, _ = case.to_local("B", x0, x1, 0, 1)
+    plug = case.box(x0, x1, cut_edge, cell.min.Y, case.Z_FLOOR + 0.01, case.Z_PCB_F)
+    assert overlap(tray("B"), plug) < 1e-3
+
+
 @pytest.mark.parametrize("half", HALVES)
 def test_walls_are_full_thickness_above_the_openings(half):
     """MEC-07 everywhere, Half B's cell included: the halves are 0.5 mm
