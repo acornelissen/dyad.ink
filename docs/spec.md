@@ -1,7 +1,7 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.46 (draft)
-**Date:** 2 November 2026
+**Spec version:** 0.47 (draft)
+**Date:** 3 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -62,7 +62,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | ≈75 × 118 mm; confirm against the panel outline drawing. Closed, the spine barrel (MEC-04) stands 8.5 mm proud of the spine edge: about 83.5 × 118 mm overall |
+| PHY-01 | Size per half | 78.8 × 118.5 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18) and the top for Half B's measured cell (decided 2026-11-03). Closed, the spine barrel (MEC-04) stands 8.5 mm proud of the spine edge: about 87.3 × 118.5 mm overall |
 | PHY-02 | Closed thickness | ≤17.5 mm body; ≤20 mm over the grip lips (MEC-20). The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
@@ -326,6 +326,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
 | MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking. Every cover gets a black border printed on its inner face: the cover display window to shield the display (MEC-13, SUN-06), the panel covers as a frame round the viewing area (SUN-01). One set fits the FDM print case, the MJF rehearsal and the CNC case (decided 2026-11-02): the panel covers are the panel's pocket plus its 1 mm ledge, less a 0.15 mm fit gap; the window is the cover display's outline; every corner is R0.5. `mechanical/reference/model.py` holds the outlines. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
+| MEC-24 | Edges: a 0.5 mm 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal. Along the fore-edge the outer face's edge is the grip lip's R1 round (MEC-20), so the face chamfer runs along the spine and on the top and bottom edges to the lip's foot (decided 2026-11-03). |
 
 ---
 
