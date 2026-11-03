@@ -9,7 +9,7 @@ Open hardware. The firmware lives in a separate repository.
 | Spec | [docs/spec.md](docs/spec.md) |
 | Schematic capture | [docs/schematic.md](docs/schematic.md) |
 | Bench buy list | [docs/buy-list.md](docs/buy-list.md) |
-| Firmware | `diptynch-firmware` (fork of CrossPoint Reader, MIT) |
+| Firmware | `Dyadix-firmware` (fork of CrossPoint Reader, MIT) |
 | Licence | CERN-OHL-P-2.0 |
 
 ## Layout
