@@ -335,10 +335,10 @@ PRINT_FACE_Z = -0.1
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
 # board stands this much less 0.3 higher, the rim and hinge axis with it.
 PRINT_BEZEL_FLOOR = 1.0
-# print (dip-3jm.17): the cell's plug, seated in J4, reaches past half-b's
-# cut-out edge into where the cell lay. Albert's estimate 2 to 3 mm; check on
-# the bench. Both halves are this much longer at the top and the cell moves
-# up with the top wall.
+# dip-3jm.17: the cell's plug, seated in J4, reaches past half-b's cut-out
+# edge into where the cell lay. Albert's estimate 2 to 3 mm; check on the
+# bench. Both halves of the print and of the CNC case (dip-s5l.11) are this
+# much longer at the top and the cell moves up with the top wall.
 PLUG_ROOM = 3.0
 # print: the lip round the board, at board height, this far off its outline.
 BOARD_LIP_GAP = 0.2
@@ -541,8 +541,9 @@ JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife st
 # Half B's measured cell leaves 0.7 mm of top wall at 118 long
 # (CELL_WALL_POCKET). The CNC halves are that much longer instead, at the
 # top only, so MEC-07's 1.2 mm wall holds and the boards and panels keep
-# their places (Albert, 2026-11-01).
-CNC_HALF_LENGTH = HALF_LENGTH + CELL_WALL_POCKET
+# their places (Albert, 2026-11-01). They are PLUG_ROOM longer again so
+# the cell clears its plug in J4 (Albert, 2026-11-03, dip-s5l.11).
+CNC_HALF_LENGTH = HALF_LENGTH + CELL_WALL_POCKET + PLUG_ROOM
 # JLCCNC's CNC machining design guideline (read 2026-11-01): the smallest
 # inside corner radius is depth / 10 + 0.5, and R0.5 is possible down to
 # 3 mm deep. Metal walls: 0.8 mm recommended, 0.5 the absolute minimum.

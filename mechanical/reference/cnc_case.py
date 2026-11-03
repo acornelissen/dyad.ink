@@ -288,7 +288,7 @@ def cell_solid():
     """Half B's cell, centred across the slot between the spine wall and
     the board's cut, so its square top corner clears the cavity's R1.5
     corner. Along the slot it sits as on the print."""
-    cell = case.cell_solid(plug_room=0.0)
+    cell = case.cell_solid(plug_room=p.PLUG_ROOM)
     bb = cell.bounding_box()
     cut = W + p.BOARD_TO_WALL + p.REV_A_CELL_CUT[0]
     shift = (W + cut) / 2 - (bb.min.X + bb.max.X) / 2
