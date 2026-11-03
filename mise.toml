@@ -90,6 +90,10 @@ exit $rc
 description = "Write the Rev A print case STLs, scoring bars, cover DXFs and closed-book STEP into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks.figures]
+description = "Redraw the print case figures in docs/figures from the model"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
+
 [tasks.cnc]
 description = "Write the M2 CNC case's trays as STEP and STL into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
