@@ -189,7 +189,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | ID | Requirement |
 |---|---|
 | INP-01 | Six buttons: L-PREV, L-NEXT, R-PREV, R-NEXT, MENU and SELECT. Side-actuated SMD tactile switches under machined aluminium caps. |
-| INP-02 | All buttons are active-low on RTC GPIOs, for ext1 (ANY_LOW) wake from deep sleep. |
+| INP-02 | All buttons are active-low on RTC GPIOs, for ext1 (ANY_LOW) wake from deep sleep. They wake the board only while the lid is open: the S3's ext1 takes one level for every pin, and a closed lid is armed to wake when it opens, so keys pressed in a bag do nothing. |
 | INP-03 | DRV5032 hall sensor in Half A, triggered by a dedicated small magnet in Half B. Half A has no magnet within 20 mm of the sensor, so its own closure magnets can't hold it permanently triggered. Choose the sensor's threshold variant on the printed prototype. |
 | INP-04 | "Closed" is reported only when fully closed; no false triggers at intermediate hinge angles. |
 
