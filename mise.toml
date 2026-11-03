@@ -44,8 +44,8 @@ set -euo pipefail
 echo "kicad-cli : $("$KICAD_CLI" version 2>/dev/null | tail -1)"
 echo "bundled py: $("$KICAD_PY" -c 'import sys, pcbnew; print(sys.version.split()[0], pcbnew.GetBuildVersion())' 2>&1 | tail -1)"
 echo "python    : $(python --version)"
-printf "forge     : "; uv run forge --version 2>&1 | tail -1
-uv run forge doctor || true
+printf "forge     : "; uv run kforge --version 2>&1 | tail -1
+uv run kforge doctor || true
 '''
 
 # --------------------------------------------------------------------------
@@ -81,7 +81,7 @@ rc=0
 for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH" "$RELAY_SCH"; do
   [ -f "$sch" ] || { echo "skip: $(basename "$sch") (not captured yet)"; continue; }
   echo "=== $(basename "$sch") ==="
-  uv run forge gate --stage sch --repo . --sch "$sch" || rc=1
+  uv run kforge gate --stage sch --repo . --sch "$sch" || rc=1
 done
 exit $rc
 '''
@@ -102,8 +102,8 @@ run = "uv run --quiet --only-group mechanical python mechanical/reference/build_
 description = "Re-read every part's footprint and height from both boards' STEP into board_parts.json"
 run = """
 set -e
-uv run forge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
-uv run forge board step --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/half-b.step
+uv run kforge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
+uv run kforge board step --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/half-b.step
 uv run --quiet --only-group mechanical python mechanical/reference/board_parts.py
 """
 
@@ -121,7 +121,7 @@ run = "scripts/capture.sh"
 [tasks.board]
 description = "Sync main.kicad_pcb from the schematic, the model's outline and place.toml"
 run = """
-uv run forge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb \
+uv run kforge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb \
   --outline mechanical/exports/board-main.dxf \
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_COVER_DISPLAY=User.1 --layer KEEPOUT_FPC_FOLD=User.2 \
   --layer KEEPOUT_ANTENNA=User.3 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
@@ -132,7 +132,7 @@ uv run forge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/m
   --power-layer In1.Cu --power-layer In2.Cu
 # Sync reloads every footprint, which resets its reference label; put each
 # back clear of pads, silkscreen and the edge, or on F.Fab.
-uv run forge board labels --pcb hardware/main/main.kicad_pcb
+uv run kforge board labels --pcb hardware/main/main.kicad_pcb
 """
 
 [tasks.fab]
@@ -141,17 +141,17 @@ run = """
 set -e
 # main, half-b and the antenna relay go to forge.toml's [board] fab; the directory names it.
 house=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['board']['fab'])")
-uv run forge gate --stage fab --repo . --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb
-uv run forge board fab --pcb hardware/main/main.kicad_pcb --out hardware/main/production/$house --repo .
-uv run forge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb
-uv run forge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
-uv run forge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
-uv run forge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
+uv run kforge gate --stage fab --repo . --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb
+uv run kforge board fab --pcb hardware/main/main.kicad_pcb --out hardware/main/production/$house --repo .
+uv run kforge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb
+uv run kforge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
+uv run kforge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
+uv run kforge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
 # One hinge flex per ordered length, on NextPCB's flex process (forge.toml).
 for pcb in hardware/hinge-flex/hinge-flex-*.kicad_pcb; do
   len=$(basename "$pcb" .kicad_pcb); len=${len#hinge-flex-}
-  uv run forge gate --stage fab --repo . --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb "$pcb"
-  uv run forge board fab --pcb "$pcb" --out hardware/hinge-flex/production/nextpcb-flex-$len --repo .
+  uv run kforge gate --stage fab --repo . --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb "$pcb"
+  uv run kforge board fab --pcb "$pcb" --out hardware/hinge-flex/production/nextpcb-flex-$len --repo .
 done
 """
 
@@ -160,13 +160,13 @@ description = "Export main as STEP for the Fusion fit check, into hardware/main/
 run = """
 # forge passes --subst-models (most footprints name a .wrl model, which KiCad
 # otherwise leaves out), refuses a scaled model and fails on a missing body.
-uv run forge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
+uv run kforge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
 """
 
 [tasks."board:b"]
 description = "Sync half-b.kicad_pcb from its schematic, the model's outline and place.toml"
 run = """
-uv run forge board sync --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb \
+uv run kforge board sync --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb \
   --outline mechanical/exports/board-half-b.dxf \
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_FPC_FOLD=User.2 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
   --layer KEEPOUT_FPC_TAIL=User.6 --parts-keepout KEEPOUT_FPC_TAIL \
@@ -174,7 +174,7 @@ uv run forge board sync --sch hardware/half-b/half-b.kicad_sch --pcb hardware/ha
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu \
   --power-layer In1.Cu --power-layer In2.Cu
 # Sync reloads every footprint, which resets its reference label.
-uv run forge board labels --pcb hardware/half-b/half-b.kicad_pcb
+uv run kforge board labels --pcb hardware/half-b/half-b.kicad_pcb
 """
 
 [tasks."route:b"]
@@ -184,21 +184,21 @@ run = """
 set -e
 pcb=hardware/half-b/half-b.kicad_pcb
 # As main: route against the inner planes only, outer pours after.
-uv run forge board sync --sch hardware/half-b/half-b.kicad_sch --pcb $pcb \
+uv run kforge board sync --sch hardware/half-b/half-b.kicad_sch --pcb $pcb \
   --outline mechanical/exports/board-half-b.dxf --place hardware/half-b/place.toml \
   --zone GND=In1.Cu --zone 3V3=In2.Cu --power-layer In1.Cu --power-layer In2.Cu
-uv run forge board unroute --pcb $pcb --all
+uv run kforge board unroute --pcb $pcb --all
 # The panel connector's ground pads, as main's J3.
-uv run forge board fanout --pcb $pcb --ref J2 --net GND --clearance 0.15
-uv run forge board fanout --pcb $pcb --ref J1 --net GND --net 3V3 --clearance 0.15
-uv run forge board route --pcb $pcb --passes 30
+uv run kforge board fanout --pcb $pcb --ref J2 --net GND --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref J1 --net GND --net 3V3 --clearance 0.15
+uv run kforge board route --pcb $pcb --passes 30
 mise run board:b
-uv run forge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
-uv run forge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
-uv run forge board clean --pcb $pcb
+uv run kforge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
+uv run kforge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
+uv run kforge board clean --pcb $pcb
 # The cell's current crosses this board; the router leaves VBAT at the
 # Power class's 0.25 mm.
-uv run forge board widen --pcb $pcb --net VBAT --width 1.0
+uv run kforge board widen --pcb $pcb --net VBAT --width 1.0
 """
 
 [tasks."board:flex"]
@@ -216,16 +216,16 @@ for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   printf '[place.P2]\nx = 0.0\ny = 6.25\nrot = 90\n\n[place.P1]\nx = %s\ny = 6.85\nrot = 270\n' "$len" > $place
   # Generated whole each time: nothing on a flex board is hand-made.
   rm -f $pcb
-  uv run forge board sync --sch hinge-flex.kicad_sch --pcb $pcb --outline "$dxf" \
+  uv run kforge board sync --sch hinge-flex.kicad_sch --pcb $pcb --outline "$dxf" \
     --place $place --copper-layers 2 --thickness 0.1
   # 1 oz copper, ENIG: what NextPCB's flex order form will say (schematic.md 3.7).
-  uv run forge board stackup --pcb $pcb --finish ENIG --copper-oz 1
+  uv run kforge board stackup --pcb $pcb --finish ENIG --copper-oz 1
   # A single-layer strip cannot reorder its conductors, so each finger pair
   # is its own run: straight out of the stiffened end, then across the
   # middle (HINGE_FLEX_END_LENGTH 4.0 from the tip, pad centres 0.95 in).
-  uv run forge board unroute --pcb $pcb --all
-  uv run forge board join --pcb $pcb --from P1 --to P2 --mirror --lead 3.05 --width 0.25
-  uv run forge board labels --pcb $pcb
+  uv run kforge board unroute --pcb $pcb --all
+  uv run kforge board join --pcb $pcb --from P1 --to P2 --mirror --lead 3.05 --width 0.25
+  uv run kforge board labels --pcb $pcb
 done
 """
 
@@ -234,25 +234,25 @@ description = "Build and wire the antenna relay board from its schematic, the mo
 run = """
 set -e
 pcb=hardware/antenna-relay/antenna-relay.kicad_pcb
-uv run forge board sync --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb $pcb \
+uv run kforge board sync --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb $pcb \
   --outline mechanical/exports/board-antenna-relay.dxf --layer OUTLINE=Edge.Cuts \
   --place hardware/antenna-relay/place.toml --copper-layers 2 --thickness 0.8 \
   --zone GND=F.Cu,B.Cu
 # 1 oz outer copper, the weight the 0.95 mm / 0.25 mm line was sized for.
-uv run forge board stackup --pcb $pcb --finish ENIG --copper-oz 1
+uv run kforge board stackup --pcb $pcb --finish ENIG --copper-oz 1
 # The RF trace is the only track: J1's centre pin straight to J2's, at the RF
 # net class's 0.95 mm, which with its 0.25 mm clearance to the pour is the
 # 50 ohm coplanar line of schematic.md 3.10. The ground pads share pad
 # number 2 and belong to the pour, so they are not joined.
-uv run forge board unroute --pcb $pcb --all
-uv run forge board join --pcb $pcb --from J1 --to J2 --pad 1 --lead 0.5 --width 0.95
+uv run kforge board unroute --pcb $pcb --all
+uv run kforge board join --pcb $pcb --from J1 --to J2 --pad 1 --lead 0.5 --width 0.95
 # Tie the two pours together beside each ground pad, where the line starts and ends.
-uv run forge board stitch --pcb $pcb --net GND --pad J1:2 --pad J2:2
-uv run forge board labels --pcb $pcb
+uv run kforge board stitch --pcb $pcb --net GND --pad J1:2 --pad J2:2
+uv run kforge board labels --pcb $pcb
 """
 
 [tasks."tools:freerouting"]
-description = "Fetch Freerouting 2.4.1 for forge board route, checked against its release digest"
+description = "Fetch Freerouting 2.4.1 for kforge board route, checked against its release digest"
 run = """
 set -e
 jar="$HOME/.cache/forge/freerouting-2.4.1.jar"
@@ -272,33 +272,33 @@ set -e
 pcb=hardware/main/main.kicad_pcb
 # Route against the inner planes only: outer-layer ground pours in the DSN
 # are copper the router would have to avoid. The board task pours them after.
-uv run forge board sync --sch hardware/main/main.kicad_sch --pcb $pcb \
+uv run kforge board sync --sch hardware/main/main.kicad_sch --pcb $pcb \
   --outline mechanical/exports/board-main.dxf --place hardware/main/place.toml \
   --zone GND=In1.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA --power-layer In1.Cu --power-layer In2.Cu
-uv run forge board unroute --pcb $pcb --all
+uv run kforge board unroute --pcb $pcb --all
 # Escape the tight parts by hand-rule before the router sees them: the two
 # 0.4 mm-pitch BGAs, J1's VBUS pair (4.8 mm apart across the signal pads),
 # and the ground pads of the fine-pitch parts.
-uv run forge board fanout --pcb $pcb --ref U2 --ref U11 --clearance 0.15
-uv run forge board fanout --pcb $pcb --ref J1 --net VBUS --clearance 0.15
-uv run forge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref U2 --ref U11 --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref J1 --net VBUS --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.15
 # The hinge connector's GND and 3V3 pads sit between signal pads at 0.5 mm.
-uv run forge board fanout --pcb $pcb --ref J6 --net GND --net 3V3 --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref J6 --net GND --net 3V3 --clearance 0.15
 # R7 and R8 sit between the module's pads and its pull-up traces; left to
 # the router, their ground pads end up boxed in with no room for a via.
-uv run forge board fanout --pcb $pcb --ref R7 --ref R8 --net GND --clearance 0.15
-uv run forge board route --pcb $pcb --passes 30
+uv run kforge board fanout --pcb $pcb --ref R7 --ref R8 --net GND --clearance 0.15
+uv run kforge board route --pcb $pcb --passes 30
 mise run board
 # Routers leave plane nets to the plane and never drop the via: stitch does.
-uv run forge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
+uv run kforge board stitch --pcb $pcb --net GND --net 3V3 --search 5 --clearance 0.15 || true
 # Size every via to its class and move any out of SMD pads or DRC findings.
-uv run forge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
+uv run kforge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
 # Fanout vias the router did not use dangle; they are locked, so KiCad's own
 # cleanup would keep them.
-uv run forge board clean --pcb $pcb
+uv run kforge board clean --pcb $pcb
 # The battery path and the 3V3 converter's input and output carry the whole
 # load; the router leaves them at the Power class's 0.25 mm.
-uv run forge board widen --pcb $pcb --net VBAT --net SYS --net 3V3_SRC --width 1.0
+uv run kforge board widen --pcb $pcb --net VBAT --net SYS --net 3V3_SRC --width 1.0
 """
 
 [tasks."test:mech"]
@@ -312,83 +312,95 @@ run = "scripts/check.sh mechanical"
 # --------------------------------------------------------------------------
 
 # forge:begin v0.1.0
+[tasks."forge:gate-sch:antenna-relay"]
+description = "Run forge's schematic-stage gates on antenna-relay"
+run = "uv run kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
+
 [tasks."forge:gate-sch:half-b"]
 description = "Run forge's schematic-stage gates on half-b"
-run = "uv run forge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
+run = "uv run kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."forge:gate-sch:hinge-flex-32"]
 description = "Run forge's schematic-stage gates on hinge-flex-32"
-run = "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
+run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."forge:gate-sch:hinge-flex-34"]
 description = "Run forge's schematic-stage gates on hinge-flex-34"
-run = "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
+run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."forge:gate-sch:hinge-flex-36"]
 description = "Run forge's schematic-stage gates on hinge-flex-36"
-run = "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
+run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."forge:gate-sch:main"]
 description = "Run forge's schematic-stage gates on main"
-run = "uv run forge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
+run = "uv run kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."forge:gate-sch"]
 description = "Run forge's schematic-stage gates on every board"
-run = ["uv run forge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run forge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run forge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+
+[tasks."forge:gate-layout:antenna-relay"]
+description = "Run forge's layout-stage gates on antenna-relay"
+run = "uv run kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
 
 [tasks."forge:gate-layout:half-b"]
 description = "Run forge's layout-stage gates on half-b"
-run = "uv run forge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
+run = "uv run kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."forge:gate-layout:hinge-flex-32"]
 description = "Run forge's layout-stage gates on hinge-flex-32"
-run = "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
+run = "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."forge:gate-layout:hinge-flex-34"]
 description = "Run forge's layout-stage gates on hinge-flex-34"
-run = "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
+run = "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."forge:gate-layout:hinge-flex-36"]
 description = "Run forge's layout-stage gates on hinge-flex-36"
-run = "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
+run = "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."forge:gate-layout:main"]
 description = "Run forge's layout-stage gates on main"
-run = "uv run forge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
+run = "uv run kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."forge:gate-layout"]
 description = "Run forge's layout-stage gates on every board"
-run = ["uv run forge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run forge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run forge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+
+[tasks."forge:gate-fab:antenna-relay"]
+description = "Run forge's fab-stage gates on antenna-relay"
+run = "uv run kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
 
 [tasks."forge:gate-fab:half-b"]
 description = "Run forge's fab-stage gates on half-b"
-run = "uv run forge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
+run = "uv run kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."forge:gate-fab:hinge-flex-32"]
 description = "Run forge's fab-stage gates on hinge-flex-32"
-run = "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
+run = "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."forge:gate-fab:hinge-flex-34"]
 description = "Run forge's fab-stage gates on hinge-flex-34"
-run = "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
+run = "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."forge:gate-fab:hinge-flex-36"]
 description = "Run forge's fab-stage gates on hinge-flex-36"
-run = "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
+run = "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."forge:gate-fab:main"]
 description = "Run forge's fab-stage gates on main"
-run = "uv run forge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
+run = "uv run kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."forge:gate-fab"]
 description = "Run forge's fab-stage gates on every board"
-run = ["uv run forge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run forge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run forge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."forge:doctor"]
 description = "Check this repo is ready for forge"
-run = "uv run forge doctor"
+run = "uv run kforge doctor"
 
 [tasks."forge:harness-sync"]
 description = "Refresh the generated CLAUDE.md block and hookify rules"
-run = "uv run forge harness sync"
+run = "uv run kforge harness sync"
 # forge:end

@@ -18,7 +18,7 @@ for board in main half-b hinge-flex antenna-relay; do
   mkdir -p "$out/$board"
   # Clear this board's previous output so a renamed sheet leaves nothing stale.
   # Only files the renderer marked as generated; anything else is left alone.
-  grep -l "Drawn by forge sch render" "$out/$board"/*.kicad_sch 2>/dev/null | xargs rm -f || true
-  "${run[@]}" forge sch render --netlist "$build/$board.net" --out "$out/$board" \
+  grep -lE "Drawn by k?forge sch render" "$out/$board"/*.kicad_sch 2>/dev/null | xargs rm -f || true
+  "${run[@]}" kforge sch render --netlist "$build/$board.net" --out "$out/$board" \
     --name "$board" --sym-lib "dyadink=hardware/lib/dyadink.kicad_sym"
 done
