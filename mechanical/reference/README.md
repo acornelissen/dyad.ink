@@ -84,7 +84,9 @@ The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), 
 - **Grip lip.** 1.2 high, 6 wide at half height. At 1.2 high there is no room for a 1 mm foot cove under a 1 mm top round, so the inner flank is an S of two R1 arcs. Its ends round down to the end faces.
 - **Cover display.** As on the print: the display rests face down on a 0.3 mm ledge round the aperture (the stack's tape layer), under a window the display's size, flush in a 0.7 mm pocket. A 1.5 mm window border would leave 4.9 mm of leather beside the lip, against MEC-21's 6. The FPC's pocket leaves 0.4 mm over the recess.
 - **Trigger magnet** in a rib from the fore wall: a boss on its own would leave a gap to the wall narrower than the cutter.
-- **No closure magnets.** The print carries them in its bezel; here they go in the frame (dip-s5l.3).
+- **As wide as the print** (78.8 at the fore face, `cnc_case.FORE`), so the frame's fore corners can hold the closure magnets with MEC-07's wall all round, as the print's bezel does (dip-3jm.15, Albert 2026-11-03). Only the outside moves: the fore wall is 5 mm of solid, still 0.5 mm off the board's edge, so it locates the board with no ribs and gives the button caps a 5 mm bore (dip-s5l.5). About 10 g of aluminium a half; it can be pocketed from the rim between the buttons later.
+- **Frame corner pockets.** Above the board's back face, each fore corner is cut back from the rim to MEC-07's wall, room for the frame's magnet corner and its gap (`frame_corner_pockets`). They stop at the board, so it still drops straight in and stays located.
+- **No closure magnets in the tray.** They go in the frame's fore corners (dip-s5l.3), pulling through plastic, not MEC-17's aluminium skin; that MEC-17 change still needs Albert's OK.
 - **Walls round USB-C and microSD** stay 1.2 mm. MEC-07 asks for thicker, but the board is 0.5 mm from the wall, so there is no room inside. A full 1.2 mm wall is left above each opening to the rim.
 
 ## Frames

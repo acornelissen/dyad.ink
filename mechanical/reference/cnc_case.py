@@ -9,13 +9,15 @@ CNC order they are printed in black MJF PA12 as the MEC-09 fit check
 
 Not here yet: the hinge knuckles (dip-s5l.4), the button bores (.5), the
 antenna window (.6), and the frame and its snap (.3). The closure magnets
-have no place in the tray: on the print they sit in corner blocks over the
-board, which a cutter cannot reach from the rim.
+go in the frame's fore corners, as in the print's bezel (dip-3jm.15). The
+halves are as wide as the print's for them, but only the outside moves:
+the fore wall thickens, so it still locates the board, and its corners are
+cut back from the rim above the board for the frame's magnet corners.
 
 Every cut goes straight in from one side, as a cutter would:
 
-- from the rim: the cavity, the board pads, the floor pockets and the
-  display pocket;
+- from the rim: the cavity, the board pads, the floor pockets, the
+  display pocket and the frame's corner pockets;
 - from the outer face: the leather recess, the window pocket, the aperture
   and the microSD finger notch;
 - through a wall from outside: USB-C, microSD and reset.
@@ -25,8 +27,8 @@ Each cut's plan is a union of shapes a cutter of the right radius sweeps
 
 Same frame as case.py: x from the spine, y up from the bottom edge, z from
 the outer face (the border's face, z = 0) towards the inner cover. The
-halves are CNC_HALF_LENGTH long, longer than the print at the top only, so
-everything else keeps its place.
+halves are CNC_HALF_LENGTH long and FORE wide, as the print is, so
+everything inside keeps its place.
 """
 
 import functools
@@ -39,8 +41,12 @@ import model
 import params as p
 
 W = p.MIN_WALL
-HW = p.HALF_WIDTH
+HW = p.HALF_WIDTH  # the cavity's fore side stays where the board needs it
 L = p.CNC_HALF_LENGTH
+# The outer fore face, as on the print: the same glass, magnets and side
+# skins set it (case.fore_face). BEZEL_GAP stands in for the frame's gap to
+# the wall until dip-s5l.3 designs the frame.
+FORE = case.fore_face()
 R_DEEP = p.CNC_RADIUS_DEEP
 R_SHALLOW = p.CNC_RADIUS_SHALLOW
 
@@ -82,13 +88,41 @@ def dogboned(x0, x1, y0, y1, radius):
 
 
 def outer_outline():
-    return case.fore_corners(case.rect(0, HW, 0, L), p.CASE_CORNER_RADIUS)
+    return case.fore_corners(case.rect(0, FORE, 0, L), p.CASE_CORNER_RADIUS)
 
 
 def cavity_outline():
     """Inside of the walls. The fore corners keep the print's radius, which
     is also the deep cutter's."""
     return rounded_rect(W, HW - W, W, L - W, R_DEEP)
+
+
+# --------------------------------------------------------------------------
+# Frame corners (closure magnets)
+# --------------------------------------------------------------------------
+
+# The pockets' floor: the board's back face, so the wall below still
+# locates the board's edge and the board drops in past them.
+FRAME_CORNER_FLOOR = case.Z_PCB_B
+
+
+def closure_magnet_centres():
+    """One in each of the frame's fore corners (MEC-17), placed as in the
+    print's bezel: a full side skin and the frame's gap to the walls."""
+    h = case.magnet_pocket_reach() / 2
+    g = p.BEZEL_GAP
+    x = FORE - W - g - h
+    return [(x, W + g + h), (x, L - W - g - h)]
+
+
+def frame_corner_pockets():
+    """Plans of the fore corners cut back from the rim, out to MEC-07's wall,
+    round each magnet's corner of the frame. They start well inside the
+    cavity, so they take out its fore corners' rounds whole."""
+    reach = case.magnet_pocket_reach() + 2 * p.BEZEL_GAP
+    x0 = HW - W - 2 * R_DEEP - 1.0
+    x1 = FORE - W
+    return [rounded_rect(x0, x1, W, W + reach, R_DEEP), rounded_rect(x0, x1, L - W - reach, L - W, R_DEEP)]
 
 
 # --------------------------------------------------------------------------
@@ -351,7 +385,7 @@ def lip_run():
 
 
 def lip_foot_x():
-    return HW - p.LIP_WIDTH - lip_run() / 2
+    return FORE - p.LIP_WIDTH - lip_run() / 2
 
 
 def lip_section(s0, s1, outer, axis):
@@ -396,8 +430,8 @@ def lip():
     """MEC-20: along the fore-edge, 1.2 high, every transition R1 or more,
     its ends rounded down to the end faces, clipped to the outline in plan."""
     x0 = lip_foot_x()
-    across = extrude(lip_section(x0, HW, True, "x"), amount=L, dir=(0, 1, 0))
-    along = extrude(lip_section(0.0, L, False, "y"), amount=HW - x0 + 1.0, dir=(1, 0, 0))
+    across = extrude(lip_section(x0, FORE, True, "x"), amount=L, dir=(0, 1, 0))
+    along = extrude(lip_section(0.0, L, False, "y"), amount=FORE - x0 + 1.0, dir=(1, 0, 0))
     along = along.moved(Location((x0 - 0.5, 0, 0)))
     return across & along & case.slab(outer_outline(), Z_LIP - 1.0, 0.05)
 
@@ -436,6 +470,8 @@ def blank(half):
 def from_rim(half):
     """The blank with every cut from the rim."""
     shape = blank(half) - case.slab(cavity_outline(), case.Z_FLOOR, Z_RIM + 1.0)
+    for face in frame_corner_pockets():
+        shape -= case.slab(face, FRAME_CORNER_FLOOR, Z_RIM + 1.0)
     shape += case.slab(pad_band(half), case.Z_FLOOR - 0.01, case.Z_PCB_F)
     floor = Z_RECESS + p.MEC11_TALL_PART_FLOOR
     for face in tall_pockets(half):
