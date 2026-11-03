@@ -11,7 +11,9 @@ import pytest
 from build123d import Compound, import_step, import_stl
 from ezdxf import bbox
 
+import build
 import model
+import params as p
 
 EXPORTS = Path(__file__).resolve().parents[2] / "exports"
 BOARD_FILES = {"A": "board-main.dxf", "B": "board-half-b.dxf"}
@@ -96,3 +98,27 @@ def test_cover_glass_dxf_matches_the_model(name, glass, opening):
     ox0, oy0, ox1, oy1 = shape_bounds([opening()])
     assert layer_bounds(doc, "OUTLINE") == pytest.approx((0, 0, gx1 - gx0, gy1 - gy0))
     assert layer_bounds(doc, "PRINT_OPENING") == pytest.approx((ox0 - gx0, oy0 - gy0, ox1 - gx0, oy1 - gy0))
+
+
+@pytest.mark.parametrize(
+    "name, glass, opening",
+    [
+        ("panel", model.cover_glass, model.cover_glass_opening),
+        ("window", model.window_glass, model.window_glass_opening),
+    ],
+)
+def test_cover_glass_step_matches_the_model(name, glass, opening):
+    # The glass maker's 3D file: the glass, AG face at z = 0, and a thin
+    # marker body for the black print on its inner face.
+    imported = import_step(EXPORTS / f"cover-glass-{name}.step")
+    body, ink = sorted(imported.solids(), key=lambda s: s.volume, reverse=True)
+    gx0, gy0, gx1, gy1 = shape_bounds([glass()])
+    t = p.COVER_GLASS_THICKNESS
+    b = body.bounding_box()
+    assert (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z) == pytest.approx(
+        (0, 0, 0, gx1 - gx0, gy1 - gy0, t), abs=1e-3
+    )
+    assert body.volume == pytest.approx(glass().area * t, rel=1e-4)
+    i = ink.bounding_box()
+    assert (i.min.Z, i.max.Z) == pytest.approx((t, t + build.PRINT_MARK), abs=1e-4)
+    assert ink.volume == pytest.approx((glass().area - opening().area) * build.PRINT_MARK, rel=1e-3)
