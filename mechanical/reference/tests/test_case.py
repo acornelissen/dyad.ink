@@ -131,6 +131,41 @@ def test_cell_leaves_room_for_the_plug():
     assert overlap(tray("B"), plug) < 1e-3
 
 
+def test_cell_leads_have_a_recess():
+    # dip-3jm.22: the plug and its leads needed 5 mm and somewhere to lie.
+    # Between the cut edge and the cell, over J4 and the leads' side of the
+    # PCM end, the floor is let down to its minimum.
+    assert p.PLUG_ROOM == pytest.approx(5.0)
+    x0, x1, y0, y1 = case.cell_lead_recess()
+    cell = case.cell_solid().bounding_box()
+    (jx0, jx1, _, _), _, _ = p.TALL_PARTS["B"][0]
+    jx0, jx1, _, _ = case.to_local("B", jx0, jx1, 0, 1)
+    assert x0 <= min(jx0, p.CELL_LEADS_FROM) and x1 >= cell.max.X
+    assert y1 >= cell.min.Y - 0.01
+    bottom = case.Z_FACE + p.FLOOR_MIN
+    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
+        for y in (y0 + 0.5, (y0 + y1) / 2):
+            assert not inside(tray("B"), x, y, bottom + 0.05), (x, y)
+            assert inside(tray("B"), x, y, bottom - 0.05), (x, y)
+
+
+def test_cell_leads_run_clear_of_the_ledges_to_j4():
+    # Albert's sketch, 2026-11-04: the leads leave the PCM end on the cell's
+    # fore side and run along the board's cut edge to J4. No ledge under the
+    # cut edge from J4 to the inner corner, nor under the inner edge just past
+    # the PCM end; the ledge under the inner edge carries on beyond.
+    cell = case.cell_solid().bounding_box()
+    inner = case.cell_cutout().bounding_box().max.X
+    _, _, cut_edge, _ = case.cell_lead_recess()
+    z = (case.Z_FLOOR + case.Z_PCB_F) / 2
+    for x in (40.0, 47.0, inner - 0.5):
+        assert not inside(tray("B"), x, cut_edge - 0.5, z), x
+    for y in (cut_edge + 1.0, cell.min.Y + p.PCM_LEADS_CLEAR - 0.2):
+        assert not inside(tray("B"), inner + 0.5, y, z), y
+    for y in (cell.min.Y + p.PCM_LEADS_CLEAR + 1.0, 90.0):
+        assert inside(tray("B"), inner + 0.5, y, z), y
+
+
 def test_cell_leads_lie_flat_past_the_ledge():
     # dip-3jm.10: the leads and the NTC's leave the PCM end on its far side
     # from the spine. No ledge there, so they lie flat on the floor; the

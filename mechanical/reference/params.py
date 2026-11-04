@@ -336,10 +336,20 @@ PRINT_FACE_Z = -0.1
 # board stands this much less 0.3 higher, the rim and hinge axis with it.
 PRINT_BEZEL_FLOOR = 1.0
 # dip-3jm.17: the cell's plug, seated in J4, reaches past half-b's cut-out
-# edge into where the cell lay. Albert's estimate 2 to 3 mm; check on the
-# bench. Both halves of the print and of the CNC case (dip-s5l.11) are this
+# edge into where the cell lay. Albert measured plug and wire bend at 5 mm on
+# the second print (2026-11-04, dip-3jm.22); 3 mm, his first estimate, was too
+# little. Both halves of the print and of the CNC case (dip-s5l.11) are this
 # much longer at the top and the cell moves up with the top wall.
-PLUG_ROOM = 3.0
+PLUG_ROOM = 5.0
+# print (dip-3jm.22): between the cut edge and the cell, from where the leads
+# leave the PCM end to its far side, the floor is let down to FLOOR_MIN so the
+# leads, their splices and the plug's tails lie below the cell's top. The
+# leads leave the PCM end on the cell's fore side and run along the board's
+# cut edge to J4, so no ledge stands under the cut edge from J4 to the inner
+# corner, nor under the board's inner edge for this far past the PCM end
+# (Albert's sketch, 2026-11-04); the ledge under the inner edge carries on
+# from there.
+PCM_LEADS_CLEAR = 2.5
 # print: the lip round the board, at board height, this far off its outline.
 BOARD_LIP_GAP = 0.2
 # print: the ledges stand this far into the board's nominal place, so the
