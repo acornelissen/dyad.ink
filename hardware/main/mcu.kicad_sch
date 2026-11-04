@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "mcu")
-		(comment 1 "Drawn by forge sch render from main.net")
+		(comment 1 "Drawn by kforge sch render from main.net")
 		(comment 2 "Generated: change the netlist and re-render, not this sheet")
 	)
 	(lib_symbols
