@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "hinge")
-		(comment 1 "Drawn by forge sch render from half-b.net")
+		(comment 1 "Drawn by kforge sch render from half-b.net")
 		(comment 2 "Generated: change the netlist and re-render, not this sheet")
 	)
 	(lib_symbols

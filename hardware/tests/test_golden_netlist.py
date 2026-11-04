@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pytest
-from forge.golden import load_golden
+from kforge.golden import load_golden
 
 GOLDEN = Path(__file__).resolve().parents[1] / "tests" / "golden-netlist.yaml"
 
