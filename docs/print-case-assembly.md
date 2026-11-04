@@ -6,7 +6,7 @@ Each half is two printed pieces: a **tray** (outer face, walls up to the board, 
 
 The boards have no holes, so they are clamped. Each sits in a lip at board height, on ledges along the tray walls, component side down; crush ribs on the walls bite 0.15 mm into its edges, so it clicks in and stays put. The bezel sits on the walls and its 1.0 mm floor presses the board down. The bezel, panel and board go in as one sandwich, the board taped to the bezel's floor, folded down about the hinge like closing a book cover, so the bezel's curved spine edge tucks under the knuckle barrels and they hold it down. Five M2 screws into heat-set inserts hold it: three along its fore-edge and one at the spine end of its top and of its bottom edge. The panel and the inner cover are taped into the bezel. The cover display is held from behind by foam pads on the board, face down just clear of a ledge in Half A's floor; nothing touches its face (DSP-12). The panel tails and the hinge flex are held only by their connectors.
 
-This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm bezel floor, which barely printed, its snaps, which let go, and its rattling boards. On the bench the second print had no room for the antenna's plug and cable (dip-3jm.19), its boards were hard to place and keep in place (dip-3jm.20), and its bezels lifted at the spine end with screws only along the fore-edge (dip-3jm.21). This one adds a channel and gutter for the antenna cable, tape and a guide groove that join each board to its bezel, crush ribs that grip, and a screw at each spine end of the top and bottom walls, which stand out 5 mm further to take them. Its outer fore corners are rounded. The case is 79.7 × 131.5 mm. The case figures are cut from the model by `mise run figures`.
+This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm bezel floor, which barely printed, its snaps, which let go, and its rattling boards. On the bench the second print had no room for the antenna's plug and cable (dip-3jm.19), its boards were hard to place and keep in place (dip-3jm.20), its bezels lifted at the spine end with screws only along the fore-edge (dip-3jm.21), and the cell's plug and leads had no room (dip-3jm.22). This one adds a channel and gutter for the antenna cable, tape and a guide groove that join each board to its bezel, crush ribs that grip, and a screw at each spine end of the top and bottom walls, which stand out 5 mm further to take them. It leaves 5 mm for the cell's plug, with a recess and a clear path for its leads. Its outer fore corners are rounded. The case is 79.7 × 133.5 mm. The case figures are cut from the model by `mise run figures`.
 
 ![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, the hinge flex in the closed book, and a button and a screw in detail](figures/case-stack.svg)
 
@@ -144,7 +144,7 @@ For each half:
 
 **Half B only:**
 
-5. Tape the cell to Half B's tray floor in the top corner by the spine, square to the spine wall, its far end in the shallow pocket in the top wall. The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at the far end. At its protection-board end 3 mm stays clear for the plug, which reaches past the board's cut-out edge once seated in J4 (dip-3jm.17); its lead plugs in as the sandwich goes in (section 7).
+5. Tape the cell to Half B's tray floor in the top corner by the spine, square to the spine wall, its far end in the shallow pocket in the top wall. The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at the far end. At its protection-board end 5 mm stays clear for the plug, which reaches past the board's cut-out edge once seated in J4 (dip-3jm.22). The floor there is let down into a recess, and no ledge stands under the board's cut edge from J4 to the corner or under its edge along the cell for the first 2.5 mm: lay the leads from the protection board's fore end round the corner and along the cut edge to J4, down in the recess. Its lead plugs in as the sandwich goes in (section 7).
 
 ## 7. Hinge flex and install
 
@@ -184,7 +184,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
 - **microSD**: that a card can be pulled with a nail through the finger notch.
-- **J4**: that the battery plug clears the floor pocket and the cell, and how far past the cut-out edge it reaches with its tails; the case allows 3 mm (dip-3jm.17).
+- **J4** (dip-3jm.22): that the battery plug and its tails fit the 5 mm between the cut-out edge and the cell, and the leads lie in the recess and along the cut edge without lifting the board.
 - **Antenna** (MCU-02): RSSI against the dev kit.
 - **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
 - **Fit**: anything that rubs, rattles or needed force. Note it with the part and the place.

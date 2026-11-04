@@ -218,6 +218,35 @@ def cell_wall_pocket():
     return box(W - 0.01, bb.max.X + c, CAVITY_TOP - 0.01, CAVITY_TOP + p.CELL_WALL_POCKET, Z_FLOOR, bb.max.Z)
 
 
+def cell_lead_recess():
+    """(x0, x1, y0, y1): the floor let down between half-b's cut edge and the
+    cell, from J4 and the leads' exit to the cell's far side (dip-3jm.22)."""
+    c = p.PART_CLEARANCE
+    cell = cell_solid().bounding_box()
+    (jx0, _, _, _), _, _ = p.TALL_PARTS["B"][0]
+    jx0, _, _, _ = to_local("B", jx0, jx0 + 1.0, 0, 1)
+    cut_edge = L - W - p.BOARD_TO_WALL - p.REV_A_CELL_CUT[1]
+    return min(jx0, p.CELL_LEADS_FROM) - c, cell.max.X + c, cut_edge, cell.min.Y
+
+
+def cell_leads_clear():
+    """In plan, where no ledge stands on Half B so the cell's leads can run
+    from the PCM end to J4 (dip-3jm.22): under the cut edge from J4 to the
+    inner corner, and under the inner edge for PCM_LEADS_CLEAR past the
+    cell's PCM end."""
+    c = p.PART_CLEARANCE
+    cell = cell_solid().bounding_box()
+    inner = cell_cutout().bounding_box().max.X
+    (jx0, _, _, _), _, _ = p.TALL_PARTS["B"][0]
+    jx0, _, _, _ = to_local("B", jx0, jx0 + 1.0, 0, 1)
+    _, _, cut_edge, _ = cell_lead_recess()
+    reach = inner + p.LEDGE_REACH + 0.1
+    return [
+        rect(jx0 - c, reach, cut_edge - p.LEDGE_REACH - 0.5, cut_edge + 0.5),
+        rect(cell.max.X - 0.5, reach, cut_edge, cell.min.Y + p.PCM_LEADS_CLEAR),
+    ]
+
+
 def cell_cutout():
     """Half B's board cut-out round the cell (model.board_outline), in the
     local frame, out to the walls."""
@@ -910,7 +939,7 @@ def ledge_face(half):
     """In plan: under the board's edge, LEDGE_REACH in, clear of the keep-outs."""
     board = board_local(half)
     band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
-    return subtract_all(band, keepouts(half) + (antenna_cable_faces() if half == "A" else []))
+    return subtract_all(band, keepouts(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear()))
 
 
 def ledges(half):
@@ -988,6 +1017,7 @@ def tray(half):
         shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * (r + p.TRIGGER_BOSS_WALL), top - Z_FLOOR + 0.01)
         shape -= magnet_solid(x, y, top - t, 2 * r, t + 0.1)
         shape -= cell_wall_pocket()
+        shape -= box(*cell_lead_recess(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1)
     for pocket in floor_pockets(half):
         shape -= pocket
     shape.label = f"tray {half}"
