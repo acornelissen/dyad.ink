@@ -202,7 +202,7 @@ def window_sheet():
 def lip_strip():
     """A 1.2 mm grip lip glued along the fore-edge, under the face."""
     x = case.fore_face()
-    return case.box(x - p.LIP_WIDTH, x, 0, case.TOP, case.Z_FACE - 1.2, case.Z_FACE)
+    return case.box(x - p.LIP_WIDTH, x, case.BOTTOM, case.TOP, case.Z_FACE - 1.2, case.Z_FACE)
 
 
 def screw(view, u, v_rim, sign=1):
@@ -237,7 +237,7 @@ def stack_section_a(svg, top):
     v.shape(inner_cover("A"), plane, proj, "sheet")
     v.shape(window_sheet(), plane, proj, "sheet")
     v.shape(model.cover_display(), plane, proj, "display")
-    x, _ = case.screw_points()[1]
+    x, _ = case.screw_points("A")[1]
     screw(v, x, case.Z_RIM)
     ax, az = case.hinge_axis()
     v.line([(-9.5, az), (2.0, az)], "axis")
@@ -377,7 +377,7 @@ def stack_detail_d(svg, top):
 
 def stack_detail_e(svg, top):
     """E: a screw, cut across its insert."""
-    x, y = case.screw_points()[1]
+    x, y = case.screw_points("A")[1]
     svg.text(20, top, "E  A screw, in detail", "head")
     svg.text(20, top + 18, f"Half A at y = {y:g}, on the fore-edge; to scale", "small")
     v = View(svg, 69.0, 81.0, -0.5, 9.6, 30, top + 40, 36.0)
@@ -437,7 +437,7 @@ def plan_a(svg, top):
     svg.text(940, top, "To scale. Board, panels and covers left out", "small", "end")
     ax, az = case.hinge_axis()
     s = 3.3
-    v = View(svg, 2 * ax - case.fore_face() - 1, case.fore_face() + 1, -2.0, case.TOP + 2.0, 480 - (case.fore_face() - ax + 1) * s, top + 110, s)
+    v = View(svg, 2 * ax - case.fore_face() - 1, case.fore_face() + 1, case.BOTTOM - 2.0, case.TOP + 2.0, 480 - (case.fore_face() - ax + 1) * s, top + 110, s)
     for half in ("A", "B"):
         flat = (lambda sh: case.place_a(sh, 180)) if half == "A" else (lambda sh: sh)
         plane, proj = plan(az - 0.05)
@@ -449,8 +449,12 @@ def plan_a(svg, top):
             v.shape(flat(case.plunger(half, name)), plane, proj, "plunger")
         for x, y in case.closure_magnet_centres():
             v.circle(*to_b(half, x, y), p.CLOSURE_MAGNET[0] / 2, "magnet")
-        for x, y in case.screw_points():
+        for x, y in case.screw_points(half):
             v.circle(*to_b(half, x, y), p.SCREW_HEAD_BORE[0] / 2, "screw")
+    # The antenna's cable on Half A's floor, from U1's U.FL (dip-3jm.19).
+    v.line([to_b("A", x, y) for x, y in case.antenna_cable_route()], "ghost")
+    x0, x1, y0, y1 = case.antenna_pocket()
+    v.rect(*sorted((to_b("A", x0, 0)[0], to_b("A", x1, 0)[0])), y0, y1, "ghost")
     sx, sy = p.HALL_SENSOR_XY
     ux, uy = to_b("A", sx, sy)
     v.rect(ux - 1.5, ux + 1.5, uy - 1.5, uy + 1.5, "ghost")
@@ -463,7 +467,7 @@ def plan_a(svg, top):
     svg.text(v.pt(2 * ax - 40, 0)[0], tl[1] - 12, "Half A (front cover)", "cap", "middle")
     svg.text(v.pt(40, 0)[0], tl[1] - 12, "Half B", "cap", "middle")
     svg.text(v.pt(ax, case.TOP)[0], tl[1] - 28, "top edge", "small", "middle")
-    svg.text(v.pt(ax, 0)[0], v.pt(ax, 0)[1] + 30, "bottom edge", "small", "middle")
+    svg.text(v.pt(ax, case.BOTTOM)[0], v.pt(ax, case.BOTTOM)[1] + 30, "bottom edge", "small", "middle")
     left, right = 20, 775
 
     def label(x, y, title, lines, target):
@@ -473,14 +477,16 @@ def plan_a(svg, top):
 
     label(left, top + 60, "Closure magnets", [",", "two per bezel, in its", "fore-edge corners, open", "at the rim; each disc", "0.4 mm below it"], to_b("A", *case.closure_magnet_centres()[1]))
     label(left, top + 230, "U8", [" on Half A's board,", "facing the floor. It trips", "when the trigger magnet", "closes over it"], (ux, uy))
-    label(left, top + 380, "Screws", [", three per half,", "through the bezel's", "fore-edge into inserts;", "heads below the rim"], to_b("A", *case.screw_points()[0]))
+    label(left, top + 380, "Screws", [", five per half: three", "along the fore-edge, one", "at the spine end of the", "top and bottom edges;", "heads below the rim"], to_b("A", *case.screw_points("A")[0]))
+    route = case.antenna_cable_route()
+    label(left, top + 500, "Antenna cable", [" (dashed),", "Half A: from U1's U.FL", "down the spine side in a", "channel, to the antenna", "on the top edge; spare in", "the gutter behind it"], to_b("A", *route[3]))
     _, pos = p.SWITCHES["B"]["R-PREV"]
     label(right, top + 300, "Buttons", [": plungers,", "a page pair on each", "fore-edge, MENU and", "SELECT on the top", "edges (detail D)"], to_b("B", case.fore_face() + p.CAP_PROUD / 2, pos))
     label(right, top + 120, "Trigger magnet", [",", "Half B only, in the", "boss on the floor under", "the board, top flush"], to_b("B", sx, sy))
-    base = v.pt(ax, -2.0)[1] + 56
+    base = v.pt(ax, case.BOTTOM - 2.0)[1] + 56
     svg.block(250, base, "Barrel", [": grey knuckles are Half A's, orange Half B's. The gap", "is where the hinge flex crosses. Each bezel's spine edge is", "an arc under the barrels, so they hold it down."])
     svg.lead(400, base - 14, *v.pt(ax, 30.0))
-    svg.block(20, base + 80, "Taking a bezel out", [" (section 9): take out its three screws, then", "fold it up about the spine like opening a cover; its spine edge rolls", "out from under the barrels. The closure magnets come out with it."])
+    svg.block(20, base + 80, "Taking a bezel out", [" (section 9): take out its five screws, then", "fold it up about the spine like opening a cover; its spine edge rolls", "out from under the barrels. The closure magnets come out with it."])
     return base + 150
 
 

@@ -11,7 +11,8 @@ the panel and its cover on a full floor and clamps the board down on to
 the ledges. The bezel, board and panel swing in together about the hinge
 axis, so the bezel's spine edge, an arc round the axis, tucks under the
 knuckle barrels; M2 screws into heat-set inserts hold its fore-edge
-(dip-3jm.17). The hinge turns on 1.5 mm piano wire.
+(dip-3jm.17) and the spine end of its top and bottom edges (dip-3jm.21).
+The hinge turns on 1.5 mm piano wire.
 
 Every solid is in the local frame of its half (model.py): x from the spine,
 y up from the bottom edge, z from the outer face towards the inner cover.
@@ -32,6 +33,7 @@ from build123d import (
     Plane,
     SlotOverall,
     Vector,
+    chamfer,
     extrude,
     fillet,
     offset,
@@ -45,14 +47,20 @@ PARTS_FILE = Path(__file__).resolve().parent / "board_parts.json"
 W = p.MIN_WALL
 HW = p.HALF_WIDTH
 L = p.HALF_LENGTH
-# The print's top face. The top wall stands out past HALF_LENGTH so MEC-07's
-# wall stays behind the cell's pocket (dip-3jm.13). The cavity keeps the
-# half's outline except at the fore-edge, where it reaches out to
-# fore_face() for the screw inserts, and at the top (CAVITY_TOP).
-TOP = L + p.CELL_WALL_POCKET + p.PLUG_ROOM
 # The top wall's inside face: PLUG_ROOM past the half's outline, so the cell
-# moves up clear of its plug in J4 (dip-3jm.17).
+# moves up clear of its plug in J4 (dip-3jm.17). The cavity keeps the half's
+# outline except at the fore-edge, where it reaches out to fore_face() for
+# the screw inserts, and here.
 CAVITY_TOP = L + p.PLUG_ROOM - W
+# The top and bottom walls stand out far enough to hold an insert at their
+# spine ends, MEC-07's wall from the cavity (behind the cell's pocket in the
+# top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21).
+_SCREW_REACH = max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2
+TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.INSERT_HOLE / 2
+TOP = TOP_SCREW_Y + _SCREW_REACH + W
+BOTTOM_SCREW_Y = -p.INSERT_HOLE / 2
+# The print's bottom face, below the half's outline (y = 0).
+BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
@@ -122,8 +130,19 @@ def fore_corners(face, radius):
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2), radius)
 
 
+def outer_corner_radii():
+    """(bottom, top) radius of the outer fore corners: as large as keeps
+    MEC-07's wall round the cavity's corner, whose arc shares each one's
+    centre line (dip-3jm.21)."""
+    inner = p.CASE_CORNER_RADIUS - W
+    return W + inner - BOTTOM, TOP - (CAVITY_TOP - inner)
+
+
 def outer_outline():
-    return fore_corners(rect(0, fore_face(), 0, TOP), p.CASE_CORNER_RADIUS)
+    rb, rt = outer_corner_radii()
+    face = rect(0, fore_face(), BOTTOM, TOP)
+    face = fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y < L / 2), rb)
+    return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y > TOP - 0.01), rt)
 
 
 def cavity_outline():
@@ -268,10 +287,11 @@ def knuckle_layout():
     own, oth = p.MIDDLE_KNUCKLE_HALF, other(p.MIDDLE_KNUCKLE_HALF)
     g = p.KNUCKLE_GAP
     f0, f1 = flex_span()
+    b = BOTTOM
     return [
-        (own, 0.0, e),
-        (oth, e + g, 3 * e - g),
-        (own, 3 * e, f0),
+        (own, b, b + e),
+        (oth, b + e + g, b + 3 * e - g),
+        (own, b + 3 * e, f0),
         (own, f1, TOP - 3 * e),
         (oth, TOP - 3 * e + g, TOP - e - g),
         (own, TOP - e, TOP),
@@ -292,7 +312,7 @@ def pinned_spans(half):
     r = pin_reach()
     out = []
     for y0, y1 in knuckle_spans(half):
-        for a, b in ((0.0, r), (TOP - r, TOP)):
+        for a, b in ((BOTTOM, BOTTOM + r), (TOP - r, TOP)):
             lo, hi = max(y0, a), min(y1, b)
             if hi > lo:
                 out.append((lo, hi))
@@ -302,7 +322,7 @@ def pinned_spans(half):
 def pin_ends():
     """Points on the axis, just short of each pin's end, inside the middle knuckle."""
     r = pin_reach()
-    return [r - 0.5, TOP - r + 0.5]
+    return [BOTTOM + r - 0.5, TOP - r + 0.5]
 
 
 def hinge(half):
@@ -317,15 +337,15 @@ def hinge(half):
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
     # Opening turns them through air outside the spine, so they clear.
     f0, f1 = flex_span()
-    added.append(box(ax, 0.0, 0.0, TOP, Z_FACE, p.STOP_FOOT_TOP))
-    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((0.0, f0), (f1, TOP))]
+    added.append(box(ax, 0.0, BOTTOM, TOP, Z_FACE, p.STOP_FOOT_TOP))
+    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
     for y0, y1 in knuckle_spans(other(half)):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
     bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
     r = pin_reach()
-    removed += [along_y(bore / 2, -1.0, r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -357,7 +377,7 @@ def wall_frame(wall):
         "fore": ("y", fore_face() - W, fore_face(), 1),
         "spine": ("y", W, 0.0, -1),
         "top": ("x", CAVITY_TOP, TOP, 1),
-        "bottom": ("x", W, 0.0, -1),
+        "bottom": ("x", W, BOTTOM, -1),
     }[wall]
 
 
@@ -375,14 +395,40 @@ def board_edge(half, wall):
     return {"fore": bb.max.X, "spine": bb.min.X, "top": bb.max.Y, "bottom": bb.min.Y}[wall]
 
 
+def rib_bite(wall):
+    """How far a crush rib on this wall reaches into the board's nominal
+    outline (dip-3jm.20): the spine ribs only touch."""
+    return 0.0 if wall == "spine" else p.CRUSH_RIB_INTERFERENCE
+
+
 def crush_ribs(half):
-    """From the wall to CRUSH_RIB_GAP off the board's edge, at board height."""
+    """From the wall to rib_bite into the board's edge, at board height, with
+    a lead-in chamfer along the top of the face the board meets."""
     out = []
     for wall, c in p.CRUSH_RIBS[half]:
-        _, inner, _, sign = wall_frame(wall)
+        axis, inner, _, sign = wall_frame(wall)
         w = p.CRUSH_RIB_WIDTH / 2
-        edge = board_edge(half, wall) + sign * p.CRUSH_RIB_GAP
-        out.append(wall_box(wall, c - w, c + w, Z_PCB_F, Z_PCB_B - 0.1, inner + sign * 0.01, edge))
+        face = board_edge(half, wall) - sign * rib_bite(wall)
+        rib = wall_box(wall, c - w, c + w, Z_PCB_F, Z_PCB_B - 0.1, inner + sign * 0.01, face)
+        along = Axis.Y if axis == "y" else Axis.X
+        top = rib.edges().filter_by(along).group_by(Axis.Z)[-1]
+        across = (lambda e: abs(e.center().X - face)) if axis == "y" else (lambda e: abs(e.center().Y - face))
+        out.append(chamfer(min(top, key=across), p.CRUSH_RIB_LEAD_IN))
+    return out
+
+
+def crush_zones(half):
+    """Where the crush ribs stand inside the board's nominal outline: the bite
+    they are meant to take out of its edge (dip-3jm.20)."""
+    out = []
+    for wall, c in p.CRUSH_RIBS[half]:
+        bite = rib_bite(wall)
+        if not bite:
+            continue
+        _, _, _, sign = wall_frame(wall)
+        w = p.CRUSH_RIB_WIDTH / 2
+        edge = board_edge(half, wall)
+        out.append(wall_box(wall, c - w - 0.01, c + w + 0.01, Z_PCB_F - 0.01, Z_PCB_B, edge - sign * (bite + 0.01), edge + sign * 0.01))
     return out
 
 
@@ -542,8 +588,25 @@ def sd_openings():
 
 
 def reset_hole():
-    rod = Cylinder(p.RESET_HOLE / 2, W + 1.1, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    return rod.rotate(Axis.X, -90).moved(Location((p.RESET_X, -1.0, switch_z())))
+    rod = Cylinder(p.RESET_HOLE / 2, W + 1.1 - BOTTOM, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return rod.rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
+
+
+def usb_bay():
+    """(x0, x1) where Half A's bottom wall is cut back to the half's outline
+    round the USB-C opening (dip-3jm.21)."""
+    w = p.USB_OPENING[0] / 2 + p.USB_BAY_MARGIN
+    return p.USB_NOTCH_CENTRE_X - w, p.USB_NOTCH_CENTRE_X + w
+
+
+def sd_bay():
+    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP + p.SD_BAY_MARGIN
+    return p.SD_CENTRE_X - w, p.SD_CENTRE_X + w
+
+
+def bays():
+    """Half A's bays, through tray and bezel: the bottom wall back to y = 0."""
+    return [box(x0, x1, BOTTOM - 1.0, 0.0, Z_FACE - 1.0, Z_RIM + 1.0) for x0, x1 in (usb_bay(), sd_bay())]
 
 
 def antenna_pocket():
@@ -551,6 +614,104 @@ def antenna_pocket():
     g = p.ANTENNA_POCKET_GAP
     x = HW / 2
     return x - w / 2 - g, x + w / 2 + g, L - W - h - 2 * g, L - W + 0.01
+
+
+def cable_half_width():
+    return p.ANTENNA_CABLE_OD / 2 + p.CABLE_CHANNEL_GAP
+
+
+def cable_floor():
+    """The antenna cable's channels are let into the floor down to here, so
+    the cable lies below everything that hangs from the board."""
+    return Z_FACE + p.FLOOR_MIN
+
+
+def ufl_mount_z():
+    """U1's U.FL receptacle's mounting face, on the module: the receptacle's
+    box in board_parts.json reaches its height below it."""
+    cx, cy = p.UFL_CENTRE
+    boxes = [b for b in part_boxes("A") if b[0] < cx < b[1] and b[2] < cy < b[3] and b[1] - b[0] < 5.0]
+    return Z_PCB_F - max(b[4] for b in boxes) + p.UFL_RECEPTACLE_HEIGHT
+
+
+def ufl_plug():
+    """The antenna's plug mated on U1, every way it can turn: its reach round
+    the receptacle's axis, over its mated height."""
+    cx, cy = p.UFL_CENTRE
+    top = ufl_mount_z()
+    return magnet_solid(cx, cy, top - p.UFL_MATED_HEIGHT, 2 * p.UFL_PLUG_REACH, p.UFL_MATED_HEIGHT)
+
+
+def ufl_pocket():
+    """(x0, x1, y0, y1) of the floor pocket under the plug: its reach plus
+    PART_CLEARANCE, and fore by as far as it moves while the sandwich swings
+    in, as the parts' keep-outs are (swing_shift)."""
+    cx, cy = p.UFL_CENTRE
+    r = p.UFL_PLUG_REACH + p.PART_CLEARANCE
+    hang = Z_PCB_F - (ufl_mount_z() - p.UFL_MATED_HEIGHT)
+    return cx - r, cx + r + swing_shift(cx + p.UFL_PLUG_REACH, hang), cy - r, cy + r
+
+
+def corner_bay():
+    """(x0, x1, y0, y1): where the cable turns at Half A's top spine corner,
+    inboard of the spine ledge, above the cover display, and under the
+    antenna's spine end."""
+    hw = cable_half_width()
+    x0 = board_edge("A", "spine") + p.LEDGE_REACH + 0.3
+    x1 = antenna_pocket()[0] + p.ANTENNA_POCKET_GAP + hw + 0.3
+    y0 = display_cutout().bounding_box().max.Y + 0.6
+    return x0, x1, y0, CAVITY_TOP
+
+
+def antenna_gutter_y():
+    """(y0, y1) of the gutter behind the antenna, from the board's top edge
+    into the top wall: the cable leaves the antenna's top edge into it and
+    its spare length lies in it."""
+    return board_edge("A", "top") + p.BOARD_LIP_GAP, TOP - p.ANTENNA_GUTTER_WALL
+
+
+def antenna_gutter_x():
+    """Clear of the top spine insert, past the antenna's far end."""
+    return p.SPINE_SCREW_X + p.INSERT_HOLE / 2 + W, antenna_pocket()[1] + 0.6
+
+
+def antenna_cable_route():
+    """The cable's centre line from U1's U.FL to the antenna's spine end
+    (dip-3jm.19): along the spine wall past U1, inboard of the spine ledge
+    from the flex span up, across the corner bay to the antenna."""
+    hw = cable_half_width()
+    cx, cy = p.UFL_CENTRE
+    x1 = W + hw
+    jog = sum(flex_span()) / 2
+    x2 = corner_bay()[0] + hw
+    return [(cx, cy), (x1, cy), (x1, jog), (x2, jog), (x2, corner_bay()[2] + hw), (antenna_pocket()[0] + p.ANTENNA_POCKET_GAP, L - W)]
+
+
+def antenna_cable_faces():
+    """In plan: the plug's pocket, the channel, the corner bay and the
+    gutter. No lip or ledge stands in them."""
+    hw = cable_half_width()
+    (cx, cy), (x1, _), (_, jog), (x2, _), (_, y4), _ = antenna_cable_route()
+    g0, g1 = antenna_gutter_y()
+    gx0, gx1 = antenna_gutter_x()
+    return [
+        rect(*ufl_pocket()),
+        rect(x1 - hw, cx, cy - hw, cy + hw),
+        rect(x1 - hw, x1 + hw, cy - hw, jog + hw),
+        rect(x1 - hw, x2 + hw, jog - hw, jog + hw),
+        rect(x2 - hw, x2 + hw, jog - hw, y4),
+        rect(*corner_bay()),
+        rect(gx0, gx1, g0, g1),
+    ]
+
+
+def antenna_cable_cuts():
+    """The channel and bays let into Half A's floor, and the gutter cut
+    through the top wall above the floor."""
+    *channel, gutter = antenna_cable_faces()
+    out = [slab(face, cable_floor(), Z_FLOOR + 0.1) for face in channel]
+    out.append(slab(gutter, Z_FLOOR, Z_PCB_B + 0.01))
+    return out
 
 
 def display_cutout():
@@ -595,9 +756,12 @@ def insert_x():
     return board_edge_x + p.BOARD_LIP_GAP + W + p.INSERT_HOLE / 2
 
 
-def screw_points():
-    """(x, y) of the fore-edge screws (dip-3jm.17)."""
-    return [(insert_x(), y) for y in p.FORE_SCREWS_Y]
+def screw_points(half):
+    """(x, y) of the screws: the fore-edge ones first (dip-3jm.17), then one
+    at the spine end of the top and of the bottom wall (dip-3jm.21). Half A's
+    bottom one stands fore of the USB-C bay."""
+    bottom_x = p.SPINE_SCREW_X if half == "B" else usb_bay()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+    return [(insert_x(), y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_SCREW_Y), (bottom_x, BOTTOM_SCREW_Y)]
 
 
 def fore_face():
@@ -725,7 +889,7 @@ def lip_face(half):
     bb = board_local(half).bounding_box()
     outline = fillet(rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y).vertices(), p.BOARD_CORNER_RADIUS)
     face = cavity_outline() - offset(outline, p.BOARD_LIP_GAP)
-    faces = keepouts(half) + ([cell_cutout()] if half == "B" else [])
+    faces = keepouts(half) + ([cell_cutout()] if half == "B" else antenna_cable_faces())
     return subtract_all(face, faces)
 
 
@@ -733,7 +897,7 @@ def ledge_face(half):
     """In plan: under the board's edge, LEDGE_REACH in, clear of the keep-outs."""
     board = board_local(half)
     band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
-    return subtract_all(band, keepouts(half))
+    return subtract_all(band, keepouts(half) + (antenna_cable_faces() if half == "A" else []))
 
 
 def ledges(half):
@@ -746,9 +910,9 @@ def ledges(half):
     ]
 
 
-def insert_holes():
+def insert_holes(half):
     bottom = Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
-    return [magnet_solid(x, y, bottom, p.INSERT_HOLE, Z_PCB_B + 1.0 - bottom) for x, y in screw_points()]
+    return [magnet_solid(x, y, bottom, p.INSERT_HOLE, Z_PCB_B + 1.0 - bottom) for x, y in screw_points(half)]
 
 
 def floor_pockets(half):
@@ -793,14 +957,14 @@ def tray(half):
         shape += solid
     for solid in removed:
         shape -= solid
-    for hole in insert_holes():
+    for hole in insert_holes(half):
         shape -= hole
     for name in p.SWITCHES[half]:
         for cut in plunger_cuts(half, name):
             shape -= cut
     if half == "A":
         shape -= usb_opening()
-        for solid in sd_openings():
+        for solid in sd_openings() + bays() + antenna_cable_cuts():
             shape -= solid
         shape -= reset_hole()
     else:
@@ -832,7 +996,7 @@ def bezel(half):
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
     ax, az = hinge_axis()
-    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, -1.0, TOP + 1.0, ax, az)
+    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
     # The closure magnets, pocketed from the rim.
     d, t = p.CLOSURE_MAGNET
     floor = Z_RIM - p.MAGNET_SKIN - t
@@ -840,11 +1004,13 @@ def bezel(half):
         shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     # The fore-edge screws: a clearance hole, the head in a counterbore below the rim.
     bore, depth = p.SCREW_HEAD_BORE
-    for x, y in screw_points():
+    for x, y in screw_points(half):
         shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
     if half == "A":
         shape -= usb_opening()
+        for bay in bays():
+            shape -= bay
     shape.label = f"bezel {half}"
     return shape
 
@@ -854,7 +1020,7 @@ def lip_strip(height):
     outer face. In its own frame, the fore-edge at x = LIP_WIDTH, printed
     flat."""
     x = fore_face()
-    face = fore_corners(rect(x - p.LIP_WIDTH, x, 0, TOP), p.CASE_CORNER_RADIUS).moved(Location((p.LIP_WIDTH - x, 0)))
+    face = (outer_outline() & rect(x - p.LIP_WIDTH, x, BOTTOM - 1.0, TOP + 1.0)).moved(Location((p.LIP_WIDTH - x, 0)))
     strip = extrude(face, height)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)

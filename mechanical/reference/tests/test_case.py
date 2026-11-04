@@ -71,15 +71,26 @@ def obstacles(half):
     out["parts"] = case.parts_solid(half)
     if half == "A":
         out["cover display"] = model.cover_display()
+        out["U.FL plug"] = case.ufl_plug()
     else:
         out["cell"] = case.cell_solid()
     return out
 
 
+@functools.cache
+def tray_but_crush(half):
+    """The tray less the crush ribs' bite into the board, which is meant to
+    overlap it (dip-3jm.20)."""
+    shape = tray(half)
+    for zone in case.crush_zones(half):
+        shape -= zone
+    return shape
+
+
 @pytest.mark.parametrize("half", HALVES)
 @pytest.mark.parametrize("piece", ["tray", "bezel"])
 def test_case_clears_board_panel_and_parts(half, piece):
-    shape = tray(half) if piece == "tray" else bezel(half)
+    shape = tray_but_crush(half) if piece == "tray" else bezel(half)
     hits = {name: v for name, solid in obstacles(half).items() if (v := overlap(shape, solid)) > 1e-3}
     assert hits == {}
 
@@ -203,7 +214,9 @@ def test_board_sits_in_a_lip(half):
     bb = case.board_local(half).bounding_box()
     g = p.BOARD_LIP_GAP
     # Points clear of the crush ribs, the keep-outs and Half B's cell cut-out.
-    for x, y, sx, sy in ((bb.max.X, 85.0, 1, 0), (bb.min.X, 20.0, -1, 0), (68.0, bb.max.Y, 0, 1), (3.0, bb.min.Y, 0, -1)):
+    # Half A's spine lip gives way to the antenna cable's channel along U1
+    # (dip-3jm.19), so the spine point is below it.
+    for x, y, sx, sy in ((bb.max.X, 85.0, 1, 0), (bb.min.X, 5.0, -1, 0), (68.0, bb.max.Y, 0, 1), (3.0, bb.min.Y, 0, -1)):
         assert not inside(tray(half), x + sx * (g - 0.05), y + sy * (g - 0.05), z), (x, y)
         assert inside(tray(half), x + sx * (g + 0.05), y + sy * (g + 0.05), z), (x, y)
 
@@ -221,6 +234,30 @@ def test_board_is_clamped_between_ledge_and_bezel_floor(half):
     assert 0.05 <= p.BOARD_PRELOAD <= 0.15
 
 
+@pytest.mark.parametrize("half", HALVES)
+def test_crush_ribs_grip_the_board(half):
+    # dip-3jm.20: the boards were hard to place and to keep in place. The
+    # fore, top and bottom ribs bite CRUSH_RIB_INTERFERENCE into the board's
+    # edge; each has a lead-in chamfer at its top. The spine ribs only touch.
+    i, lead = p.CRUSH_RIB_INTERFERENCE, p.CRUSH_RIB_LEAD_IN
+    assert 0.1 <= i <= 0.2
+    assert lead > i
+    for wall, c in p.CRUSH_RIBS[half]:
+        axis, _, _, sign = case.wall_frame(wall)
+        edge = case.board_edge(half, wall)
+
+        def at(n, z):
+            return inside(tray(half), n, c, z) if axis == "y" else inside(tray(half), c, n, z)
+
+        low = case.Z_PCB_F + p.BOARD_PRELOAD + 0.05  # above the ledge
+        bite = i if wall != "spine" else 0.0
+        assert at(edge - sign * (bite - 0.02), low), (wall, c)
+        assert not at(edge - sign * (bite + 0.02), low), (wall, c)
+        # The chamfer: at the rib's top its face stands back past the edge.
+        n = min(lead - bite, p.BOARD_LIP_GAP) - 0.05  # short of the lip
+        assert not at(edge + sign * n, case.Z_PCB_B - 0.12), (wall, c)
+
+
 # --------------------------------------------------------------------------
 # Fitting: the sandwich swings in about the hinge axis (dip-3jm.17)
 # --------------------------------------------------------------------------
@@ -233,7 +270,7 @@ def sandwich(half):
     until the screws pull it down."""
     out = bezel(half) + case.board_slab(half) + case.parts_solid(half)
     if half == "A":
-        out += model.cover_display()
+        out += model.cover_display() + case.ufl_plug()
     return out.moved(Location((0, 0, p.BOARD_PRELOAD)))
 
 
@@ -251,7 +288,7 @@ def swung(shape, half, angle):
 def open_flat(half):
     """A half's tray, with its plungers in, at rest, the book open flat, in
     Half B's frame."""
-    shape = tray(half)
+    shape = tray_but_crush(half)
     for name in p.SWITCHES[half]:
         shape += case.plunger(half, name)
     return case.place_a(shape, 180) if half == "A" else shape
@@ -294,7 +331,7 @@ def test_each_insert_has_a_full_wall(half):
     r = p.INSERT_HOLE / 2
     bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
     assert bottom - case.Z_FACE >= p.MIN_WALL - 1e-9
-    for x, y in case.screw_points():
+    for x, y in case.screw_points(half):
         for z in (bottom + 0.1, case.Z_PCB_B - 0.1):
             assert not inside(tray(half), x, y, z)
             for k in range(12):
@@ -307,7 +344,7 @@ def test_each_insert_has_a_full_wall(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_each_screw_head_sits_below_the_rim(half):
     d, depth = p.SCREW_HEAD_BORE
-    for x, y in case.screw_points():
+    for x, y in case.screw_points(half):
         assert not inside(bezel(half), x + d / 2 - 0.1, y, case.Z_RIM - 0.05)
         assert not inside(bezel(half), x, y, case.Z_PCB_B + 0.1)  # clearance hole
         seat = case.Z_RIM - depth
@@ -321,7 +358,7 @@ def test_bezel_keeps_a_full_wall_round_each_counterbore(half):
     # dip-3jm.17: the bezels were too thin; MEC-07's 1.2 mm round each head.
     r = p.SCREW_HEAD_BORE[0] / 2
     z = case.Z_RIM - p.SCREW_HEAD_BORE[1] / 2
-    for x, y in case.screw_points():
+    for x, y in case.screw_points(half):
         for k in range(24):
             a = 2 * math.pi * k / 24
             for s_ in (0.05, p.MIN_WALL - 0.05):
@@ -337,15 +374,37 @@ def test_screw_length_engages_the_insert():
     assert engaged >= 2.5
 
 
-def test_screws_clear_the_magnets_and_buttons():
-    pts = case.screw_points()
+@pytest.mark.parametrize("half", HALVES)
+def test_screws_clear_the_magnets_and_buttons(half):
+    pts = case.screw_points(half)
     for x, y in case.closure_magnet_centres():
         assert all(math.dist((x, y), q) >= 8.0 for q in pts)
-    for switches in p.SWITCHES.values():
-        for wall, pos in switches.values():
-            if wall == "fore":
-                reach = p.PAGE_CAP[0] / 2 + p.PLUNGER_FLANGE[0] + 3.0
-                assert all(abs(q[1] - pos) >= reach for q in pts)
+    for wall, pos in p.SWITCHES[half].values():
+        reach = p.PAGE_CAP[0] / 2 + p.PLUNGER_FLANGE[0] + 3.0
+        if wall == "fore":
+            assert all(abs(q[1] - pos) >= reach for q in pts if q[0] > p.HALF_WIDTH / 2)
+        if wall == "top":
+            assert all(abs(q[0] - pos) >= reach for q in pts if q[1] > p.HALF_LENGTH)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_screws_hold_the_spine_end_of_the_top_and_bottom(half):
+    # dip-3jm.21: the fore-edge screws alone let the bezel lift. One more at
+    # the spine end of the top and bottom walls, outside the board.
+    board = case.board_local(half).bounding_box()
+    pts = case.screw_points(half)
+    assert any(y < board.min.Y and x < 25.0 for x, y in pts)
+    assert any(y > board.max.Y and x < 10.0 for x, y in pts)
+    assert len(pts) == len(p.FORE_SCREWS_Y) + 2
+
+
+def test_screws_keep_clear_of_the_antenna():
+    # MCU-03: no metal within 10 mm of the antenna; the inserts are brass.
+    x0, x1, y0, y1 = case.antenna_pocket()
+    for x, y in case.screw_points("A"):
+        dx = max(x0 - x, 0.0, x - x1)
+        dy = max(y0 - y, 0.0, y - y1)
+        assert math.hypot(dx, dy) - p.INSERT_OD / 2 >= p.ANTENNA_CLEARANCE, (x, y)
 
 
 # --------------------------------------------------------------------------
@@ -515,8 +574,115 @@ def test_sd_slot_and_finger_notch_are_open():
 
 
 def test_reset_pinhole_reaches_the_knob():
-    for y in (0.1, 0.6, 1.1):
+    for y in (case.BOTTOM + 0.1, -2.0, 0.1, 0.6, 1.1):
         assert not inside(tray("A"), p.RESET_X, y, case.switch_z())
+
+
+@pytest.mark.parametrize("x, z", [(p.USB_NOTCH_CENTRE_X, "usb"), (p.SD_CENTRE_X, "sd")])
+def test_bottom_wall_is_cut_back_at_usb_and_sd(x, z):
+    # dip-3jm.21: the bottom wall stands out for the inserts, but round J1
+    # and J2 it is cut back to the old face, through tray and bezel, so a
+    # plug's overmould and a finger reach as before.
+    assert case.BOTTOM < -3.0
+    z = case.usb_centre_z() if z == "usb" else case.sd_slot_centre_z()
+    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, -0.1):
+        for shape in (tray("A"), bezel("A")):
+            assert not inside(shape, x, y, z), (x, y)
+            assert not inside(shape, x, y, case.Z_RIM - 0.1), (x, y)
+    # Half B has no openings there: its wall is whole.
+    assert inside(tray("B"), x, case.BOTTOM / 2, case.Z_FLOOR)
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("piece", ["tray", "bezel"])
+def test_outer_fore_corners_are_rounded(half, piece):
+    # dip-3jm.21: Albert asked for rounded outer corners. A point 1.5 mm in
+    # from both faces lies outside any fillet over 5.2 mm radius.
+    shape = tray(half) if piece == "tray" else bezel(half)
+    z = case.Z_FLOOR if piece == "tray" else case.Z_RIM - 0.5
+    f = case.fore_face()
+    for y in (case.BOTTOM + 1.5, case.TOP - 1.5):
+        assert not inside(shape, f - 1.5, y, z), y
+    assert inside(shape, f - 0.5, p.HALF_LENGTH / 2, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_rounded_corners_keep_a_full_wall_round_the_cavity(half):
+    # MEC-07 round the cavity's fore corners, at board height.
+    z = (case.Z_PCB_F + case.Z_PCB_B) / 2
+    r = p.CASE_CORNER_RADIUS - p.MIN_WALL
+    f = case.fore_face() - p.MIN_WALL
+    for cy, a0 in ((p.MIN_WALL + r, -90), (case.CAVITY_TOP - r, 0)):
+        cx = f - r
+        for k in range(10):
+            a = math.radians(a0 + 9 * k)
+            for s_ in (0.05, p.MIN_WALL - 0.05):
+                assert inside(tray(half), cx + (r + s_) * math.cos(a), cy + (r + s_) * math.sin(a), case.Z_FLOOR + 0.1), (cy, k, s_)
+
+
+# --------------------------------------------------------------------------
+# Antenna cable, Half A (dip-3jm.19)
+# --------------------------------------------------------------------------
+
+
+def test_ufl_plug_has_room():
+    # The mated plug turns any way on U1's receptacle; the floor is pocketed
+    # under its whole reach.
+    plug = case.ufl_plug()
+    assert overlap(plug, tray("A")) < 1e-3
+    bb = plug.bounding_box()
+    assert bb.min.Z < case.Z_FLOOR  # it would have hit the floor
+
+
+def cable_tube(a, b):
+    """The cable, square in section, lying on its channel's floor from a to b."""
+    d = p.ANTENNA_CABLE_OD / 2
+    z0 = case.cable_floor() + 0.02
+    (x0, y0), (x1, y1) = a, b
+    length = math.dist(a, b)
+    piece = case.box(-d, d, 0, length, z0, z0 + p.ANTENNA_CABLE_OD)
+    angle = math.degrees(math.atan2(x1 - x0, y1 - y0))
+    return piece.rotate(Axis.Z, -angle).moved(Location((x0, y0, 0)))
+
+
+def test_antenna_cable_has_a_clear_path_to_the_antenna():
+    route = case.antenna_cable_route()
+    assert route[0] == pytest.approx(p.UFL_CENTRE)
+    x0, x1, y0, y1 = case.antenna_pocket()
+    assert route[-1][0] == pytest.approx(x0 + p.ANTENNA_POCKET_GAP)
+    assert route[-1][1] >= y1 - 0.01
+    things = case.board_slab("A") + case.parts_solid("A") + model.cover_display()
+    for a, b in zip(route[1:-1], route[2:]):  # the first leg is the plug's own
+        tube = cable_tube(a, b)
+        assert overlap(tube, tray("A")) < 1e-3, (a, b)
+        assert overlap(tube, things) < 1e-3, (a, b)
+
+
+def test_antenna_cable_is_long_enough():
+    # The cable leaves the antenna's long edge at a point the drawing doesn't
+    # give. Laid with that point in the half nearer the spine, the shortest
+    # cable (150 - 4 mm) still reaches it along the route.
+    route = case.antenna_cable_route()
+    length = sum(math.dist(a, b) for a, b in zip(route, route[1:]))
+    nominal, tol = p.ANTENNA_CABLE_LENGTH
+    assert length + p.ANTENNA_SIZE[0] / 2 <= nominal - tol
+
+
+def test_spare_cable_has_a_gutter_behind_the_antenna():
+    # The cable leaves the antenna's top edge straight into a gutter in the
+    # top wall, wide enough to turn and to lay the spare in. Outside the
+    # board nothing hangs over it, so it keeps the full floor.
+    x0, x1, y0, y1 = case.antenna_pocket()
+    g0, g1 = case.antenna_gutter_y()
+    assert g1 - g0 >= 6.0
+    assert case.TOP - g1 >= p.ANTENNA_GUTTER_WALL - 1e-9
+    z = case.Z_FLOOR + 0.3
+    for x in (x0 + 1.0, (x0 + x1) / 2, x1 - 1.0):
+        for y in (y1 + 0.1, (g0 + g1) / 2, g1 - 0.1):
+            assert not inside(tray("A"), x, y, z), (x, y)
+            assert not inside(tray("A"), x, y, case.Z_PCB_B - 0.1), (x, y)
+        assert inside(tray("A"), x, g1 + 0.1, z)
+        assert inside(tray("A"), x, (g0 + g1) / 2 + 2.0, case.Z_FLOOR - 0.1)
 
 
 def test_cover_display_shows_through_the_floor():
@@ -636,7 +802,9 @@ def test_lip_strip_stands_its_height_above_the_face(height):
     bb = case.lip_strip(height).bounding_box()
     assert bb.size.Z == pytest.approx(height)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
-    assert bb.size.Y == pytest.approx(case.outer_outline().bounding_box().size.Y)
+    # It runs the fore-edge's length, short only where the rounded outer
+    # corners (dip-3jm.21) curve away inside its width.
+    assert case.outer_outline().bounding_box().size.Y - 1.0 < bb.size.Y <= case.outer_outline().bounding_box().size.Y
 
 
 # --------------------------------------------------------------------------

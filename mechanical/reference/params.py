@@ -362,8 +362,21 @@ SCREW_HEAD_BORE = (4.4, 2.2)
 # print: y of the fore-edge screws, clear of the page buttons, the crush
 # ribs and the closure magnets.
 FORE_SCREWS_Y = (20.0, 72.0, 100.0)
+# print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
+# edge lift. Each half also takes one at the spine end of its top and bottom
+# walls, which stand out far enough to hold an insert outside the board. This
+# far from the spine: MEC-07's wall round the counterbore inside the bezel's
+# spine arc. Half A's bottom one stands fore of the USB-C bay instead.
+SPINE_SCREW_X = 6.5
+# print: Half A's thicker bottom wall is cut back to the old face round J1 and
+# J2, this far each side of the USB-C opening and the card slot, so the plug's
+# overmould and a finger still reach (dip-3jm.21).
+USB_BAY_MARGIN = 1.0
+SD_BAY_MARGIN = 1.0
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
+# The outer corners are rounded further where the top and bottom walls stand
+# out (case.outer_outline, dip-3jm.21).
 CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 
 # Board support. Ledges run along the walls under the board's component
@@ -373,14 +386,23 @@ LEDGE_REACH = 1.0  # print: how far the ledges and the bezel's rib reach in unde
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
 FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
-# print: crush ribs on the walls at board height locate the board, touching its edge.
-CRUSH_RIB_GAP = 0.0
+# print: crush ribs on the walls at board height locate the board. The fore,
+# top and bottom ribs press CRUSH_RIB_INTERFERENCE into its edge, so the board
+# clicks in as the sandwich comes down and stays put before the screws go in
+# (dip-3jm.20). The spine ribs only touch: the board's spine edge goes in
+# under the barrels first, and the fore ribs push it home against them.
+CRUSH_RIB_INTERFERENCE = 0.15
+# print: a 45 degree chamfer on each rib's top inner edge, so the board's
+# edge rides on to the rib instead of landing on it.
+CRUSH_RIB_LEAD_IN = 0.3
 CRUSH_RIB_WIDTH = 2.0
 # (wall, position along it) in the half's local frame, clear of the
 # switches, connectors and notches on each board. "spine" ribs sit where the
 # half's own spine wall stands at board height.
+# Half A's top ribs stand fore of the antenna cable's gutter and its spine rib
+# below the cable's channel (dip-3jm.19).
 CRUSH_RIBS = {
-    "A": [("fore", 25.0), ("fore", 90.0), ("bottom", 18.0), ("top", 30.0), ("top", 50.0), ("spine", 25.0), ("spine", 75.0)],
+    "A": [("fore", 25.0), ("fore", 90.0), ("bottom", 18.0), ("top", 58.5), ("top", 69.5), ("spine", 8.0), ("spine", 75.0)],
     "B": [("fore", 25.0), ("fore", 90.0), ("bottom", 8.0), ("bottom", 60.0), ("top", 70.0), ("spine", 7.0)],
 }
 
@@ -477,6 +499,25 @@ DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 ANTENNA_SIZE = (35.2, 8.5)
 ANTENNA_POCKET_DEPTH = 0.3
 ANTENNA_POCKET_GAP = 0.3
+# The antenna's cable plugs into U1's U.FL (dip-3jm.19). The receptacle's
+# centre in Half A's local frame: board_parts.json's box for it (5.10 to 7.90,
+# 11.87 to 14.66, from the board's STEP), 3 mm in from the module's edge as
+# Espressif's WROOM-1U datasheet v1.8 Figure 10-2 has it.
+UFL_CENTRE = (6.5, 13.27)
+UFL_RECEPTACLE_HEIGHT = 1.25  # WROOM-1U datasheet v1.8 Figure 10-3: 1.25 +/- 0.15
+# Hirose U.FL catalogue p1, U.FL-R-SMT-1 with U.FL-LP-068 (1.13 mm cable):
+# mated height 2.4 (2.5 max); the plug reaches 4 from the receptacle's axis.
+UFL_MATED_HEIGHT = 2.5
+UFL_PLUG_REACH = 4.0
+# Kyocera AVX W3 family datasheet TDS-ANT-0056 rev 1 (2024-02-09), appendix
+# p4 and p6: cable code 3 is 1.13 mm; U150 is 150 +/- 4 mm from the connector
+# to the antenna's edge. The cable leaves one long edge; the drawing gives no
+# position along it.
+ANTENNA_CABLE_OD = 1.13
+ANTENNA_CABLE_LENGTH = (150.0, 4.0)
+CABLE_CHANNEL_GAP = 0.3  # print: each side of the cable, in its channel
+# print: the top wall left outside the antenna cable's gutter.
+ANTENNA_GUTTER_WALL = 2.0
 
 # Parts that reach past the stack's 3.2 mm at their datasheet maximum: the
 # floor under them is pocketed (MEC-11, decided with Albert 2026-10-20,
