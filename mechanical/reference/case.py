@@ -1,4 +1,4 @@
-"""The Rev A print case: FDM, matte PLA, on the H2D (dip-3jm).
+"""The Rev A print case: FDM, PETG, on the H2D (dip-3jm).
 
 Not the CNC case, which is designed in Fusion. This builds a printable
 case round the Rev A boards as ordered, from the numbers in params.py and
