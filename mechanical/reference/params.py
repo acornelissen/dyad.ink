@@ -396,6 +396,17 @@ CRUSH_RIB_INTERFERENCE = 0.15
 # edge rides on to the rib instead of landing on it.
 CRUSH_RIB_LEAD_IN = 0.3
 CRUSH_RIB_WIDTH = 2.0
+# print (dip-3jm.20): each board is taped to the underside of its bezel's
+# floor before the sandwich goes in, so bezel, panel and board go in as one
+# rigid piece. A shallow groove in that face traces the board's outline,
+# BOARD_LIP_GAP outside it, to show where the board goes; the lip and crush
+# ribs in the tray then set it exactly. (width, depth)
+BOARD_MARK = (0.6, 0.2)
+# print: shallow recesses in the same face for the tape, (x0, x1, y0, y1) in
+# the half's local frame, on bare board on both halves and clear of the FPC
+# folds. As deep as the tape is thick, so it doesn't lift the clamp stack.
+TAPE_RECESS = 0.1
+TAPE_RECESSES = [(6.0, 18.0, 12.0, 18.0), (56.0, 68.0, 12.0, 18.0), (58.0, 70.0, 60.0, 66.0), (58.0, 70.0, 100.0, 106.0)]
 # (wall, position along it) in the half's local frame, clear of the
 # switches, connectors and notches on each board. "spine" ribs sit where the
 # half's own spine wall stands at board height.

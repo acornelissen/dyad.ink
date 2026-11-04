@@ -258,6 +258,31 @@ def test_crush_ribs_grip_the_board(half):
         assert not at(edge + sign * n, case.Z_PCB_B - 0.12), (wall, c)
 
 
+@pytest.mark.parametrize("half", HALVES)
+def test_bezel_shows_where_the_board_is_taped(half):
+    # dip-3jm.20: the board is taped to the bezel floor's underside before
+    # the sandwich goes in. A shallow groove there traces its outline, just
+    # outside it, and the tape lies in recesses, so it lifts nothing.
+    w, depth = p.BOARD_MARK
+    assert depth <= p.PRINT_BEZEL_FLOOR / 4
+    z = case.Z_PCB_B + depth / 2
+    edge = case.board_edge(half, "fore")
+    g = p.BOARD_LIP_GAP
+    for y in (30.0, 60.0):
+        assert not inside(bezel(half), edge + g + w / 2, y, z), y
+        assert inside(bezel(half), edge + g + w / 2, y, case.Z_PCB_B + depth + 0.05), y
+        assert inside(bezel(half), edge - 1.0, y, z), y  # flat under the board
+    board = case.board_local(half)
+    folds = [f.bounding_box() for f in model.fpc_fold_zones(half)]
+    for x0, x1, y0, y1 in p.TAPE_RECESSES:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        pad = case.rect(x0, x1, y0, y1)
+        assert (pad & board).area == pytest.approx(pad.area), (cx, cy)  # on bare board
+        assert all(x1 < f.min.X or x0 > f.max.X or y1 < f.min.Y or y0 > f.max.Y for f in folds)
+        assert not inside(bezel(half), cx, cy, case.Z_PCB_B + p.TAPE_RECESS - 0.02), (cx, cy)
+        assert inside(bezel(half), cx, cy, case.Z_PCB_B + p.TAPE_RECESS + 0.02), (cx, cy)
+
+
 # --------------------------------------------------------------------------
 # Fitting: the sandwich swings in about the hinge axis (dip-3jm.17)
 # --------------------------------------------------------------------------
