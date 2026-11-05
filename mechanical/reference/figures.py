@@ -255,7 +255,7 @@ def stack_section_a(svg, top):
         svg.block(tx, top + 36, title, lines)
         svg.lead(tx + 40, top + 36 + 16 * len(lines) + 2, px, py)
     labels_bottom = [
-        (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges it is clamped 0.1 mm into"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
+        (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges, taped to the bezel's floor"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
         (290, "Window", [", the same sheet,", "taped into a pocket in the", "face over the aperture"], at(20.0, case.Z_FACE + 0.3)),
         (510, "Cover display", [", face down on", "a 0.4 mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
         (760, "Grip lip", [", glued on", "(dashed)"], at(case.fore_face() - 3.0, case.Z_FACE - 0.6)),
@@ -330,7 +330,7 @@ def stack_section_c(svg, top):
     svg.text(v.pt(-9.5, az)[0], v.pt(-9.5, az)[1] - 6, "hinge axis", "small")
     below = top + 30 + 20 * 19.0 + 30
     px, py = v.pt(ax - r, az - 1.5)
-    svg.block(40, below, "Hinge flex", [": out of J6 under Half A's board, through Half A's spine slot, round the", "axis in the gap between the knuckles, in through Half B's spine notch and into J1", "under Half B's board. Opening the book unrolls it. Its connectors hold it."])
+    svg.block(40, below, "Hinge flex", [": out of J6 under Half A's board, through Half A's spine notch, round the", "axis in the gap between the knuckles, in through Half B's spine notch and into J1", "under Half B's board. Opening the book unrolls it. Its connectors hold it."])
     svg.lead(60, below - 14, px, py)
     svg.block(40, below + 64, "Half A", [", the front cover, upside down over Half B. The rims meet; each panel faces", "the other behind its inner cover."])
     svg.text(40, below + 112, "Flex path drawn by hand; the rest is the model.", "small")
