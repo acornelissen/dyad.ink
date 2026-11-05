@@ -109,8 +109,9 @@ def along_x(radius, x0, x1, y, z):
 
 
 def hinge_axis():
-    """(x, z) of the print's hinge axis: the model's, on the print's rim."""
-    return (model.hinge_axis()[0], Z_RIM)
+    """(x, z) of the print's hinge axis: the model's x, PRINT_HINGE_RAISE
+    above the print's rim (dip-3jm.23)."""
+    return (model.hinge_axis()[0], Z_RIM + p.PRINT_HINGE_RAISE)
 
 
 def to_local(half, bx0, bx1, by0, by1):
@@ -830,19 +831,21 @@ def trigger_magnet_top_z():
 
 
 def hall_gap(rim=None):
-    """Closed, from the trigger magnet's face to U8's package centre, with
-    the rim at rim (the print's unless given)."""
-    rim = Z_RIM if rim is None else rim
+    """Closed, from the trigger magnet's face to U8's package centre. The
+    closed halves mirror about rim, the print's hinge axis height unless
+    given."""
+    rim = hinge_axis()[1] if rim is None else rim
     sx, sy = p.HALL_SENSOR_XY
     h = max(b[4] for b in part_boxes("A") if b[0] <= sx <= b[1] and b[2] <= sy <= b[3])
     sensor_z = Z_PCB_F - h / 2
     return (rim - sensor_z) + (rim - trigger_magnet_top_z())
 
 
-def hall_field(gap):
-    """On-axis field of the trigger magnet at gap from its face, in tesla
-    (DRV5032 datasheet SLVSDC7H, Eq. 2, as docs/schematic.md U8 uses)."""
-    d, t = p.TRIGGER_MAGNET
+def hall_field(gap, magnet=p.TRIGGER_MAGNET):
+    """On-axis field of a (diameter, thickness) trigger magnet at gap from
+    its face, in tesla (DRV5032 datasheet SLVSDC7H, Eq. 2, as
+    docs/schematic.md U8 uses)."""
+    d, t = magnet
     r = d / 2
 
     def term(z):
@@ -1005,7 +1008,7 @@ def tray(half):
         shape -= reset_hole()
     else:
         x, y = p.HALL_SENSOR_XY
-        d, t = p.TRIGGER_MAGNET
+        d, t = p.PRINT_TRIGGER_MAGNET
         top = trigger_magnet_top_z()
         r = d / 2 + p.MAGNET_POCKET_GAP
         shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * (r + p.TRIGGER_BOSS_WALL), top - Z_FLOOR + 0.01)

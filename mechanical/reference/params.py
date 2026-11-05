@@ -359,8 +359,15 @@ BOARD_LIP_GAP = 0.2
 # dip-3jm.23).
 BOARD_PRELOAD = 0.0
 # print: the bezel's spine edge is an arc round the hinge axis this far
-# outside the barrels, so both halves' knuckles hold it down.
-BEZEL_ARC_GAP = 0.15
+# outside the barrels, so both halves' knuckles hold it down. One line wide:
+# the barrels' undersides print as overhangs and droop, and 0.15 left the
+# bezels sitting on the barrels instead of under them (dip-3jm.23).
+BEZEL_ARC_GAP = 0.4
+# print (dip-3jm.23): the hinge axis stands this far above the rim, so the
+# closed rims part by twice it. On the bench the bezels rode above their
+# walls, and since the rims met by the hinge first, the fore-edge stayed
+# about 5 cm open. A bezel may now ride this high before the rims touch.
+PRINT_HINGE_RAISE = 0.3
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
 INSERT_LENGTH = 4.0
@@ -576,6 +583,10 @@ HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
 HALL_TRIP_FIELD = 4.8e-3
 TRIGGER_MAGNET_BR = 1.43
 PRINT_HALL_MARGIN = 1.4
+# print (dip-3jm.23): the raised hinge opens the closed gap to 10.2 mm, where
+# one 5 x 2 disc gives 1.25 times the trip field. Two of the same discs,
+# stacked, give 2.0.
+PRINT_TRIGGER_MAGNET = (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
 # Grip lips (MEC-20) print as separate strips, glued to the outer face along

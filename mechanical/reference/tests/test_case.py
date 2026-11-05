@@ -211,7 +211,9 @@ def test_bezel_has_a_full_floor_under_the_panel(half):
 def test_rim_and_hinge_rise_with_the_floor():
     lift = p.PRINT_BEZEL_FLOOR - p.STACK_HALF_A_MODULE["clearance"]
     assert case.Z_RIM == pytest.approx(model.half_body_thickness() + lift)
-    assert case.hinge_axis() == pytest.approx((model.hinge_axis()[0], case.Z_RIM))
+    # dip-3jm.23: the axis stands PRINT_HINGE_RAISE above the rim, so the
+    # closed rims part by twice that.
+    assert case.hinge_axis() == pytest.approx((model.hinge_axis()[0], case.Z_RIM + p.PRINT_HINGE_RAISE))
     # The board and everything under it keep the stack's heights.
     assert case.Z_PCB_B == pytest.approx(model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"])
 
@@ -371,11 +373,12 @@ def test_sandwich_swings_in_past_both_trays(half, angle):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_knuckles_hold_the_bezels_spine_edge_down(half):
-    # dip-3jm.17: the bezels lifted out. Raised a little, each bezel's spine
-    # edge runs into the barrels over it: its own and the other half's.
-    # The arc reaches 41 degrees under the axis, so 0.45 mm of lift meets
-    # them over every knuckle.
-    lifted = swung(bezel(half), half, 0).moved(Location((0, 0, 0.45)))
+    # dip-3jm.17: the bezels lifted out. Raised 1 mm, each bezel's spine
+    # edge runs into the barrels over it: its own and the other half's. The
+    # arc's lowest point is 42 degrees under the axis, so the 0.4 mm gap
+    # (dip-3jm.23) closes at about 0.6 mm of lift; the screws at the spine
+    # ends hold it before that (dip-3jm.21).
+    lifted = swung(bezel(half), half, 0).moved(Location((0, 0, 1.0)))
     for h in HALVES:
         assert overlap(lifted, open_flat(h)) > 1.0, h
 
@@ -481,6 +484,27 @@ def test_hinge_turns_without_collision(angle):
     a_parts = half_a_at(angle)
     hits = [overlap(a, b) for a in a_parts for b in (tray("B"), bezel("B"))]
     assert max(hits) < 1e-3
+
+
+@pytest.mark.parametrize("angle", [0, 45, 90, 135, 180])
+def test_hinge_turns_with_each_bezel_riding_high(angle):
+    # dip-3jm.23: on the bench a bezel rides a little above its walls (print
+    # error, tape), and the closed rims met by the hinge first, holding the
+    # fore-edge open. The raised axis and the arc's gap take it.
+    lift = p.PRINT_HINGE_RAISE - 0.05
+    assert lift < p.BEZEL_ARC_GAP
+    a_tray = case.place_a(tray("A"), angle)
+    a_bezel = case.place_a(bezel("A").moved(Location((0, 0, lift))), angle)
+    b_bezel = bezel("B").moved(Location((0, 0, lift)))
+    hits = [overlap(a, b) for a in (a_tray, a_bezel) for b in (tray("B"), b_bezel)]
+    assert max(hits) < 1e-3
+
+
+def test_closed_rims_part_by_twice_the_raise():
+    a_bezel = case.place_a(bezel("A"), 0)
+    gap = a_bezel.bounding_box().min.Z - bezel("B").bounding_box().max.Z
+    assert gap == pytest.approx(2 * p.PRINT_HINGE_RAISE, abs=0.01)
+    assert p.PRINT_HINGE_RAISE <= 0.5  # the closure magnets still pull
 
 
 def test_stop_feet_meet_past_flat():
@@ -828,14 +852,16 @@ def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
 def test_trigger_magnet_faces_the_hall_sensor():
     x, y = p.HALL_SENSOR_XY
     top = case.trigger_magnet_top_z()
-    d, t = p.TRIGGER_MAGNET
+    d, t = p.PRINT_TRIGGER_MAGNET
     magnet = case.magnet_solid(x, y, top - t, d, t)
+    assert inside(tray("B"), x, y, top - t - p.FLOOR_MIN)  # a floor under the pocket
     assert overlap(magnet, tray("B")) < 1e-3
     assert inside(tray("B"), x, y, top - t - 0.1)  # it has a floor to sit on
     # The thicker bezels open the gap past the spec's 7.5 to 8.3 mm, so hold
-    # the print to the field instead (dip-3jm.17).
+    # the print to the field instead (dip-3jm.17), from two stacked 5 x 2
+    # discs since the hinge was raised (dip-3jm.23).
     assert case.hall_gap() > p.HALL_GAP_RANGE[1]
-    assert case.hall_field(case.hall_gap()) >= p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
+    assert case.hall_field(case.hall_gap(), p.PRINT_TRIGGER_MAGNET) >= p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
 
 
 def test_hall_field_matches_the_schematic():
