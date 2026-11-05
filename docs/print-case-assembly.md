@@ -30,7 +30,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 **Bench parts:**
 
-- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
+- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 25 mm hinge flex in black (JLCPCB; the 36 mm one creases and stands out of the spine, dip-3jm.23), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Six 5 × 2 mm N52 discs: four for closure, two stacked to trigger the hall sensor.
 - Ten M2 × 4 mm heat-set inserts, 3.5 mm OD, and ten M2 × 5 screws, socket or pan head: five of each per half.
@@ -148,11 +148,11 @@ For each half:
 
 ## 7. Hinge flex and install
 
-1. Thread one end of the hinge flex through **Half A's spine slot** from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
+1. Thread one end of the hinge flex through **Half A's spine notch** (open to the rim, as Half B's is) from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
 2. Nothing goes on the ledge round the display aperture. With the book open flat, hold Half A's sandwich bezel up and nearly upright along the spine, and set the bezel's spine edge against the barrels: the edge is curved to wrap them. Fold the sandwich down like closing a book cover. Its spine edge rolls in under the barrels, the board drops into the lip on to the ledges, and the display, on its pads, drops face down into its floor pocket just clear of the ledge. Don't push it in sideways or straight down; it only goes in round the hinge.
 3. Press the bezel down over the board's fore, top and bottom edges until the board clicks past the crush ribs on to the ledges. The ribs then hold the board on their own.
 4. Look through the aperture from outside: if the display is not square in its pocket, fold the sandwich back up and move the display on its pads.
-5. Drive the five M2 × 5 screws through the bezel into the inserts: the three along the fore-edge, then the two at the spine end. Snug them up and stop: the bezel pulls down on the board, which presses 0.1 mm into its ledges, and more torque only crushes the plastic under the heads, which sit below the rim.
+5. Drive the five M2 × 5 screws through the bezel into the inserts: the three along the fore-edge, then the two at the spine end. Snug them up and stop: the bezel comes down on to its walls with the board on its ledges, and more torque only crushes the plastic under the heads, which sit below the rim.
 6. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Hold Half B's sandwich up as in step 2, plug the flex into J1 and the cell's lead into J4, and fold it down. Press it home past the crush ribs as in step 3. Check the plug and its tails lie in the gap in front of the cell, then screw the bezel down with its five screws.
 7. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
