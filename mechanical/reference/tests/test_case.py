@@ -450,6 +450,17 @@ def test_screws_clear_the_magnets_and_buttons(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_a_screw_holds_down_each_closure_magnet_corner(half):
+    # dip-3jm.23: the bezels' fore corners stood off their trays. The
+    # closure magnets there pull each corner up when the book closes, and a
+    # PETG bezel flexes, so a screw stands as close to each magnet as the
+    # 8 mm clearance above allows.
+    pts = case.screw_points(half)
+    for x, y in case.closure_magnet_centres():
+        assert min(math.dist((x, y), q) for q in pts) <= 8.5, (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_screws_hold_the_spine_end_of_the_top_and_bottom(half):
     # dip-3jm.21: the fore-edge screws alone let the bezel lift. One more at
     # the spine end of the top and bottom walls, outside the board.
