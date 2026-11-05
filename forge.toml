@@ -18,12 +18,14 @@ file = "hardware/tests/golden-netlist.yaml"
 fab = "nextpcb"
 
 [boards.hinge-flex]
-# NextPCB's flex process (docs/schematic.md 3.7), for its adhesiveless
-# rolled-annealed copper, which JLCPCB does not offer on one layer (decided
-# 2026-10-06, dip-0qh). KiCad keeps B.Cu on every
-# board, so single-layer is declared here; the PI stiffener at each end is
-# drawn filled in the finger footprint on User.3, which FAB-FLEX checks and
-# forge board fab plots as the Stiffener gerber.
-fab = "nextpcb-flex"
+# JLCPCB's flex process (docs/schematic.md 3.7), for black coverlay (Albert,
+# 2026-11-05, dip-3jm.23). It offers only electro-deposited copper on one
+# layer; Rev A's 36 mm flexes came from NextPCB in adhesiveless
+# rolled-annealed copper (dip-0qh), and their packages stay under
+# production/nextpcb-flex-*. KiCad keeps B.Cu on every board, so single-layer
+# is declared here; the PI stiffener at each end is drawn filled in the
+# finger footprint on User.3, which FAB-FLEX checks and forge board fab plots
+# as the Stiffener gerber.
+fab = "jlcpcb-flex"
 layers = 1
 stiffener_layer = "User.3"

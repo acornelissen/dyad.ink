@@ -260,8 +260,9 @@ HINGE_CONN_FROM_SPINE = 4.5  # each connector's origin from its board's spine ed
 HINGE_CONN_Y = {"A": 42.0, "B": 41.4}  # docs/schematic.md 3.7, flex pin order
 HINGE_FLEX_WIDTH = 12.5  # Hirose FH34 catalogue p9: G for 24 positions, +/-0.05
 HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip corners
-# NextPCB single-layer flex, 25 um PI, 1 oz copper, coverlay: 0.1 mm, its thinnest "FPC Thickness" (quote form, read 2026-10-06; dip-0qh).
-HINGE_FLEX_THICKNESS = 0.1
+# JLCPCB single-layer flex, 25 um PI, 1 oz copper, coverlay: 0.11 mm (capabilities page, read 2026-10-01; dip-3jm.23).
+# Rev A's 36 mm flexes are NextPCB's 0.1 mm build (dip-0qh).
+HINGE_FLEX_THICKNESS = 0.11
 # JLCPCB's single-layer rule, at least 6x total thickness. NextPCB recommends 30x (3 mm) for 10k+ dynamic
 # cycles (2026-10-09): the closed wrap meets it, the open loops don't. Which governs is open (dip-jky).
 HINGE_FLEX_MIN_BEND = 6 * HINGE_FLEX_THICKNESS
