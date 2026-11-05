@@ -567,6 +567,42 @@ def test_hinge_flex_passes_the_spine_wall(half):
             assert not inside(tray(half), x, y, z), (x, y)
 
 
+def test_print_flex_path_matches_open_and_closed():
+    # Open flat the slots face each other across the axis offset, twice;
+    # closed they stand one above the other at the spine edge.
+    run = 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    ax, az = case.hinge_axis()
+    assert case.print_flex_path(180) == pytest.approx(run - 2 * ax, abs=0.01)
+    closed = run + 2 * (az - model.hinge_flex_z())
+    assert closed < case.print_flex_path(0) < closed + 1.0  # two bends
+
+
+def test_print_flex_covers_every_angle_with_slack():
+    # dip-3jm.23: the 36 mm flex creased and stood out of the spine.
+    worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
+    assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.HINGE_FLEX_SLACK
+    assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.HINGE_FLEX_SLACK + 1.0  # no more spare than that
+
+
+def test_print_flex_loop_stays_inside_the_book_open_flat():
+    # Its spare length open flat stands between the spine walls, below the
+    # rim, and bends no tighter than NextPCB's 3 mm dynamic rule.
+    radius, height = case.print_flex_loop()
+    z = model.hinge_flex_z()
+    assert z + height < case.Z_RIM
+    assert radius >= 30 * p.HINGE_FLEX_THICKNESS
+    # Above the slots, the loop touches neither tray.
+    ax, _ = case.hinge_axis()
+    y0, y1 = case.flex_span()
+    y0, y1 = y0 + p.FLEX_GAP, y1 - p.FLEX_GAP
+    cz = z + height - radius
+    t = p.HINGE_FLEX_THICKNESS
+    ring = case.along_y(radius + t / 2, y0, y1, ax, cz) - case.along_y(radius - t / 2, y0 - 1, y1 + 1, ax, cz)
+    ring = ring & case.box(ax - 10, ax + 10, y0, y1, z + p.FLEX_SLOT_HEIGHT / 2, case.Z_RIM + 5)
+    for h in HALVES:
+        assert overlap(ring, open_flat(h)) < 1e-3, h
+
+
 # --------------------------------------------------------------------------
 # Buttons (ERG-01 to 05)
 # --------------------------------------------------------------------------
