@@ -32,7 +32,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 36 mm hinge flex (dip-jtd), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
-- Five 5 × 2 mm N52 discs: four for closure, one to trigger the hall sensor.
+- Six 5 × 2 mm N52 discs: four for closure, two stacked to trigger the hall sensor.
 - Ten M2 × 4 mm heat-set inserts, 3.5 mm OD, and ten M2 × 5 screws, socket or pan head: five of each per half.
 - Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers and the cover window.
 - Double-sided foam tape for the cover display's four pads, about 3 mm in all, in one layer or stacked (section 6).
@@ -75,7 +75,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
 
 1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face. From here on, keep the two bezels apart: their corners snap together.
-2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix it so its top is flush with the boss.
+2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. It is two discs stacked: the raised hinge (dip-3jm.23) opens the closed gap to 10.2 mm, where one disc gives too little field. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix the pair so its top is flush with the boss.
 
 Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).
 
