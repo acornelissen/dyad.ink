@@ -433,8 +433,10 @@ CRUSH_RIB_WIDTH = 2.0
 # BOARD_LIP_GAP outside it, to show where the board goes; the lip and crush
 # ribs in the tray then set it exactly. The tape is the thin transfer tape
 # the panels use, straight on the flat floor (Albert, 2026-11-05, dip-3jm.23).
+# The bezel prints floor down, so the groove is in the first layers on the
+# bed: 0.2 deep, one layer, squished shut, so two layers and 2.5 lines.
 # (width, depth)
-BOARD_MARK = (0.6, 0.2)
+BOARD_MARK = (1.0, 0.4)
 # (wall, position along it) in the half's local frame, clear of the
 # switches, connectors and notches on each board. "spine" ribs sit where the
 # half's own spine wall stands at board height.

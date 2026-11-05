@@ -306,9 +306,14 @@ def test_bezel_shows_where_the_board_is_taped(half):
     # dip-3jm.20: the board is taped to the bezel floor's underside before
     # the sandwich goes in. A shallow groove there traces its outline, just
     # outside it. The tape is thin transfer tape on the flat floor, so the
-    # floor is flat everywhere under the board (dip-3jm.23).
+    # floor is flat everywhere under the board (dip-3jm.23). The bezel prints
+    # floor down, so the groove is in the first layers on the bed: two 0.2 mm
+    # layers deep, so first-layer squish can't close it, and over two lines
+    # wide, with most of the floor left above it.
     w, depth = p.BOARD_MARK
-    assert depth <= p.PRINT_BEZEL_FLOOR / 4
+    assert depth >= 2 * 0.2
+    assert w >= 2 * p.PRINT_NOZZLE
+    assert p.PRINT_BEZEL_FLOOR - depth >= 3 * 0.2 - 1e-9
     z = case.Z_PCB_B + depth / 2
     edge = case.board_edge(half, "fore")
     g = p.BOARD_LIP_GAP
