@@ -411,16 +411,10 @@ CRUSH_RIB_WIDTH = 2.0
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
 # BOARD_LIP_GAP outside it, to show where the board goes; the lip and crush
-# ribs in the tray then set it exactly. (width, depth)
+# ribs in the tray then set it exactly. The tape is the thin transfer tape
+# the panels use, straight on the flat floor (Albert, 2026-11-05, dip-3jm.23).
+# (width, depth)
 BOARD_MARK = (0.6, 0.2)
-# print: recesses in the same face for the tape, (x0, x1, y0, y1) in the
-# half's local frame: strips along the board's fore, top and bottom margins,
-# outside the panel pocket, where the bezel is solid to the cover's step, on
-# bare board on both halves and clear of the FPC folds, the closure magnets
-# and the screws. Albert's tape is 0.5 mm VHB (2026-11-04): two 0.2 mm layers
-# deep, so it stands 0.1 proud and is pressed as the board goes on.
-TAPE_RECESS = 0.4
-TAPE_RECESSES = [(69.4, 72.8, 14.0, 39.0), (69.4, 72.8, 80.0, 105.0), (56.0, 68.0, 112.6, 115.7), (60.0, 68.0, 2.4, 5.4)]
 # (wall, position along it) in the half's local frame, clear of the
 # switches, connectors and notches on each board. "spine" ribs sit where the
 # half's own spine wall stands at board height.
