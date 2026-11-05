@@ -275,6 +275,13 @@ HINGE_FLEX_SLACK = 1.0
 # prototype sets the slack (MEC-09). +8 was proposed, but its spare length
 # open is a 7.2 mm loop in the 8.6 mm bore, so the steps are 2 mm.
 HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
+# print (dip-3jm.23): the print's middle knuckle is open across the flex
+# span (dip-1qi), so the flex crosses the spine free instead of coiling in a
+# bore, and 36 mm creased and stood out of the spine. Its shortest path,
+# from wall slot to wall slot round the axis, is 17.5 mm open flat and at
+# most 23.9 mm part open (case.print_flex_path); this covers that with
+# HINGE_FLEX_SLACK (Albert, 2026-11-05).
+PRINT_HINGE_FLEX_LENGTH = 25.0
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
 # Caps and bores are set in Fusion (ERG-03, ERG-05); buttons are marked as

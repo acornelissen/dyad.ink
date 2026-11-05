@@ -74,7 +74,7 @@ def main():
     write_board("B", EXPORTS / "board-half-b.dxf")
     export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
     export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
-    for length in model.hinge_flex_lengths():
+    for length in [*model.hinge_flex_lengths(), p.PRINT_HINGE_FLEX_LENGTH]:
         dxf = ExportDXF()
         dxf.add_layer("OUTLINE")
         dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")

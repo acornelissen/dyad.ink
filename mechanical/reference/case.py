@@ -380,12 +380,70 @@ def hinge(half):
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
     h = p.FLEX_SLOT_HEIGHT / 2
-    # The other half's spine wall is cut away above the board either side
-    # of the flex span by the middle knuckle's sweep; open it to the rim
-    # here too, or a sliver of wall is left floating.
-    top = z + h if half == p.MIDDLE_KNUCKLE_HALF else Z_RIM + 1.0
-    removed.append(box(ax - BARREL_R, W + 1.0, f0, f1, z - h, top))
+    # Open to the rim across the flex span on both halves: the other half's
+    # wall is cut away there by the middle knuckle's sweep anyway, and open
+    # flat the flex's spare length loops out over both walls (dip-3jm.23).
+    removed.append(box(ax - BARREL_R, W + 1.0, f0, f1, z - h, Z_RIM + 1.0))
     return added, removed
+
+
+def _turns(x, y, heading, arrive_x, arrive_y, arrive_heading, r):
+    """Length of the shortest path from (x, y) heading one way to the other
+    point heading another, bending no tighter than r: a turn, a straight
+    and a turn (Dubins' CSC words, enough for points over 4r apart)."""
+    best = math.inf
+    for s0 in (1, -1):
+        for s1 in (1, -1):
+            c0 = (x - s0 * r * math.sin(heading), y + s0 * r * math.cos(heading))
+            c1 = (arrive_x - s1 * r * math.sin(arrive_heading), arrive_y + s1 * r * math.cos(arrive_heading))
+            dx, dy = c1[0] - c0[0], c1[1] - c0[1]
+            d = math.hypot(dx, dy)
+            if s0 == s1:
+                straight, th = d, math.atan2(dy, dx)
+            elif d >= 2 * r:
+                straight = math.sqrt(d * d - 4 * r * r)
+                th = math.atan2(dy, dx) - s0 * math.atan2(2 * r, straight)
+            else:
+                continue
+            a0 = (s0 * (th - heading)) % (2 * math.pi)
+            a1 = (s1 * (arrive_heading - th)) % (2 * math.pi)
+            best = min(best, r * (a0 + a1) + straight)
+    return best
+
+
+def print_flex_path(angle):
+    """Tip to tip, the shortest the hinge flex can run with the book open
+    angle degrees (0 closed, 180 flat): level from each connector to its
+    half's spine edge, then across the open flex span (dip-1qi) from one
+    spine wall to the other, bending no tighter than HINGE_FLEX_MIN_BEND."""
+    ax, az = hinge_axis()
+    z = model.hinge_flex_z()
+    inside = p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END
+    t = math.radians(angle)
+
+    def a_at(px, pz):
+        # Half A's local point in the closed book's frame (place_a), in x-z.
+        dx, dz = px - ax, (2 * az - pz) - az
+        return ax + dx * math.cos(t) - dz * math.sin(t), az + dx * math.sin(t) + dz * math.cos(t)
+
+    exit_x, exit_z = a_at(0.0, z)
+    tip_x, tip_z = a_at(1.0, z)
+    arrive = math.atan2(tip_z - exit_z, tip_x - exit_x)  # into Half A
+    return 2 * inside + _turns(0.0, z, math.pi, exit_x, exit_z, arrive, p.HINGE_FLEX_MIN_BEND)
+
+
+def print_flex_loop(length=p.PRINT_HINGE_FLEX_LENGTH):
+    """(radius, height above the slots) of the open-flat flex's spare length,
+    taken as one circular arc across the gap between the spine walls."""
+    ax, _ = hinge_axis()
+    chord = -2 * ax
+    arc = chord + length - print_flex_path(180)
+    lo, hi = 1e-6, math.pi - 1e-6  # half the arc's angle: arc / chord = th / sin th
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if mid / math.sin(mid) < arc / chord else (lo, mid)
+    radius = arc / (2 * lo)
+    return radius, radius * (1 - math.cos(lo))
 
 
 def place_a(shape, angle):
