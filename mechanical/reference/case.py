@@ -469,11 +469,6 @@ def board_mark(half):
     return offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
 
 
-def tape_recesses():
-    """In the bezel floor's underside, for the tape that holds the board."""
-    return [box(x0, x1, y0, y1, Z_PCB_B - 0.01, Z_PCB_B + p.TAPE_RECESS) for x0, x1, y0, y1 in p.TAPE_RECESSES]
-
-
 def switch_z():
     """Height of a switch knob's centre."""
     return Z_PCB_F - p.SWITCH_KNOB_HEIGHT
@@ -1047,11 +1042,9 @@ def bezel(half):
         shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     # The fore-edge screws: a clearance hole, the head in a counterbore below the rim.
     bore, depth = p.SCREW_HEAD_BORE
-    # The board is taped to the floor's underside: a groove shows where it
-    # goes, and the tape lies in recesses (dip-3jm.20).
+    # The board is taped to the floor's flat underside: a groove shows where
+    # it goes (dip-3jm.20).
     shape -= slab(board_mark(half), Z_PCB_B - 0.01, Z_PCB_B + p.BOARD_MARK[1])
-    for recess in tape_recesses():
-        shape -= recess
     for x, y in screw_points(half):
         shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
