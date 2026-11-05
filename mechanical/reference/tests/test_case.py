@@ -258,15 +258,21 @@ def test_board_sits_in_a_lip(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_board_is_clamped_between_ledge_and_bezel_floor(half):
-    # On a free stretch of the fore-edge: the ledge under the board's
-    # component face stands BOARD_PRELOAD into it, the bezel's floor is on
-    # its other face.
+    # On a free stretch of the fore-edge: the ledge meets the board's
+    # component face and the bezel's floor its other face. The board is
+    # taped to the bezel, so the ledges need no preload, and the bezel lands
+    # on its walls rather than on the board (dip-3jm.23).
     x = case.board_edge(half, "fore") - 0.5
-    assert inside(tray(half), x, 85.0, case.Z_PCB_F + p.BOARD_PRELOAD - 0.02)
-    assert not inside(tray(half), x, 85.0, case.Z_PCB_F + p.BOARD_PRELOAD + 0.02)
+    ledge_top = case.Z_PCB_F + p.BOARD_PRELOAD
+    assert inside(tray(half), x, 85.0, ledge_top - 0.02)
+    assert not inside(tray(half), x, 85.0, ledge_top + 0.02)
     assert inside(bezel(half), x, 85.0, case.Z_PCB_B + 0.05)
     assert not inside(bezel(half), x, 85.0, case.Z_PCB_B - 0.05)
-    assert 0.05 <= p.BOARD_PRELOAD <= 0.15
+    # The board's back face, on the ledges, is level with the wall tops.
+    assert ledge_top + p.STACK_HALF_A_MODULE["pcb"] == pytest.approx(case.Z_PCB_B)
+    wall = case.fore_face() - p.MIN_WALL / 2
+    assert inside(tray(half), wall, 85.0, case.Z_PCB_B - 0.02)
+    assert not inside(tray(half), wall, 85.0, case.Z_PCB_B + 0.02)
 
 
 @pytest.mark.parametrize("half", HALVES)

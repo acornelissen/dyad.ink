@@ -353,9 +353,11 @@ PLUG_ROOM = 5.0
 PCM_LEADS_CLEAR = 2.5
 # print: the lip round the board, at board height, this far off its outline.
 BOARD_LIP_GAP = 0.2
-# print: the ledges stand this far into the board's nominal place, so the
-# bezel's floor presses the board down on to them and it can't rattle.
-BOARD_PRELOAD = 0.1
+# print: how far the ledges stand into the board's nominal place. None: the
+# board is taped to the bezel, so it can't rattle, and the bezel lands on its
+# walls rather than riding 0.1 high on the board (Albert, 2026-11-05,
+# dip-3jm.23).
+BOARD_PRELOAD = 0.0
 # print: the bezel's spine edge is an arc round the hinge axis this far
 # outside the barrels, so both halves' knuckles hold it down.
 BEZEL_ARC_GAP = 0.15

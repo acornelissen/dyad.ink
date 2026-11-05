@@ -939,8 +939,7 @@ def ledge_face(half):
 
 def ledges(half):
     """The lip, from the floor to the board's back face, and the ledges
-    under the board, BOARD_PRELOAD into its nominal place, so the bezel's
-    floor presses it down on to them."""
+    under the board, up to its component face (BOARD_PRELOAD into it)."""
     return [
         slab(lip_face(half), Z_FLOOR - 0.01, Z_PCB_B),
         slab(ledge_face(half), Z_FLOOR - 0.01, Z_PCB_F + p.BOARD_PRELOAD),
