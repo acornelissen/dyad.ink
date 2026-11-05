@@ -380,8 +380,11 @@ SCREW_CLEARANCE = 2.4  # print: through the bezel
 # across and 2.0 tall, ISO 7045 pan heads 4.0 and 1.6.
 SCREW_HEAD_BORE = (4.4, 2.2)
 # print: y of the fore-edge screws, clear of the page buttons, the crush
-# ribs and the closure magnets.
-FORE_SCREWS_Y = (20.0, 72.0, 100.0)
+# ribs and the closure magnets. The end ones stand as close to the magnets
+# as their 8 mm clearance allows: the magnets pull the bezels' fore corners
+# up and a PETG bezel flexes, so at 20 and 100 the corners stood off their
+# trays (Albert, 2026-11-05, dip-3jm.23).
+FORE_SCREWS_Y = (13.0, 72.0, 110.0)
 # print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
