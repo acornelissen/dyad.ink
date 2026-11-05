@@ -207,9 +207,9 @@ description = "Build and wire one hinge-flex board per ordered length, from the 
 run = """
 set -e
 flex=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['boards']['hinge-flex']['fab'])")
-# Finished thickness, 25 um PI and 1 oz, coverlay included: NextPCB's thinnest
-# is 0.1, JLCPCB's 1 oz build 0.11 (schematic.md 3.7).
-case $flex in nextpcb-flex) thick=0.1 ;; jlcpcb-flex) thick=0.11 ;; *) echo "no flex thickness for $flex" >&2; exit 1 ;; esac
+# Finished thickness on 25 um PI, coverlay included, and copper weight:
+# NextPCB's thinnest is 0.1 at 1 oz, JLCPCB's 0.07 at 0.5 oz (schematic.md 3.7).
+case $flex in nextpcb-flex) thick=0.1; oz=1 ;; jlcpcb-flex) thick=0.07; oz=0.5 ;; *) echo "no flex build for $flex" >&2; exit 1 ;; esac
 cd hardware/hinge-flex
 for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   len=$(basename "$dxf" .dxf); len=${len#hinge-flex-}
@@ -223,8 +223,8 @@ for dxf in ../../mechanical/exports/hinge-flex-*.dxf; do
   rm -f $pcb
   uv run kforge board sync --sch hinge-flex.kicad_sch --pcb $pcb --outline "$dxf" \
     --place $place --copper-layers 2 --thickness $thick
-  # 1 oz copper, ENIG: what the flex order form will say (schematic.md 3.7).
-  uv run kforge board stackup --pcb $pcb --finish ENIG --copper-oz 1
+  # Copper weight and ENIG: what the flex order form will say (schematic.md 3.7).
+  uv run kforge board stackup --pcb $pcb --finish ENIG --copper-oz $oz
   # A single-layer strip cannot reorder its conductors, so each finger pair
   # is its own run: straight out of the stiffened end, then across the
   # middle (HINGE_FLEX_END_LENGTH 4.0 from the tip, pad centres 0.95 in).
