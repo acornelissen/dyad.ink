@@ -18,6 +18,8 @@ in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
 cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
 vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
 from that face: cut them vinyl side up on the H2D's cutting module.
+vinyl-front.dxf (Half A's outer face, open over the cover display, holding
+its window) and vinyl-back.dxf (Half B's) are seen from outside.
 """
 
 from pathlib import Path
@@ -106,6 +108,8 @@ def main():
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     for half in ("A", "B"):
         write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
+    write_dxf(case.outer_vinyl_cut("A"), OUT / "vinyl-front.dxf")
+    write_dxf(case.outer_vinyl_cut("B"), OUT / "vinyl-back.dxf")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 

@@ -24,7 +24,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 **Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: anything up to 0.7 mm fits. The M2 cover glass (MEC-23) also fits this case, with its rounded corners (dip-s5l.10). 0.5 mm PETG works too. Polycarbonate fits but scratches easily: if that is what you have, put a gloss hard-coated screen protector film on its outer face before cutting (never matte, SUN-07).
 
-- Vinyl masks, `vinyl-a.dxf` and `vinyl-b.dxf`, from thin matte black self-adhesive vinyl, cut on the H2D's cutting module (section 8).
+- Vinyl masks, `vinyl-a.dxf` and `vinyl-b.dxf` for the bezels, `vinyl-front.dxf` and `vinyl-back.dxf` for the outer faces, from thin matte black self-adhesive vinyl, cut on the H2D's cutting module (section 8).
 - Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
 - Cover window, `cover-window.dxf`, once (47.0 × 76.0 mm, the display's own outline), from the same sheet.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
@@ -163,6 +163,7 @@ For each half:
 2. **Lips.** Glue a lip strip, flat side down, along each fore-edge, its rounded ends at the corners. They stand their nominal height above the face.
 3. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits about 0.3 mm below the rim.
 4. **Vinyl masks** (dip-3jm.26). Cut `vinyl-a.dxf` and `vinyl-b.dxf` from the thin matte black vinyl on the H2D's cutting module, vinyl side up; each is drawn as seen from its bezel's inner face. Peel one, line its outer edges up 0.3 mm inside the bezel's edges, starting at the spine edge, and smooth it out towards the fore-edge, pressing it down over the step on to the cover's edge. It covers the screw heads and the panel's border; to take a bezel off, peel the vinyl first and cut a new one.
+5. **Front and back vinyl** (dip-3jm.26). `vinyl-front.dxf` goes on Half A's outer face and `vinyl-back.dxf` on Half B's, each drawn as seen from outside; cut vinyl side up. Lay each from the spine edge, 0.3 mm inside the face's edges. On the front, the opening sits over the display and the vinyl laps over the cover window's edge, which holds the window, so the tape in step 1 is optional. A grip lip glued on top of vinyl holds poorly; glue lips to bare plastic and trim the vinyl back first.
 
 ## 9. Taking it apart
 

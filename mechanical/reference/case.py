@@ -1173,6 +1173,40 @@ def vinyl_cut(half):
     return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
 
 
+def face_outline(half):
+    """In plan: the tray's outer face out to its edges, holes filled."""
+    bottom = tray(half).faces().sort_by(Axis.Z)[0]
+    return Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
+
+
+def outer_vinyl_window():
+    """(x0, x1, y0, y1): the front vinyl's opening over the cover display,
+    the aperture (its active area at every tolerance) grown by the vinyl's
+    placement."""
+    bb = display_aperture().bounding_box()
+    r = p.VINYL_REGISTRATION
+    return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
+
+
+def outer_vinyl_face(half):
+    """In plan: the vinyl on a half's outer face, VINYL_EDGE_INSET in from
+    its edges. On Half A it laps over the cover window and holds it, open
+    over the display."""
+    face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
+    return face - rect(*outer_vinyl_window()) if half == "A" else face
+
+
+def outer_vinyl_cut(half):
+    """The outer vinyl as it is cut, face up, seen from outside, at the
+    origin. Half A's mirrored frame seen from inside is its outside view;
+    Half B's local frame is the inside view, so it is mirrored."""
+    face = outer_vinyl_face(half)
+    if half == "B":
+        face = face.mirror(Plane.YZ)
+    bb = face.bounding_box()
+    return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
+
+
 # --------------------------------------------------------------------------
 # Scoring jig (dip-3wu)
 # --------------------------------------------------------------------------
