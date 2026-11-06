@@ -528,6 +528,11 @@ SD_CENTRE_X = 66.3
 SD_CARD_WIDTH = 11.0  # microSD
 SD_SLOT_GAP = 0.3  # print
 SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the card
+# print (dip-3jm.27), the straight-edge variant: the USB-C pocket's mouth
+# widens this much each side at the face, at 45 degrees; the SD scoop flares
+# from SD_FINGER_NOTCH's width under the card to the face at this angle.
+USB_MOUTH_FLARE = 0.8
+SD_SCOOP_FLARE = 30.0
 
 # Half A's floor.
 DISPLAY_GAP = 0.2  # print: floor pocket round the cover display

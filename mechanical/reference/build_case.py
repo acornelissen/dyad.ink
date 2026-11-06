@@ -6,6 +6,9 @@ written as an STL and a 3MF, turned the way it prints on the H2D, flat face
 on the bed:
 
 - tray-a, tray-b: outer face down. Support under the barrel only.
+- tray-a-pockets, bezel-a-pockets, vinyl-a-pockets.dxf, vinyl-front-pockets.dxf:
+  the alternative Half A with a straight bottom edge, a pocket for the
+  USB-C plug and a thumb scoop for the card in place of the bays (dip-3jm.27).
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
@@ -39,14 +42,14 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
-def print_piece(half, name):
+def print_piece(half, name, edge="bays"):
     """A tray or bezel as it goes on the bed: as it lies in the open book.
 
     Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
     are turned about the hinge first; printed in the local frame they would
     come out as their mirror image.
     """
-    shape = case.tray(half) if name == "tray" else case.bezel(half)
+    shape = case.tray(half, edge) if name == "tray" else case.bezel(half, edge)
     if half == "A":
         shape = case.place_a(shape, 180)
     return on_bed(shape)
@@ -98,6 +101,9 @@ def main():
     for half in ("A", "B"):
         for name in ("tray", "bezel"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
+    # The straight-edge alternative for Half A (dip-3jm.27).
+    for name in ("tray", "bezel"):
+        write_print(print_piece("A", name, "pockets"), f"{name}-a-pockets")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     for height in p.LIP_VARIANTS:
@@ -110,6 +116,8 @@ def main():
         write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
     write_dxf(case.outer_vinyl_cut("A"), OUT / "vinyl-front.dxf")
     write_dxf(case.outer_vinyl_cut("B"), OUT / "vinyl-back.dxf")
+    write_dxf(case.vinyl_cut("A", "pockets"), OUT / "vinyl-a-pockets.dxf")
+    write_dxf(case.outer_vinyl_cut("A", "pockets"), OUT / "vinyl-front-pockets.dxf")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
