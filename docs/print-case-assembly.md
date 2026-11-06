@@ -18,6 +18,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 |---|---|---|
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG, with PLA as the support interface so the supports come away cleanly; 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2) |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
+| `tray-a-pockets.stl`, `bezel-a-pockets.stl` | As `tray-a` and `bezel-a` | The alternative Half A (dip-3jm.27): the bottom wall runs straight, with an 11 × 5 mm pocket and flared mouth for the USB-C plug and a scoop in the outer face to reach under the card, in place of the bays. Print both or neither; use `vinyl-a-pockets.dxf` and `vinyl-front-pockets.dxf` with them |
 | `button-page.stl`, `button-round.stl` | Standing on the cap, as exported | Four page plungers and two round ones. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |

@@ -808,6 +808,60 @@ def test_bottom_wall_is_cut_back_at_usb_and_sd(x, z):
     assert inside(tray("B"), x, case.BOTTOM / 2, case.Z_FLOOR)
 
 
+# dip-3jm.27: the alternative straight bottom edge, with a pocket for the
+# USB-C plug and a thumb scoop for the card in place of the bays.
+
+
+@functools.cache
+def pockets(piece):
+    return case.tray("A", edge="pockets") if piece == "tray" else case.bezel("A", edge="pockets")
+
+
+def test_pockets_keep_the_bottom_wall_straight():
+    # Round both openings the wall stands full thickness: the bezel above
+    # them, the tray below the plug and above and below the card.
+    y = case.BOTTOM + 0.5
+    for x in (p.USB_NOTCH_CENTRE_X, p.SD_CENTRE_X):
+        assert inside(pockets("bezel"), x, y, case.Z_RIM - 0.2), x
+    assert inside(pockets("tray"), p.USB_NOTCH_CENTRE_X, y, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
+    z0, z1 = case.sd_slot_z()
+    assert inside(pockets("tray"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
+
+
+def test_usb_pocket_takes_the_plug_through_the_wall():
+    # Every cable Albert tried seats in the 11 x 5 opening, so the pocket
+    # keeps that section all the way in, with a flared mouth.
+    x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
+    w, h = p.USB_OPENING
+    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0, p.MIN_WALL + 0.2):
+        for dx, dz in ((0, 0), (w / 2 - h / 2, 0), (0, h / 2 - 0.1), (0, -h / 2 + 0.1)):
+            assert not inside(pockets("tray"), x + dx, y, z + dz), (y, dx, dz)
+    assert inside(pockets("bezel"), x, case.BOTTOM / 2, z + h / 2 + 0.3)
+    assert inside(pockets("tray"), x, case.BOTTOM / 2, z - h / 2 - 0.3)
+    # The mouth flares: wider at the face than the opening.
+    assert not inside(pockets("tray"), x + w / 2 + p.USB_MOUTH_FLARE / 2, case.BOTTOM + 0.05, z)
+
+
+def test_sd_scoop_reaches_under_the_card_from_the_outer_face():
+    z0, z1 = case.sd_slot_z()
+    x = p.SD_CENTRE_X
+    _, reach = p.SD_FINGER_NOTCH
+    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0):
+        assert not inside(pockets("tray"), x, y, (z0 + z1) / 2), y  # the slot
+    for y in (case.BOTTOM + 0.2, 0.0, reach - 0.3):
+        assert not inside(pockets("tray"), x, y, z0 - 0.3), y  # under the card
+    assert not inside(pockets("tray"), x, case.BOTTOM + 0.2, case.Z_FACE + 0.05)  # opens on the face
+    # It flares towards the face, so a fingertip finds it.
+    nw, _ = p.SD_FINGER_NOTCH
+    assert not inside(pockets("tray"), x + nw / 2 + 0.5, case.BOTTOM + 0.5, case.Z_FACE + 0.1)
+    assert inside(pockets("tray"), x + nw / 2 + 0.5, case.BOTTOM + 0.5, z0 - 0.2)
+
+
+@pytest.mark.parametrize("piece", ["tray", "bezel"])
+def test_pocket_pieces_print_as_one_solid(piece):
+    assert len(pockets(piece).solids()) == 1
+
+
 @pytest.mark.parametrize("half", HALVES)
 @pytest.mark.parametrize("piece", ["tray", "bezel"])
 def test_outer_fore_corners_are_rounded(half, piece):
