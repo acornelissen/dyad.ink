@@ -15,7 +15,9 @@ on the bed:
 
 case-closed.step is the closed book with both boards and panels, for a look
 in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
-cover-window.dxf (the same sheet) are the clear sheet parts.
+cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
+vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
+from that face: cut them vinyl side up on the H2D's cutting module.
 """
 
 from pathlib import Path
@@ -102,6 +104,8 @@ def main():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
+    for half in ("A", "B"):
+        write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 

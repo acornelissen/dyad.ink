@@ -9,7 +9,7 @@ import functools
 import math
 
 import pytest
-from build123d import Axis, Location, Mesher, Vector
+from build123d import Axis, Location, Mesher, Vector, offset
 
 import build_case
 import case
@@ -228,6 +228,64 @@ def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
     # The closed covers must never meet (MEC-19), even with the 0.7 mm glass.
     top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.COVER_GLASS_THICKNESS
     assert top < case.Z_RIM
+
+
+# --------------------------------------------------------------------------
+# Vinyl mask (dip-3jm.26)
+# --------------------------------------------------------------------------
+
+
+def test_vinyl_window_shows_the_viewing_area_at_every_tolerance():
+    # Panel in its pocket, viewing area on the panel, and the vinyl placed
+    # by hand to the bezel's edges: the viewing area always shows.
+    x0, x1, y0, y1 = case.vinyl_window()
+    vw, vh = p.PANEL_VIEWING_AREA
+    vx, vy = p.PANEL_VIEWING_FROM
+    sx = p.PANEL_WIDTH_TOL + p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    sy = p.PANEL_LENGTH_TOL + p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    px = p.PANEL_HINGE_MARGIN
+    py = p.PANEL_BOTTOM_MARGIN
+    for left in (vx, p.PANEL_WIDTH - vx - vw):  # either half's frame
+        assert x0 <= px + left - sx and x1 >= px + left + vw + sx, left
+    assert y0 <= py + vy - sy and y1 >= py + vy + vh + sy
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_vinyl_hides_the_panel_border_and_holds_the_sheet(half):
+    face = case.vinyl_face(half)
+    bb = model.panel(half).bounding_box()
+    # The FPC and frontlight strip along the panel's bottom edge is covered.
+    strip = case.rect(bb.min.X, bb.max.X, bb.min.Y, bb.min.Y + p.PANEL_VIEWING_FROM[1] - 1.0)
+    assert (strip & face).area == pytest.approx(strip.area, rel=1e-3)
+    # It overlaps the sheet at least 1 mm all round.
+    sheet = case.cover_outline().bounding_box()
+    x0, x1, y0, y1 = case.vinyl_window()
+    assert min(x0 - sheet.min.X, sheet.max.X - x1, y0 - sheet.min.Y, sheet.max.Y - y1) >= 1.0
+    # It covers every screw head.
+    for x, y in case.screw_points(half):
+        head = case.magnet_solid(x, y, 0, p.SCREW_HEAD_BORE[0], 1).faces().sort_by(Axis.Z)[0]
+        assert (head & face).area == pytest.approx(head.area, rel=1e-3), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_vinyl_stays_on_the_rim(half):
+    # Inset from every edge of the bezel's face, so no edge overhangs or lifts.
+    face = case.vinyl_face(half)
+    rim = case.rim_face(half)
+    grown = offset(face, p.VINYL_EDGE_INSET - 0.05)
+    assert (grown - rim).area == pytest.approx(0.0, abs=1e-3)
+
+
+def test_book_closes_with_vinyl_on_both_rims():
+    # Each bezel's rim carries the vinyl; the raised hinge's closed gap
+    # takes both layers.
+    t = p.VINYL_THICKNESS
+    assert 2 * t < 2 * p.PRINT_HINGE_RAISE
+    vinyl = {h: case.slab(case.vinyl_face(h), case.Z_RIM, case.Z_RIM + t) for h in HALVES}
+    a = case.place_a(vinyl["A"], 0)
+    for b in (vinyl["B"], bezel("B")):
+        assert overlap(a, b) < 1e-3
+    assert overlap(case.place_a(bezel("A"), 0), vinyl["B"]) < 1e-3
 
 
 @pytest.mark.parametrize("half", HALVES)
