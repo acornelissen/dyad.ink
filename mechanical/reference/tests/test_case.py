@@ -276,6 +276,28 @@ def test_vinyl_stays_on_the_rim(half):
     assert (grown - rim).area == pytest.approx(0.0, abs=1e-3)
 
 
+def test_front_vinyl_shows_the_cover_display_and_holds_its_window():
+    x0, x1, y0, y1 = case.outer_vinyl_window()
+    a = case.display_aperture().bounding_box()
+    r = p.VINYL_REGISTRATION
+    assert (x0, x1, y0, y1) == pytest.approx((a.min.X - r, a.max.X + r, a.min.Y - r, a.max.Y + r))
+    # Laps over the window sheet at least 1 mm all round.
+    w = case.window_outline().bounding_box()
+    assert min(x0 - w.min.X, w.max.X - x1, y0 - w.min.Y, w.max.Y - y1) >= 1.0
+    (face,) = case.outer_vinyl_face("A").faces()
+    assert len(face.inner_wires()) == 1
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_outer_vinyl_stays_on_the_face(half):
+    face = case.outer_vinyl_face(half)
+    grown = offset(face, p.VINYL_EDGE_INSET - 0.05)
+    assert (grown - case.face_outline(half)).area == pytest.approx(0.0, abs=1e-3)
+    if half == "B":
+        (sheet,) = face.faces()
+        assert not sheet.inner_wires()  # the back is one plain sheet
+
+
 def test_book_closes_with_vinyl_on_both_rims():
     # Each bezel's rim carries the vinyl; the raised hinge's closed gap
     # takes both layers.
