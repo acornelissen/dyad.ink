@@ -608,6 +608,15 @@ TRIGGER_BOSS_WALL = MIN_WALL  # print
 LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 
+# print (Albert, 2026-11-06, dip-3jm.26): thin matte black self-adhesive craft
+# vinyl over each bezel's inner face, cut on the H2D's cutting module. It
+# covers the rim and screw heads, laps over the step on to the clear sheet
+# and holds it, and hides the panel's border, frontlight edge and FPC strip.
+# PLACEHOLDER: the vinyl's thickness, adhesive included; unlisted, measure it.
+VINYL_THICKNESS = 0.1
+VINYL_EDGE_INSET = 0.3  # print: in from every edge of the bezel's face, so no edge lifts
+VINYL_REGISTRATION = 0.3  # print: laid by hand to the bezel's edges
+
 # Scoring jig for the clear sheet (Albert, 2026-10-25, dip-3wu). 0.6 mm
 # acrylic is past the H2D blade's 0.5 mm limit, so it is scored by hand and
 # snapped. Each cut has its own bar: its hook catches a straight edge of the

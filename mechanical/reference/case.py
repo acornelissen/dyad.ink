@@ -29,6 +29,7 @@ from build123d import (
     Box,
     Circle,
     Cylinder,
+    Face,
     Location,
     Plane,
     SlotOverall,
@@ -1125,6 +1126,51 @@ def lip_strip(height):
     strip = extrude(face, height)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)
+
+
+# --------------------------------------------------------------------------
+# Vinyl mask (dip-3jm.26)
+# --------------------------------------------------------------------------
+
+
+def rim_face(half):
+    """In plan: the bezel's inner face out to its edges, holes filled: the
+    outline the vinyl is laid to."""
+    thin = bezel(half) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), Z_RIM - 0.02, Z_RIM)
+    top = thin.faces().sort_by(Axis.Z)[-1]
+    return Face(top.outer_wire()).moved(Location((0, 0, -Z_RIM)))
+
+
+def vinyl_window():
+    """(x0, x1, y0, y1): the vinyl's opening, the panel's viewing area grown
+    by the panel in its pocket, the viewing area on the panel and the
+    vinyl's placement. Centred across the panel, so it fits either half."""
+    w, h = p.PANEL_VIEWING_AREA
+    vx, vy = p.PANEL_VIEWING_FROM
+    centre = p.PANEL_WIDTH / 2
+    reach = max(centre - vx, vx + w - centre)
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
+    cx = p.PANEL_HINGE_MARGIN + centre
+    y0 = p.PANEL_BOTTOM_MARGIN + vy
+    return cx - reach - sx, cx + reach + sx, y0 - sy, y0 + h + sy
+
+
+def vinyl_face(half):
+    """In plan: the vinyl, VINYL_EDGE_INSET in from the bezel's face, less
+    the window. It covers the screw heads and the closure magnets."""
+    return offset(rim_face(half), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
+
+
+def vinyl_cut(half):
+    """The vinyl as it is cut, face up, seen from the inner face, at the
+    origin. Half A's frame is mirrored (build_case.print_piece), so it is
+    turned about the hinge first."""
+    face = vinyl_face(half)
+    if half == "A":
+        face = face.mirror(Plane.YZ.offset(hinge_axis()[0]))
+    bb = face.bounding_box()
+    return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
 
 
 # --------------------------------------------------------------------------
