@@ -824,6 +824,81 @@ def test_a_pressed_plunger_clears_the_board(half):
         assert overlap(moved, case.board_slab(half)) < 1e-3, name
 
 
+def cap_band():
+    """(z0, z1) the bores and their mouths stay between on the outside: over
+    the face's bevel and under the seam's shadow line (dip-3jm.31)."""
+    return case.Z_FACE + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
+
+
+def test_caps_are_as_big_as_the_walls_allow():
+    # Albert, 2026-11-07: the caps were too small to find. The page pair's
+    # bores keep MEC-07's 1.2 between them; every bore and its mouth sits
+    # inside the band.
+    length, height = p.PAGE_CAP
+    assert (length, height) == (6.0, 2.6)
+    assert p.ROUND_CAP == 3.2
+    pitch = abs(p.SWITCHES["A"]["L-PREV"][1] - p.SWITCHES["A"]["L-NEXT"][1])
+    assert pitch - length - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
+    z0, z1 = cap_band()
+    zc = case.cap_centre_z()
+    for size in (height, p.ROUND_CAP):
+        reach = size / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
+        assert z0 + 0.04 <= zc - reach and zc + reach <= z1 - 0.04, size
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_bore_mouths_are_chamfered(half):
+    zc, c = case.cap_centre_z(), p.BORE_MOUTH_CHAMFER
+    for name, (wall, pos) in p.SWITCHES[half].items():
+        size = p.PAGE_CAP[1] if wall == "fore" else p.ROUND_CAP
+        _, _, outer, sign = case.wall_frame(wall)
+        depth = p.SCALLOP[2] if wall == "fore" else 0.0
+        n = outer - sign * (depth + 0.05)
+        z = zc + size / 2 + p.PLUNGER_BORE_GAP + 0.5 * c
+        pt = (n, pos, z) if wall == "fore" else (pos, n, z)
+        assert not inside(tray(half), *pt), name
+        n = outer - sign * (depth + c + 0.3)
+        pt = (n, pos, z) if wall == "fore" else (pos, n, z)
+        assert inside(tray(half), *pt), name
+
+
+def test_cap_faces_are_chamfered():
+    for name in ("button-page", "button-round"):
+        piece = build_case.plunger_piece(name)
+        bb = piece.bounding_box()
+        c = p.CAP_CHAMFER
+        # On the bed, the cap's outline is c smaller than just above it.
+        low = piece & case.box(bb.min.X - 1, bb.max.X + 1, bb.min.Y - 1, bb.max.Y + 1, 0.0, 0.02)
+        high = piece & case.box(bb.min.X - 1, bb.max.X + 1, bb.min.Y - 1, bb.max.Y + 1, c + 0.02, c + 0.04)
+        assert low.bounding_box().size.Y < high.bounding_box().size.Y - 1.5 * c, name
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_scallop_round_the_page_pair(half):
+    # A shallow dish in the fore-edge round both page caps, so a thumb finds
+    # them without looking.
+    f, zc = case.fore_face(), case.cap_centre_z()
+    length, height, depth = p.SCALLOP
+    mid = sum(pos for wall, pos in p.SWITCHES[half].values() if wall == "fore") / 2
+    assert not inside(tray(half), f - depth + 0.1, mid, zc)  # between the caps
+    assert inside(tray(half), f - depth - 0.1, mid, zc)
+    assert inside(tray(half), f - 0.05, mid - length / 2 - 0.5, zc)  # past its ends
+    assert inside(tray(half), f - 0.05, mid + length / 2 + 0.5, zc)
+    z0, z1 = cap_band()
+    assert z0 < zc - height / 2 and zc + height / 2 < z1
+    for wall, pos in p.SWITCHES[half].values():
+        if wall == "fore":
+            assert mid - length / 2 + 1.0 <= pos - p.PAGE_CAP[0] / 2 - p.PLUNGER_BORE_GAP - p.BORE_MOUTH_CHAMFER
+            assert pos + p.PAGE_CAP[0] / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER <= mid + length / 2 - 1.0
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_flange_pockets_keep_a_floor(half):
+    for name in p.SWITCHES[half]:
+        _, pocket = case.plunger_cuts(half, name)
+        assert pocket.bounding_box().min.Z >= case.Z_FACE + p.FLOOR_MIN - 1e-6, name
+
+
 def test_plungers_print_standing_on_their_caps():
     # On the bed cap down: nothing overhangs past 45 degrees, so each layer's
     # outline stays inside the one below by no more than the step up.

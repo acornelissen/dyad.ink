@@ -175,7 +175,7 @@ Open the book flat. Take the five screws out of a bezel and fold the sandwich up
 
 Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are the rework this print tests.
 
-- **Buttons** (ERG-05): positions, feel and force of all six; that MENU and SELECT feel different from the page buttons (ERG-03); that each plunger slides without sticking and doesn't rattle; that every press clicks before the cap is flush (dip-3jm.16).
+- **Buttons** (ERG-05): positions, feel and force of all six; that a thumb finds the page pair by its dish (dip-3jm.31); that MENU and SELECT feel different from the page buttons (ERG-03); that each plunger slides without sticking and doesn't rattle; that every press clicks before the cap is flush (dip-3jm.16).
 - **Lips** (MEC-20): which height grips best; that the book lies flat on them (MEC-22).
 - **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens against the magnets' pull.
 - **Seating** (dip-3jm.20): that the tape holds each board to its bezel while the sandwich is handled and folded in, and lines it up with the lip; that each board clicks past its crush ribs with a firm press and stays put before the bezel is screwed down; that the sandwich still folds in without forcing; that the boards don't move or rattle once the screws are in. Shake it. If a board won't go in, or comes out only with force, the ribs bite too hard (0.15 mm).
