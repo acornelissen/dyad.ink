@@ -18,7 +18,6 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 |---|---|---|
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG, with PLA as the support interface so the supports come away cleanly; 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2) |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
-| `tray-a-pockets.stl`, `bezel-a-pockets.stl` | As `tray-a` and `bezel-a` | The alternative Half A (dip-3jm.27): the bottom wall runs straight, with an 11 × 5 mm pocket and flared mouth for the USB-C plug and a scoop in the outer face to reach under the card, in place of the bays. Print both or neither; use `vinyl-a-pockets.dxf` and `vinyl-front-pockets.dxf` with them |
 | `button-page.stl`, `button-round.stl` | Standing on the cap, as exported | Four page plungers and two round ones. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `lip-1.2.stl`, `lip-1.6.stl`, `lip-2.stl` | Flat side down | One pair of each height you want to try |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -52,7 +51,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
    - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
 4. **Buttons.** Each button is a printed plunger in a bore through the wall. Clear any strings from the bores with the blade, and push each plunger in from inside the tray, cap first: the four elongated ones go in the fore-edges, the two round ones in the top edges. Each should slide freely and stop on its flange. They stay in from here on; the board holds them once it is in.
-5. **Inserts.** Each tray has five holes in the top of the wall the bezel sits on: three in its fore-edge, and one at the spine end of the top and of the bottom wall. On Half A the bottom one stands just past the USB-C bay. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PETG, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
+5. **Inserts.** Each tray has five holes in the top of the wall the bezel sits on: three in its fore-edge, and one at the spine end of the top and of the bottom wall. On Half A the bottom one stands just fore of the USB-C opening. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PETG, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
 6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
 7. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
    - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
@@ -181,13 +180,13 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Spine** (dip-3jm.21): that each bezel now stays down along the spine and at the spine end of the top and bottom edges.
 - **Inserts**: that all five went in straight and flush and hold the screws after a few removals.
 - **Antenna cable** (dip-3jm.19): that the plug clicks on to U1 and sits in its pocket; that the cable stays down in its channel as the sandwich folds in, with no kink at the plug or the antenna; how much spare lies in the gutter; whether the 10 mm left at the U1 end is enough to plug it in.
-- **Bays** (dip-3jm.21): that the USB-C plug and the microSD card still reach through the bottom wall's bays.
-- **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04). The thicker bezels open the closed gap to 9.6 mm, past the schematic's 7.5 to 8.3, which leaves about 1.5 times the trip field: check it trips every time.
+- **Bottom edge** (dip-3jm.27): that a USB-C plug seats through its pocket in the straight bottom wall.
+- **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04). The thicker bezels and the raised hinge open the closed gap to 10.8 mm, past the schematic's 7.5 to 8.3, which leaves about 1.76 times the trip field: check it trips every time.
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat; the window sits flush.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): which of your cables seat in the 11 × 5 mm opening.
-- **microSD**: that a card can be pulled with a nail through the finger notch.
+- **microSD** (dip-3jm.31): that tweezers pull a card out through the T-slot, one tip in the notch under the card and one over it.
 - **J4** (dip-3jm.22): that the battery plug and its tails fit the 5 mm between the cut-out edge and the cell, and the leads lie in the recess and along the cut edge without lifting the board.
 - **Antenna** (MCU-02): RSSI against the dev kit.
 - **Cover display** (dip-3jm.7): that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.

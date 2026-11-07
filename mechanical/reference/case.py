@@ -654,29 +654,18 @@ def usb_centre_z():
     return Z_PCB_B - p.USB_SHELL_CENTRE_DROP
 
 
-EDGES = ("bays", "pockets")
-
-
-def wall_face_y(edge):
-    """Where Half A's bottom face stands round J1 and J2: cut back to the
-    half's outline in bays, or the full wall (dip-3jm.27)."""
-    return 0.0 if edge == "bays" else BOTTOM
-
-
-def usb_opening(edge="bays"):
-    """The plug's way in to J1. With pockets it runs through the full wall
-    and its mouth flares at 45 degrees."""
+def usb_opening():
+    """The plug's way in to J1: through the full bottom wall, which runs
+    straight (dip-3jm.27), its mouth flared at 45 degrees."""
     w, h = p.USB_OPENING
     r = h / 2
     x, z = p.USB_NOTCH_CENTRE_X, usb_centre_z()
-    y0, y1 = wall_face_y(edge) - 1.0, W + p.BOARD_TO_WALL + 0.1
+    y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
     body = box(x - w / 2 + r, x + w / 2 - r, y0, y1, z - r, z + r)
     out = body + along_y(r, y0, y1, x - w / 2 + r, z) + along_y(r, y0, y1, x + w / 2 - r, z)
-    if edge == "pockets":
-        f = p.USB_MOUTH_FLARE
-        plane = Plane(origin=(x, BOTTOM + f, z), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
-        out += extrude(plane * SlotOverall(w, h), f + 1.0, taper=-45)
-    return out
+    f = p.USB_MOUTH_FLARE
+    plane = Plane(origin=(x, BOTTOM + f, z), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    return out + extrude(plane * SlotOverall(w, h), f + 1.0, taper=-45)
 
 
 def sd_socket_height():
@@ -691,22 +680,16 @@ def sd_slot_centre_z():
     return sum(sd_slot_z()) / 2
 
 
-def sd_openings(edge="bays"):
-    """The card slot and the notch under the card for a fingertip. With
-    pockets the slot runs through the full wall and the notch is a scoop
-    that flares from under the card to the outer face (dip-3jm.27)."""
+def sd_openings():
+    """The card slot through the full bottom wall, and under its middle a
+    notch for a tweezer tip, through the wall only: a T in the end face
+    (dip-3jm.31)."""
     z0, z1 = sd_slot_z()
     w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
-    nw, reach = p.SD_FINGER_NOTCH
+    nw, depth = p.SD_TWEEZER_NOTCH
     x = p.SD_CENTRE_X
-    slot = box(x - w, x + w, wall_face_y(edge) - 1.0, W + p.BOARD_TO_WALL + 0.1, z0, z1)
-    if edge == "bays":
-        return [slot, box(x - nw / 2, x + nw / 2, -1.0, reach, Z_FACE - 1.0, z0 + 0.01)]
-    r = nw / 2
-    plan = rect(x - r, x + r, BOTTOM - 3.0, reach - r) + Circle(r).moved(Location((x, reach - r)))
-    top = z0 + 0.01
-    scoop = extrude(plan.moved(Location((0, 0, top))), top - (Z_FACE - 1.0), dir=(0, 0, -1), taper=-p.SD_SCOOP_FLARE)
-    return [slot, scoop]
+    y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
+    return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
 def reset_hole():
@@ -714,21 +697,11 @@ def reset_hole():
     return rod.rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
 
 
-def usb_bay():
-    """(x0, x1) where Half A's bottom wall is cut back to the half's outline
-    round the USB-C opening (dip-3jm.21)."""
-    w = p.USB_OPENING[0] / 2 + p.USB_BAY_MARGIN
+def usb_span():
+    """(x0, x1): the USB-C opening and USB_SCREW_MARGIN each side, which
+    Half A's bottom screw stands clear of (dip-3jm.21)."""
+    w = p.USB_OPENING[0] / 2 + p.USB_SCREW_MARGIN
     return p.USB_NOTCH_CENTRE_X - w, p.USB_NOTCH_CENTRE_X + w
-
-
-def sd_bay():
-    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP + p.SD_BAY_MARGIN
-    return p.SD_CENTRE_X - w, p.SD_CENTRE_X + w
-
-
-def bays():
-    """Half A's bays, through tray and bezel: the bottom wall back to y = 0."""
-    return [box(x0, x1, BOTTOM - 1.0, 0.0, Z_FACE - 1.0, Z_RIM + 1.0) for x0, x1 in (usb_bay(), sd_bay())]
 
 
 def antenna_pocket():
@@ -881,8 +854,8 @@ def insert_x():
 def screw_points(half):
     """(x, y) of the screws: the fore-edge ones first (dip-3jm.17), then one
     at the spine end of the top and of the bottom wall (dip-3jm.21). Half A's
-    bottom one stands fore of the USB-C bay."""
-    bottom_x = p.SPINE_SCREW_X if half == "B" else usb_bay()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+    bottom one stands fore of the USB-C opening."""
+    bottom_x = p.SPINE_SCREW_X if half == "B" else usb_span()[1] + W + p.SCREW_HEAD_BORE[0] / 2
     return [(insert_x(), y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_SCREW_Y), (bottom_x, BOTTOM_SCREW_Y)]
 
 
@@ -1067,7 +1040,7 @@ def floor_pockets(half):
 
 
 @functools.cache
-def tray(half, edge="bays"):
+def tray(half):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
     knuckles and feet."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
@@ -1086,8 +1059,8 @@ def tray(half, edge="bays"):
         for cut in plunger_cuts(half, name):
             shape -= cut
     if half == "A":
-        shape -= usb_opening(edge)
-        for solid in sd_openings(edge) + (bays() if edge == "bays" else []) + antenna_cable_cuts():
+        shape -= usb_opening()
+        for solid in sd_openings() + antenna_cable_cuts():
             shape -= solid
         shape -= reset_hole()
     else:
@@ -1106,7 +1079,7 @@ def tray(half, edge="bays"):
 
 
 @functools.cache
-def bezel(half, edge="bays"):
+def bezel(half):
     """On top of the tray's walls, the whole outline: holds the panel and
     cover on a full floor and clamps the board. Its spine edge is an arc
     round the hinge axis under the barrels. Printed floor down."""
@@ -1135,9 +1108,7 @@ def bezel(half, edge="bays"):
         shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
     if half == "A":
-        shape -= usb_opening(edge)
-        for bay in bays() if edge == "bays" else []:
-            shape -= bay
+        shape -= usb_opening()
     shape.label = f"bezel {half}"
     return shape
 
@@ -1158,10 +1129,10 @@ def lip_strip(height):
 # --------------------------------------------------------------------------
 
 
-def rim_face(half, edge="bays"):
+def rim_face(half):
     """In plan: the bezel's inner face out to its edges, holes filled: the
     outline the vinyl is laid to."""
-    thin = bezel(half, edge) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), Z_RIM - 0.02, Z_RIM)
+    thin = bezel(half) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), Z_RIM - 0.02, Z_RIM)
     top = thin.faces().sort_by(Axis.Z)[-1]
     return Face(top.outer_wire()).moved(Location((0, 0, -Z_RIM)))
 
@@ -1181,10 +1152,10 @@ def vinyl_window():
     return cx - reach - sx, cx + reach + sx, y0 - sy, y0 + h + sy
 
 
-def vinyl_face(half, edge="bays"):
+def vinyl_face(half):
     """In plan: the vinyl, VINYL_EDGE_INSET in from the bezel's face, less
     the window. It covers the screw heads and the closure magnets."""
-    return offset(rim_face(half, edge), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
+    return offset(rim_face(half), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
 
 
 def frame_pieces(face, window):
@@ -1213,25 +1184,25 @@ def spread(pieces):
     return Compound([piece.moved(Location((dx, dy))) for piece, (dx, dy) in zip(pieces, moves)])
 
 
-def vinyl_pieces(half, edge="bays"):
+def vinyl_pieces(half):
     """In plan: the bezel vinyl as its four strips."""
-    return frame_pieces(vinyl_face(half, edge), vinyl_window())
+    return frame_pieces(vinyl_face(half), vinyl_window())
 
 
-def vinyl_cut(half, edge="bays"):
+def vinyl_cut(half):
     """The vinyl's four strips as they are cut, face up, seen from the inner
     face, at the origin. Half A's frame is mirrored
     (build_case.print_piece), so it is turned about the hinge first."""
-    face = spread(vinyl_pieces(half, edge))
+    face = spread(vinyl_pieces(half))
     if half == "A":
         face = face.mirror(Plane.YZ.offset(hinge_axis()[0]))
     bb = face.bounding_box()
     return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
 
 
-def face_outline(half, edge="bays"):
+def face_outline(half):
     """In plan: the tray's outer face out to its edges, holes filled."""
-    bottom = tray(half, edge).faces().sort_by(Axis.Z)[0]
+    bottom = tray(half).faces().sort_by(Axis.Z)[0]
     return Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
 
 
@@ -1244,27 +1215,27 @@ def outer_vinyl_window():
     return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
 
 
-def outer_vinyl_face(half, edge="bays"):
+def outer_vinyl_face(half):
     """In plan: the vinyl on a half's outer face, VINYL_EDGE_INSET in from
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
-    face = offset(face_outline(half, edge), -p.VINYL_EDGE_INSET)
+    face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
     return face - rect(*outer_vinyl_window()) if half == "A" else face
 
 
-def outer_vinyl_pieces(half, edge="bays"):
+def outer_vinyl_pieces(half):
     """In plan: the front vinyl as its four strips. Half A only: the back
     has no window and stays one sheet."""
     assert half == "A", half
-    return frame_pieces(outer_vinyl_face(half, edge), outer_vinyl_window())
+    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window())
 
 
-def outer_vinyl_cut(half, edge="bays"):
+def outer_vinyl_cut(half):
     """The outer vinyl as it is cut, face up, seen from outside, at the
     origin: the front as four strips, the back as one sheet. Half A's
     mirrored frame seen from inside is its outside view; Half B's local
     frame is the inside view, so it is mirrored."""
-    face = spread(outer_vinyl_pieces(half, edge)) if half == "A" else outer_vinyl_face(half, edge)
+    face = spread(outer_vinyl_pieces(half)) if half == "A" else outer_vinyl_face(half)
     if half == "B":
         face = face.mirror(Plane.YZ)
     bb = face.bounding_box()

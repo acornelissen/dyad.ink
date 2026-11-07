@@ -298,20 +298,20 @@ def test_outer_vinyl_stays_on_the_face(half):
         assert not sheet.inner_wires()  # the back is one plain sheet
 
 
-FRAMES = [("vinyl", "A", "bays"), ("vinyl", "B", "bays"), ("vinyl", "A", "pockets"), ("outer", "A", "bays"), ("outer", "A", "pockets")]
+FRAMES = [("vinyl", "A"), ("vinyl", "B"), ("outer", "A")]
 
 
-def frame(kind, half, edge):
+def frame(kind, half):
     if kind == "vinyl":
-        return case.vinyl_face(half, edge), case.vinyl_pieces(half, edge), case.vinyl_cut(half, edge)
-    return case.outer_vinyl_face(half, edge), case.outer_vinyl_pieces(half, edge), case.outer_vinyl_cut(half, edge)
+        return case.vinyl_face(half), case.vinyl_pieces(half), case.vinyl_cut(half)
+    return case.outer_vinyl_face(half), case.outer_vinyl_pieces(half), case.outer_vinyl_cut(half)
 
 
-@pytest.mark.parametrize("kind, half, edge", FRAMES)
-def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half, edge):
+@pytest.mark.parametrize("kind, half", FRAMES)
+def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half):
     # Albert, 2026-11-07: a frame round a window is hard to lay in one piece,
     # so it is cut as four strips, butted along the window's edges.
-    face, pieces, cut = frame(kind, half, edge)
+    face, pieces, cut = frame(kind, half)
     assert len(pieces) == 4
     for piece in pieces:
         (sheet,) = piece.faces()
@@ -329,11 +329,11 @@ def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half, edge):
             assert a.distance_to(b) >= p.VINYL_CUT_GAP - 1e-6
 
 
-@pytest.mark.parametrize("kind, half, edge", FRAMES)
-def test_vinyl_seams_run_from_the_window_corners(kind, half, edge):
+@pytest.mark.parametrize("kind, half", FRAMES)
+def test_vinyl_seams_run_from_the_window_corners(kind, half):
     # Bottom and top strips run the full width; the two sides sit between
     # them, so the thin spine-side strip is no longer than the window.
-    _, pieces, _ = frame(kind, half, edge)
+    _, pieces, _ = frame(kind, half)
     window = case.vinyl_window() if kind == "vinyl" else case.outer_vinyl_window()
     x0, x1, y0, y1 = window
     bottom, top, left, right = (piece.bounding_box() for piece in pieces)
@@ -843,51 +843,24 @@ def test_usb_opening_lines_up_with_the_receptacle():
         assert not inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, z)
 
 
-def test_sd_slot_and_finger_notch_are_open():
-    z = case.sd_slot_centre_z()
-    for y in (0.1, 0.6, 1.1):
-        assert not inside(tray("A"), p.SD_CENTRE_X, y, z)
-        assert not inside(tray("A"), p.SD_CENTRE_X, y, case.Z_FACE + 0.2)
-
-
 def test_reset_pinhole_reaches_the_knob():
     for y in (case.BOTTOM + 0.1, -2.0, 0.1, 0.6, 1.1):
         assert not inside(tray("A"), p.RESET_X, y, case.switch_z())
 
 
-@pytest.mark.parametrize("x, z", [(p.USB_NOTCH_CENTRE_X, "usb"), (p.SD_CENTRE_X, "sd")])
-def test_bottom_wall_is_cut_back_at_usb_and_sd(x, z):
-    # dip-3jm.21: the bottom wall stands out for the inserts, but round J1
-    # and J2 it is cut back to the old face, through tray and bezel, so a
-    # plug's overmould and a finger reach as before.
-    assert case.BOTTOM < -3.0
-    z = case.usb_centre_z() if z == "usb" else case.sd_slot_centre_z()
-    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, -0.1):
-        for shape in (tray("A"), bezel("A")):
-            assert not inside(shape, x, y, z), (x, y)
-            assert not inside(shape, x, y, case.Z_RIM - 0.1), (x, y)
-    # Half B has no openings there: its wall is whole.
-    assert inside(tray("B"), x, case.BOTTOM / 2, case.Z_FLOOR)
+# dip-3jm.27: the bottom edge runs straight, with a pocket for the USB-C
+# plug and a T-slot for the card.
 
 
-# dip-3jm.27: the alternative straight bottom edge, with a pocket for the
-# USB-C plug and a thumb scoop for the card in place of the bays.
-
-
-@functools.cache
-def pockets(piece):
-    return case.tray("A", edge="pockets") if piece == "tray" else case.bezel("A", edge="pockets")
-
-
-def test_pockets_keep_the_bottom_wall_straight():
+def test_bottom_wall_runs_straight():
     # Round both openings the wall stands full thickness: the bezel above
     # them, the tray below the plug and above and below the card.
     y = case.BOTTOM + 0.5
     for x in (p.USB_NOTCH_CENTRE_X, p.SD_CENTRE_X):
-        assert inside(pockets("bezel"), x, y, case.Z_RIM - 0.2), x
-    assert inside(pockets("tray"), p.USB_NOTCH_CENTRE_X, y, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
+        assert inside(bezel("A"), x, y, case.Z_RIM - 0.2), x
+    assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
     z0, z1 = case.sd_slot_z()
-    assert inside(pockets("tray"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
+    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
 
 
 def test_usb_pocket_takes_the_plug_through_the_wall():
@@ -897,31 +870,28 @@ def test_usb_pocket_takes_the_plug_through_the_wall():
     w, h = p.USB_OPENING
     for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0, p.MIN_WALL + 0.2):
         for dx, dz in ((0, 0), (w / 2 - h / 2, 0), (0, h / 2 - 0.1), (0, -h / 2 + 0.1)):
-            assert not inside(pockets("tray"), x + dx, y, z + dz), (y, dx, dz)
-    assert inside(pockets("bezel"), x, case.BOTTOM / 2, z + h / 2 + 0.3)
-    assert inside(pockets("tray"), x, case.BOTTOM / 2, z - h / 2 - 0.3)
+            assert not inside(tray("A"), x + dx, y, z + dz), (y, dx, dz)
+    assert inside(bezel("A"), x, case.BOTTOM / 2, z + h / 2 + 0.3)
+    assert inside(tray("A"), x, case.BOTTOM / 2, z - h / 2 - 0.3)
     # The mouth flares: wider at the face than the opening.
-    assert not inside(pockets("tray"), x + w / 2 + p.USB_MOUTH_FLARE / 2, case.BOTTOM + 0.05, z)
+    assert not inside(tray("A"), x + w / 2 + p.USB_MOUTH_FLARE / 2, case.BOTTOM + 0.05, z)
 
 
-def test_sd_scoop_reaches_under_the_card_from_the_outer_face():
+def test_sd_t_slot_takes_tweezers_under_the_card():
+    # Albert, 2026-11-07 (dip-3jm.31): tweezers are fine for the card. A
+    # notch under the middle of the slot lets one tip under the card's tail,
+    # which stops 6.7 mm in; the other goes over it through the slot.
+    # Nothing opens on the outer face.
     z0, z1 = case.sd_slot_z()
     x = p.SD_CENTRE_X
-    _, reach = p.SD_FINGER_NOTCH
-    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0):
-        assert not inside(pockets("tray"), x, y, (z0 + z1) / 2), y  # the slot
-    for y in (case.BOTTOM + 0.2, 0.0, reach - 0.3):
-        assert not inside(pockets("tray"), x, y, z0 - 0.3), y  # under the card
-    assert not inside(pockets("tray"), x, case.BOTTOM + 0.2, case.Z_FACE + 0.05)  # opens on the face
-    # It flares towards the face, so a fingertip finds it.
-    nw, _ = p.SD_FINGER_NOTCH
-    assert not inside(pockets("tray"), x + nw / 2 + 0.5, case.BOTTOM + 0.5, case.Z_FACE + 0.1)
-    assert inside(pockets("tray"), x + nw / 2 + 0.5, case.BOTTOM + 0.5, z0 - 0.2)
-
-
-@pytest.mark.parametrize("piece", ["tray", "bezel"])
-def test_pocket_pieces_print_as_one_solid(piece):
-    assert len(pockets(piece).solids()) == 1
+    nw, depth = p.SD_TWEEZER_NOTCH
+    assert depth >= 1.0  # a tweezer tip, under the card
+    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, p.MIN_WALL - 0.1):
+        assert not inside(tray("A"), x, y, (z0 + z1) / 2), y  # the slot
+        assert not inside(tray("A"), x + nw / 2 - 0.2, y, z0 - depth + 0.1), y  # the notch
+        assert inside(tray("A"), x + nw / 2 + 0.3, y, z0 - 0.3), y  # wall beside it
+        assert inside(tray("A"), x, y, z0 - depth - 0.3), y  # wall below it
+    assert inside(tray("A"), x, case.BOTTOM + 0.5, case.Z_FACE + 0.1)
 
 
 @pytest.mark.parametrize("half", HALVES)
