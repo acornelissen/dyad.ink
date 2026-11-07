@@ -1129,6 +1129,8 @@ def tray(half):
         shape -= pocket
     if half == "B":
         shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
+    for cut in lip_recess():
+        shape -= cut
     shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
@@ -1172,16 +1174,45 @@ def bezel(half):
     return shape
 
 
+def lip_x():
+    """(x0, x1) of the grip lip in plan: LIP_EDGE_MARGIN inboard of the
+    face's bevel (dip-3jm.31)."""
+    x1 = fore_face() - p.FACE_CHAMFER - p.LIP_EDGE_MARGIN
+    return x1 - p.LIP_WIDTH, x1
+
+
+def lip_footprint():
+    """In plan: the lip, its ends following the fore corners."""
+    x0, x1 = lip_x()
+    flat = offset(outer_outline(), -(p.FACE_CHAMFER + p.LIP_EDGE_MARGIN))
+    return flat & rect(x0, x1, BOTTOM - 1.0, TOP + 1.0)
+
+
+def lip_recess():
+    """The lip's recess in the outer face, and the holes for its inserts."""
+    d = p.LIP_RECESS_DEPTH
+    out = [slab(offset(lip_footprint(), p.LIP_RECESS_GAP), Z_FACE - 1.0, Z_FACE + d)]
+    x = sum(lip_x()) / 2
+    top = Z_FACE + d + p.LIP_INSERT_HOLE_DEPTH
+    out += [magnet_solid(x, y, Z_FACE - 1.0, p.INSERT_HOLE, top - Z_FACE + 1.0) for y in p.LIP_SCREWS_Y]
+    return out
+
+
 def lip_strip(height):
-    """A grip lip (MEC-20) to glue along the fore-edge, height above the
-    outer face, starting where the face's chamfer ends (dip-3jm.31). In its
-    own frame, its outer edge at x = LIP_WIDTH, printed flat."""
-    x = fore_face() - p.FACE_CHAMFER
-    flat = offset(outer_outline(), -p.FACE_CHAMFER)
-    face = (flat & rect(x - p.LIP_WIDTH, x, BOTTOM - 1.0, TOP + 1.0)).moved(Location((p.LIP_WIDTH - x, 0)))
-    strip = extrude(face, height)
-    top = strip.edges().group_by(Axis.Z)[-1]
-    return fillet(top, p.LIP_RADIUS)
+    """A grip lip (MEC-20), height above the outer face, screwed into its
+    recess with two countersunk M2s, heads flush with its top. In its own
+    frame, its outer edge at x = LIP_WIDTH and its seat on z = 0, printed
+    that way up."""
+    _, x1 = lip_x()
+    t = height + p.LIP_RECESS_DEPTH
+    strip = extrude(lip_footprint().moved(Location((p.LIP_WIDTH - x1, 0))), t)
+    strip = fillet(strip.edges().group_by(Axis.Z)[-1], p.LIP_RADIUS)
+    r0, r1 = p.LIP_SCREW_HEAD / 2, p.SCREW_CLEARANCE / 2
+    for y in p.LIP_SCREWS_Y:
+        hole = Cylinder(r1, t + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((p.LIP_WIDTH / 2, y, -1.0)))
+        sink = Cone(r1, r0 + 0.01, r0 - r1 + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        strip -= hole + sink.moved(Location((p.LIP_WIDTH / 2, y, t - (r0 - r1))))
+    return strip
 
 
 # --------------------------------------------------------------------------
@@ -1280,7 +1311,9 @@ def outer_vinyl_face(half):
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
     face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
-    return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
+    face = face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
+    edge = lip_x()[0] - p.LIP_RECESS_GAP - p.VINYL_EDGE_INSET  # short of the lip's recess
+    return face & rect(-50.0, edge, BOTTOM - 1.0, TOP + 1.0)
 
 
 def outer_vinyl_pieces(half):

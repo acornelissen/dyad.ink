@@ -642,6 +642,19 @@ MARK_SIZE = 5.0  # font size
 MARK_DEPTH = 0.4  # two layers
 MARK_CENTRE = (40.0, 14.0)
 MARK_VINYL_GAP = 1.5
+# The lip strips are screwed into a recess in each outer face, so heights
+# swap in a minute (Albert, 2026-11-07, ERG-05). Countersunk M2 x 5 into
+# Albert's M2 x 2.5 inserts (3.5 OD), heat-set from the face, clear of the
+# fore screws and the page buttons. The countersink takes a head up to
+# LIP_SCREW_HEAD across, 90 degrees: check one of the screws.
+LIP_RECESS_DEPTH = 0.4  # two layers; the strip is this much thicker
+LIP_RECESS_GAP = 0.2  # print: round the strip
+LIP_EDGE_MARGIN = 0.6  # flat face left between the recess and the bevel
+LIP_SCREWS_Y = (28.0, 91.0)
+LIP_INSERT_LENGTH = 2.5
+LIP_INSERT_HOLE_DEPTH = 4.0  # from the recess's floor: the insert and the screw's tip
+LIP_SCREW_LENGTH = 5.0  # overall, as countersunk screws are sold
+LIP_SCREW_HEAD = 4.2
 
 # print (Albert, 2026-11-06, dip-3jm.26): thin matte black self-adhesive craft
 # vinyl over each bezel's inner face, cut on the H2D's cutting module. It
