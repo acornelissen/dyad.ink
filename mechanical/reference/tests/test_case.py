@@ -367,7 +367,8 @@ def test_outer_face_takes_the_coverings_place(half):
     # abs: the bevels' tapered faces pad OCCT's box by 1e-7.
     assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z, abs=1e-6)
     assert p.PRINT_FACE_Z <= 0.0
-    assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, p.PRINT_FACE_Z + 0.05)
+    x = case.lip_x()[0] - p.LIP_RECESS_GAP - 1.0  # inboard of the lip's recess
+    assert inside(tray(half), x, 60.0, p.PRINT_FACE_Z + 0.05)
     stack = p.STACK_HALF_A_MODULE
     assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
 
@@ -1103,10 +1104,74 @@ def test_no_closure_magnet_near_the_hall_sensor():
 
 @pytest.mark.parametrize("height", p.LIP_VARIANTS)
 def test_lip_strip_stands_its_height_above_the_face(height):
-    # No covering on the print (dip-3jm.11): the strip is its height.
+    # No covering on the print (dip-3jm.11): the strip stands its height
+    # above the face, and LIP_RECESS_DEPTH more sits in the face's recess.
     bb = case.lip_strip(height).bounding_box()
-    assert bb.size.Z == pytest.approx(height)
+    assert bb.size.Z == pytest.approx(height + p.LIP_RECESS_DEPTH)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
+
+
+def lip_centre_x():
+    x0, x1 = case.lip_x()
+    return (x0 + x1) / 2
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_each_face_has_a_recess_for_the_lip(half):
+    # Albert, 2026-11-07: the lip is located by a recess and screwed, so
+    # heights swap in a minute (ERG-05). A flat margin stays between the
+    # recess and the face's bevel, so no edge prints as a knife.
+    x0, x1 = case.lip_x()
+    g, d = p.LIP_RECESS_GAP, p.LIP_RECESS_DEPTH
+    for y in (20.0, 60.0, 100.0):
+        assert not inside(tray(half), lip_centre_x(), y, case.Z_FACE + d / 2), y
+        assert inside(tray(half), lip_centre_x(), y, case.Z_FACE + d + 0.1), y
+        assert not inside(tray(half), x1 + g - 0.05, y, case.Z_FACE + d / 2), y
+        assert inside(tray(half), x1 + g + 0.1, y, case.Z_FACE + d / 2), y
+    assert x1 + g + 0.3 <= case.fore_face() - p.FACE_CHAMFER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_lip_inserts_go_in_from_the_face(half):
+    # An M2 x 2.5 insert in each, MEC-07's wall round it, the hole deep
+    # enough for the screw's tip and short of the wall's top.
+    x, r = lip_centre_x(), p.INSERT_HOLE / 2
+    floor = case.Z_FACE + p.LIP_RECESS_DEPTH
+    top = floor + p.LIP_INSERT_HOLE_DEPTH
+    assert top + p.MIN_WALL <= case.Z_PCB_B
+    for y in p.LIP_SCREWS_Y:
+        assert not inside(tray(half), x, y, top - 0.1), y
+        assert inside(tray(half), x, y, top + 0.1), y
+        z = floor + p.LIP_INSERT_LENGTH / 2
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            for s_ in (0.05, p.MIN_WALL - 0.05):
+                assert inside(tray(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (y, k, s_)
+
+
+@pytest.mark.parametrize("height", p.LIP_VARIANTS)
+def test_lip_screw_sits_flush_and_engages_the_insert(height):
+    # One countersunk M2 x 5 for every height: the head flush with the
+    # lip's top, the thread through the whole insert, the tip short of the
+    # hole's end.
+    strip = case.lip_strip(height)
+    t = height + p.LIP_RECESS_DEPTH
+    x = p.LIP_WIDTH / 2
+    for y in p.LIP_SCREWS_Y:
+        assert not inside(strip, x, y, t / 2), y  # clearance hole
+        assert not inside(strip, x + p.LIP_SCREW_HEAD / 2 - 0.2, y, t - 0.05), y  # countersink
+        assert inside(strip, x + p.LIP_SCREW_HEAD / 2 - 0.2, y, t - 0.4), y  # under the cone
+    past = p.LIP_SCREW_LENGTH - t
+    assert past >= p.LIP_INSERT_LENGTH
+    assert past <= p.LIP_INSERT_HOLE_DEPTH - 0.3
+    assert t - (p.LIP_SCREW_HEAD - p.SCREW_CLEARANCE) / 2 >= 0.4  # under the countersink
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_outer_vinyl_stops_short_of_the_lip_recess(half):
+    x0, _ = case.lip_x()
+    edge = x0 - p.LIP_RECESS_GAP - p.VINYL_EDGE_INSET
+    assert case.outer_vinyl_face(half).bounding_box().max.X <= edge + 1e-6
 
 
 # --------------------------------------------------------------------------
@@ -1232,8 +1297,9 @@ def test_back_vinyl_leaves_the_mark_bare():
 
 
 def test_lip_sits_inside_the_chamfer():
-    # The glued lip starts where the face's bevel ends.
+    # The lip stands inboard of the face's bevel, by the recess's margin.
+    _, x1 = case.lip_x()
+    assert x1 == pytest.approx(case.fore_face() - p.FACE_CHAMFER - p.LIP_EDGE_MARGIN)
     bb = case.lip_strip(p.LIP_VARIANTS[0]).bounding_box()
-    assert bb.size.X == pytest.approx(p.LIP_WIDTH)
     flat = offset(case.outer_outline(), -p.FACE_CHAMFER).bounding_box()
-    assert bb.size.Y == pytest.approx(flat.size.Y, abs=1.0)
+    assert bb.size.Y == pytest.approx(flat.size.Y, abs=2.0)
