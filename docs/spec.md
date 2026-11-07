@@ -357,9 +357,9 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 - **FW-06 Cover rendering:** extract the cover from the EPUB, scale it to 336×536 (fit or fill), dither to 1-bit with error diffusion, and cache it per book in `.crosspoint`.
 - **FW-07 ULP clock:**
   - The RV-3032's minute update interrupt (USEL = 1) wakes the ULP, which updates the time in RTC memory and rewrites only the clock band rows. INT pulses low for 15.6 ms, so the wake must catch the pulse or poll UF.
-  - The clock band is a solid strip, so the ULP never composites over the cover.
+  - The clock band is a solid strip, so the ULP never composites the clock over the cover. The cover pet (FW-21) is the one exception, from rows the main core leaves it.
   - The glyph atlas lives in RTC slow memory.
-  - For layouts without a clock, the ULP is not started.
+  - For layouts without a clock, the ULP is not started, unless a cover pet (FW-21) is chosen.
 - **FW-08 Buttons and lid:** button map (§6.3), wake on lid open, sleep on lid close.
 - **FW-09 Battery:** battery and charging status, and a low-battery warning. Clean shutdown includes the cover display's power-off sequence: clear the pixel memory, drive every input low, wait at least 30 µs, then remove 5 V.
 - **FW-10 Storage:** microSD in SPI mode through the existing HalStorage.
@@ -377,6 +377,12 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 **Could**
 - **FW-17** SDMMC 1-bit backend.
 - **FW-18** Reading statistics layout.
+- **FW-21 Cover pet** (added 2026-11-07, dip-q1f.23): an optional pet on the cover display, off by default. Three to choose from: Howard the duck (punctual, fussy), Bernard the cat (aloof, sleepy) and Maude the donkey (stubborn, steady), each with its own hours and habits.
+  - Each layout gives it a floor and its page is the background: the clock band with the cover behind it; the bottom edge when there is no band; the top of the hours in Clock (large); Book info's progress bar, as far as the reader has got.
+  - Fed by reading: today's reading and the goal set its mood, and it sulks after days without. It never dies.
+  - The ULP moves it each minute through deep sleep, drawing over the page's rows above the floor, which the main core keeps in RTC slow memory with the chosen pet's poses. The ULP reserve is the S3's maximum, 8176 bytes, for them.
+  - Chosen on its own screen in Display settings, with each pet's trading card on panel B; the same card shows the reading done together once it is chosen.
+  - While one is chosen, the Open book home shows it on a free ledge of panel A, somewhere new each visit, doing what it does on the cover; and the home's rows on panel B gain one with its name, which opens its card.
 
 **Won't (v1):** touch, BLE, PDF, audio.
 
