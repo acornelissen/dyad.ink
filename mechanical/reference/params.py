@@ -519,8 +519,18 @@ PLUNGER_BORE_GAP = 0.2  # print: bore round the plunger's body, each side
 PLUNGER_NOSE = (2.0, 1.2, 0.5)  # print: width along the wall, height, length
 PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
 CAP_PROUD = 0.6  # print: tune on the print (ERG-05)
-PAGE_CAP = (5.0, 1.8)  # print: elongated page caps, length x height (ERG-03)
-ROUND_CAP = 2.6  # print: MENU and SELECT cap diameter (ERG-03)
+# print: elongated page caps, length x height, and the MENU and SELECT caps'
+# diameter (ERG-03). As big as the walls allow (Albert, 2026-11-07, dip-3jm.31:
+# 5.0 x 1.8 and 2.6 were too small to find): the page pair's bores keep
+# MEC-07's wall between them, and each cap sits below its switch, midway
+# between the face's bevel and the seam's line (case.cap_centre_z).
+PAGE_CAP = (6.0, 2.6)
+ROUND_CAP = 3.2
+CAP_CHAMFER = 0.3  # round each cap's face, on the bed
+BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
+# A shallow dish in the fore-edge round each page pair, so a thumb finds it:
+# length along the wall, height, depth.
+SCALLOP = (17.0, 4.0, 0.4)
 # The switch is 1.35 tall (Panasonic datasheet; its STEP model agrees);
 # the knob is taken at mid-height.
 SWITCH_KNOB_HEIGHT = 1.35 / 2

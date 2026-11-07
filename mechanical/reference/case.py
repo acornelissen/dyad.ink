@@ -31,6 +31,7 @@ from build123d import (
     Compound,
     Cone,
     Cylinder,
+    Sphere,
     Face,
     GeomType,
     Location,
@@ -574,14 +575,23 @@ def plunger_frame(half, name):
     return plane, depth
 
 
+def cap_centre_z():
+    """The caps' centre height: midway between the face's bevel and the
+    seam's line, so the biggest cap fits (dip-3jm.31). Below the knob; the
+    plunger's nose steps up to it."""
+    return (Z_FACE + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
+
+
 def plunger_section(name, grow=0.0):
     """The plunger's body in its own xy plane: elongated for the page
-    buttons, round for MENU and SELECT (ERG-03)."""
+    buttons, round for MENU and SELECT (ERG-03), centred on cap_centre_z."""
     wall, _ = p.SWITCHES["A" if name in p.SWITCHES["A"] else "B"][name]
     if wall == "fore":
         length, height = p.PAGE_CAP
-        return SlotOverall(length + 2 * grow, height + 2 * grow)
-    return Circle(p.ROUND_CAP / 2 + grow)
+        face = SlotOverall(length + 2 * grow, height + 2 * grow)
+    else:
+        face = Circle(p.ROUND_CAP / 2 + grow)
+    return face.moved(Location((0, cap_centre_z() - switch_z())))
 
 
 def plunger_flange_face(name, grow=0.0):
@@ -613,6 +623,7 @@ def plunger_local(half, name):
     f_taper = p.PLUNGER_FLANGE[0]
     nose_w, nose_h, nose_len = p.PLUNGER_NOSE
     body = extrude(plunger_section(name), taper + 0.01)
+    body = chamfer(body.edges().group_by(Axis.Z)[0], p.CAP_CHAMFER)
     full = plunger_flange_face(name)
     cone = extrude(full.moved(Location((0, 0, taper + f_taper))), f_taper, dir=(0, 0, -1), taper=45)
     straight = extrude(full.moved(Location((0, 0, taper + f_taper))), p.PLUNGER_FLANGE[1] - f_taper)
@@ -633,11 +644,30 @@ def plunger_cuts(half, name):
     plane, _ = plunger_frame(half, name)
     _, block, end = plunger_depths(half, name)
     bore = extrude(plunger_section(name, p.PLUNGER_BORE_GAP).moved(Location((0, 0, -1.0))), block + 1.01)
+    # The mouth: a 45 degree chamfer of BORE_MOUTH_CHAMFER where the bore
+    # meets the wall's face, or the scallop's floor round the page caps.
+    wall, _ = p.SWITCHES[half][name]
+    surface = p.CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
+    run = 1.0 + surface + p.BORE_MOUTH_CHAMFER
+    mouth = plunger_section(name, p.PLUNGER_BORE_GAP + run).moved(Location((0, 0, -1.0)))
+    bore += extrude(mouth, run, taper=45)
     pocket_face = plunger_flange_rect(name, 0.3)
     bb = pocket_face.bounding_box()
     pocket_face = rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y + 3.0)
     pocket = extrude(pocket_face.moved(Location((0, 0, block))), end - block + 0.5)
     return [s_.moved(Location(plane)) for s_ in (bore, pocket)]
+
+
+def scallop(half):
+    """The dish in the fore-edge round the page pair: a capsule's cap, its
+    radius set by the dish's height and depth (dip-3jm.31)."""
+    length, height, depth = p.SCALLOP
+    r = (height**2 / 4 + depth**2) / (2 * depth)
+    ys = [pos for wall, pos in p.SWITCHES[half].values() if wall == "fore"]
+    mid = sum(ys) / len(ys)
+    y0, y1 = mid - length / 2 + height / 2, mid + length / 2 - height / 2
+    x, z = fore_face() + r - depth, cap_centre_z()
+    return along_y(r, y0, y1, x, z) + Sphere(r).moved(Location((x, y0, z))) + Sphere(r).moved(Location((x, y1, z)))
 
 
 def plunger_keepout(half, name):
@@ -1111,6 +1141,7 @@ def tray(half):
     for name in p.SWITCHES[half]:
         for cut in plunger_cuts(half, name):
             shape -= cut
+    shape -= scallop(half)
     if half == "A":
         shape -= usb_opening()
         for solid in sd_openings() + antenna_cable_cuts():
