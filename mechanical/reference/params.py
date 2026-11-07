@@ -91,6 +91,14 @@ STACK_HALF_B = {
 # --------------------------------------------------------------------------
 
 COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
+# print (Albert, 2026-11-07, dip-3jm.31): the clear sheet he uses is 0.6 mm
+# acrylic, and on the ledge sized for 0.7 glass it sat 0.3 below the rim, so
+# the thin transfer tape under it adds nothing measurable. The print's ledge
+# is set for that sheet, flush with the rim, so the mask vinyl lies flat
+# across the joint instead of lifting at a step.
+PRINT_COVER_SHEET = 0.6
+PRINT_COVER_TAPE = 0.0
+PRINT_COVER_BELOW_RIM = 0.0
 LIP_HEIGHT = 1.2  # MEC-20: start at 1.2 mm high
 LIP_WIDTH = 6.0  # MEC-20: start at 6 mm wide
 

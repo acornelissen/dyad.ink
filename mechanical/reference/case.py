@@ -279,6 +279,13 @@ def square_round(face):
     return bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g
 
 
+def cover_ledge_z():
+    """Where the print's inner cover rests: its sheet and tape below the
+    rim, flush (dip-3jm.31). Above the thickest panel, so the cover always
+    rests here and the panel's pocket opens up to it."""
+    return Z_RIM - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET
+
+
 def cover_pocket():
     """The panel cover's seat, on the ledge round the panel pocket (MEC-05)."""
     return square_round(cover_outline())
@@ -292,6 +299,12 @@ def cover_outline():
 def window_outline():
     """Half A's cover display window: the shared glass (MEC-13, MEC-23)."""
     return model.window_glass()
+
+
+def window_seat_z():
+    """The cover window's seat: the print's sheet and tape in from the
+    face, so it sits flush (dip-3jm.11, dip-3jm.31)."""
+    return Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
 
 
 def window_pocket():
@@ -1073,8 +1086,8 @@ def floor_pockets(half):
         front = model.cover_display().bounding_box().min.Z
         out.append(slab(display_cutout(), front, Z_FLOOR + 0.1))
         out.append(slab(display_aperture(), Z_FACE - 1.0, front + 0.01))
-        out.append(slab(window_pocket(), Z_FACE - 1.0, Z_FACE + p.COVER_GLASS_THICKNESS))
-        out.append(slab(display_fpc_pocket(), Z_FACE + p.COVER_GLASS_THICKNESS + p.FLOOR_MIN, Z_FLOOR + 0.1))
+        out.append(slab(window_pocket(), Z_FACE - 1.0, window_seat_z()))
+        out.append(slab(display_fpc_pocket(), window_seat_z() + p.FLOOR_MIN, Z_FLOOR + 0.1))
         x0, x1, y0, y1 = antenna_pocket()
         out.append(box(x0, x1, y0, y1, Z_FLOOR - p.ANTENNA_POCKET_DEPTH, Z_FLOOR + 0.1))
     for courtyard, height, _ in p.TALL_PARTS[half]:
@@ -1176,8 +1189,8 @@ def bezel(half):
     shape = slab(outer_outline(), Z_PCB_B, Z_RIM)
     # The floor, PRINT_BEZEL_FLOOR thick, presses the whole board down on to
     # the ledges and carries the panel (taped to it, MEC-05).
-    shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, Z_PANEL_FRONT)
-    shape -= slab(rect(*cover_pocket()), Z_PANEL_FRONT, Z_RIM + 1.0)
+    shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, cover_ledge_z())
+    shape -= slab(rect(*cover_pocket()), cover_ledge_z(), Z_RIM + 1.0)
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
