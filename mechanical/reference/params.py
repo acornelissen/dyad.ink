@@ -621,6 +621,7 @@ LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 VINYL_THICKNESS = 0.1
 VINYL_EDGE_INSET = 0.3  # print: in from every edge of the bezel's face, so no edge lifts
 VINYL_REGISTRATION = 0.3  # print: laid by hand to the bezel's edges
+VINYL_CUT_GAP = 3.0  # print: between the four strips of a frame in its cut file (Albert, 2026-11-07)
 
 # Scoring jig for the clear sheet (Albert, 2026-10-25, dip-3wu). 0.6 mm
 # acrylic is past the H2D blade's 0.5 mm limit, so it is scored by hand and

@@ -298,6 +298,53 @@ def test_outer_vinyl_stays_on_the_face(half):
         assert not sheet.inner_wires()  # the back is one plain sheet
 
 
+FRAMES = [("vinyl", "A", "bays"), ("vinyl", "B", "bays"), ("vinyl", "A", "pockets"), ("outer", "A", "bays"), ("outer", "A", "pockets")]
+
+
+def frame(kind, half, edge):
+    if kind == "vinyl":
+        return case.vinyl_face(half, edge), case.vinyl_pieces(half, edge), case.vinyl_cut(half, edge)
+    return case.outer_vinyl_face(half, edge), case.outer_vinyl_pieces(half, edge), case.outer_vinyl_cut(half, edge)
+
+
+@pytest.mark.parametrize("kind, half, edge", FRAMES)
+def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half, edge):
+    # Albert, 2026-11-07: a frame round a window is hard to lay in one piece,
+    # so it is cut as four strips, butted along the window's edges.
+    face, pieces, cut = frame(kind, half, edge)
+    assert len(pieces) == 4
+    for piece in pieces:
+        (sheet,) = piece.faces()
+        assert not sheet.inner_wires()
+    assert sum(piece.area for piece in pieces) == pytest.approx(face.area, abs=1e-3)
+    for i, a in enumerate(pieces):
+        for b in pieces[i + 1 :]:
+            assert (a & b).area == pytest.approx(0.0, abs=1e-6)
+    # The cut file holds the four, set apart so each weeds on its own.
+    strips = cut.faces()
+    assert len(strips) == 4
+    assert sum(s.area for s in strips) == pytest.approx(face.area, abs=1e-3)
+    for i, a in enumerate(strips):
+        for b in strips[i + 1 :]:
+            assert a.distance_to(b) >= p.VINYL_CUT_GAP - 1e-6
+
+
+@pytest.mark.parametrize("kind, half, edge", FRAMES)
+def test_vinyl_seams_run_from_the_window_corners(kind, half, edge):
+    # Bottom and top strips run the full width; the two sides sit between
+    # them, so the thin spine-side strip is no longer than the window.
+    _, pieces, _ = frame(kind, half, edge)
+    window = case.vinyl_window() if kind == "vinyl" else case.outer_vinyl_window()
+    x0, x1, y0, y1 = window
+    bottom, top, left, right = (piece.bounding_box() for piece in pieces)
+    assert bottom.max.Y == pytest.approx(y0, abs=1e-6)
+    assert top.min.Y == pytest.approx(y1, abs=1e-6)
+    for side in (left, right):
+        assert (side.min.Y, side.max.Y) == pytest.approx((y0, y1), abs=1e-6)
+    assert left.max.X == pytest.approx(x0, abs=1e-6)
+    assert right.min.X == pytest.approx(x1, abs=1e-6)
+
+
 def test_book_closes_with_vinyl_on_both_rims():
     # Each bezel's rim carries the vinyl; the raised hinge's closed gap
     # takes both layers.

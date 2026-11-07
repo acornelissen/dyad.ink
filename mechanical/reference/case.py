@@ -28,6 +28,7 @@ from build123d import (
     Axis,
     Box,
     Circle,
+    Compound,
     Cylinder,
     Face,
     Location,
@@ -1186,11 +1187,42 @@ def vinyl_face(half, edge="bays"):
     return offset(rim_face(half, edge), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
 
 
+def frame_pieces(face, window):
+    """[bottom, top, left, right]: a vinyl frame cut in four along its
+    window's edges, butted when laid (Albert, 2026-11-07: one piece round a
+    window is hard to lay). The bottom and top strips run the full width and
+    the sides sit between them, so the thin spine-side strip is no longer
+    than the window."""
+    x0, x1, y0, y1 = window
+    bb = face.bounding_box()
+    lo_x, hi_x, lo_y, hi_y = bb.min.X - 1.0, bb.max.X + 1.0, bb.min.Y - 1.0, bb.max.Y + 1.0
+    regions = (
+        rect(lo_x, hi_x, lo_y, y0),
+        rect(lo_x, hi_x, y1, hi_y),
+        rect(lo_x, x0, y0, y1),
+        rect(x1, hi_x, y0, y1),
+    )
+    return [face & region for region in regions]
+
+
+def spread(pieces):
+    """A frame's four pieces moved VINYL_CUT_GAP out from the window, so each
+    weeds on its own and the cut still reads as the frame."""
+    g = p.VINYL_CUT_GAP
+    moves = ((0, -g), (0, g), (-g, 0), (g, 0))
+    return Compound([piece.moved(Location((dx, dy))) for piece, (dx, dy) in zip(pieces, moves)])
+
+
+def vinyl_pieces(half, edge="bays"):
+    """In plan: the bezel vinyl as its four strips."""
+    return frame_pieces(vinyl_face(half, edge), vinyl_window())
+
+
 def vinyl_cut(half, edge="bays"):
-    """The vinyl as it is cut, face up, seen from the inner face, at the
-    origin. Half A's frame is mirrored (build_case.print_piece), so it is
-    turned about the hinge first."""
-    face = vinyl_face(half, edge)
+    """The vinyl's four strips as they are cut, face up, seen from the inner
+    face, at the origin. Half A's frame is mirrored
+    (build_case.print_piece), so it is turned about the hinge first."""
+    face = spread(vinyl_pieces(half, edge))
     if half == "A":
         face = face.mirror(Plane.YZ.offset(hinge_axis()[0]))
     bb = face.bounding_box()
@@ -1220,11 +1252,19 @@ def outer_vinyl_face(half, edge="bays"):
     return face - rect(*outer_vinyl_window()) if half == "A" else face
 
 
+def outer_vinyl_pieces(half, edge="bays"):
+    """In plan: the front vinyl as its four strips. Half A only: the back
+    has no window and stays one sheet."""
+    assert half == "A", half
+    return frame_pieces(outer_vinyl_face(half, edge), outer_vinyl_window())
+
+
 def outer_vinyl_cut(half, edge="bays"):
     """The outer vinyl as it is cut, face up, seen from outside, at the
-    origin. Half A's mirrored frame seen from inside is its outside view;
-    Half B's local frame is the inside view, so it is mirrored."""
-    face = outer_vinyl_face(half, edge)
+    origin: the front as four strips, the back as one sheet. Half A's
+    mirrored frame seen from inside is its outside view; Half B's local
+    frame is the inside view, so it is mirrored."""
+    face = spread(outer_vinyl_pieces(half, edge)) if half == "A" else outer_vinyl_face(half, edge)
     if half == "B":
         face = face.mirror(Plane.YZ)
     bb = face.bounding_box()
