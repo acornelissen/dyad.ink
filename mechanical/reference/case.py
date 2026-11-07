@@ -1336,8 +1336,10 @@ def vinyl_cut(half):
 
 
 def face_outline(half):
-    """In plan: the tray's outer face out to its edges, holes filled."""
-    bottom = tray(half).faces().sort_by(Axis.Z)[0]
+    """In plan: the tray's outer face out to its edges, holes filled. The
+    largest face at the lowest height: the mark's letter counters lie there
+    too."""
+    bottom = max(tray(half).faces().group_by(Axis.Z)[0], key=lambda f: f.area)
     return Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
 
 

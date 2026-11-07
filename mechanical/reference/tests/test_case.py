@@ -307,6 +307,13 @@ def test_front_vinyl_shows_the_cover_display_and_holds_its_window():
     assert len(face.inner_wires()) == 1
 
 
+def test_face_outline_holds_the_mark():
+    # The mark's letter counters lie in Half B's outer face too, at the same
+    # height: the outline is the face itself, whatever the font (CI's Linux
+    # substitutes Liberation Sans for Arial).
+    assert (case.mark_window() - case.face_outline("B")).area == pytest.approx(0.0, abs=1e-3)
+
+
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_vinyl_stays_on_the_face(half):
     face = case.outer_vinyl_face(half)
