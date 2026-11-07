@@ -112,7 +112,8 @@ def test_print_ledge_under_the_display_is_printable():
 
 def test_print_faces_lie_level_open_flat():
     for half in ("A", "B"):
-        assert case.tray(half).bounding_box().min.Z == pytest.approx(case.Z_FACE)
+        # abs: the bevels' tapered faces pad OCCT's box by 1e-7.
+        assert case.tray(half).bounding_box().min.Z == pytest.approx(case.Z_FACE, abs=1e-6)
 
 
 def test_print_cover_sits_the_mec19_step_below_the_rim():

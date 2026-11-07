@@ -627,6 +627,22 @@ TRIGGER_BOSS_WALL = MIN_WALL  # print
 LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 
+# Finish (Albert, 2026-11-07, dip-3jm.31). Chamfers at 45 degrees on the
+# fore, top and bottom edges; the spine edge is the hinge's. They print
+# cleanly on the bed, where a round would leave a lip.
+FACE_CHAMFER = 1.0  # round each outer face; the glued lip starts inside it
+RIM_CHAMFER = 0.5  # round each rim: closed, the seam reads as a small V
+SEAM_CHAMFER = 0.4  # each side of the tray-bezel joint: a V shadow line
+KNUCKLE_END_CHAMFER = 0.3  # round the top of each knuckle's ends
+RESET_COUNTERSINK = 2.4  # print: across, at the face, 90 degrees
+# The mark, debossed in Half B's back, centred low on it. The back vinyl is
+# cut round it with this much gap.
+MARK_TEXT = "dyad.ink"
+MARK_SIZE = 5.0  # font size
+MARK_DEPTH = 0.4  # two layers
+MARK_CENTRE = (40.0, 14.0)
+MARK_VINYL_GAP = 1.5
+
 # print (Albert, 2026-11-06, dip-3jm.26): thin matte black self-adhesive craft
 # vinyl over each bezel's inner face, cut on the H2D's cutting module. It
 # covers the rim and screw heads, laps over the step on to the clear sheet
