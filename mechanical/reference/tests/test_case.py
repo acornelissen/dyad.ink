@@ -294,8 +294,9 @@ def test_outer_vinyl_stays_on_the_face(half):
     grown = offset(face, p.VINYL_EDGE_INSET - 0.05)
     assert (grown - case.face_outline(half)).area == pytest.approx(0.0, abs=1e-3)
     if half == "B":
+        # The back is one sheet, open only round the mark (dip-3jm.31).
         (sheet,) = face.faces()
-        assert not sheet.inner_wires()  # the back is one plain sheet
+        assert len(sheet.inner_wires()) == 1
 
 
 FRAMES = [("vinyl", "A"), ("vinyl", "B"), ("outer", "A")]
@@ -363,7 +364,8 @@ def test_outer_face_takes_the_coverings_place(half):
     # plane and 0.1 past it for the glass window's ledge (dip-s5l.10), so the
     # halves lie level open flat, and the floor's inside stays where the
     # stack puts it.
-    assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z)
+    # abs: the bevels' tapered faces pad OCCT's box by 1e-7.
+    assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z, abs=1e-6)
     assert p.PRINT_FACE_Z <= 0.0
     assert inside(tray(half), p.HALF_WIDTH - 3.0, 60.0, p.PRINT_FACE_Z + 0.05)
     stack = p.STACK_HALF_A_MODULE
@@ -891,7 +893,7 @@ def test_sd_t_slot_takes_tweezers_under_the_card():
         assert not inside(tray("A"), x + nw / 2 - 0.2, y, z0 - depth + 0.1), y  # the notch
         assert inside(tray("A"), x + nw / 2 + 0.3, y, z0 - 0.3), y  # wall beside it
         assert inside(tray("A"), x, y, z0 - depth - 0.3), y  # wall below it
-    assert inside(tray("A"), x, case.BOTTOM + 0.5, case.Z_FACE + 0.1)
+    assert inside(tray("A"), x, case.BOTTOM + p.FACE_CHAMFER + 0.3, case.Z_FACE + 0.1)  # past the bevel
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1105,9 +1107,6 @@ def test_lip_strip_stands_its_height_above_the_face(height):
     bb = case.lip_strip(height).bounding_box()
     assert bb.size.Z == pytest.approx(height)
     assert bb.size.X == pytest.approx(p.LIP_WIDTH)
-    # It runs the fore-edge's length, short only where the rounded outer
-    # corners (dip-3jm.21) curve away inside its width.
-    assert case.outer_outline().bounding_box().size.Y - 1.0 < bb.size.Y <= case.outer_outline().bounding_box().size.Y
 
 
 # --------------------------------------------------------------------------
@@ -1134,3 +1133,107 @@ def test_each_piece_meshes_to_a_valid_3mf(half, name):
     # The slicer gets the mesh, not the solid. A face OCCT can't triangulate
     # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
     Mesher().add_shape(build_case.print_piece(half, name), linear_deflection=0.01, angular_deflection=0.1)
+
+
+# --------------------------------------------------------------------------
+# Finish (dip-3jm.31): chamfers, the seam's shadow line, the mark
+# --------------------------------------------------------------------------
+
+
+def edge_points(half):
+    """(x, y, inward x, inward y) at the middle of the fore, top and bottom
+    edges, clear of every opening. The spine edge is the hinge's."""
+    f = case.fore_face()
+    return [(f, p.HALF_LENGTH / 2, -1, 0), (40.0, case.TOP, 0, -1), (40.0, case.BOTTOM, 0, 1)]
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_outer_face_edges_are_chamfered(half):
+    # 45 degrees, FACE_CHAMFER each way: a point inside the bevel is cut
+    # away, one just past it is solid.
+    c = p.FACE_CHAMFER
+    for x, y, dx, dy in edge_points(half):
+        a, b = 0.4 * c, 0.6 * c
+        assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_FACE + a), (x, y)
+        assert inside(tray(half), x + dx * b, y + dy * b, case.Z_FACE + b), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_rim_edges_are_chamfered(half):
+    c = p.RIM_CHAMFER
+    for x, y, dx, dy in edge_points(half):
+        a, b = 0.4 * c, 0.6 * c
+        assert not inside(bezel(half), x + dx * a, y + dy * a, case.Z_RIM - a), (x, y)
+        assert inside(bezel(half), x + dx * b, y + dy * b, case.Z_RIM - b), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_seam_is_a_shadow_line(half):
+    # A V where tray meets bezel, so the joint reads as a line, not a step.
+    c = p.SEAM_CHAMFER
+    z = case.Z_PCB_B
+    for x, y, dx, dy in edge_points(half):
+        a, b = 0.4 * c, 0.6 * c
+        assert not inside(tray(half), x + dx * a, y + dy * a, z - a), (x, y)
+        assert not inside(bezel(half), x + dx * a, y + dy * a, z + a), (x, y)
+        assert inside(tray(half), x + dx * b, y + dy * b, z - b), (x, y)
+        assert inside(bezel(half), x + dx * b, y + dy * b, z + b), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_knuckle_ends_are_chamfered(half):
+    # Round the top of each knuckle's ends, away from the stop foot.
+    ax, az = case.hinge_axis()
+    r, c = case.BARREL_R, p.KNUCKLE_END_CHAMFER
+    for y0, y1 in case.knuckle_spans(half):
+        for y, sign in ((y0, 1), (y1, -1)):
+            assert not inside(tray(half), ax, y + sign * 0.4 * c, az + r - 0.4 * c), (y0, y1)
+            assert inside(tray(half), ax, y + sign * 0.6 * c, az + r - 0.6 * c), (y0, y1)
+
+
+def test_reset_pinhole_is_countersunk():
+    z, d = case.switch_z(), p.RESET_COUNTERSINK
+    hole = p.RESET_HOLE / 2
+    off = (hole + d / 2) / 2  # between the hole and the countersink's rim
+    assert not inside(tray("A"), p.RESET_X + off, case.BOTTOM + 0.1, z)
+    assert inside(tray("A"), p.RESET_X + off, case.BOTTOM + d / 2, z)
+
+
+def test_mark_is_debossed_in_half_bs_back():
+    # dyad.ink, MARK_DEPTH into Half B's outer face, with floor left behind.
+    face = case.mark_face()
+    depth = p.MARK_DEPTH
+    assert face.area > 5.0
+    assert overlap(tray("B"), case.slab(face, case.Z_FACE, case.Z_FACE + depth - 0.05)) < 1e-3
+    skin = case.slab(face, case.Z_FACE + depth + 0.05, case.Z_FACE + depth + 0.4)
+    assert overlap(tray("B"), skin) == pytest.approx(skin.volume, rel=1e-3)
+    # Half A's face carries none.
+    assert overlap(tray("A"), case.slab(face, case.Z_FACE, case.Z_FACE + depth - 0.05)) > 1.0
+
+
+def test_mark_reads_from_outside():
+    # Seen from outside the back, local x runs right to left, so the text is
+    # laid mirrored in plan: its first letter, d, is at the high-x end.
+    face = case.mark_face()
+    bb = face.bounding_box()
+    x0, y0 = p.MARK_CENTRE
+    assert bb.center().X == pytest.approx(x0, abs=0.5)
+    assert bb.center().Y == pytest.approx(y0, abs=1.0)
+    d = [f for f in face.faces() if f.bounding_box().max.X > bb.max.X - 0.01]
+    assert d and d[0].bounding_box().size.Y > 0.6 * bb.size.Y  # the d's tall stem
+
+
+def test_back_vinyl_leaves_the_mark_bare():
+    window = case.mark_window()
+    sheet = case.outer_vinyl_face("B")
+    assert (sheet & case.mark_face()).area == pytest.approx(0.0, abs=1e-6)
+    assert min(sheet.distance_to(f) for f in case.mark_face().faces()) >= p.MARK_VINYL_GAP - 0.05
+    assert window.area < 0.05 * sheet.area
+
+
+def test_lip_sits_inside_the_chamfer():
+    # The glued lip starts where the face's bevel ends.
+    bb = case.lip_strip(p.LIP_VARIANTS[0]).bounding_box()
+    assert bb.size.X == pytest.approx(p.LIP_WIDTH)
+    flat = offset(case.outer_outline(), -p.FACE_CHAMFER).bounding_box()
+    assert bb.size.Y == pytest.approx(flat.size.Y, abs=1.0)

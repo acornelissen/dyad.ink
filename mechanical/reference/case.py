@@ -29,11 +29,14 @@ from build123d import (
     Box,
     Circle,
     Compound,
+    Cone,
     Cylinder,
     Face,
+    GeomType,
     Location,
     Plane,
     SlotOverall,
+    Text,
     Vector,
     chamfer,
     extrude,
@@ -357,13 +360,21 @@ def pin_ends():
     return [BOTTOM + r - 0.5, TOP - r + 0.5]
 
 
+def knuckle(y0, y1):
+    """One knuckle's barrel, its ends chamfered (dip-3jm.31). Where it meets
+    the stop foot and the walls the chamfer fills in again, so only its top
+    shows it."""
+    barrel = along_y(BARREL_R, y0, y1, *hinge_axis())
+    return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
+
+
 def hinge(half):
     """(added, removed) solids for this half's tray."""
     ax, az = hinge_axis()
     # Whole barrels: the board, at board height, stands outside their
     # radius, and the sandwich swings in about their axis, so they hang over
     # the bezel's spine edge and hold it down (dip-3jm.17).
-    added = [along_y(BARREL_R, y0, y1, ax, az) for y0, y1 in knuckle_spans(half)]
+    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
     # the flex span they run up to the rim, so the barrel and the other
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
@@ -693,8 +704,12 @@ def sd_openings():
 
 
 def reset_hole():
+    """The pinhole, with a 90 degree countersink at the face so a pin finds
+    it by feel (dip-3jm.31)."""
     rod = Cylinder(p.RESET_HOLE / 2, W + 1.1 - BOTTOM, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    return rod.rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
+    r0, r1 = p.RESET_COUNTERSINK / 2 + 0.01, p.RESET_HOLE / 2
+    sink = Cone(r0, r1, r0 - r1, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((0, 0, 1.0 - 0.01)))
+    return (rod + sink).rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
 
 
 def usb_span():
@@ -1040,6 +1055,44 @@ def floor_pockets(half):
 
 
 @functools.cache
+def bevel(z, c, rising, x_min=-30.0):
+    """What a 45 degree chamfer of c takes off the fore, top and bottom edges
+    where the outer outline meets the plane z (dip-3jm.31). rising: the
+    solid lies above z (its bottom edge), else below. Nothing is taken
+    spine side of x_min, so a bevel stops short of the barrels."""
+    reach = rect(-40.0, HW / 2, BOTTOM, TOP)
+    outline = outer_outline() + reach
+    if rising:
+        body = extrude(outline.moved(Location((0, 0, z + c))), c, dir=(0, 0, -1), taper=45)
+        z0, z1 = z - 1.0, z + c
+    else:
+        body = extrude(outline.moved(Location((0, 0, z - c))), c, dir=(0, 0, 1), taper=45)
+        z0, z1 = z - c, z + 1.0
+    return box(x_min, fore_face() + 5.0, BOTTOM - 5.0, TOP + 5.0, z0, z1) - body
+
+
+def bevel_x_min():
+    """Rim and seam bevels stop where the bezel's spine arc starts."""
+    return hinge_axis()[0] + BARREL_R + p.SWEEP_GAP
+
+
+def mark_face():
+    """In plan: the mark, MARK_TEXT, laid mirrored so it reads from outside
+    Half B's back, where local x runs right to left (dip-3jm.31)."""
+    text = Text(p.MARK_TEXT, p.MARK_SIZE).mirror(Plane.YZ)
+    bb = text.bounding_box()
+    x, y = p.MARK_CENTRE
+    return text.moved(Location((x - bb.center().X, y - bb.center().Y)))
+
+
+def mark_window():
+    """In plan: the back vinyl's opening round the mark."""
+    bb = mark_face().bounding_box()
+    g = p.MARK_VINYL_GAP
+    face = rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
+    return fillet(face.vertices(), g)
+
+
 def tray(half):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
     knuckles and feet."""
@@ -1074,6 +1127,10 @@ def tray(half):
         shape -= box(*cell_lead_recess(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1)
     for pocket in floor_pockets(half):
         shape -= pocket
+    if half == "B":
+        shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
+    shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
+    shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
     return shape
 
@@ -1109,16 +1166,19 @@ def bezel(half):
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
     if half == "A":
         shape -= usb_opening()
+    shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
+    shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"
     return shape
 
 
 def lip_strip(height):
     """A grip lip (MEC-20) to glue along the fore-edge, height above the
-    outer face. In its own frame, the fore-edge at x = LIP_WIDTH, printed
-    flat."""
-    x = fore_face()
-    face = (outer_outline() & rect(x - p.LIP_WIDTH, x, BOTTOM - 1.0, TOP + 1.0)).moved(Location((p.LIP_WIDTH - x, 0)))
+    outer face, starting where the face's chamfer ends (dip-3jm.31). In its
+    own frame, its outer edge at x = LIP_WIDTH, printed flat."""
+    x = fore_face() - p.FACE_CHAMFER
+    flat = offset(outer_outline(), -p.FACE_CHAMFER)
+    face = (flat & rect(x - p.LIP_WIDTH, x, BOTTOM - 1.0, TOP + 1.0)).moved(Location((p.LIP_WIDTH - x, 0)))
     strip = extrude(face, height)
     top = strip.edges().group_by(Axis.Z)[-1]
     return fillet(top, p.LIP_RADIUS)
@@ -1220,7 +1280,7 @@ def outer_vinyl_face(half):
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
     face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
-    return face - rect(*outer_vinyl_window()) if half == "A" else face
+    return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
 
 
 def outer_vinyl_pieces(half):
