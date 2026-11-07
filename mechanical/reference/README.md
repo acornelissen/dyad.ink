@@ -108,6 +108,10 @@ The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), 
 
 `revb.py` (dip-lly.5) asks how far each edge of a half can come in once Rev B mounts its boards on SMT standoffs under the panel, turns J4 and moves the cell down. Run `uv run python mechanical/reference/revb.py` for the table; `tests/test_revb.py` holds it to the CNC case's rules. It is a study, not a model of Rev B.
 
+## Alternative 2 hinge study
+
+`hinge_alt2.py` (dip-3jm.29) asks whether the hinge flex can be hidden at every angle in a closed barrel on the Rev A boards as ordered. Half A's flex enters a knuckle of A's, Half B's enters one of B's about 30 mm lower down, and between them the flex wraps the axis as a helix that winds half a turn as the book opens. Half B's end jogs across B's tray floor and reaches J1 by two U-turns. Run `uv run python mechanical/reference/hinge_alt2.py` for the numbers; `tests/test_hinge_alt2.py` holds them to the bend rules, the closed barrel, the boards' parts and cell, and the flex's pin order. It changes nothing in `case.py`.
+
 ## Frames
 
 - **Half, local:** x from the spine, y up from the bottom edge, z from the outer face towards the inner cover. Half A reads the panel drawing mirrored, because its inside faces the other way when the book is closed. The same holds for Half A's solids: built in this frame they are its mirror image, so the print STLs write each half as it lies in the open book (`build_case.print_piece`, dip-3jm.6).
