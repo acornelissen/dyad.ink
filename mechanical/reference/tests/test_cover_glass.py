@@ -95,11 +95,12 @@ def test_cnc_window_pocket_takes_the_largest_glass():
     assert plan([cnc_case.window_pocket()]).contains(grown(model.window_glass(), p.COVER_GLASS_TOL))
 
 
-def test_print_window_seat_is_the_glass_thickness_down():
-    # Flush in the face (MEC-13), on the print's thicker face.
+def test_print_window_seat_is_the_sheet_thickness_down():
+    # Flush in the face (MEC-13), on the print's thicker face, for the 0.6 mm
+    # acrylic the print uses (dip-3jm.31).
     x0, x1, y0, y1 = bounds(model.window_glass())
     cx, cy = (x0 + x1) / 2, y0 + 0.5
-    seat = case.Z_FACE + p.COVER_GLASS_THICKNESS
+    seat = case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
     assert not section(print_tray_a(), seat - 0.05).contains(shapely.Point(cx, cy))
     assert section(print_tray_a(), seat + 0.05).contains(shapely.Point(cx, cy))
 
@@ -107,7 +108,7 @@ def test_print_window_seat_is_the_glass_thickness_down():
 def test_print_ledge_under_the_display_is_printable():
     # The display rests on the floor between the window's seat and its face.
     front = model.cover_display().bounding_box().min.Z
-    assert front - (case.Z_FACE + p.COVER_GLASS_THICKNESS) >= p.FLOOR_MIN - 1e-9
+    assert front - case.window_seat_z() >= p.FLOOR_MIN - 1e-9
 
 
 def test_print_faces_lie_level_open_flat():
@@ -116,9 +117,18 @@ def test_print_faces_lie_level_open_flat():
         assert case.tray(half).bounding_box().min.Z == pytest.approx(case.Z_FACE, abs=1e-6)
 
 
-def test_print_cover_sits_the_mec19_step_below_the_rim():
-    top = case.Z_PANEL_FRONT + p.COVER_GLASS_THICKNESS
-    assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM)
+def test_print_cover_sits_flush_with_the_rim():
+    # Albert, 2026-11-07 (dip-3jm.31): his 0.6 mm acrylic sat 0.3 below the
+    # rim on a ledge sized for 0.7 glass, and the mask vinyl lifted at the
+    # step. The print's ledge is set for his sheet, flush, so the vinyl lies
+    # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
+    ledge = case.cover_ledge_z()
+    top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    assert top == pytest.approx(case.Z_RIM - p.PRINT_COVER_BELOW_RIM)
+    assert p.PRINT_COVER_BELOW_RIM == 0.0
+    # The pocket's depth is whole 0.2 mm layers, so the slicer can't round it.
+    depth = case.Z_RIM - ledge
+    assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
 
 
 # --------------------------------------------------------------------------

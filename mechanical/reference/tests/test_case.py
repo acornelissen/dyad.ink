@@ -224,10 +224,29 @@ def test_spec_cover_sits_below_the_rim():
     assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM)
 
 
-def test_print_cover_stays_below_the_rim_on_the_thickest_panel():
-    # The closed covers must never meet (MEC-19), even with the 0.7 mm glass.
-    top = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL + p.COVER_GLASS_THICKNESS
-    assert top < case.Z_RIM
+def test_closed_covers_never_meet():
+    # MEC-19, even with the 0.7 mm glass on the thickest panel: each cover
+    # sits on its ledge or the panel, whichever stands higher, and the two
+    # stay apart inside the rims' closed gap.
+    panel = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL
+    for sheet in (p.PRINT_COVER_SHEET, p.COVER_GLASS_THICKNESS):
+        top = max(panel, case.cover_ledge_z()) + p.PRINT_COVER_TAPE + sheet
+        assert top - case.Z_RIM < p.PRINT_HINGE_RAISE - 0.2, sheet
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_cover_rests_on_its_ledge_clear_of_the_panel(half):
+    # The ledge stands above the thickest panel, so the cover always rests
+    # on it, and the panel's pocket is open up to it.
+    ledge = case.cover_ledge_z()
+    assert ledge > case.Z_PANEL_FRONT + p.PANEL_THICKNESS_TOL
+    x0, x1, y0, y1 = case.panel_pocket()
+    c0, c1, d0, d1 = case.cover_pocket()
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    assert not inside(bezel(half), xm, ym, ledge - 0.05)  # over the panel
+    ring_x = (c1 + x1) / 2  # on the ledge, between the two pockets
+    assert inside(bezel(half), ring_x, ym, ledge - 0.05)
+    assert not inside(bezel(half), ring_x, ym, ledge + 0.05)
 
 
 # --------------------------------------------------------------------------
@@ -1083,9 +1102,11 @@ def test_cover_display_rests_on_a_ledge():
 
 
 def test_cover_window_sits_flush_in_the_face():
-    # dip-3jm.11: let into Half A's face, on a seat the sheet's thickness down.
+    # dip-3jm.11: let into Half A's face, on a seat the sheet's thickness down:
+    # Albert's 0.6 mm acrylic, flush (dip-3jm.31).
     w = case.window_outline().bounding_box()
-    t = case.Z_FACE + p.COVER_GLASS_THICKNESS
+    t = case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    assert case.window_seat_z() == pytest.approx(t)
     cy = (w.min.Y + w.max.Y) / 2
     for x in (w.min.X + 0.1, w.max.X - 0.1):
         assert not inside(tray("A"), x, cy, t - 0.05), x
