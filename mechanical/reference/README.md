@@ -104,6 +104,10 @@ The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), 
 - **No closure magnets in the tray.** They go in the frame's fore corners (dip-s5l.3), pulling through plastic, not MEC-17's aluminium skin; that MEC-17 change still needs Albert's OK.
 - **Walls round USB-C and microSD** stay 1.2 mm. MEC-07 asks for thicker, but the board is 0.5 mm from the wall, so there is no room inside. A full 1.2 mm wall is left above each opening to the rim.
 
+## Rev B size study
+
+`revb.py` (dip-lly.5) asks how far each edge of a half can come in once Rev B mounts its boards on SMT standoffs under the panel, turns J4 and moves the cell down. Run `uv run python mechanical/reference/revb.py` for the table; `tests/test_revb.py` holds it to the CNC case's rules. It is a study, not a model of Rev B.
+
 ## Frames
 
 - **Half, local:** x from the spine, y up from the bottom edge, z from the outer face towards the inner cover. Half A reads the panel drawing mirrored, because its inside faces the other way when the book is closed. The same holds for Half A's solids: built in this frame they are its mirror image, so the print STLs write each half as it lies in the open book (`build_case.print_piece`, dip-3jm.6).
