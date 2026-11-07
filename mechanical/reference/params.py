@@ -411,13 +411,11 @@ FORE_SCREWS_Y = (13.0, 72.0, 110.0)
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
 # far from the spine: MEC-07's wall round the counterbore inside the bezel's
-# spine arc. Half A's bottom one stands fore of the USB-C bay instead.
+# spine arc. Half A's bottom one stands fore of the USB-C opening instead.
 SPINE_SCREW_X = 6.5
-# print: Half A's thicker bottom wall is cut back to the old face round J1 and
-# J2, this far each side of the USB-C opening and the card slot, so the plug's
-# overmould and a finger still reach (dip-3jm.21).
-USB_BAY_MARGIN = 1.0
-SD_BAY_MARGIN = 1.0
+# print: Half A's bottom screw stands this far fore of the USB-C opening,
+# plus MEC-07's wall and the counterbore (dip-3jm.21).
+USB_SCREW_MARGIN = 1.0
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
 # The outer corners are rounded further where the top and bottom walls stand
@@ -541,12 +539,14 @@ USB_OPENING = (11.0, 5.0)
 SD_CENTRE_X = 66.3
 SD_CARD_WIDTH = 11.0  # microSD
 SD_SLOT_GAP = 0.3  # print
-SD_FINGER_NOTCH = (7.0, 3.0)  # print: width along the wall, reach in under the card
-# print (dip-3jm.27), the straight-edge variant: the USB-C pocket's mouth
-# widens this much each side at the face, at 45 degrees; the SD scoop flares
-# from SD_FINGER_NOTCH's width under the card to the face at this angle.
+SD_FINGER_NOTCH = (7.0, 3.0)  # CNC: width along the wall, reach in under the card
+# print (dip-3jm.31): a notch under the middle of the card slot, through the
+# wall only, for a tweezer tip under the card's tail (Albert, 2026-11-07:
+# tweezers are fine). Width along the wall, depth below the slot.
+SD_TWEEZER_NOTCH = (3.0, 1.2)
+# print (dip-3jm.27), the straight bottom edge: the USB-C pocket's mouth
+# widens this much each side at the face, at 45 degrees.
 USB_MOUTH_FLARE = 0.8
-SD_SCOOP_FLARE = 30.0
 
 # Half A's floor.
 DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
