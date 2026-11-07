@@ -280,9 +280,12 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # span (dip-1qi), so the flex crosses the spine free instead of coiling in a
 # bore, and 36 mm creased and stood out of the spine. Its shortest path,
 # from wall slot to wall slot round the axis, is 17.5 mm open flat and at
-# most 23.9 mm part open (case.print_flex_path); this covers that with
-# HINGE_FLEX_SLACK (Albert, 2026-11-05).
+# most 23.9 mm part open (case.print_flex_path), 24.4 since the hinge rose
+# to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05).
 PRINT_HINGE_FLEX_LENGTH = 25.0
+# print: the 25 mm flex's spare over its worst path. Under HINGE_FLEX_SLACK,
+# itself a placeholder, since the hinge rose to 0.6 (Albert, 2026-11-07).
+PRINT_HINGE_FLEX_SLACK = 0.6
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
 # Caps and bores are set in Fusion (ERG-03, ERG-05); buttons are marked as
@@ -372,10 +375,21 @@ BOARD_PRELOAD = 0.0
 # bezels sitting on the barrels instead of under them (dip-3jm.23).
 BEZEL_ARC_GAP = 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
-# closed rims part by twice it. On the bench the bezels rode above their
-# walls, and since the rims met by the hinge first, the fore-edge stayed
-# about 5 cm open. A bezel may now ride this high before the rims touch.
-PRINT_HINGE_RAISE = 0.3
+# closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
+# from the axis, so a bezel riding high there props the fore-edge open 14
+# times as far: at 0.3 the reprint stood 11.5 mm open (Albert, 2026-11-07).
+# 0.6 takes all but 0.1 of the bench rise below and leaves the 25 mm flex
+# on order 0.62 spare; 0.8 would take it all but leave the flex 0.26
+# (Albert chose 0.6).
+PRINT_HINGE_RAISE = 0.6
+# print: both bezels' rise at the spine together, the worst at any one y on
+# Albert's bench (2026-11-07: Half A +0.8 and B +0.5 at y 103.5). AS1, Half
+# A +1.6 at y 20 by the USB-C end, is left out: one corner, followed up on
+# its own.
+PRINT_BENCH_SPINE_RISE = 1.3
+# print: the most that rise may prop the closed fore-edge open, past the
+# rims' own gap.
+PRINT_FORE_PROP_MAX = 1.5
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
 INSERT_LENGTH = 4.0
@@ -601,9 +615,9 @@ HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
 HALL_TRIP_FIELD = 4.8e-3
 TRIGGER_MAGNET_BR = 1.43
 PRINT_HALL_MARGIN = 1.4
-# print (dip-3jm.23): the raised hinge opens the closed gap to 10.2 mm, where
-# one 5 x 2 disc gives 1.25 times the trip field. Two of the same discs,
-# stacked, give 2.0.
+# print (dip-3jm.23): the raised hinge opens the closed gap to 10.8 mm, where
+# one 5 x 2 disc gives 1.07 times the trip field. Two of the same discs,
+# stacked, give 1.76.
 PRINT_TRIGGER_MAGNET = (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 

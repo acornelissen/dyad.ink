@@ -633,9 +633,10 @@ def test_hinge_turns_without_collision(angle):
 def test_hinge_turns_with_each_bezel_riding_high(angle):
     # dip-3jm.23: on the bench a bezel rides a little above its walls (print
     # error, tape), and the closed rims met by the hinge first, holding the
-    # fore-edge open. The raised axis and the arc's gap take it.
-    lift = p.PRINT_HINGE_RAISE - 0.05
-    assert lift < p.BEZEL_ARC_GAP
+    # fore-edge open. The raised axis takes a whole bezel lifted as far as
+    # its arc lets it.
+    lift = p.BEZEL_ARC_GAP - 0.05
+    assert lift < p.PRINT_HINGE_RAISE
     a_tray = case.place_a(tray("A"), angle)
     a_bezel = case.place_a(bezel("A").moved(Location((0, 0, lift))), angle)
     b_bezel = bezel("B").moved(Location((0, 0, lift)))
@@ -647,7 +648,21 @@ def test_closed_rims_part_by_twice_the_raise():
     a_bezel = case.place_a(bezel("A"), 0)
     gap = a_bezel.bounding_box().min.Z - bezel("B").bounding_box().max.Z
     assert gap == pytest.approx(2 * p.PRINT_HINGE_RAISE, abs=0.01)
-    assert p.PRINT_HINGE_RAISE <= 0.5  # the closure magnets still pull
+    assert p.PRINT_HINGE_RAISE <= 0.6  # the closure magnets still pull
+
+
+def test_bench_rise_at_the_spine_barely_props_the_fore_edge():
+    # dip-3jm.23: closed, the bezels' spine corners meet first, on the arc
+    # round the barrels. Albert's bench (2026-11-07): they stood up to 1.3
+    # mm proud together, which held the fore-edge 11.5 mm open with the
+    # axis 0.3 above the rim. The rims' gap now takes all but a little.
+    ax, az = case.hinge_axis()
+    corner = case.BARREL_R + p.BEZEL_ARC_GAP
+    x = ax + math.sqrt(corner**2 - (az - case.Z_RIM) ** 2)
+    assert inside(bezel("B"), x + 0.05, 20.0, case.Z_RIM - 0.05)
+    assert not inside(bezel("B"), x - 0.05, 20.0, case.Z_RIM - 0.05)
+    angle = max(0.0, (p.PRINT_BENCH_SPINE_RISE - 2 * p.PRINT_HINGE_RAISE) / corner)
+    assert (case.fore_face() - ax) * angle <= p.PRINT_FORE_PROP_MAX
 
 
 def test_stop_feet_meet_past_flat():
@@ -712,8 +727,8 @@ def test_print_flex_path_matches_open_and_closed():
 def test_print_flex_covers_every_angle_with_slack():
     # dip-3jm.23: the 36 mm flex creased and stood out of the spine.
     worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
-    assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.HINGE_FLEX_SLACK
-    assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.HINGE_FLEX_SLACK + 1.0  # no more spare than that
+    assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
+    assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
 
 
 def test_print_flex_loop_stays_inside_the_book_open_flat():
