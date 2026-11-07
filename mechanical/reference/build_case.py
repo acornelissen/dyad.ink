@@ -22,7 +22,9 @@ cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
 vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
 from that face: cut them vinyl side up on the H2D's cutting module.
 vinyl-front.dxf (Half A's outer face, open over the cover display, holding
-its window) and vinyl-back.dxf (Half B's) are seen from outside.
+its window) and vinyl-back.dxf (Half B's) are seen from outside. Each frame
+round a window is cut as four strips, butted when laid; the back is one
+sheet.
 """
 
 from pathlib import Path
