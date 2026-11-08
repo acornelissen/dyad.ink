@@ -719,9 +719,8 @@ CNC_RADIUS_DEEP = 1.5  # cnc: cuts from the rim, up to 7.6 mm deep (1.26 by the 
 # radius, which leaves under R0.5 past a 2.2 mm border; 2.0 leaves R0.7.
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
-# cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps MCU-03's
-# 10 mm from both ends of the bay's full-height metal; Y leaves the window's
-# 1.2 mm wall behind the antenna's locating pocket.
+# cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps it
+# 10 mm clear of MENU's bore (MCU-03); Y keeps it inside the leather recess.
 # cnc: the hinge (MEC-04, decided with Albert 2026-11-08): one per end.
 # Southco drawing J-ST-5A rev G sheets 1 and 2 (metal panel prep) and
 # performance data TD-ST-5-J. The drawing's metal prep (metal_bore, key_width,
@@ -755,16 +754,16 @@ CNC_KNUCKLE_GAP = 0.2  # cnc: the cartridge stands 0.15 proud of its two pockets
 CNC_HINGE_POCKET = {"bore": 5.7, "key_width": 2.5, "reach": {"lug": 4.4, "barrel": 4.65}}
 CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 CNC_ANTENNA_X0 = 14.5
-CNC_ANTENNA_Y0 = 113.5
-# cnc: the notch for the printed window (MEC-03): x0, x1 and its lower edge.
-# x1 leaves MEC-07's 1.2 mm to MENU's bore, y0 the same to the display pocket.
-CNC_ANTENNA_BAY = (3.0, 59.7, 108.9)
-CNC_ANTENNA_SHELF = 1.5  # cnc: the shelf the window rests on, on three sides
-CNC_ANTENNA_SHELF_Z = 1.2  # cnc: the shelf's top, leaving 0.6 over the recess
+CNC_ANTENNA_Y0 = 112.9
 CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
 CNC_WINDOW_GAP = 0.4  # FDM: one printed line, the smallest clearance to trust
-CNC_WINDOW_RIM_DROP = 0.1  # MEC-19: below the rim, so only metal touches
-CNC_WINDOW_GUSSET = 3.0  # thickens the window's wall beyond each antenna end
+# cnc: Half B's cell. Ribs locate it on the two sides the walls don't, and the
+# floor is let down between the board's cut edge and the cell for its leads,
+# splices and tails (print: dip-3jm.22), as far as JLCCNC's minimum allows.
+CNC_CELL_GUIDE_GAP = 0.3
+CNC_CELL_GUIDE_WIDTH = 1.0
+CNC_CELL_GUIDE_TOP = 3.0
+CNC_CELL_RECESS_Z = 1.1
 # The cover display rests face down on an aluminium ledge round the
 # aperture, as on the print, and the window sits flush in a pocket in the
 # outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm
