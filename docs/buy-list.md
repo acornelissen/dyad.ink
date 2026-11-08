@@ -107,13 +107,10 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 
 | Item | Exact product | Qty | Cost |
 |---|---|---|---|
-| Hinge cartridges | ST-4A-3S-33 (in stock; the 8S was not), via the sample request or shop on southco.com | 20 | free if the samples arrive; otherwise [MAREK](https://www.marek.eu/en/latches-and-hinges/detent-and-positioning-hinges/8123/st-4a-constant-torque-embedded-hinges.html) EUR 9.38 each with VAT, EUR 188 for 20 |
+| Hinge cartridges | Southco ST-5A-10S-33, [Southco UK shop](https://shop.southco.com/en_gb/hinges) (2026-11-08; the listing doesn't show stock) | 2 per device, plus spares for press trials | £8.71 each |
 
-- southco.com blocked automated reads, so its own price isn't recorded. MAREK (Czech, authorised status not shown) quotes larger quantities individually. DigiKey UK doesn't list it.
-- Two per end, four per device (MEC-04). The rest go on press-fit trials in printed PA12 and on binning rejects: torque is 0.3 ±0.2 in-lbf per part.
-- A pressed-in cartridge is single-use (Southco, 2026-10-06), so every press-fit trial spends one. Measure each before pressing it in.
-- Bin them: fit only cartridges at 0.025 N·m (0.22 in-lbf) or more, four per device (MEC-04). A quick jig: clamp the housing, fix a 50 mm arm to the shaft, hang 51 g at its end, and keep those that hold the arm level. 20 allows for rejects across the printed and aluminium prototypes.
-- Answered 2026-10-06: 360° rotation, the 3S's cycle and radial-load data apply to the 8S, torque within ±20% over 20,000 cycles. Not tested in printed parts (dip-c3o).
+- One per end, two per device (MEC-04). Torque is 0.113 ±0.023 N·m per part, so no binning.
+- Treat a pressed-in hinge as single-use, as Southco said of the ST-4A (2026-10-06), so every press-fit trial spends one.
 
 ---
 
@@ -198,7 +195,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
 | Jauch cells (DigiKey Marketplace, ordered) | £20.47 plus their shipping |
 | Farnell PPK2 (to order) | £87.56 |
-| Southco cartridges | free as samples, or about EUR 188 |
+| Southco cartridges | £8.71 each |
 | Amazon analyser and header | £120.21 |
 | Magnets | about £25 |
 | Inserts and screws | about £33 plus Accu's delivery |
