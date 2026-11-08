@@ -719,9 +719,19 @@ CNC_RADIUS_DEEP = 1.5  # cnc: cuts from the rim, up to 7.6 mm deep (1.26 by the 
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
 # cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps MCU-03's
-# 10 mm between its fore end and MENU's bore; Y puts it in the room above the board.
-CNC_ANTENNA_X0 = 15.4
-CNC_ANTENNA_Y0 = 113.8
+# 10 mm from both ends of the bay's full-height metal; Y leaves the window's
+# 1.2 mm wall behind the antenna's locating pocket.
+CNC_ANTENNA_X0 = 14.5
+CNC_ANTENNA_Y0 = 113.5
+# cnc: the notch for the printed window (MEC-03): x0, x1 and its lower edge.
+# x1 leaves MEC-07's 1.2 mm to MENU's bore, y0 the same to the display pocket.
+CNC_ANTENNA_BAY = (3.0, 59.7, 108.9)
+CNC_ANTENNA_SHELF = 1.5  # cnc: the shelf the window rests on, on three sides
+CNC_ANTENNA_SHELF_Z = 1.2  # cnc: the shelf's top, leaving 0.6 over the recess
+CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
+CNC_WINDOW_GAP = 0.4  # FDM: one printed line, the smallest clearance to trust
+CNC_WINDOW_RIM_DROP = 0.1  # MEC-19: below the rim, so only metal touches
+CNC_WINDOW_GUSSET = 3.0  # thickens the window's wall beyond each antenna end
 # The cover display rests face down on an aluminium ledge round the
 # aperture, as on the print, and the window sits flush in a pocket in the
 # outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm
