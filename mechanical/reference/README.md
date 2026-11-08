@@ -83,7 +83,7 @@ Things to check on the print: that each board clicks past its crush ribs and sta
 
 ## M2 CNC case
 
-Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a black inner frame, screwed into tapped M2 along the fore wall with no snap groove, its spine end held by the knuckles if the bench test agrees (2026-11-08), built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
+Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a 6061 inner frame (2026-11-08: the antenna window is the case's only plastic part), screwed into tapped M2 along the fore wall with no snap groove, its spine end held by the knuckles if the bench test agrees (2026-11-08), built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
 
 ```sh
 mise run cnc   # tray-a and tray-b as STEP and STL into mechanical/exports/cnc (not committed)
@@ -102,7 +102,7 @@ The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), 
 - **Trigger magnet** in a rib from the fore wall: a boss on its own would leave a gap to the wall narrower than the cutter.
 - **As wide as the print** (78.8 at the fore face, `cnc_case.FORE`), so the frame's fore corners can hold the closure magnets with MEC-07's wall all round, as the print's bezel does (dip-3jm.15, Albert 2026-11-03). Only the outside moves: the fore wall is 5 mm of solid, still 0.5 mm off the board's edge, so it locates the board with no ribs and gives the button caps a 5 mm bore (dip-s5l.5). About 10 g of aluminium a half; it can be pocketed from the rim between the buttons later.
 - **Frame corner pockets.** Above the board's back face, each fore corner is cut back from the rim to MEC-07's wall, room for the frame's magnet corner and its gap (`frame_corner_pockets`). They stop at the board, so it still drops straight in and stays located.
-- **No closure magnets in the tray.** They go in the frame's fore corners (dip-s5l.3), pulling through plastic, not MEC-17's aluminium skin; that MEC-17 change still needs Albert's OK.
+- **No closure magnets in the tray.** They go in blind pockets in the aluminium frame's fore corners (dip-s5l.3), pulling through its skin as MEC-17 asks.
 - **Walls round USB-C and microSD** stay 1.2 mm. MEC-07 asks for thicker, but the board is 0.5 mm from the wall, so there is no room inside. A full 1.2 mm wall is left above each opening to the rim.
 
 ## Rev B size study
