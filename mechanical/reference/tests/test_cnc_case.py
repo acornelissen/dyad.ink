@@ -551,13 +551,27 @@ def test_antenna_cable_passes_under_every_part():
 
 
 def test_antenna_cable_reaches_the_antenna():
-    """The shortest cable reaches anywhere along the antenna's spine half,
-    since the drawing doesn't say where on its edge the cable leaves."""
     nominal, tol = p.ANTENNA_CABLE_LENGTH
-    assert cnc_case.antenna_cable_length() + p.ANTENNA_SIZE[0] / 2 <= nominal - tol
+    assert cnc_case.antenna_cable_length() <= nominal - tol
 
 
-def test_antenna_cable_ends_at_the_antennas_spine_end():
+def test_antenna_cable_ends_at_the_middle_of_the_antennas_lower_edge():
+    """The cable leaves the middle of a long edge (Albert, from the part,
+    2026-11-08), and the antenna is flipped so that edge faces down."""
     x, y = cnc_case.antenna_cable_route()[-1]
-    assert x == pytest.approx(p.CNC_ANTENNA_X0)
-    assert y < p.CNC_ANTENNA_Y0
+    assert x == pytest.approx(p.CNC_ANTENNA_X0 + p.ANTENNA_SIZE[0] / 2)
+    assert y == pytest.approx(p.CNC_ANTENNA_Y0)
+
+
+def test_spare_cable_has_floor_to_lie_on():
+    """The longest cable's spare lies in S-bends across the free floor beside
+    the display pocket: two there-and-back runs across the strip take it."""
+    x0 = cnc_case.antenna_cable_route()[3][0]
+    x1 = cnc_case.display_pocket().bounding_box().min.X
+    y0, y1 = 50.0, 112.0
+    z0 = case.Z_FLOOR + 0.02
+    strip = case.box(x0, x1, y0, y1, z0, z0 + p.ANTENNA_CABLE_OD)
+    assert overlap(tray("A"), strip) < 1e-3
+    assert overlap(case.parts_solid("A"), strip) < 1e-3
+    nominal, tol = p.ANTENNA_CABLE_LENGTH
+    assert nominal + tol - cnc_case.antenna_cable_length() <= 4 * (x1 - x0)
