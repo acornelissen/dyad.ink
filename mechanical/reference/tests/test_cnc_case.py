@@ -32,6 +32,8 @@ EVERYWHERE = shapely.box(-20, -20, FORE + 20, L + 20)
 NEAR = shapely.box(-5, -5, FORE + 5, L + 5)  # away from EVERYWHERE's own corners
 # Along the top edge, clear of Half A's antenna window.
 TOP_EDGE_X = 66.0
+# Along the spine, across the flex span, clear of the stop feet.
+FLEX_Y = sum(case.flex_span()) / 2
 
 
 @functools.cache
@@ -433,7 +435,7 @@ def test_face_edges_are_chamfered_to_the_lip(half):
     Under the lip its R1 round is the edge (MEC-20), so no chamfer there."""
     c, d = p.EDGE_CHAMFER, 0.1
     cut, kept = c - d - 0.05, c - d + 0.05
-    for x, y, inward in ((0.0, 60.0, (1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):
+    for x, y, inward in ((0.0, FLEX_Y, (1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
     x = (cnc_case.lip_foot_x() + FORE) / 2
@@ -695,3 +697,59 @@ def test_window_clears_board_panel_and_parts():
 def test_window_clears_the_cable():
     for a, b in route_legs():
         assert overlap(window(), cable_tube(a, b)) < 1e-3, (a, b)
+
+
+# --------------------------------------------------------------------------
+# Hinge stops (PHY-04, dip-ctw): the ST-4A turns 360 degrees, so the case
+# sets 0 and 180
+# --------------------------------------------------------------------------
+
+AX, AZ = model.hinge_axis()
+
+
+def blank_a_at(angle):
+    return cnc_case.place_a(cnc_case.blank("A"), angle)
+
+
+@pytest.mark.parametrize("angle", [0, 30, 60, 90, 120, 150, 180])
+def test_halves_clear_each_other_through_the_opening(angle):
+    assert overlap(blank_a_at(angle), cnc_case.blank("B")) < 1e-3
+
+
+def test_rims_stop_the_book_closed():
+    assert overlap(blank_a_at(-1), cnc_case.blank("B")) > 0.01
+
+
+def test_feet_stop_the_book_flat():
+    assert overlap(blank_a_at(181), cnc_case.blank("B")) > 0.01
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_feet_meet_on_the_axis_plane(half):
+    assert tray(half).bounding_box().min.X == pytest.approx(AX)
+
+
+def test_feet_stay_off_the_flex_span():
+    """The flex bows down past the outer face when open flat (dip-s5l.4)."""
+    f0, f1 = case.flex_span()
+    assert plan([cnc_case.stop_foot_plan()]).intersection(shapely.box(AX - 1, f0, 0.0, f1)).area < 1e-3
+
+
+def test_feet_clear_the_barrels_sweep():
+    assert AZ - p.STOP_FOOT_TOP >= p.HINGE_BARREL_DIAMETER / 2 + 0.3
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_feet_stay_off_the_table(half):
+    """MEC-22: open flat the device rests on its lips."""
+    assert cnc_case.stop_foot_plan().bounding_box().min.X == pytest.approx(AX)
+    assert sum(b - a for a, b in cnc_case.stop_foot_spans()) > 80.0
+    assert not inside(tray(half), AX + 1.0, 20.0, -0.05)
+    assert inside(tray(half), AX + 1.0, 20.0, 0.05)
+
+
+def test_foot_carries_the_outer_face_chamfer():
+    """MEC-24: along the spine the outer face's edge is the foot's."""
+    c, d = p.EDGE_CHAMFER, 0.1
+    assert not inside(tray("A"), AX + c - d - 0.05, 20.0, d)
+    assert inside(tray("A"), AX + c - d + 0.05, 20.0, d)
