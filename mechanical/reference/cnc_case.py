@@ -35,7 +35,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Align, Axis, Circle, Cone, Edge, Face, Location, Pos, Vector, Wire, chamfer, extrude, fillet
+from build123d import Align, Axis, Circle, Cone, Edge, Face, Location, Plane, Pos, Vector, Wire, chamfer, extrude, fillet
 
 import case
 import model
@@ -562,10 +562,63 @@ def body():
     return shape + fill
 
 
+# --------------------------------------------------------------------------
+# Hinge stops (PHY-04, dip-ctw)
+# --------------------------------------------------------------------------
+
+
+def place_a(shape, angle):
+    """Half A's solid in the closed book's frame (Half B's local frame),
+    opened by angle degrees about the CNC hinge axis: 0 closed, 180 flat."""
+    ax, az = model.hinge_axis()
+    return shape.mirror(Plane.XY.offset(az)).rotate(Axis((ax, 0, az), (0, 1, 0)), -angle)
+
+
+def stop_foot_spans():
+    """(y0, y1) of the two feet along the spine, off the flex span, which
+    needs room to bow down when open flat, with room for each foot's cove."""
+    f0, f1 = case.flex_span()
+    return (0.0, f0 - R_DEEP), (f1 + R_DEEP, L)
+
+
+def stop_foot_faces():
+    """Each foot's plan: from the axis plane into the spine wall, far enough
+    to fill the outer face's chamfer, with a cove at the wall on its end
+    facing the flex span."""
+    ax, r = -p.HINGE_AXIS_OFFSET, R_DEEP
+    x1 = p.EDGE_CHAMFER + 0.1
+    (a0, b0), (a1, b1) = stop_foot_spans()
+    faces = []
+    for y0, y1, y, side in ((a0, b0, b0, 1), (a1, b1, a1, -1)):
+        cove = case.rect(-r, 0.01, min(y, y + side * r), max(y, y + side * r)) - Pos(-r, y + side * r) * Circle(r)
+        faces.append(case.rect(ax, x1, y0, y1) + cove)
+    return faces
+
+
+def stop_foot_plan():
+    faces = stop_foot_faces()
+    return faces[0] + faces[1]
+
+
+def stop_feet():
+    """They meet on the plane through the axis at 180 degrees, as on the
+    print; the rims stop the book closed. Their outer edge takes the outer
+    face's chamfer (MEC-24)."""
+    ax = -p.HINGE_AXIS_OFFSET
+    feet = None
+    for face in stop_foot_faces():
+        foot = case.slab(face, 0.0, p.STOP_FOOT_TOP)
+        edge = foot.edges().filter_by(lambda e: abs(e.center().X - ax) < 1e-6 and abs(e.center().Z) < 1e-6)
+        foot = chamfer(edge, p.EDGE_CHAMFER)
+        feet = foot if feet is None else feet + foot
+    return feet
+
+
 @functools.cache
 def blank(half):
-    """The stock once its outside is shaped: body and lip (MEC-20)."""
-    return body() + lip()
+    """The stock once its outside is shaped: body, lip (MEC-20) and the
+    hinge's stop feet."""
+    return body() + lip() + stop_feet()
 
 
 @functools.cache
