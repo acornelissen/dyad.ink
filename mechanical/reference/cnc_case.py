@@ -43,6 +43,9 @@ import params as p
 W = p.MIN_WALL
 HW = p.HALF_WIDTH  # the cavity's fore side stays where the board needs it
 L = p.CNC_HALF_LENGTH
+# The outer ends: the cavity runs W to L - W, with the end walls outside it.
+BOTTOM_Y = W - p.CNC_END_WALL
+TOP_Y = L - W + p.CNC_END_WALL
 # The outer fore face: a closure magnet in the frame's fore corner, clear of
 # the cover pocket, with its side skins, the frame's gap and a wall beyond,
 # as the first print's bezel had it (dip-3jm.15). BEZEL_GAP stands in for
@@ -89,7 +92,7 @@ def dogboned(x0, x1, y0, y1, radius):
 
 
 def outer_outline():
-    return case.fore_corners(case.rect(0, FORE, 0, L), p.CASE_CORNER_RADIUS)
+    return case.fore_corners(case.rect(0, FORE, BOTTOM_Y, TOP_Y), p.CASE_CORNER_RADIUS)
 
 
 def cavity_outline():
@@ -369,7 +372,7 @@ def recess():
     the fourth. Half A's runs all round the window."""
     t = p.LEATHER_BORDER
     radii = recess_corner_radii()
-    face = case.rect(t, recess_fore_edge(), t, L - t)
+    face = case.rect(t, recess_fore_edge(), BOTTOM_Y + t, TOP_Y - t)
     spine = face.vertices().filter_by(lambda v: v.X < HW / 2)
     face = fillet(spine, radii["spine"])
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2), radii["fore"])
@@ -397,7 +400,7 @@ def sd_notch_plan():
     nw, reach = p.SD_FINGER_NOTCH
     x = p.SD_CENTRE_X
     r = corner_radius(case.sd_slot_z()[0] - Z_LIP)
-    return rounded_rect(x - nw / 2, x + nw / 2, -1.0 - r, reach, r)
+    return rounded_rect(x - nw / 2, x + nw / 2, BOTTOM_Y - 1.0 - r, reach, r)
 
 
 def lip_run():
@@ -454,8 +457,8 @@ def lip():
     """MEC-20: along the fore-edge, 1.2 high, every transition R1 or more,
     its ends rounded down to the end faces, clipped to the outline in plan."""
     x0 = lip_foot_x()
-    across = extrude(lip_section(x0, FORE, True, "x"), amount=L, dir=(0, 1, 0))
-    along = extrude(lip_section(0.0, L, False, "y"), amount=FORE - x0 + 1.0, dir=(1, 0, 0))
+    across = extrude(lip_section(x0, FORE, True, "x"), amount=TOP_Y - BOTTOM_Y, dir=(0, 1, 0)).moved(Location((0, BOTTOM_Y, 0)))
+    along = extrude(lip_section(BOTTOM_Y, TOP_Y, False, "y"), amount=FORE - x0 + 1.0, dir=(1, 0, 0))
     along = along.moved(Location((x0 - 0.5, 0, 0)))
     return across & along & case.slab(outer_outline(), Z_LIP - 1.0, 0.05)
 
@@ -469,14 +472,14 @@ def sd_slot():
     z0, z1 = case.sd_slot_z()
     w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
     x = p.SD_CENTRE_X
-    slot = case.box(x - w, x + w, -1.0, W + p.BOARD_TO_WALL + 0.1, z0, z1)
+    slot = case.box(x - w, x + w, BOTTOM_Y - 1.0, W + p.BOARD_TO_WALL + 0.1, z0, z1)
     return fillet(slot.edges().filter_by(Axis.Y), R_SHALLOW)
 
 
 def usb_plan():
     w, _ = p.USB_OPENING
     x = p.USB_NOTCH_CENTRE_X
-    return case.rect(x - w / 2, x + w / 2, -1.0, W + p.BOARD_TO_WALL + 0.1)
+    return case.rect(x - w / 2, x + w / 2, BOTTOM_Y - 1.0, W + p.BOARD_TO_WALL + 0.1)
 
 
 # --------------------------------------------------------------------------
@@ -556,7 +559,7 @@ def cap_frame(half, name):
         end, inward, origin = FORE + p.CAP_PROUD, Vector(-1, 0, 0), None
         origin = Vector(end, pos, CAP_Z)
     else:
-        end, inward = L + p.CAP_PROUD, Vector(0, -1, 0)
+        end, inward = TOP_Y + p.CAP_PROUD, Vector(0, -1, 0)
         origin = Vector(pos, end, CAP_Z)
     plane = Plane(origin=origin, x_dir=Vector(0, 0, 1).cross(inward), z_dir=inward)
     return plane, end - case.knob_tip(half, wall, pos)
@@ -637,7 +640,7 @@ def top_boss_faces(half):
     name = next(n for n, v in p.SWITCHES[half].items() if v[0] == "top")
     _, pos = p.SWITCHES[half][name]
     flange_z, _ = cap_depths(half, name)
-    y0 = L + p.CAP_PROUD - flange_z
+    y0 = TOP_Y + p.CAP_PROUD - flange_z
     x0 = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + W)
     pad = max(b for wall, _, b in notches(half) if wall == "top") + R_DEEP
     boss = case.rect(x0, pad + 0.01, y0, L - W + 0.01)
@@ -659,6 +662,21 @@ def page_dish(half):
 
 
 # --------------------------------------------------------------------------
+# Frame screws (MEC-08, dip-s5l.3)
+# --------------------------------------------------------------------------
+
+
+def screw_points(half):
+    """(x, y) of the frame's five tapped M2 holes: three along the fore wall
+    and one in each end wall by the spine, as on the print (dip-3jm.21).
+    Half A's bottom one stands fore of the USB-C opening."""
+    x_fore = (HW - W + FORE) / 2
+    wall = p.CNC_END_WALL / 2
+    bottom_x = p.SPINE_SCREW_X if half == "B" else case.usb_span()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+    return [(x_fore, y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_Y - wall), (bottom_x, BOTTOM_Y + wall)]
+
+
+# --------------------------------------------------------------------------
 # The tray
 # --------------------------------------------------------------------------
 
@@ -674,8 +692,8 @@ def body():
     edges = slab.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6 or abs(e.center().Z - Z_RIM) < 1e-6)
     shape = chamfer(edges, c)
     x = lip_foot_x()
-    fill = case.slab(outer_outline() & case.rect(x, FORE + 1.0, -1.0, L + 1.0), 0.0, c + 0.01)
-    for y in (0.0, L):
+    fill = case.slab(outer_outline() & case.rect(x, FORE + 1.0, BOTTOM_Y - 1.0, TOP_Y + 1.0), 0.0, c + 0.01)
+    for y in (BOTTOM_Y, TOP_Y):
         fill -= Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 0.0)))
     return shape + fill
 
@@ -696,7 +714,7 @@ def stop_foot_spans():
     """(y0, y1) of the two feet along the spine, off the flex span, which
     needs room to bow down when open flat, with room for each foot's cove."""
     f0, f1 = case.flex_span()
-    return (0.0, f0 - R_DEEP), (f1 + R_DEEP, L)
+    return (BOTTOM_Y, f0 - R_DEEP), (f1 + R_DEEP, TOP_Y)
 
 
 def stop_foot_faces():
@@ -745,7 +763,8 @@ def knuckle_layout():
     lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
     g = p.CNC_KNUCKLE_GAP
     f0, f1 = case.flex_span()
-    return [("A", 0.0, lug, "lug"), ("B", lug + g, f0, "barrel"), ("A", f1, L - lug - g, "barrel"), ("B", L - lug, L, "lug")]
+    y0, y1 = BOTTOM_Y, TOP_Y
+    return [("A", y0, y0 + lug, "lug"), ("B", y0 + lug + g, f0, "barrel"), ("A", f1, y1 - lug - g, "barrel"), ("B", y1 - lug, y1, "lug")]
 
 
 def key_angle(kind):
@@ -863,6 +882,9 @@ def from_rim(half):
     for face in top_boss_faces(half):
         shape += case.slab(face, case.Z_FLOOR - 0.01, TOP_BOSS_Z)
     shape -= case.slab(flange_pockets(half), flange_pocket_floor(), Z_RIM + 1.0)
+    d, depth = p.CNC_SCREW_TAP
+    for x, y in screw_points(half):
+        shape -= case.magnet_solid(x, y, Z_RIM - depth, d, depth + 1.0)
     floor = Z_RECESS + p.MEC11_TALL_PART_FLOOR
     for face in tall_pockets(half):
         shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
