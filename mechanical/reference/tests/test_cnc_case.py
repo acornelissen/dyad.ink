@@ -27,10 +27,12 @@ HALVES = ["A", "B"]
 HW = p.HALF_WIDTH
 FORE = cnc_case.FORE
 L = p.CNC_HALF_LENGTH
+BOTTOM = cnc_case.BOTTOM_Y
+TOP = cnc_case.TOP_Y
 # Tessellation leaves slivers along arcs; anything under this is not a corner.
 SLIVER = 0.02
 EVERYWHERE = shapely.box(-20, -20, FORE + 20, L + 20)
-NEAR = shapely.box(-5, -5, FORE + 5, L + 5)  # away from EVERYWHERE's own corners
+NEAR = shapely.box(-9, -9, FORE + 5, TOP + 5)  # away from EVERYWHERE's own corners
 # Along the top edge, clear of Half A's antenna window.
 TOP_EDGE_X = 66.0
 # Along the spine, across the flex span, clear of the stop feet.
@@ -38,7 +40,12 @@ FLEX_Y = sum(case.flex_span()) / 2
 # The hinge's outside is cut along the spine, not straight in from the rim or
 # the face, so the plan-view cutter rules leave out this band, which stops just
 # past the spine wall's inside face. Its own tests pin it down.
-HINGE_BAND = shapely.box(-20, -20, p.MIN_WALL + 0.15, L + 20)
+HINGE_BAND = shapely.union_all([
+    shapely.box(-20, -20, p.MIN_WALL + 0.15, L + 20),
+    # The other half's knuckles sweep through the end walls by the spine.
+    shapely.box(-20, -20, 2.9, p.MIN_WALL + 0.1),
+    shapely.box(-20, L - p.MIN_WALL - 0.1, 2.9, L + 20),
+])
 
 
 @functools.cache
@@ -111,6 +118,11 @@ def test_tray_is_one_solid(half):
     assert len(tray(half).solids()) == 1
 
 
+def screw_holes(half):
+    """Tapped holes are drilled, so the end-mill corner rule leaves them out."""
+    return shapely.union_all([shapely.Point(x, y).buffer(p.CNC_SCREW_TAP[0]) for x, y in cnc_case.screw_points(half)])
+
+
 # --------------------------------------------------------------------------
 # Machinable: JLCCNC's corner rule, and every cut straight in from one side
 # --------------------------------------------------------------------------
@@ -134,7 +146,7 @@ FACE_LEVELS = [-0.6, 0.3, 0.65, 0.85]
 @pytest.mark.parametrize("half", HALVES)
 @pytest.mark.parametrize("z", RIM_LEVELS)
 def test_cuts_from_the_rim_take_the_deep_cutter(half, z):
-    assert unreachable(cavity(from_rim(half), z), p.CNC_RADIUS_DEEP, HINGE_BAND.union(chamfer_band())) < SLIVER
+    assert unreachable(cavity(from_rim(half), z), p.CNC_RADIUS_DEEP, HINGE_BAND.union(chamfer_band()).union(screw_holes(half))) < SLIVER
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -272,7 +284,7 @@ def test_walls_are_full_thickness_above_the_openings(half):
     longer so the measured cell needs no pocket in the top wall."""
     walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)]))
     # The other half's knuckles need their sweep through the end walls by the spine.
-    gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5)).difference(shapely.box(-20, -20, 2.9, L + 20))
+    gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5)).difference(shapely.box(-20, -20, 2.9, TOP + 20)).difference(screw_holes(half))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
     assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
@@ -386,10 +398,10 @@ def test_recess_depth_and_border(half):
     assert not inside(tray(half), t + 0.05, y, z)
     assert not inside(tray(half), 8.0, y, b - 0.05)
     assert inside(tray(half), 8.0, y, b + 0.05)
-    assert inside(tray(half), 30.0, t - 0.05, z)
-    assert not inside(tray(half), 30.0, t + 0.05, z)
-    assert inside(tray(half), TOP_EDGE_X, L - t + 0.05, z)
-    assert not inside(tray(half), TOP_EDGE_X, L - t - 0.05, z)
+    assert inside(tray(half), 30.0, BOTTOM + t - 0.05, z)
+    assert not inside(tray(half), 30.0, BOTTOM + t + 0.05, z)
+    assert inside(tray(half), TOP_EDGE_X, TOP - t + 0.05, z)
+    assert not inside(tray(half), TOP_EDGE_X, TOP - t - 0.05, z)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -413,8 +425,8 @@ def test_recess_corners_follow_mec16(half):
         "fore": pytest.approx(p.CASE_CORNER_RADIUS - p.LEATHER_BORDER),
     }
     t, z = p.LEATHER_BORDER, cnc_case.Z_RECESS / 2
-    assert inside(tray(half), t + 0.1, t + 0.1, z)
-    assert not inside(tray(half), t + 0.4, t + 0.4, z)
+    assert inside(tray(half), t + 0.1, BOTTOM + t + 0.1, z)
+    assert not inside(tray(half), t + 0.4, BOTTOM + t + 0.4, z)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -432,15 +444,15 @@ def test_lip_is_machined_from_the_solid(half):
     # Foot rounded into the face: the cove holds this point.
     assert inside(tray(half), FORE - p.LIP_WIDTH - 0.1, y, -0.1)
     # The lip's ends blend down to the corners.
-    assert not inside(tray(half), x, 0.1, -h + 0.1)
-    assert not inside(tray(half), x, L - 0.1, -h + 0.1)
+    assert not inside(tray(half), x, BOTTOM + 0.1, -h + 0.1)
+    assert not inside(tray(half), x, TOP - 0.1, -h + 0.1)
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_rim_edges_are_chamfered(half):
     """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside."""
     c, d, z = p.EDGE_CHAMFER, 0.1, cnc_case.Z_RIM - 0.1
-    for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):  # the spine's edge is the hinge's
+    for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):  # the spine's edge is the hinge's
         cut, kept = c - d - 0.05, c - d + 0.05
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
@@ -453,11 +465,11 @@ def test_face_edges_are_chamfered_to_the_lip(half):
     Under the lip its R1 round is the edge (MEC-20), so no chamfer there."""
     c, d = p.EDGE_CHAMFER, 0.1
     cut, kept = c - d - 0.05, c - d + 0.05
-    for x, y, inward in ((0.0, FLEX_Y, (1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):
+    for x, y, inward in ((0.0, FLEX_Y, (1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
     x = (cnc_case.lip_foot_x() + FORE) / 2
-    for y in (0.05, L - 0.05):
+    for y in (BOTTOM + 0.05, TOP - 0.05):
         assert inside(tray(half), x, y, d), y
     assert inside(tray(half), FORE - 0.05, 60.0, d)
 
@@ -643,7 +655,7 @@ def test_opening_is_hidden_by_the_leather():
 
 
 def test_top_wall_stays_whole():
-    assert inside(tray("A"), 32.0, L - 0.6, 4.0)
+    assert inside(tray("A"), 32.0, TOP - 0.6, 4.0)
 
 
 def test_window_stays_out_of_the_tray():
@@ -816,13 +828,13 @@ def test_joint_gap_takes_what_the_cartridge_stands_proud():
     assert p.CNC_KNUCKLE_GAP >= proud - 1e-6
 
 
-@pytest.mark.parametrize("half, y", [("A", 2.0), ("B", 8.0), ("A", L - 8.0), ("B", L - 2.0)])
+@pytest.mark.parametrize("half, y", [("A", BOTTOM + 2.0), ("B", BOTTOM + 8.0), ("A", TOP - 8.0), ("B", TOP - 2.0)])
 def test_pockets_are_open_at_the_bore(half, y):
     x, z = cnc_case.bore_centre(half, y)
     assert not inside(tray(half), x, y, z)
 
 
-@pytest.mark.parametrize("half, y", [("B", 4.35 + 7.45 + 0.5), ("A", L - 4.35 - 7.45 - 0.5)])
+@pytest.mark.parametrize("half, y", [("B", BOTTOM + 4.35 + 7.45 + 0.5), ("A", TOP - 4.35 - 7.45 - 0.5)])
 def test_barrel_pockets_are_blind_at_the_drawings_depth(half, y):
     assert inside(tray(half), model.hinge_axis()[0] + 0.45, y, model.hinge_axis()[1] - 1.0)
 
@@ -855,11 +867,12 @@ def test_pocket_clears_the_cartridge_at_jlccncs_standard_tolerance(kind):
 
 
 def test_pockets_are_cut_to_the_bonded_size():
-    x, z = cnc_case.bore_centre("A", 2.0)
+    y = BOTTOM + 2.0
+    x, z = cnc_case.bore_centre("A", y)
     a = math.radians(cnc_case.key_angle("lug") + 90.0)
     r = p.CNC_HINGE_POCKET["bore"] / 2
-    assert not inside(tray("A"), x + (r - 0.05) * math.cos(a), 2.0, z + (r - 0.05) * math.sin(a))
-    assert inside(tray("A"), x + (r + 0.05) * math.cos(a), 2.0, z + (r + 0.05) * math.sin(a))
+    assert not inside(tray("A"), x + (r - 0.05) * math.cos(a), y, z + (r - 0.05) * math.sin(a))
+    assert inside(tray("A"), x + (r + 0.05) * math.cos(a), y, z + (r + 0.05) * math.sin(a))
 
 
 def test_keys_line_up_with_the_book_closed():
@@ -931,7 +944,7 @@ def test_each_cap_rests_just_off_its_knob(half, name):
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_cap_stands_proud_even_when_pressed(half, name):
     wall, _ = wall_of(half, name)
-    face = FORE if wall == "fore" else L
+    face = FORE if wall == "fore" else TOP
     assert outer_end(half, name) - face - p.PLUNGER_GAP - p.SWITCH_TRAVEL >= 0.2
 
 
@@ -1008,3 +1021,43 @@ def test_barrels_stop_at_the_spine_walls_inside_face(half, y):
     """dip-s5l.4: nothing of the tray stands over the board."""
     assert inside(tray(half), p.MIN_WALL - 0.05, y, AZ)
     assert not inside(tray(half), p.MIN_WALL + 0.05, y, AZ)
+
+
+# --------------------------------------------------------------------------
+# Frame screws (MEC-08, dip-s5l.3)
+# --------------------------------------------------------------------------
+
+M2 = 2.0
+
+
+def test_end_walls_take_a_tapped_m2_with_mec07_either_side():
+    assert p.CNC_END_WALL >= M2 + 2 * p.MIN_WALL - 1e-6
+    assert TOP - (L - p.MIN_WALL) == pytest.approx(p.CNC_END_WALL)
+    assert p.MIN_WALL - BOTTOM == pytest.approx(p.CNC_END_WALL)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_five_screws_per_half(half):
+    assert len(cnc_case.screw_points(half)) == 5
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tapped_holes_are_blind_from_the_rim(half):
+    d, depth = p.CNC_SCREW_TAP
+    for x, y in cnc_case.screw_points(half):
+        assert not inside(tray(half), x, y, cnc_case.Z_RIM - depth + 0.2), (x, y)
+        assert inside(tray(half), x, y, cnc_case.Z_RIM - depth - 0.2), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tapped_holes_keep_mec07_round_them(half):
+    outline = plan([cnc_case.outer_outline()])
+    cuts = plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)])
+    solid = outline.difference(cuts)
+    for x, y in cnc_case.screw_points(half):
+        assert solid.contains(shapely.Point(x, y).buffer(M2 / 2 + p.MIN_WALL - 0.01)), (x, y)
+
+
+def test_half_a_bottom_screw_clears_the_usb_opening():
+    x = [q for q in cnc_case.screw_points("A") if q[1] < 0][0][0]
+    assert x - M2 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.USB_OPENING[0] / 2
