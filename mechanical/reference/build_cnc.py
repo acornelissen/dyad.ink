@@ -23,7 +23,7 @@ def piece(half):
     it is turned about the hinge first (build_case.print_piece)."""
     shape = cnc_case.tray(half)
     if half == "A":
-        shape = case.place_a(shape, 180)
+        shape = cnc_case.place_a(shape, 180)
     return build_case.on_bed(shape)
 
 
