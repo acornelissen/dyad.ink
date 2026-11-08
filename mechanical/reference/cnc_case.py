@@ -16,10 +16,10 @@ cut back from the rim above the board for the frame's magnet corners.
 Every cut goes straight in from one side, as a cutter would:
 
 - from the rim: the cavity, the board pads, the floor pockets, the
-  display pocket, the frame's corner pockets and the antenna bay;
+  display pocket and the frame's corner pockets;
 - from the outer face: the leather recess, the window pocket, the aperture,
   the microSD finger notch, the U.FL plug's opening and the antenna
-  window's opening;
+  window;
 - through a wall from outside: USB-C, microSD and reset.
 
 Each cut's plan is a union of shapes a cutter of the right radius sweeps
@@ -196,8 +196,9 @@ def keepouts(half):
         c = p.PART_CLEARANCE
         out += [boss_keepout(), case.rect(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c)]
     else:
-        x0, x1, y0 = p.CNC_ANTENNA_BAY
-        out.append(case.rect(x0, x1, y0, L))
+        w, h = p.ANTENNA_SIZE
+        x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
+        out.append(case.rect(x0, x0 + w, y0, y0 + h))
     return out
 
 
@@ -296,6 +297,25 @@ def cell_solid():
     cut = W + p.BOARD_TO_WALL + p.REV_A_CELL_CUT[0]
     shift = (W + cut) / 2 - (bb.min.X + bb.max.X) / 2
     return cell.moved(Location((shift, 0, 0)))
+
+
+def cell_guides():
+    """Plans of the ribs that locate the cell on the two sides the walls
+    don't: one along its fore side, one along its lower end up to where its
+    leads leave the PCM (dip-3jm.10)."""
+    bb = cell_solid().bounding_box()
+    g, t = p.CNC_CELL_GUIDE_GAP, p.CNC_CELL_GUIDE_WIDTH
+    fore = rounded_rect(bb.max.X + g, bb.max.X + g + t, bb.min.Y + 4.0, bb.max.Y - 4.0, 0.4)
+    lower = rounded_rect(6.0, p.CELL_LEADS_FROM - 2.0, bb.min.Y - g - t, bb.min.Y - g, 0.4)
+    return [fore, lower]
+
+
+def cell_lead_recess():
+    """The floor let down between half-b's cut edge and the cell, from J4 and
+    the leads' exit to the cell's far side, for the leads, splices and tails
+    (dip-3jm.22). Under the leather, so no deeper than JLCCNC's minimum."""
+    x0, _, y0, y1 = case.cell_lead_recess()
+    return rounded_rect(x0, cell_solid().bounding_box().max.X + p.CNC_CELL_GUIDE_GAP, y0, y1, R_DEEP)
 
 
 # --------------------------------------------------------------------------
@@ -501,40 +521,21 @@ def antenna_cable_length():
     return sum(math.dist(a, b) for a, b in zip(route, route[1:]))
 
 
-def antenna_bay():
-    """The notch for the printed window (MEC-03), cut from the rim down to
-    the shelf and open through the top edge."""
-    x0, x1, y0 = p.CNC_ANTENNA_BAY
-    return rounded_rect(x0, x1, y0, L + 3 * R_DEEP, R_DEEP)
-
-
-def antenna_through():
-    """Inside the shelf: cut from the outer face, through the floor and the
-    foot of the top wall, so no metal lies under the antenna."""
-    x0, x1, y0 = p.CNC_ANTENNA_BAY
-    s = p.CNC_ANTENNA_SHELF
-    return rounded_rect(x0 + s, x1 - s, y0 + s, L + 3 * R_DEEP, R_SHALLOW)
+def antenna_opening():
+    """The window (MEC-03): a plain opening through the floor, the size of
+    the antenna that lies over it, inside the leather recess."""
+    w, h = p.ANTENNA_SIZE
+    x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
+    return rounded_rect(x0, x0 + w, y0, y0 + h, R_SHALLOW)
 
 
 def antenna_window():
-    """The printed window (MEC-03), the case's only plastic part. It sits on
-    the shelf and finishes the top edge and the recess's top border; under
-    the leather it stops short of the recess's floor. Beyond each antenna
-    end a gusset stiffens its 1.2 mm wall."""
-    x0, x1, y0 = p.CNC_ANTENNA_BAY
-    g, s, top = p.CNC_WINDOW_GAP, p.CNC_ANTENNA_SHELF, L + 3 * R_DEEP
-    z_shelf, rim = p.CNC_ANTENNA_SHELF_Z, Z_RIM - p.CNC_WINDOW_RIM_DROP
-    upper = rounded_rect(x0 + g, x1 - g, y0 + g, top, R_DEEP)
-    lower = rounded_rect(x0 + s + g, x1 - s - g, y0 + s + g, top, R_SHALLOW)
-    shape = body() & (case.slab(upper, z_shelf, rim) + case.slab(lower, -1.0, z_shelf + 0.01))
-    shape -= case.slab(recess(), Z_LIP - 1.0, Z_RECESS + 0.1)
-    shape -= case.box(x0, x1, y0, L - W, case.Z_FLOOR, Z_RIM + 1.0)
+    """The printed plug that fills the opening, the case's only plastic part:
+    flush with the floor inside, and short of the recess's floor outside, so
+    it can't lift the leather. It is bonded in; the antenna sticks to it."""
     w, h = p.ANTENNA_SIZE
-    ax0, ay0, pg = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0, p.ANTENNA_POCKET_GAP
-    gusset_y = L - W - p.CNC_WINDOW_GUSSET
-    for gx0, gx1 in ((x0 + g, ax0 - pg), (ax0 + w + pg, x1 - g)):
-        shape += case.box(gx0, gx1, gusset_y, L - W + 0.01, case.Z_FLOOR - 0.01, rim)
-    shape -= case.box(ax0 - pg, ax0 + w + pg, ay0 - pg, ay0 + h + pg, case.Z_FLOOR - p.ANTENNA_POCKET_DEPTH, case.Z_FLOOR + 0.1)
+    x0, y0, g = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0, p.CNC_WINDOW_GAP
+    shape = case.slab(rounded_rect(x0 + g, x0 + w - g, y0 + g, y0 + h - g, R_SHALLOW), Z_RECESS + 0.1, case.Z_FLOOR)
     shape.label = "cnc antenna window"
     return shape
 
@@ -632,9 +633,7 @@ def flange_pocket_floor():
 def top_boss_faces(half):
     """A boss from the top wall to the flange of MENU or SELECT, whose
     switches stand 5 mm in from the wall. It runs on to the top pad on its
-    fore side, since the gap left would be narrower than the cutter. On Half
-    B its spine side has a cove at the wall; on Half A the antenna bay is
-    there instead."""
+    fore side, since the gap left would be narrower than the cutter."""
     name = next(n for n, v in p.SWITCHES[half].items() if v[0] == "top")
     _, pos = p.SWITCHES[half][name]
     flange_z, _ = cap_depths(half, name)
@@ -642,11 +641,9 @@ def top_boss_faces(half):
     x0 = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + W)
     pad = max(b for wall, _, b in notches(half) if wall == "top") + R_DEEP
     boss = case.rect(x0, pad + 0.01, y0, L - W + 0.01)
-    cove = case.rect(pad - R_DEEP, pad + 0.01, y0 - R_DEEP, y0 + 0.01) - Pos(pad - R_DEEP, y0 - R_DEEP) * Circle(R_DEEP)
-    boss += cove
-    if half == "B":
-        wall_cove = case.rect(x0 - R_DEEP, x0 + 0.01, L - W - R_DEEP, L - W + 0.01)
-        boss += wall_cove - Pos(x0 - R_DEEP, L - W - R_DEEP) * Circle(R_DEEP)
+    boss += case.rect(pad - R_DEEP, pad + 0.01, y0 - R_DEEP, y0 + 0.01) - Pos(pad - R_DEEP, y0 - R_DEEP) * Circle(R_DEEP)
+    wall_cove = case.rect(x0 - R_DEEP, x0 + 0.01, L - W - R_DEEP, L - W + 0.01)
+    boss += wall_cove - Pos(x0 - R_DEEP, L - W - R_DEEP) * Circle(R_DEEP)
     return [boss]
 
 
@@ -823,6 +820,9 @@ def knuckles(half):
         if owner == half:
             barrel = case.along_y(p.HINGE_BARREL_DIAMETER / 2, y0, y1, ax, az)
             barrel = chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
+            # Stops at the spine wall's inside face (dip-s5l.4): nothing of the
+            # tray stands over the board, and a cutter from the rim reaches it.
+            barrel &= case.box(ax - 6.0, W, y0 - 1.0, y1 + 1.0, az - 6.0, az + 6.0)
             out += [barrel, case.box(ax, 0.01, y0, y1, 0.0, Z_RIM)]
     return out
 
@@ -869,8 +869,10 @@ def from_rim(half):
     if half == "A":
         shape -= case.slab(display_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
         shape -= case.slab(fpc_pocket(), p.CNC_FPC_FLOOR_Z, case.Z_FLOOR + 0.1)
-        shape -= case.slab(antenna_bay(), p.CNC_ANTENNA_SHELF_Z, Z_RIM + 1.0)
     else:
+        for face in cell_guides():
+            shape += case.slab(face, case.Z_FLOOR - 0.01, p.CNC_CELL_GUIDE_TOP)
+        shape -= case.slab(cell_lead_recess(), p.CNC_CELL_RECESS_Z, case.Z_FLOOR + 0.1)
         top = case.trigger_magnet_top_z()
         shape += case.slab(boss_face(), case.Z_FLOOR - 0.01, top)
         x, y = p.HALL_SENSOR_XY
@@ -887,7 +889,7 @@ def face_cuts(half):
         cuts.append(case.slab(aperture(), Z_LIP - 1.0, Z_DISPLAY + 0.01))
         cuts.append(case.slab(sd_notch_plan(), Z_LIP - 1.0, case.sd_slot_z()[0] + 0.01))
         cuts.append(case.slab(ufl_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
-        cuts.append(case.slab(antenna_through(), Z_LIP - 1.0, p.CNC_ANTENNA_SHELF_Z + 0.01))
+        cuts.append(case.slab(antenna_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
     return cuts
 
 
