@@ -110,7 +110,7 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 | Hinge cartridges | Southco ST-5A-10S-33, [Southco UK shop](https://shop.southco.com/en_gb/hinges) (2026-11-08; the listing doesn't show stock) | 2 per device, plus spares for press trials | £8.71 each |
 
 - One per end, two per device (MEC-04). Torque is 0.113 ±0.023 N·m per part, so no binning.
-- Treat a pressed-in hinge as single-use, as Southco said of the ST-4A (2026-10-06), so every press-fit trial spends one.
+- Bonded into plain pockets with retaining compound (MEC-04), so a fitted hinge can't be reused. Buy a spare for the bench test, and keep the compound off the hinge's split.
 
 ---
 
