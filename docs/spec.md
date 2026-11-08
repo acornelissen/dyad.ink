@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.53 (draft)
+**Spec version:** 0.54 (draft)
 **Date:** 8 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -157,7 +157,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | ID | Requirement |
 |---|---|
 | MCU-01 | ESP32-S3-WROOM-1U-N16R8. |
-| MCU-02 | 2.4 GHz adhesive antenna on a U.FL cable, with a peak gain of at most 2.33 dBi: the limit for reusing the WROOM-1U's test reports (Espressif datasheet v1.8 §10.2). M1: Kyocera AVX W3P35X8W04-U150D3B0A (35.2 × 8.5 mm, 150 mm cable, under 2.3 dBi in a plastic housing), stuck inside the printed case near Half A's top edge. M2: the same antenna, flat over the printed window insert (MEC-03), on its own 150 mm cable with no relay board (decided 2026-11-08). Measure its peak gain in the case before release. |
+| MCU-02 | 2.4 GHz adhesive antenna on a U.FL cable, with a peak gain of at most 2.33 dBi: the limit for reusing the WROOM-1U's test reports (Espressif datasheet v1.8 §10.2). M1: Kyocera AVX W3P35X8W04-U150D3B0A (35.2 × 8.5 mm, 150 mm cable, under 2.3 dBi in a plastic housing), stuck inside the printed case near Half A's top edge. M2: the same antenna, flat over the printed window (MEC-03), on its own 150 mm cable with no relay board (decided 2026-11-08). Measure its peak gain in the case before release. |
 | MCU-03 | No metal within 10 mm of the antenna face; the window is at least 25 × 8 mm. |
 | MCU-04 | UART0 (GPIO43/44) on test pads. USB MSC takes the USB PHY away from USB-Serial-JTAG, so UART0 is the console while MSC is active. |
 | MCU-05 | MENU is wired to GPIO0, keeping the strapping pin on Half A's board rather than across the hinge. Holding MENU while pressing the pinhole reset (EN) enters download mode. |
@@ -305,7 +305,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 |---|---|
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
-| MEC-03 | 3D-printed antenna window insert, dropped in from the rim, forming part of Half A's top edge and the floor under the antenna (decided 2026-11-08; the antenna works through PETG-CF on the bench). Position set in CAD. |
+| MEC-03 | 3D-printed antenna window: a plug in a plain opening the size of the antenna, through Half A's floor under the leather (decided 2026-11-08; the antenna works through PETG-CF on the bench). Position set in CAD. |
 | MEC-04 | One off-the-shelf constant-torque embedded hinge at each end of the spine, pressed into the machined knuckles (MEC-15), with the flex passing between the ends: Southco ST-5A-10S-33, 0.113 ± 0.023 N·m each both ways (J-ST-5A rev G, TD-ST-5-J), so 0.226 ± 0.046 N·m in total (decided 2026-11-08, accepting more than the earlier 0.1 to 0.2 N·m target; about 2.8 N to open at the fore-edge). That is over four times the roughly 0.05 N·m that holds a 125 g half flat with its centre of mass 40 mm from the axis, with no binning needed. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). Each end has one split, between a 4.15 mm lug of one half and the long barrel of the other, so each hinge goes in from the outer end, housing first, through the lug into a blind 7.45 mm pocket in the barrel, with the book closed (J-ST-5A notes E and F). The ST-4A-3S-33 chosen on 2026-10-07 needed three knuckles per end, which rigid halves can't assemble or a cutter reach, and is not in Southco's UK shop (checked 2026-11-08). The case sets the 0 and 180° stops (dip-ctw). TD-ST-5-J gives 223 N radial once and 20,000 cycles of 0 to 180° and back at ambient. Pockets are plain bores and key slots at JLCCNC's standard tolerance, the hinge bonded in with retaining compound kept off its split (decided 2026-11-08). J-ST-5A's press-fit metal prep needs ±0.03 mm and R0.3 ribs, so this is outside Southco's method: bench test one before the CNC order. |
 | MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
