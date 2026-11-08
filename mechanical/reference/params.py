@@ -761,7 +761,7 @@ CNC_SCREW_TAP = (1.6, 5.0)  # cnc: M2 tap drill, depth from the rim (MEC-08)
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 112.9
 CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
-CNC_WINDOW_GAP = 0.4  # FDM: one printed line, the smallest clearance to trust
+CNC_ANTENNA_NOTCH = (3.0, 3.0)  # cnc: width and reach, for the cable to bend up out of the opening
 # cnc: Half B's cell. Ribs locate it on the two sides the walls don't, and the
 # floor is let down between the board's cut edge and the cell for its leads,
 # splices and tails (print: dip-3jm.22), as far as JLCCNC's minimum allows.

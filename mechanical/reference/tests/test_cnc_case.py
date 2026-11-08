@@ -614,34 +614,34 @@ def test_spare_cable_has_floor_to_lie_on():
 
 
 # --------------------------------------------------------------------------
-# Printed antenna window, Half A (MEC-03, MCU-03): a plug in a plain opening
+# Antenna opening, Half A (MEC-03, MCU-03): the antenna sticks to the covering
 # --------------------------------------------------------------------------
 
 
 def antenna_box():
+    """The antenna in the opening, its back on the covering's adhesive."""
     x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
     w, h = p.ANTENNA_SIZE
-    return case.box(x0, x0 + w, y0, y0 + h, case.Z_FLOOR, case.Z_FLOOR + 0.4)
+    return case.box(x0, x0 + w, y0, y0 + h, cnc_case.Z_RECESS, cnc_case.Z_RECESS + 0.4)
 
 
-@functools.cache
-def window():
-    return cnc_case.antenna_window()
+def test_opening_takes_the_antenna_with_room_all_round():
+    g = p.ANTENNA_POCKET_GAP
+    w, h = p.ANTENNA_SIZE
+    x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
+    opening = plan([cnc_case.antenna_opening()])
+    assert opening.contains(shapely.box(x0 - g + 0.5, y0 - g + 0.5, x0 + w + g - 0.5, y0 + h + g - 0.5))
+    assert opening.contains(shapely.box(x0, y0, x0 + w, y0 + h))
+    assert overlap(tray("A"), antenna_box()) < 1e-3
 
 
-def test_window_is_one_solid():
-    assert len(window().solids()) == 1
-
-
-def test_opening_is_the_size_of_the_antenna():
-    b = cnc_case.antenna_opening().bounding_box()
-    assert (b.size.X, b.size.Y) == pytest.approx(p.ANTENNA_SIZE)
-    assert (b.min.X, b.min.Y) == pytest.approx((p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0))
+def test_antenna_sits_within_the_floor():
+    assert cnc_case.Z_RECESS + 0.4 <= case.Z_FLOOR
 
 
 def test_opening_meets_mcu03_minimum_size():
-    b = cnc_case.antenna_opening().bounding_box()
-    assert b.size.X >= p.ANTENNA_WINDOW_LENGTH and b.size.Y >= p.ANTENNA_WINDOW_HEIGHT
+    w, h = p.ANTENNA_SIZE
+    assert w >= p.ANTENNA_WINDOW_LENGTH and h >= p.ANTENNA_WINDOW_HEIGHT
 
 
 def test_opening_goes_through_the_floor():
@@ -658,34 +658,17 @@ def test_top_wall_stays_whole():
     assert inside(tray("A"), 32.0, TOP - 0.6, 4.0)
 
 
-def test_window_stays_out_of_the_tray():
-    assert overlap(tray("A"), window()) < 1e-3
+def test_opening_has_a_notch_for_the_cable_to_bend_up():
+    """The cable leaves the antenna's long edge sideways, below the floor's
+    top, so the opening runs on past that edge at the exit."""
+    x = p.CNC_ANTENNA_X0 + p.ANTENNA_SIZE[0] / 2
+    y = p.CNC_ANTENNA_Y0 - p.ANTENNA_POCKET_GAP - 1.0
+    assert not inside(tray("A"), x, y, 1.0)
+    assert inside(tray("A"), x + p.CNC_ANTENNA_NOTCH[0] / 2 + 0.2, y, 1.0)
 
 
-@pytest.mark.parametrize("shift", [(0.2, 0.0), (-0.2, 0.0), (0.0, 0.2), (0.0, -0.2)])
-def test_window_still_fits_as_printed(shift):
-    """FDM error: a line's half width out of place in any direction."""
-    assert overlap(tray("A"), window().moved(Location((shift[0], shift[1], 0.0)))) < 1e-3
-
-
-def test_window_clearance_is_a_printed_line():
-    assert p.CNC_WINDOW_GAP >= 0.4
-
-
-def test_window_is_flush_with_the_floor_and_cannot_lift_the_leather():
-    b = window().bounding_box()
-    assert b.max.Z == pytest.approx(case.Z_FLOOR)
-    assert b.min.Z == pytest.approx(cnc_case.Z_RECESS + 0.1)
-
-
-def test_antenna_has_room_on_the_floor():
-    assert overlap(tray("A"), antenna_box()) < 1e-3
-    assert overlap(window(), antenna_box()) < 1e-3
-
-
-def test_window_clears_the_cable():
-    for a, b in route_legs():
-        assert overlap(window(), cable_tube(a, b)) < 1e-3, (a, b)
+def test_there_is_no_plastic_part():
+    assert not hasattr(cnc_case, "antenna_window")
 
 
 # --------------------------------------------------------------------------

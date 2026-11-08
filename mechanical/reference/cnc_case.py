@@ -525,22 +525,16 @@ def antenna_cable_length():
 
 
 def antenna_opening():
-    """The window (MEC-03): a plain opening through the floor, the size of
-    the antenna that lies over it, inside the leather recess."""
+    """The window (MEC-03): an opening through the floor, inside the leather
+    recess, with the antenna in it stuck to the covering's adhesive. A notch
+    at the middle of its lower edge lets the cable, which leaves that edge
+    sideways, bend up over the floor."""
     w, h = p.ANTENNA_SIZE
+    g = p.ANTENNA_POCKET_GAP
     x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
-    return rounded_rect(x0, x0 + w, y0, y0 + h, R_SHALLOW)
-
-
-def antenna_window():
-    """The printed plug that fills the opening, the case's only plastic part:
-    flush with the floor inside, and short of the recess's floor outside, so
-    it can't lift the leather. It is bonded in; the antenna sticks to it."""
-    w, h = p.ANTENNA_SIZE
-    x0, y0, g = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0, p.CNC_WINDOW_GAP
-    shape = case.slab(rounded_rect(x0 + g, x0 + w - g, y0 + g, y0 + h - g, R_SHALLOW), Z_RECESS + 0.1, case.Z_FLOOR)
-    shape.label = "cnc antenna window"
-    return shape
+    nw, reach = p.CNC_ANTENNA_NOTCH
+    x = x0 + w / 2
+    return rounded_rect(x0 - g, x0 + w + g, y0 - g, y0 + h + g, R_SHALLOW) + rounded_rect(x - nw / 2, x + nw / 2, y0 - g - reach, y0, R_SHALLOW)
 
 
 # --------------------------------------------------------------------------
