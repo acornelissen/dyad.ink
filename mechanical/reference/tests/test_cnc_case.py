@@ -293,7 +293,7 @@ def test_floor_is_at_least_mec11_tall_part_floor(half):
     notch. The display FPC's pocket leaves 0.4 mm over the recess: it is
     in the display's column, not under the leather's 1.0 mm floor rule."""
     z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
-    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan()] if half == "A" else []
+    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening()] if half == "A" else []
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
 
 
@@ -303,7 +303,7 @@ def test_floor_is_mec11_floor_except_under_tall_parts(half):
     assert case.Z_FLOOR - cnc_case.Z_RECESS == pytest.approx(p.STACK_HALF_A_MODULE["floor"])
     ok = list(cnc_case.tall_pockets(half))
     if half == "A":
-        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan()]
+        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan(), cnc_case.ufl_opening()]
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
 
 
@@ -492,3 +492,72 @@ def test_trigger_magnet_sits_in_its_boss():
     assert inside(tray("B"), x, y, top - t - 0.2)
     lo, hi = p.HALL_GAP_RANGE
     assert lo <= case.hall_gap(cnc_case.Z_RIM) <= hi
+
+
+# --------------------------------------------------------------------------
+# Antenna plug and cable, Half A (dip-s5l.13)
+# --------------------------------------------------------------------------
+
+
+def test_ufl_plug_clears_the_tray():
+    assert overlap(tray("A"), case.ufl_plug()) < 1e-3
+
+
+def test_ufl_opening_goes_right_through_the_floor():
+    """MEC-11: a pocket would leave 0.2 mm of skin, so the floor opens."""
+    x, y = p.UFL_CENTRE
+    for z in (cnc_case.Z_RECESS + 0.05, case.Z_FLOOR - 0.05):
+        assert not inside(tray("A"), x, y, z)
+
+
+def test_ufl_opening_is_hidden_by_the_leather():
+    """MEC-11: the covering spans it, so it lies wholly inside the recess."""
+    assert plan([cnc_case.recess()]).contains(plan([cnc_case.ufl_opening()]))
+
+
+def test_half_b_has_no_opening():
+    x, y = p.UFL_CENTRE
+    assert inside(tray("B"), x, y, cnc_case.Z_RECESS + 0.05)
+
+
+def cable_tube(a, b):
+    """The cable, square in section, lying on the floor from a to b. Every
+    leg of the route runs along an axis."""
+    d = p.ANTENNA_CABLE_OD / 2
+    z0 = case.Z_FLOOR + 0.02
+    return case.box(min(a[0], b[0]) - d, max(a[0], b[0]) + d, min(a[1], b[1]) - d, max(a[1], b[1]) + d, z0, z0 + p.ANTENNA_CABLE_OD)
+
+
+def route_legs():
+    route = cnc_case.antenna_cable_route()
+    return list(zip(route, route[1:]))
+
+
+def test_antenna_cable_leaves_the_plug():
+    x, y = cnc_case.antenna_cable_route()[0]
+    assert (x, y) == pytest.approx((p.UFL_CENTRE[0] - p.UFL_PLUG_REACH, p.UFL_CENTRE[1]))
+
+
+def test_antenna_cable_lies_on_the_floor_clear_of_the_tray():
+    """No channel: the floor under the leather has no depth to give one."""
+    for a, b in route_legs():
+        assert overlap(tray("A"), cable_tube(a, b)) < 1e-3, (a, b)
+
+
+def test_antenna_cable_passes_under_every_part():
+    parts = case.parts_solid("A")
+    for a, b in route_legs():
+        assert overlap(parts, cable_tube(a, b)) < 1e-3, (a, b)
+
+
+def test_antenna_cable_reaches_the_antenna():
+    """The shortest cable reaches anywhere along the antenna's spine half,
+    since the drawing doesn't say where on its edge the cable leaves."""
+    nominal, tol = p.ANTENNA_CABLE_LENGTH
+    assert cnc_case.antenna_cable_length() + p.ANTENNA_SIZE[0] / 2 <= nominal - tol
+
+
+def test_antenna_cable_ends_at_the_antennas_spine_end():
+    x, y = cnc_case.antenna_cable_route()[-1]
+    assert x == pytest.approx(p.CNC_ANTENNA_X0)
+    assert y < p.CNC_ANTENNA_Y0
