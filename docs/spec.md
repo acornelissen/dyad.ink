@@ -1,7 +1,7 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.48 (draft)
-**Date:** 3 November 2026
+**Spec version:** 0.49 (draft)
+**Date:** 8 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -157,7 +157,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | ID | Requirement |
 |---|---|
 | MCU-01 | ESP32-S3-WROOM-1U-N16R8. |
-| MCU-02 | 2.4 GHz adhesive antenna on a U.FL cable, with a peak gain of at most 2.33 dBi: the limit for reusing the WROOM-1U's test reports (Espressif datasheet v1.8 §10.2). M1: Kyocera AVX W3P35X8W04-U150D3B0A (35.2 × 8.5 mm, 150 mm cable, under 2.3 dBi in a plastic housing), stuck inside the printed case near Half A's top edge. M2: behind the POM window, reached from the module through a U.FL relay board (decided 2026-10-04). No stock antenna 7 mm wide or less is confirmed under the limit, so measure the chosen one's peak gain in the case before release. |
+| MCU-02 | 2.4 GHz adhesive antenna on a U.FL cable, with a peak gain of at most 2.33 dBi: the limit for reusing the WROOM-1U's test reports (Espressif datasheet v1.8 §10.2). M1: Kyocera AVX W3P35X8W04-U150D3B0A (35.2 × 8.5 mm, 150 mm cable, under 2.3 dBi in a plastic housing), stuck inside the printed case near Half A's top edge. M2: the same antenna, flat over the printed window insert (MEC-03), on its own 150 mm cable with no relay board (decided 2026-11-08). Measure its peak gain in the case before release. |
 | MCU-03 | No metal within 10 mm of the antenna face; the window is at least 25 × 8 mm. |
 | MCU-04 | UART0 (GPIO43/44) on test pads. USB MSC takes the USB PHY away from USB-Serial-JTAG, so UART0 is the console while MSC is active. |
 | MCU-05 | MENU is wired to GPIO0, keeping the strapping pin on Half A's board rather than across the hinge. Holding MENU while pressing the pinhole reset (EN) enters download mode. |
@@ -305,7 +305,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 |---|---|
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
-| MEC-03 | POM antenna window insert, forming part of Half A's top edge. Position set in CAD. |
+| MEC-03 | 3D-printed antenna window insert, dropped in from the rim, forming part of Half A's top edge and the floor under the antenna (decided 2026-11-08; the antenna works through PETG-CF on the bench). Position set in CAD. |
 | MEC-04 | Four off-the-shelf cylindrical constant-torque friction cartridges, two pressed into the machined knuckles at each end of the spine (MEC-15), with the flex passing between the ends. Target 0.1 to 0.2 N·m in total: twice the roughly 0.05 N·m that holds a 125 g half flat with its centre of mass 40 mm from the axis. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). Cartridges: Southco ST-4A-3S-33, 0.034 ± 0.023 N·m each both ways (0.3 ± 0.2 in-lbf), 7 mm long in two keyed halves, pockets no deeper than 3.40 mm (trade drawing J-ST-4A rev G). Decided 2026-10-07: the ST-4A-8S-33 chosen on 2026-10-04 was out of stock, and the 3S has the same Ø4 cross-section and panel prep and is the part Southco's TD-ST-4-J tested. Four at nominal give 0.136 N·m, but the ±67% spread that made the 8S the first choice lets four from the bottom give only 0.045, so each cartridge is measured before fitting and only those at 0.025 N·m (0.22 in-lbf) or more are used: four of those give at least 0.1 N·m. Each cartridge's halves sit either side of a split between the two halves' knuckles, so each end has three knuckles (one half's, the other's, the first's again), 14 mm in all, leaving about 90 mm of spine for the flex. Southco confirmed on 2026-10-06 that the ST-4A turns a full 360° with no stop of its own, so the case sets the 0 and 180° stops; that TD-ST-4-J's 200 N radial load and 20,000 cycles (0 to 180° and back) apply; and that torque stays within ±20% over those cycles, so four worn cartridges at the binning floor still give 0.08 N·m, above the hold torque. A pressed-in cartridge is single-use. Southco has not tested it in printed parts and gave no temperature figure, so test samples in the printed prototype's knuckles before the CNC order. |
 | MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
@@ -313,7 +313,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. |
 | MEC-09 | Every mechanical revision fit-checked in JLC3DP SLA or MJF PA12 before CNC. |
 | MEC-10 | Leather recesses on both outer faces. Half A's recess surrounds the cover display window; Half B's covers the whole back. |
-| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column (3.3) at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Leave recess floors as-machined, not brushed, for adhesion. |
+| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column (3.3) at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Under the antenna's U.FL plug on U1, which would leave only 0.2 mm, the floor opens right through and the covering hides it (decided 2026-11-08). Leave recess floors as-machined, not brushed, for adhesion. |
 | MEC-12 | Without leather fitted, the recesses must read as deliberate machined panels. |
 | MEC-14 | Covering. Prototype (M2 and M3): Bambu Lab Pebbled PU Leatherette in brown, 0.5 mm, blade-cut on the H2D with the StrongGrip mat. Final: real bookbinding goatskin from an established tannery, pared to an even 0.5 mm. The H2D blade's 0.5 mm limit makes real leather marginal, so cut it with the laser module or a knife and printed template. Never laser PU leatherette, because it gives off toxic fumes. Pieces fill the recess with no visible gap, with an aperture 0.3 to 0.5 mm clear of the cover display window. Seal real leather edges. The metal border around each recess protects the edges from lifting. |
 | MEC-15 | The hinge knuckles are machined as part of each half and brushed along the spine with the case faces, forming one continuous metal barrel. The friction cartridges are hidden inside them, so their outside finish doesn't matter. |
@@ -472,7 +472,7 @@ Everything above is verified with a Nordic PPK2 at M1.
 | Milestone | Content | Exit criteria |
 |---|---|---|
 | M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured; sunlight A/B test done; a full book read in the printed case |
-| M2 Case | JLCCNC halves (brushed, clear anodised), POM window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
+| M2 Case | JLCCNC halves (brushed, clear anodised), printed window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
 | M3 Daily driver | Two weeks of real use; leather fitted | POW targets met; defects feed Rev B |
 
 There is no separate bench milestone. Rev A is the first hardware and doubles as the bench, so it carries isolation links, test points and a logic analyser header that Rev B drops (`schematic.md` §3.8).
@@ -496,7 +496,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | SD load switch | TPS22917 |
 | SD ESD | TPD4E05U06 |
 | Hall sensor | DRV5032 |
-| Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1: Kyocera AVX W3P35X8W04-U150D3B0A. M2: through a U.FL relay board, part to be chosen |
+| Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1 and M2: Kyocera AVX W3P35X8W04-U150D3B0A |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
 | Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
 
@@ -512,7 +512,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 |---|---|
 | Sunlight fading persists | UV cover and firmware fix (§4.8), tested at M1 |
 | Hinge flex fatigue | Service loop, cycle test at M1, spare FPCs in the first order |
-| RF performance through the POM window | U.FL antenna can be moved; RSSI check at M2 |
+| RF performance beside the aluminium tray, through the printed window | U.FL antenna can be moved; RSSI check on a foil-lined print, then at M2 |
 | Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
 | Frontlight stack pushes past PHY-02 | The body is 17.2 mm nominal and 17.4 mm at worst-case panel tolerance, against 17.5 mm: 0.1 mm of margin. Hold every other layer to its budget; the reference model asserts it |
 | Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |

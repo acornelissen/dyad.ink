@@ -347,7 +347,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 
 ### 3.10 Antenna relay board (`antenna-relay` project, M2)
 
-M2 only (MCU-02, dip-4dx). The antenna sits behind the POM window on Half A's top edge, and no 7 mm-wide antenna has a cable long enough to reach U1's U.FL. A stock U.FL lead runs from U1 to J1 on this board, and the antenna plugs into J2. The board is mounted by tape; Fusion places it (outline `mechanical/exports/board-antenna-relay.dxf`, 16 × 7 mm, a placeholder).
+**Dropped for M2 (Albert, 2026-11-08):** the Kyocera antenna now lies flat over a printed window insert on its own 150 mm cable (MCU-02, MEC-03). The project stays as the fallback if that fails its RF check. As designed for a 7 mm-wide antenna, whose cable couldn't reach U1's U.FL: a stock U.FL lead runs from U1 to J1 on this board, and the antenna plugs into J2. The board is mounted by tape; Fusion places it (outline `mechanical/exports/board-antenna-relay.dxf`, 16 × 7 mm, a placeholder).
 
 | Ref | Part | Notes |
 |---|---|---|
