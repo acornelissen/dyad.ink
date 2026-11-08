@@ -718,6 +718,10 @@ CNC_RADIUS_DEEP = 1.5  # cnc: cuts from the rim, up to 7.6 mm deep (1.26 by the 
 # radius, which leaves under R0.5 past a 2.2 mm border; 2.0 leaves R0.7.
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
+# cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps MCU-03's
+# 10 mm between its fore end and MENU's bore; Y puts it in the room above the board.
+CNC_ANTENNA_X0 = 15.4
+CNC_ANTENNA_Y0 = 113.8
 # The cover display rests face down on an aluminium ledge round the
 # aperture, as on the print, and the window sits flush in a pocket in the
 # outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm

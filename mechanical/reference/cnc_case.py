@@ -18,8 +18,8 @@ Every cut goes straight in from one side, as a cutter would:
 
 - from the rim: the cavity, the board pads, the floor pockets, the
   display pocket and the frame's corner pockets;
-- from the outer face: the leather recess, the window pocket, the aperture
-  and the microSD finger notch;
+- from the outer face: the leather recess, the window pocket, the aperture,
+  the microSD finger notch and the U.FL plug's opening;
 - through a wall from outside: USB-C, microSD and reset.
 
 Each cut's plan is a union of shapes a cutter of the right radius sweeps
@@ -457,6 +457,38 @@ def usb_plan():
 
 
 # --------------------------------------------------------------------------
+# Antenna plug and cable (Half A)
+# --------------------------------------------------------------------------
+
+
+def ufl_opening():
+    """The plug mated on U1, every way it can turn, reaches further than a
+    pocket could leave a floor (MEC-11), so the floor opens right through
+    under it, inside the recess, where the covering hides it."""
+    return Pos(*p.UFL_CENTRE) * Circle(p.UFL_PLUG_REACH + p.PART_CLEARANCE)
+
+
+def antenna_cable_route():
+    """The cable's centre line, lying on the floor, from where it leaves the
+    plug to the antenna's spine end. The floor under the leather can't take
+    a channel, but nothing but U1 hangs low enough to touch the cable. It
+    runs beside U1 where the spine pads are notched for it, then steps
+    inboard of the spine pad within the flex span."""
+    hw = case.cable_half_width()
+    x, y = p.UFL_CENTRE
+    beside_u1 = W + hw
+    jog = sum(case.flex_span()) / 2
+    inboard = W + p.BOARD_TO_WALL + p.LEDGE_REACH + 0.3 + hw
+    end_y = p.CNC_ANTENNA_Y0 - hw
+    return [(x - p.UFL_PLUG_REACH, y), (beside_u1, y), (beside_u1, jog), (inboard, jog), (inboard, end_y), (p.CNC_ANTENNA_X0, end_y)]
+
+
+def antenna_cable_length():
+    route = antenna_cable_route()
+    return sum(math.dist(a, b) for a, b in zip(route, route[1:]))
+
+
+# --------------------------------------------------------------------------
 # The tray
 # --------------------------------------------------------------------------
 
@@ -512,6 +544,7 @@ def face_cuts(half):
         cuts.append(case.slab(window_pocket(), Z_LIP - 1.0, p.WINDOW_THICKNESS))
         cuts.append(case.slab(aperture(), Z_LIP - 1.0, Z_DISPLAY + 0.01))
         cuts.append(case.slab(sd_notch_plan(), Z_LIP - 1.0, case.sd_slot_z()[0] + 0.01))
+        cuts.append(case.slab(ufl_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
     return cuts
 
 
