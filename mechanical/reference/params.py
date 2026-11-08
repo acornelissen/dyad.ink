@@ -223,7 +223,8 @@ USB_NOTCH_CENTRE_X = 10.0
 # knuckles clear both boards and both panels.
 HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
-# Friction cartridge (MEC-04), decided with Albert 2026-10-07: Southco
+# Superseded for the CNC case by CNC_HINGE_CARTRIDGE (2026-11-08); the print's
+# pins keep this knuckle layout. Friction cartridge (MEC-04), decided with Albert 2026-10-07: Southco
 # ST-4A-3S-33, two per end, binned. The ST-4A-8S-33 chosen on 2026-10-04 was
 # out of stock; the 3S has the same cross-section and panel prep, and is the
 # part TD-ST-4-J tested (20,000 cycles, 200 N radial). Its +/-67% torque
@@ -721,6 +722,27 @@ MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
 # cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps MCU-03's
 # 10 mm from both ends of the bay's full-height metal; Y leaves the window's
 # 1.2 mm wall behind the antenna's locating pocket.
+# cnc: the hinge (MEC-04, decided with Albert 2026-11-08): one per end.
+# Southco drawing J-ST-5A rev G sheets 1 and 2 (metal panel prep) and
+# performance data TD-ST-5-J. Metal prep has 8 R0.3 crush ribs out to 6.04
+# and C0.25 lead-ins, which the MEC-02 drawing carries, not the model.
+CNC_HINGE_CARTRIDGE = {
+    "part": "Southco ST-5A-10S-33",
+    "torque_nm": 0.113,
+    "torque_tol_nm": 0.023,
+    "length": 11.8,
+    "housing": 7.5,
+    "adapter": 4.25,
+    "housing_depth_max": 7.45,  # note E
+    "adapter_depth_max": 4.15,  # note E
+    "metal_bore": 5.445,  # +/-0.03, no draft
+    "key_width": 2.254,  # +/-0.03, no draft
+    "key_reach": 4.35,  # +/-0.1, from the bore's centre
+    "axis_offset": 0.45,  # rotation axis from the bore's centre, away from the key
+    "radial_load_n": 223,  # applied once, TD-ST-5-J
+    "cycles": 20000,  # closed to 180 degrees and back, TD-ST-5-J
+}
+CNC_KNUCKLE_GAP = 0.2  # cnc: the cartridge stands 0.15 proud of its two pockets
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 113.5
 # cnc: the notch for the printed window (MEC-03): x0, x1 and its lower edge.

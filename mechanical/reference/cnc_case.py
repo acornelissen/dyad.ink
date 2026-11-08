@@ -7,8 +7,8 @@ Fusion only brushes them and draws them for JLCCNC (dip-s5l.8). Before the
 CNC order they are printed in black MJF PA12 as the MEC-09 fit check
 (dip-wvq).
 
-Not here yet: the hinge knuckles (dip-s5l.4), the button bores (.5) and
-the frame (.3). The closure magnets
+Not here yet: the button bores (dip-s5l.5) and the frame (.3). The closure
+magnets
 go in the frame's fore corners, as in the first print's bezel (dip-3jm.15).
 The halves are wide enough for them, but only the outside moves:
 the fore wall thickens, so it still locates the board, and its corners are
@@ -35,7 +35,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Align, Axis, Circle, Cone, Edge, Face, Location, Plane, Pos, Vector, Wire, chamfer, extrude, fillet
+from build123d import Align, Axis, Circle, Cone, Edge, Face, GeomType, Location, Plane, Pos, Vector, Wire, chamfer, extrude, fillet
 
 import case
 import model
@@ -614,11 +614,106 @@ def stop_feet():
     return feet
 
 
+# --------------------------------------------------------------------------
+# The hinge (MEC-04, MEC-15, dip-s5l.4)
+# --------------------------------------------------------------------------
+
+
+def knuckle_layout():
+    """(owner, y0, y1, kind) along the spine. One split per end, so each
+    hinge presses in from the outer end, housing first, through the lug into
+    the blind pocket in the other half's barrel (J-ST-5A note F). Each half
+    owns one barrel and one lug, so each half's frame has a barrel over it."""
+    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
+    g = p.CNC_KNUCKLE_GAP
+    f0, f1 = case.flex_span()
+    return [("A", 0.0, lug, "lug"), ("B", lug + g, f0, "barrel"), ("A", f1, L - lug - g, "barrel"), ("B", L - lug, L, "lug")]
+
+
+def key_angle(kind):
+    """Each slot's direction from +x towards +z, in its own half's frame.
+    The barrel's points down into the web, leaving about 0.8 mm; the lug's
+    mirrors it, so the two line up with the book closed, as pressed in."""
+    return -60.0 if kind == "barrel" else 60.0
+
+
+def bore_axis(kind):
+    """(x, z) of a pocket's bore: off the hinge axis, towards its key."""
+    ax, az = model.hinge_axis()
+    a = math.radians(key_angle(kind))
+    off = p.CNC_HINGE_CARTRIDGE["axis_offset"]
+    return ax + off * math.cos(a), az + off * math.sin(a)
+
+
+def bore_centre(half, y):
+    """(x, z) of the bore of this half's knuckle at y."""
+    for owner, y0, y1, kind in knuckle_layout():
+        if owner == half and y0 <= y <= y1:
+            return bore_axis(kind)
+    raise ValueError((half, y))
+
+
+def pocket(kind, y0, y1):
+    """The J-ST-5A metal prep's bore and key slot from y0 to y1. Its ribs
+    and lead-ins are left to the MEC-02 drawing."""
+    c = p.CNC_HINGE_CARTRIDGE
+    x, z = bore_axis(kind)
+    w = c["key_width"] / 2
+    key = case.box(0.0, c["key_reach"], y0, y1, -w, w).rotate(Axis.Y, -key_angle(kind)).moved(Location((x, 0, z)))
+    return case.along_y(c["metal_bore"] / 2, y0, y1, x, z) + key
+
+
+def pockets(half):
+    depth = p.CNC_HINGE_CARTRIDGE["housing_depth_max"]
+    out = []
+    for owner, y0, y1, kind in knuckle_layout():
+        if owner != half:
+            continue
+        if kind == "lug":
+            out.append(pocket(kind, y0 - 1.0, y1 + 1.0))
+        elif y1 < L / 2:  # the barrel's outer end is at y0
+            out.append(pocket(kind, y0 - 1.0, y0 + depth))
+        else:
+            out.append(pocket(kind, y1 - depth, y1 + 1.0))
+    return out
+
+
+def knuckles(half):
+    """Each of this half's barrels, and the web joining it to the spine."""
+    ax, az = model.hinge_axis()
+    out = []
+    for owner, y0, y1, _ in knuckle_layout():
+        if owner == half:
+            barrel = case.along_y(p.HINGE_BARREL_DIAMETER / 2, y0, y1, ax, az)
+            barrel = chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
+            out += [barrel, case.box(ax, 0.01, y0, y1, 0.0, Z_RIM)]
+    return out
+
+
+def sweeps(half):
+    """Room for the other half's knuckles to turn."""
+    ax, az = model.hinge_axis()
+    g = p.CNC_KNUCKLE_GAP
+    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    return [case.along_y(r, y0 - g, y1 + g, ax, az) for owner, y0, y1, _ in knuckle_layout() if owner != half]
+
+
+def flex_slot():
+    """Across the spine wall, down from the rim to below the flex (MCU 4.7)."""
+    f0, f1 = case.flex_span()
+    return case.box(-1.0, W + 0.1, f0, f1, model.hinge_flex_z() - p.FLEX_SLOT_HEIGHT / 2, Z_RIM + 1.0)
+
+
 @functools.cache
 def blank(half):
-    """The stock once its outside is shaped: body, lip (MEC-20) and the
-    hinge's stop feet."""
-    return body() + lip() + stop_feet()
+    """The stock once its outside is shaped: body, lip (MEC-20), the hinge's
+    stop feet and its knuckles, with their pockets and sweeps."""
+    shape = body() + lip() + stop_feet()
+    for solid in knuckles(half):
+        shape += solid
+    for solid in sweeps(half) + pockets(half) + [flex_slot()]:
+        shape -= solid
+    return shape
 
 
 @functools.cache
