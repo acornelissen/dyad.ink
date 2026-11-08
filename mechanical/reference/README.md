@@ -83,13 +83,13 @@ Things to check on the print: that each board clicks past its crush ribs and sta
 
 ## M2 CNC case
 
-Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a snap-in black inner frame, built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
+Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a black inner frame, screwed into tapped M2 along the fore wall with no snap groove, its spine end held by the knuckles if the bench test agrees (2026-11-08), built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
 
 ```sh
 mise run cnc   # tray-a and tray-b as STEP and STL into mechanical/exports/cnc (not committed)
 ```
 
-The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), antenna window (.6), and the frame and its snap (.3).
+The trays so far (dip-s5l.2). Still to come: the hinge (.4), button bores (.5), the printed antenna window insert (.6), and the frame (.3).
 
 - **Machinable by construction.** Every cut goes straight in from the rim, the outer face or through a wall, and its plan is a union of shapes a cutter sweeps: R1.5 from the rim, R0.5 from the face and through the walls (JLCCNC: depth / 10 + 0.5, R0.5 to 3 mm deep). `tests/test_cnc_case.py` slices each tray and checks every slice against the cutter, and that each cut from the rim or face has no undercut.
 - **5.5 mm longer at the top** (123.5, `CNC_HALF_LENGTH`): 0.5 so Half B's measured cell needs no pocket in the 1.2 mm top wall (MEC-07), and 5 more so the cell clears its plug, which reaches past half-b's cut-out edge once seated in J4 (dip-s5l.11, as on the print). The boards and panels keep their places; the cell moves up. The cell is centred across its slot, so its square corner clears the cavity's R1.5 corner.
