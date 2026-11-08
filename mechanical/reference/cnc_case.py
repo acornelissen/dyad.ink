@@ -1,7 +1,7 @@
 """The M2 CNC case's trays (dip-s5l.2).
 
-Each half of the machined case is a 6061 tray and a snap-in black inner
-frame (dip-kh4). The trays are built here, round the Rev A boards as
+Each half of the machined case is a 6061 tray and a screwed-in 6061 inner
+frame (dip-s5l.3). The trays are built here, round the Rev A boards as
 ordered, so tests/test_cnc_case.py holds them to the boards (dip-ydb).
 Fusion only brushes them and draws them for JLCCNC (dip-s5l.8). Before the
 CNC order they are printed in black MJF PA12 as the MEC-09 fit check

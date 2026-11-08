@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.50 (draft)
+**Spec version:** 0.51 (draft)
 **Date:** 8 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -48,7 +48,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
 | Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
 | Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
-| Sunlight | A UV-filtering cover and the CrossPoint sunlight fix; the panel's own light bar shields its driver, and a black-printed frame on each cover hides the margins | See §4.8 |
+| Sunlight | The CrossPoint sunlight fix; the panel's own light bar shields its driver, and the aluminium inner frame hides the margins | See §4.8 |
 | Hinge | 180°, friction hold at any angle | Tent or flat use |
 | Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
@@ -219,12 +219,12 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine in an open 
 
 | ID | Requirement |
 |---|---|
-| SUN-01 | No added shielding over the panel's driver area and no tape on the die (decided 2026-10-08): Good Display says the light bar already covers the driver IC. Each inner cover has a black-printed frame on its inner face, for looks, on all four sides: through clear glass the backplane ledge, the FPC, the frontlight LED strip and the light guide's edges would show (decided 2026-11-02). Its opening is the panel's viewing area (56.88 × 94.00, 2.74 from the left edge, 9.19 above the bottom edge, `mechanical/reference/README.md`); the cover drawing sets the clearance from the tolerance stack, never into the viewing area. |
-| SUN-02 | No light paths to the panel edges or driver area. Each panel is fully enclosed by its aluminium half and the opaque black inner frame that holds it (decided 2026-10-30, dip-kh4), with no translucent parts next to the panels. |
-| SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: 0.7 mm chemically strengthened AG-etched glass with UV blocking, per MEC-23. |
+| SUN-01 | No added shielding over the panel's driver area and no tape on the die (decided 2026-10-08): Good Display says the light bar already covers the driver IC. Through clear glass the backplane ledge, the FPC, the frontlight LED strip and the light guide's edges would show, so on the CNC case the bare aluminium inner frame covers them on all four sides (decided 2026-11-08); the print case uses black vinyl (dip-3jm.26). The frame's opening is the panel's viewing area (56.88 × 94.00, 2.74 from the left edge, 9.19 above the bottom edge, `mechanical/reference/README.md`), with clearance from the tolerance stack, never into the viewing area. |
+| SUN-02 | No light paths to the panel edges or driver area. Each panel is fully enclosed by its aluminium half and the aluminium inner frame that holds it (decided 2026-11-08: the antenna window is the case's only plastic part), with no translucent parts next to the panels. |
+| SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: plain tempered glass with no UV filter for now, judged in use on the print (decided 2026-11-08, MEC-23). |
 | SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
 | SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
-| SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. Its window gets the same black-printed border and UV filtering as the inner covers, and its pocket walls cover the panel edges. |
+| SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. The aluminium ledge round its aperture shields everything outside the active area, and its pocket walls cover the panel edges. Its window has no UV filter for now, judged in use (decided 2026-11-08). |
 | SUN-05 | A/B test in direct sun at M1: UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
 
 ### 4.8a Frontlight
@@ -324,8 +324,8 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-20 | Grip lip: each outer face has a raised lip along its fore-edge, where the fingers wrap round behind the device when it's held open. Start at 1.2 mm high and 6 mm wide, running the full edge length, with a radius of at least 1 mm on every transition and ends that blend into the corners. Machined from the solid as part of the brushed border, not added on. Tune height and width on the printed prototype (ERG-05). |
 | MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
 | MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
-| MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). Its black-printed border hides and shields the display's inactive margin (SUN-06). |
-| MEC-23 | M2 covers: 0.7 mm chemically strengthened glass, AG etched on the **outer face only** at roughly 60 to 90 gloss units, with the inner face plain, UV blocking. Every cover gets a black border printed on its inner face: the cover display window to shield the display (MEC-13, SUN-06), the panel covers as a frame round the viewing area (SUN-01). One set fits the FDM print case, the MJF rehearsal and the CNC case (decided 2026-11-02): the panel covers are the panel's pocket plus its 1 mm ledge, less a 0.15 mm fit gap; the window is the cover display's outline; every corner is R0.5. `mechanical/reference/model.py` holds the outlines. Anti-glare is chosen over anti-reflective coating: AG is a chemical etch that scatters the reflected image, where AR is a delicate multi-layer coating that costs far more at these quantities. Etching the inner face as well would add haze between the cover and the panel's own AG film. Quote from a bespoke cover-glass maker such as Optical Filters (UK), who also print borders and chemically strengthen from 0.5 mm. |
+| MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). The aluminium ledge round the aperture hides and shields the display's inactive margin (SUN-06). |
+| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 49 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Thickness to be measured on arrival; `mechanical/reference/model.py` still holds the 0.7 mm custom outlines until then (dip-s5l.15). No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
 | MEC-24 | Edges: a 0.5 mm 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal. Along the fore-edge the outer face's edge is the grip lip's R1 round (MEC-20), so the face chamfer runs along the spine and on the top and bottom edges to the lip's foot (decided 2026-11-03). |
 
 ---
@@ -472,7 +472,7 @@ Everything above is verified with a Nordic PPK2 at M1.
 | Milestone | Content | Exit criteria |
 |---|---|---|
 | M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured; sunlight A/B test done; a full book read in the printed case |
-| M2 Case | JLCCNC halves (brushed, clear anodised), printed window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
+| M2 Case | JLCCNC halves and inner frames (brushed, clear anodised), printed window, button caps, covers | Assembled; RF check passes; hinge holds at any angle |
 | M3 Daily driver | Two weeks of real use; leather fitted | POW targets met; defects feed Rev B |
 
 There is no separate bench milestone. Rev A is the first hardware and doubles as the bench, so it carries isolation links, test points and a logic analyser header that Rev B drops (`schematic.md` §3.8).
@@ -498,7 +498,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Hall sensor | DRV5032 |
 | Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1 and M2: Kyocera AVX W3P35X8W04-U150D3B0A |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
-| Covers | M1: JLCCNC PMMA plus UV film. M2: 0.7 mm AG-etched, UV-blocking, chemically strengthened glass |
+| Covers | M1: JLCCNC PMMA plus UV film. M2: plain consumer tempered glass, 117 × 65 and 75 × 49 mm |
 
 **Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
 
