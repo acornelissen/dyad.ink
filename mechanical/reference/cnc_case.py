@@ -7,8 +7,7 @@ Fusion only brushes them and draws them for JLCCNC (dip-s5l.8). Before the
 CNC order they are printed in black MJF PA12 as the MEC-09 fit check
 (dip-wvq).
 
-Not here yet: the button bores (dip-s5l.5) and the frame (.3). The closure
-magnets
+Not here yet: the frame (dip-s5l.3). The closure magnets
 go in the frame's fore corners, as in the first print's bezel (dip-3jm.15).
 The halves are wide enough for them, but only the outside moves:
 the fore wall thickens, so it still locates the board, and its corners are
@@ -35,7 +34,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Align, Axis, Circle, Cone, Edge, Face, GeomType, Location, Plane, Pos, Vector, Wire, chamfer, extrude, fillet
+from build123d import Align, Axis, Circle, Cone, Edge, Face, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, Wire, chamfer, extrude, fillet, offset
 
 import case
 import model
@@ -541,6 +540,128 @@ def antenna_window():
 
 
 # --------------------------------------------------------------------------
+# Buttons (INP-01, dip-s5l.5)
+# --------------------------------------------------------------------------
+
+CAP_Z = Z_RIM / 2  # MEC-22: the bores stay centred on the body thickness
+TOP_BOSS_Z = 7.3  # the top wall's boss, MEC-07 above the bore and under the glass
+
+
+def cap_frame(half, name):
+    """(plane, depth to the knob). The plane's origin is the cap's outer end
+    on the bore's axis, its z runs inwards, its x along the wall, its y up."""
+    wall, pos = p.SWITCHES[half][name]
+    if wall == "fore":
+        end, inward, origin = FORE + p.CAP_PROUD, Vector(-1, 0, 0), None
+        origin = Vector(end, pos, CAP_Z)
+    else:
+        end, inward = L + p.CAP_PROUD, Vector(0, -1, 0)
+        origin = Vector(pos, end, CAP_Z)
+    plane = Plane(origin=origin, x_dir=Vector(0, 0, 1).cross(inward), z_dir=inward)
+    return plane, end - case.knob_tip(half, wall, pos)
+
+
+def cap_section(name, grow=0.0):
+    """Elongated for the page buttons, round for MENU and SELECT (ERG-03)."""
+    half = "A" if name in p.SWITCHES["A"] else "B"
+    if p.SWITCHES[half][name][0] == "fore":
+        length, height = p.PAGE_CAP
+        return SlotOverall(length + 2 * grow, height + 2 * grow)
+    return Circle(p.ROUND_CAP / 2 + grow)
+
+
+def cap_depths(half, name):
+    """Along the cap from its outer end: (flange's outer face, nose's end)."""
+    _, depth = cap_frame(half, name)
+    end = depth - p.PLUNGER_GAP
+    return end - p.PLUNGER_NOSE[2] - p.PLUNGER_FLANGE[1], end
+
+
+def cap_local(half, name):
+    """The aluminium cap in its own frame, its outer end at z = 0."""
+    flange_z, end = cap_depths(half, name)
+    thick = p.PLUNGER_FLANGE[1]
+    nose_w, nose_h, nose_len = p.PLUNGER_NOSE
+    body = extrude(cap_section(name), flange_z + 0.01)
+    body = chamfer(body.edges().group_by(Axis.Z)[0], p.CAP_CHAMFER)
+    flange = extrude(offset(cap_section(name), p.PLUNGER_FLANGE[0]).moved(Location((0, 0, flange_z))), thick)
+    y = case.switch_z() - CAP_Z
+    nose_face = case.rect(-nose_w / 2, nose_w / 2, y - nose_h / 2, y + nose_h / 2)
+    nose = extrude(nose_face.moved(Location((0, 0, end - nose_len - 0.01))), nose_len + 0.01)
+    shape = body + flange + nose
+    shape.label = f"cap {name}"
+    return shape
+
+
+def cap(half, name):
+    """A cap at rest in its bore, in the half's frame."""
+    plane, _ = cap_frame(half, name)
+    return cap_local(half, name).moved(Location(plane))
+
+
+def bore_cut(half, name):
+    """Through the wall from outside, with BORE_MOUTH_CHAMFER at its mouth,
+    on the dish's floor round the page caps."""
+    plane, _ = cap_frame(half, name)
+    flange_z, _ = cap_depths(half, name)
+    g = p.PLUNGER_BORE_GAP
+    bore = extrude(cap_section(name, g).moved(Location((0, 0, -1.0))), flange_z + 1.01)
+    wall, _ = p.SWITCHES[half][name]
+    surface = p.CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
+    run = 1.0 + surface + p.BORE_MOUTH_CHAMFER
+    bore += extrude(cap_section(name, g + run).moved(Location((0, 0, -1.0))), run, taper=45)
+    return bore.moved(Location(plane))
+
+
+def flange_pockets(half):
+    """In the fore wall: room for the page pair's flanges, one pocket cut
+    from the rim, its flat outer face the flanges' stop. The frame's fore
+    band covers it on the rim (dip-s5l.3)."""
+    names = [n for n, v in p.SWITCHES[half].items() if v[0] == "fore"]
+    ys = [p.SWITCHES[half][n][1] for n in names]
+    flange_z, _ = cap_depths(half, names[0])
+    x1 = FORE + p.CAP_PROUD - flange_z
+    reach = p.PAGE_CAP[0] / 2 + p.PLUNGER_FLANGE[0] + 0.3
+    return dogboned(HW - W - 1.0, x1, min(ys) - reach, max(ys) + reach, R_DEEP)
+
+
+def flange_pocket_floor():
+    return CAP_Z - p.PAGE_CAP[1] / 2 - p.PLUNGER_FLANGE[0] - 0.3
+
+
+def top_boss_faces(half):
+    """A boss from the top wall to the flange of MENU or SELECT, whose
+    switches stand 5 mm in from the wall. It runs on to the top pad on its
+    fore side, since the gap left would be narrower than the cutter. On Half
+    B its spine side has a cove at the wall; on Half A the antenna bay is
+    there instead."""
+    name = next(n for n, v in p.SWITCHES[half].items() if v[0] == "top")
+    _, pos = p.SWITCHES[half][name]
+    flange_z, _ = cap_depths(half, name)
+    y0 = L + p.CAP_PROUD - flange_z
+    x0 = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + W)
+    pad = max(b for wall, _, b in notches(half) if wall == "top") + R_DEEP
+    boss = case.rect(x0, pad + 0.01, y0, L - W + 0.01)
+    cove = case.rect(pad - R_DEEP, pad + 0.01, y0 - R_DEEP, y0 + 0.01) - Pos(pad - R_DEEP, y0 - R_DEEP) * Circle(R_DEEP)
+    boss += cove
+    if half == "B":
+        wall_cove = case.rect(x0 - R_DEEP, x0 + 0.01, L - W - R_DEEP, L - W + 0.01)
+        boss += wall_cove - Pos(x0 - R_DEEP, L - W - R_DEEP) * Circle(R_DEEP)
+    return [boss]
+
+
+def page_dish(half):
+    """A shallow dish in the fore-edge round the page pair (dip-3jm.31)."""
+    length, height, depth = p.SCALLOP
+    r = (height**2 / 4 + depth**2) / (2 * depth)
+    ys = [pos for wall, pos in p.SWITCHES[half].values() if wall == "fore"]
+    mid = sum(ys) / len(ys)
+    y0, y1 = mid - length / 2 + height / 2, mid + length / 2 - height / 2
+    x = FORE + r - depth
+    return case.along_y(r, y0, y1, x, CAP_Z) + Sphere(r).moved(Location((x, y0, CAP_Z))) + Sphere(r).moved(Location((x, y1, CAP_Z)))
+
+
+# --------------------------------------------------------------------------
 # The tray
 # --------------------------------------------------------------------------
 
@@ -739,6 +860,9 @@ def from_rim(half):
     for face in frame_corner_pockets():
         shape -= case.slab(face, FRAME_CORNER_FLOOR, Z_RIM + 1.0)
     shape += case.slab(pad_band(half), case.Z_FLOOR - 0.01, case.Z_PCB_F)
+    for face in top_boss_faces(half):
+        shape += case.slab(face, case.Z_FLOOR - 0.01, TOP_BOSS_Z)
+    shape -= case.slab(flange_pockets(half), flange_pocket_floor(), Z_RIM + 1.0)
     floor = Z_RECESS + p.MEC11_TALL_PART_FLOOR
     for face in tall_pockets(half):
         shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
@@ -781,6 +905,9 @@ def tray(half):
     shape = from_rim(half)
     for cut in face_cuts(half):
         shape -= cut
+    shape -= page_dish(half)
+    for name in p.SWITCHES[half]:
+        shape -= bore_cut(half, name)
     if half == "A":
         shape -= case.usb_opening()
         shape -= sd_slot()
