@@ -271,7 +271,7 @@ def test_cell_leaves_room_for_the_plug():
 def test_walls_are_full_thickness_above_the_openings(half):
     """MEC-07 everywhere, Half B's cell included: the halves are 0.5 mm
     longer so the measured cell needs no pocket in the top wall."""
-    walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets()]))
+    walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)]))
     gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5)).difference(HINGE_BAND)
     if half == "A":
         gaps = gaps.difference(plan([cnc_case.antenna_bay()]).buffer(0.01))
@@ -888,3 +888,121 @@ def test_barrels_turn_clear_of_the_other_halfs_body(half):
         if owner == other:
             y = (y0 + y1) / 2
             assert not inside(tray(half), 0.6, y, AZ - 0.2), (y0, y1)
+
+
+# --------------------------------------------------------------------------
+# Buttons (INP-01, ERG-01 to 04, MEC-22, dip-s5l.5): aluminium caps in bores
+# --------------------------------------------------------------------------
+
+SWITCHES = [(h, name) for h in HALVES for name in p.SWITCHES[h]]
+
+
+def wall_of(half, name):
+    return p.SWITCHES[half][name]
+
+
+@functools.cache
+def cap(half, name):
+    return cnc_case.cap(half, name)
+
+
+def pressed(shape, half, name, depth):
+    wall, _ = wall_of(half, name)
+    return shape.moved(Location((-depth, 0, 0) if wall == "fore" else (0, -depth, 0)))
+
+
+def inner_end(half, name):
+    wall, _ = wall_of(half, name)
+    b = cap(half, name).bounding_box()
+    return b.min.X if wall == "fore" else b.min.Y
+
+
+def outer_end(half, name):
+    wall, _ = wall_of(half, name)
+    b = cap(half, name).bounding_box()
+    return b.max.X if wall == "fore" else b.max.Y
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_each_cap_rests_just_off_its_knob(half, name):
+    wall, pos = wall_of(half, name)
+    assert inner_end(half, name) - case.knob_tip(half, wall, pos) == pytest.approx(p.PLUNGER_GAP)
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_each_cap_stands_proud_even_when_pressed(half, name):
+    wall, _ = wall_of(half, name)
+    face = FORE if wall == "fore" else L
+    assert outer_end(half, name) - face - p.PLUNGER_GAP - p.SWITCH_TRAVEL >= 0.2
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_each_cap_slides_free_in_its_bore(half, name):
+    for depth in (0.0, p.PLUNGER_GAP, p.PLUNGER_GAP + p.SWITCH_TRAVEL):
+        assert overlap(pressed(cap(half, name), half, name, depth), tray(half)) < 1e-3, depth
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_each_flange_keeps_its_cap_in(half, name):
+    assert overlap(pressed(cap(half, name), half, name, -0.1), tray(half)) > 0.01
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_a_pressed_cap_clears_the_board(half, name):
+    moved = pressed(cap(half, name), half, name, p.PLUNGER_GAP + p.SWITCH_TRAVEL)
+    assert overlap(moved, case.board_slab(half)) < 1e-3
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_a_cap_at_rest_clears_the_parts(half, name):
+    assert overlap(cap(half, name), case.parts_solid(half)) < 1e-3
+
+
+def test_caps_are_centred_on_the_body():
+    """MEC-22: the button bores stay centred on the body thickness."""
+    assert cnc_case.CAP_Z == pytest.approx(cnc_case.Z_RIM / 2)
+
+
+def test_page_bores_leave_a_full_wall_between_them():
+    pitch = abs(p.SWITCHES["A"]["L-PREV"][1] - p.SWITCHES["A"]["L-NEXT"][1])
+    assert pitch - p.PAGE_CAP[0] - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
+
+
+def test_page_bores_clear_the_lip_and_rim():
+    r = p.PAGE_CAP[1] / 2 + p.PLUNGER_BORE_GAP
+    assert cnc_case.CAP_Z - r >= p.MIN_WALL
+    assert cnc_case.Z_RIM - (cnc_case.CAP_Z + r) >= p.MIN_WALL
+
+
+@pytest.mark.parametrize("names", [("L-NEXT", "L-PREV", "R-NEXT", "R-PREV"), ("MENU", "SELECT")])
+def test_each_button_kind_is_one_part(names):
+    """ERG-04: both page pairs behave identically."""
+    size = []
+    for name in names:
+        half = "A" if name in p.SWITCHES["A"] else "B"
+        b = cnc_case.cap_local(half, name).bounding_box()
+        size.append((round(b.size.X, 3), round(b.size.Y, 3), round(b.size.Z, 3)))
+    assert len(set(size)) == 1
+
+
+def test_top_boss_stays_out_of_the_antenna_bay():
+    assert cnc_case.top_boss_faces("A")[0].bounding_box().min.X >= p.CNC_ANTENNA_BAY[1] - 1e-6
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_top_boss_keeps_mec07_round_the_bore(half):
+    _, pos = [v for v in p.SWITCHES[half].values() if v[0] == "top"][0]
+    b = cnc_case.top_boss_faces(half)[0].bounding_box()
+    r = p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP
+    assert pos - r - b.min.X >= p.MIN_WALL - 1e-6
+    assert b.max.X - (pos + r) >= p.MIN_WALL - 1e-6
+    assert cnc_case.TOP_BOSS_Z - (cnc_case.CAP_Z + r) >= p.MIN_WALL - 1e-6
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_fore_edge_has_a_dish_round_the_page_pair(half):
+    ys = sorted(pos for wall, pos in p.SWITCHES[half].values() if wall == "fore")
+    depth = p.SCALLOP[2]
+    y = ys[0] + 3.8  # between the bores
+    assert not inside(tray(half), FORE - depth + 0.05, y, cnc_case.CAP_Z)
+    assert inside(tray(half), FORE - depth - 0.05, y, cnc_case.CAP_Z)
