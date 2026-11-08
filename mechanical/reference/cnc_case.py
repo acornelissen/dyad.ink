@@ -621,8 +621,8 @@ def stop_feet():
 
 def knuckle_layout():
     """(owner, y0, y1, kind) along the spine. One split per end, so each
-    hinge presses in from the outer end, housing first, through the lug into
-    the blind pocket in the other half's barrel (J-ST-5A note F). Each half
+    hinge goes in from the outer end, housing first, through the lug into
+    the blind pocket in the other half's barrel, and is bonded. Each half
     owns one barrel and one lug, so each half's frame has a barrel over it."""
     lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
     g = p.CNC_KNUCKLE_GAP
@@ -632,8 +632,8 @@ def knuckle_layout():
 
 def key_angle(kind):
     """Each slot's direction from +x towards +z, in its own half's frame.
-    The barrel's points down into the web, leaving about 0.8 mm; the lug's
-    mirrors it, so the two line up with the book closed, as pressed in."""
+    The barrel's points down into the web; the lug's mirrors it, so the two
+    line up with the book closed, as the hinge goes in."""
     return -60.0 if kind == "barrel" else 60.0
 
 
@@ -653,14 +653,30 @@ def bore_centre(half, y):
     raise ValueError((half, y))
 
 
-def pocket(kind, y0, y1):
-    """The J-ST-5A metal prep's bore and key slot from y0 to y1. Its ribs
-    and lead-ins are left to the MEC-02 drawing."""
+def slot_radius(kind):
+    """The key slot's end corners: JLCCNC's radius for the pocket's depth,
+    a full round where that takes the slot's whole width."""
     c = p.CNC_HINGE_CARTRIDGE
+    depth = c["adapter_depth_max"] if kind == "lug" else c["housing_depth_max"]
+    half = p.CNC_HINGE_POCKET["key_width"] / 2
+    r = corner_radius(depth)
+    return half if r > half - 0.05 else r
+
+
+def pocket(kind, y0, y1):
+    """A plain bore and key slot from y0 to y1, for a bonded cartridge."""
+    q = p.CNC_HINGE_POCKET
     x, z = bore_axis(kind)
-    w = c["key_width"] / 2
-    key = case.box(0.0, c["key_reach"], y0, y1, -w, w).rotate(Axis.Y, -key_angle(kind)).moved(Location((x, 0, z)))
-    return case.along_y(c["metal_bore"] / 2, y0, y1, x, z) + key
+    w, reach, r = q["key_width"] / 2, q["reach"][kind], slot_radius(kind)
+    key = case.box(0.0, reach - r, y0, y1, -w, w)
+    inset = w - r
+    if inset > 1e-6:
+        key += case.box(reach - r - 0.01, reach, y0, y1, -inset, inset)
+        key += case.along_y(r, y0, y1, reach - r, inset) + case.along_y(r, y0, y1, reach - r, -inset)
+    else:
+        key += case.along_y(r, y0, y1, reach - r, 0.0)
+    key = key.rotate(Axis.Y, -key_angle(kind)).moved(Location((x, 0, z)))
+    return case.along_y(q["bore"] / 2, y0, y1, x, z) + key
 
 
 def pockets(half):
@@ -727,7 +743,8 @@ def from_rim(half):
     for face in tall_pockets(half):
         shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
     if half == "A":
-        shape -= case.slab(display_pocket() + fpc_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
+        shape -= case.slab(display_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
+        shape -= case.slab(fpc_pocket(), p.CNC_FPC_FLOOR_Z, case.Z_FLOOR + 0.1)
         shape -= case.slab(antenna_bay(), p.CNC_ANTENNA_SHELF_Z, Z_RIM + 1.0)
     else:
         top = case.trigger_magnet_top_z()
