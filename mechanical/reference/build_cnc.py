@@ -2,8 +2,9 @@
 
 Run with `mise run cnc`. Build output, not committed: regenerate after a
 change. Each tray is written as it lies in the open book, outer face down,
-as STEP for Fusion (dip-s5l.8) and STL for a look. Not yet orderable: the
-hinge, buttons, antenna window and frame are still to come (dip-s5l.3 to .6).
+as STEP for Fusion (dip-s5l.8) and STL for a look. The printed antenna
+window goes with them, outer face down. Not yet orderable: the hinge, buttons
+and frame are still to come (dip-s5l.3 to .5).
 """
 
 from pathlib import Path
@@ -33,6 +34,9 @@ def main():
         stem = f"tray-{half.lower()}"
         export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
         export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
+    window = build_case.on_bed(cnc_case.antenna_window())
+    export_step(window, OUT / "antenna-window.step", timestamp=build_case.STEP_TIMESTAMP)
+    export_stl(window, OUT / "antenna-window.stl", tolerance=0.01, angular_tolerance=0.1)
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

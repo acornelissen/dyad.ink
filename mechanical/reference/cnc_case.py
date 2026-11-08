@@ -7,8 +7,8 @@ Fusion only brushes them and draws them for JLCCNC (dip-s5l.8). Before the
 CNC order they are printed in black MJF PA12 as the MEC-09 fit check
 (dip-wvq).
 
-Not here yet: the hinge knuckles (dip-s5l.4), the button bores (.5), the
-antenna window (.6), and the frame and its snap (.3). The closure magnets
+Not here yet: the hinge knuckles (dip-s5l.4), the button bores (.5) and
+the frame (.3). The closure magnets
 go in the frame's fore corners, as in the first print's bezel (dip-3jm.15).
 The halves are wide enough for them, but only the outside moves:
 the fore wall thickens, so it still locates the board, and its corners are
@@ -17,9 +17,10 @@ cut back from the rim above the board for the frame's magnet corners.
 Every cut goes straight in from one side, as a cutter would:
 
 - from the rim: the cavity, the board pads, the floor pockets, the
-  display pocket and the frame's corner pockets;
+  display pocket, the frame's corner pockets and the antenna bay;
 - from the outer face: the leather recess, the window pocket, the aperture,
-  the microSD finger notch and the U.FL plug's opening;
+  the microSD finger notch, the U.FL plug's opening and the antenna
+  window's opening;
 - through a wall from outside: USB-C, microSD and reset.
 
 Each cut's plan is a union of shapes a cutter of the right radius sweeps
@@ -173,7 +174,7 @@ def notch_face(wall, a, b):
     ends = ("bottom", "top") if axis == "y" else ("spine", "fore")
     lo = W + pad_depth(ends[0])
     hi = WALL_LENGTH[wall] - W - pad_depth(ends[1])
-    beyond = wall_rect(wall, max(a - R_DEEP, lo), min(b + R_DEEP, hi), inner - sign * R_DEEP, inner - sign * (pad_depth(wall) + 1.0))
+    beyond = wall_rect(wall, max(a - R_DEEP, lo), min(b + R_DEEP, hi), inner - sign * R_DEEP, inner - sign * (pad_depth(wall) + R_DEEP + 0.1))
     return sweep + beyond
 
 
@@ -195,6 +196,9 @@ def keepouts(half):
         bb = cell_solid().bounding_box()
         c = p.PART_CLEARANCE
         out += [boss_keepout(), case.rect(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c)]
+    else:
+        x0, x1, y0 = p.CNC_ANTENNA_BAY
+        out.append(case.rect(x0, x1, y0, L))
     return out
 
 
@@ -498,6 +502,44 @@ def antenna_cable_length():
     return sum(math.dist(a, b) for a, b in zip(route, route[1:]))
 
 
+def antenna_bay():
+    """The notch for the printed window (MEC-03), cut from the rim down to
+    the shelf and open through the top edge."""
+    x0, x1, y0 = p.CNC_ANTENNA_BAY
+    return rounded_rect(x0, x1, y0, L + 3 * R_DEEP, R_DEEP)
+
+
+def antenna_through():
+    """Inside the shelf: cut from the outer face, through the floor and the
+    foot of the top wall, so no metal lies under the antenna."""
+    x0, x1, y0 = p.CNC_ANTENNA_BAY
+    s = p.CNC_ANTENNA_SHELF
+    return rounded_rect(x0 + s, x1 - s, y0 + s, L + 3 * R_DEEP, R_SHALLOW)
+
+
+def antenna_window():
+    """The printed window (MEC-03), the case's only plastic part. It sits on
+    the shelf and finishes the top edge and the recess's top border; under
+    the leather it stops short of the recess's floor. Beyond each antenna
+    end a gusset stiffens its 1.2 mm wall."""
+    x0, x1, y0 = p.CNC_ANTENNA_BAY
+    g, s, top = p.CNC_WINDOW_GAP, p.CNC_ANTENNA_SHELF, L + 3 * R_DEEP
+    z_shelf, rim = p.CNC_ANTENNA_SHELF_Z, Z_RIM - p.CNC_WINDOW_RIM_DROP
+    upper = rounded_rect(x0 + g, x1 - g, y0 + g, top, R_DEEP)
+    lower = rounded_rect(x0 + s + g, x1 - s - g, y0 + s + g, top, R_SHALLOW)
+    shape = body() & (case.slab(upper, z_shelf, rim) + case.slab(lower, -1.0, z_shelf + 0.01))
+    shape -= case.slab(recess(), Z_LIP - 1.0, Z_RECESS + 0.1)
+    shape -= case.box(x0, x1, y0, L - W, case.Z_FLOOR, Z_RIM + 1.0)
+    w, h = p.ANTENNA_SIZE
+    ax0, ay0, pg = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0, p.ANTENNA_POCKET_GAP
+    gusset_y = L - W - p.CNC_WINDOW_GUSSET
+    for gx0, gx1 in ((x0 + g, ax0 - pg), (ax0 + w + pg, x1 - g)):
+        shape += case.box(gx0, gx1, gusset_y, L - W + 0.01, case.Z_FLOOR - 0.01, rim)
+    shape -= case.box(ax0 - pg, ax0 + w + pg, ay0 - pg, ay0 + h + pg, case.Z_FLOOR - p.ANTENNA_POCKET_DEPTH, case.Z_FLOOR + 0.1)
+    shape.label = "cnc antenna window"
+    return shape
+
+
 # --------------------------------------------------------------------------
 # The tray
 # --------------------------------------------------------------------------
@@ -538,6 +580,7 @@ def from_rim(half):
         shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
     if half == "A":
         shape -= case.slab(display_pocket() + fpc_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
+        shape -= case.slab(antenna_bay(), p.CNC_ANTENNA_SHELF_Z, Z_RIM + 1.0)
     else:
         top = case.trigger_magnet_top_z()
         shape += case.slab(boss_face(), case.Z_FLOOR - 0.01, top)
@@ -555,6 +598,7 @@ def face_cuts(half):
         cuts.append(case.slab(aperture(), Z_LIP - 1.0, Z_DISPLAY + 0.01))
         cuts.append(case.slab(sd_notch_plan(), Z_LIP - 1.0, case.sd_slot_z()[0] + 0.01))
         cuts.append(case.slab(ufl_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
+        cuts.append(case.slab(antenna_through(), Z_LIP - 1.0, p.CNC_ANTENNA_SHELF_Z + 0.01))
     return cuts
 
 

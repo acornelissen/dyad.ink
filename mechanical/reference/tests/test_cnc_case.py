@@ -14,7 +14,7 @@ import functools
 
 import pytest
 import shapely
-from build123d import Plane, Vector
+from build123d import Location, Plane, Vector
 from shapely.geometry import Polygon
 
 import case
@@ -30,6 +30,8 @@ L = p.CNC_HALF_LENGTH
 SLIVER = 0.02
 EVERYWHERE = shapely.box(-20, -20, FORE + 20, L + 20)
 NEAR = shapely.box(-5, -5, FORE + 5, L + 5)  # away from EVERYWHERE's own corners
+# Along the top edge, clear of Half A's antenna window.
+TOP_EDGE_X = 66.0
 
 
 @functools.cache
@@ -262,6 +264,8 @@ def test_walls_are_full_thickness_above_the_openings(half):
     longer so the measured cell needs no pocket in the top wall."""
     walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets()]))
     gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5))
+    if half == "A":
+        gaps = gaps.difference(plan([cnc_case.antenna_bay()]).buffer(0.01))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
     assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
@@ -293,7 +297,7 @@ def test_floor_is_at_least_mec11_tall_part_floor(half):
     notch. The display FPC's pocket leaves 0.4 mm over the recess: it is
     in the display's column, not under the leather's 1.0 mm floor rule."""
     z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
-    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening()] if half == "A" else []
+    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening(), cnc_case.antenna_bay()] if half == "A" else []
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
 
 
@@ -303,7 +307,7 @@ def test_floor_is_mec11_floor_except_under_tall_parts(half):
     assert case.Z_FLOOR - cnc_case.Z_RECESS == pytest.approx(p.STACK_HALF_A_MODULE["floor"])
     ok = list(cnc_case.tall_pockets(half))
     if half == "A":
-        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan(), cnc_case.ufl_opening()]
+        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan(), cnc_case.ufl_opening(), cnc_case.antenna_bay()]
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
 
 
@@ -364,8 +368,8 @@ def test_recess_depth_and_border(half):
     assert inside(tray(half), 8.0, y, b + 0.05)
     assert inside(tray(half), 30.0, t - 0.05, z)
     assert not inside(tray(half), 30.0, t + 0.05, z)
-    assert inside(tray(half), 30.0, L - t + 0.05, z)
-    assert not inside(tray(half), 30.0, L - t - 0.05, z)
+    assert inside(tray(half), TOP_EDGE_X, L - t + 0.05, z)
+    assert not inside(tray(half), TOP_EDGE_X, L - t - 0.05, z)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -416,7 +420,7 @@ def test_lip_is_machined_from_the_solid(half):
 def test_rim_edges_are_chamfered(half):
     """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside."""
     c, d, z = p.EDGE_CHAMFER, 0.1, cnc_case.Z_RIM - 0.1
-    for x, y, inward in ((0.0, 60.0, (1, 0)), (FORE, 60.0, (-1, 0)), (30.0, 0.0, (0, 1)), (30.0, L, (0, -1))):
+    for x, y, inward in ((0.0, 60.0, (1, 0)), (FORE, 60.0, (-1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):
         cut, kept = c - d - 0.05, c - d + 0.05
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
@@ -429,7 +433,7 @@ def test_face_edges_are_chamfered_to_the_lip(half):
     Under the lip its R1 round is the edge (MEC-20), so no chamfer there."""
     c, d = p.EDGE_CHAMFER, 0.1
     cut, kept = c - d - 0.05, c - d + 0.05
-    for x, y, inward in ((0.0, 60.0, (1, 0)), (30.0, 0.0, (0, 1)), (30.0, L, (0, -1))):
+    for x, y, inward in ((0.0, 60.0, (1, 0)), (30.0, 0.0, (0, 1)), (TOP_EDGE_X, L, (0, -1))):
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
     x = (cnc_case.lip_foot_x() + FORE) / 2
@@ -575,3 +579,119 @@ def test_spare_cable_has_floor_to_lie_on():
     assert overlap(case.parts_solid("A"), strip) < 1e-3
     nominal, tol = p.ANTENNA_CABLE_LENGTH
     assert nominal + tol - cnc_case.antenna_cable_length() <= 4 * (x1 - x0)
+
+
+# --------------------------------------------------------------------------
+# Printed antenna window, Half A (MEC-03, MCU-03, dip-s5l.6)
+# --------------------------------------------------------------------------
+
+
+def bay():
+    return cnc_case.antenna_bay().bounding_box()
+
+
+def antenna_box():
+    x0, y0 = p.CNC_ANTENNA_X0, p.CNC_ANTENNA_Y0
+    w, h = p.ANTENNA_SIZE
+    z = case.Z_FLOOR - p.ANTENNA_POCKET_DEPTH
+    return case.box(x0, x0 + w, y0, y0 + h, z, z + 0.4)
+
+
+@functools.cache
+def window():
+    return cnc_case.antenna_window()
+
+
+def test_window_is_one_solid():
+    assert len(window().solids()) == 1
+
+
+def test_window_takes_out_the_top_wall():
+    for z in (1.0, 4.0, cnc_case.Z_RIM - 1.0):
+        assert not inside(tray("A"), 32.0, L - 0.6, z), z
+    assert inside(tray("B"), 32.0, L - 0.6, 4.0)
+
+
+def test_window_takes_out_the_floor_under_the_antenna():
+    through = plan([cnc_case.antenna_through()])
+    b = antenna_box().bounding_box()
+    assert through.contains(shapely.box(b.min.X, b.min.Y, b.max.X, b.max.Y))
+    assert not inside(tray("A"), 32.0, 118.0, 1.0)
+
+
+def test_window_meets_mcu03_minimum_size():
+    b = cnc_case.antenna_through().bounding_box()
+    assert b.max.X - b.min.X >= p.ANTENNA_WINDOW_LENGTH
+    assert cnc_case.Z_RIM >= p.ANTENNA_WINDOW_HEIGHT
+
+
+def test_no_full_height_metal_within_10_mm_of_the_antennas_ends():
+    b = antenna_box().bounding_box()
+    assert b.min.X - bay().min.X >= p.ANTENNA_CLEARANCE - 1e-6
+    assert bay().max.X - b.max.X >= p.ANTENNA_CLEARANCE - 1e-6
+
+
+def test_bay_leaves_mec07_to_menus_bore():
+    _, pos = p.SWITCHES["A"]["MENU"]
+    bore_edge = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP)
+    assert bore_edge - bay().max.X >= p.MIN_WALL - 1e-6
+
+
+def test_bay_leaves_mec07_to_the_display_pocket():
+    assert bay().min.Y - cnc_case.display_pocket().bounding_box().max.Y >= p.MIN_WALL - 1e-6
+
+
+def test_shelf_holds_the_window_and_is_machinable():
+    x = bay().min.X + p.CNC_ANTENNA_SHELF / 2
+    z = p.CNC_ANTENNA_SHELF_Z
+    assert inside(tray("A"), x, 115.0, z - 0.05)
+    assert not inside(tray("A"), x, 115.0, z + 0.05)
+    assert z - cnc_case.Z_RECESS >= p.CNC_MIN_WEB
+
+
+def test_window_stays_out_of_the_tray():
+    assert overlap(tray("A"), window()) < 1e-3
+
+
+@pytest.mark.parametrize("shift", [(0.2, 0.0), (-0.2, 0.0), (0.0, -0.2)])
+def test_window_still_fits_as_printed(shift):
+    """FDM error: a line's half width out of place in any direction."""
+    assert overlap(tray("A"), window().moved(Location((shift[0], shift[1], 0.0)))) < 1e-3
+
+
+def test_window_clearance_is_a_printed_line():
+    assert p.CNC_WINDOW_GAP >= 0.4
+
+
+def test_window_finishes_the_top_edge():
+    b = window().bounding_box()
+    assert b.max.Y == pytest.approx(L)
+    assert b.min.Z == pytest.approx(0.0)
+
+
+def test_window_stays_below_the_metal_rim():
+    """MEC-19: only the metal rims touch."""
+    assert window().bounding_box().max.Z <= cnc_case.Z_RIM - p.CNC_WINDOW_RIM_DROP + 1e-6
+
+
+def test_window_cannot_lift_the_leather():
+    """As printed it may stand a little proud; 0.1 below the recess's floor
+    keeps that from showing through the covering."""
+    assert not inside(window(), 32.0, 118.0, cnc_case.Z_RECESS + 0.05)
+    assert inside(window(), 32.0, 118.0, cnc_case.Z_RECESS + 0.15)
+
+
+def test_window_holds_the_antenna():
+    assert overlap(window(), antenna_box()) < 1e-3
+    b = antenna_box().bounding_box()
+    assert inside(window(), (b.min.X + b.max.X) / 2, (b.min.Y + b.max.Y) / 2, b.min.Z - 0.1)
+
+
+def test_window_clears_board_panel_and_parts():
+    hits = {name: v for name, solid in obstacles("A").items() if (v := overlap(window(), solid)) > 1e-3}
+    assert hits == {}
+
+
+def test_window_clears_the_cable():
+    for a, b in route_legs():
+        assert overlap(window(), cable_tube(a, b)) < 1e-3, (a, b)
