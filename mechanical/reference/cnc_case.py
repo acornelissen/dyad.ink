@@ -839,9 +839,11 @@ def knuckles(half):
         if owner == half:
             barrel = case.along_y(p.HINGE_BARREL_DIAMETER / 2, y0, y1, ax, az)
             barrel = chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
-            # Stops at the spine wall's inside face (dip-s5l.4): nothing of the
-            # tray stands over the board, and a cutter from the rim reaches it.
-            barrel &= case.box(ax - 6.0, W, y0 - 1.0, y1 + 1.0, az - 6.0, az + 6.0)
+            # Flat both sides (MEC-15). At the spine wall's inside face nothing of
+            # the tray stands over the board and a cutter from the rim reaches it
+            # (dip-s5l.4); mirrored, nothing stands over the other half's board
+            # when the book lies open.
+            barrel &= case.box(2 * ax - W, W, y0 - 1.0, y1 + 1.0, az - 6.0, az + 6.0)
             out += [barrel, case.box(ax, 0.01, y0, y1, 0.0, Z_RIM)]
     return out
 

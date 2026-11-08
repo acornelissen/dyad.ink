@@ -755,7 +755,7 @@ def test_feet_stop_the_book_flat():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_barrel_stands_out_past_the_axis_plane(half):
-    assert tray(half).bounding_box().min.X == pytest.approx(AX - p.HINGE_BARREL_DIAMETER / 2)
+    assert tray(half).bounding_box().min.X == pytest.approx(2 * AX - p.MIN_WALL)
 
 
 def test_feet_stay_off_the_flex_span():
@@ -1061,3 +1061,21 @@ def test_tapped_holes_keep_mec07_round_them(half):
 def test_half_a_bottom_screw_clears_the_usb_opening():
     x = [q for q in cnc_case.screw_points("A") if q[1] < 0][0][0]
     assert x - M2 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.USB_OPENING[0] / 2
+
+
+@pytest.mark.parametrize("half, y", [("A", 80.0), ("B", 20.0)])
+def test_barrels_are_flat_on_both_sides_of_the_axis(half, y):
+    """MEC-15: 4.2 mm either side, the spine wall's inside face mirrored."""
+    far = 2 * AX - p.MIN_WALL
+    assert inside(tray(half), far + 0.05, y, AZ)
+    assert not inside(tray(half), far - 0.05, y, AZ)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
+    """Open flat, the other half's knuckles stand clear of this half's board."""
+    above = case.slab(case.board_local(half), case.Z_PCB_F, cnc_case.Z_RIM + 10.0)
+    if half == "B":
+        assert overlap(cnc_case.place_a(tray("A"), 180), above) < 1e-3
+    else:
+        assert overlap(tray("B"), cnc_case.place_a(above, 180)) < 1e-3
