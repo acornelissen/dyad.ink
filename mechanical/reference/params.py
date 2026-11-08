@@ -724,8 +724,8 @@ MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
 # 1.2 mm wall behind the antenna's locating pocket.
 # cnc: the hinge (MEC-04, decided with Albert 2026-11-08): one per end.
 # Southco drawing J-ST-5A rev G sheets 1 and 2 (metal panel prep) and
-# performance data TD-ST-5-J. Metal prep has 8 R0.3 crush ribs out to 6.04
-# and C0.25 lead-ins, which the MEC-02 drawing carries, not the model.
+# performance data TD-ST-5-J. The drawing's metal prep (metal_bore, key_width,
+# key_reach, 8 R0.3 crush ribs) is not what is cut: see CNC_HINGE_POCKET.
 CNC_HINGE_CARTRIDGE = {
     "part": "Southco ST-5A-10S-33",
     "torque_nm": 0.113,
@@ -739,10 +739,21 @@ CNC_HINGE_CARTRIDGE = {
     "key_width": 2.254,  # +/-0.03, no draft
     "key_reach": 4.35,  # +/-0.1, from the bore's centre
     "axis_offset": 0.45,  # rotation axis from the bore's centre, away from the key
+    "body": 5.5,  # sheet 1, reference only: measure a sample
+    "key": 2.3,  # sheet 1, reference only
+    "key_tip": 4.05,  # sheet 1: key's end from the bore's centre
+    "key_tip_radius": 0.5,  # sheet 1: 2X R0.5 on the key's end
     "radial_load_n": 223,  # applied once, TD-ST-5-J
     "cycles": 20000,  # closed to 180 degrees and back, TD-ST-5-J
 }
 CNC_KNUCKLE_GAP = 0.2  # cnc: the cartridge stands 0.15 proud of its two pockets
+# cnc: plain pockets at JLCCNC's standard +/-0.1, the cartridge bonded in with
+# retaining compound (Albert, 2026-11-08): not Southco's press fit, so bench
+# test one (dip-s5l). Sized to clear the cartridge with the pocket 0.1 small.
+# The barrel's slot end is full round, R1.25 for its 7.45 mm depth, so it
+# reaches further to clear the key's corners.
+CNC_HINGE_POCKET = {"bore": 5.7, "key_width": 2.5, "reach": {"lug": 4.4, "barrel": 4.65}}
+CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 113.5
 # cnc: the notch for the printed window (MEC-03): x0, x1 and its lower edge.

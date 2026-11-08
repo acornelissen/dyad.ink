@@ -303,7 +303,7 @@ def allowed(faces):
 def test_floor_is_at_least_mec11_tall_part_floor(half):
     """Nothing reaches below 0.8 mm of floor except the cover display's
     column on Half A (3.3: window, ledge, display) and the microSD finger
-    notch. The display FPC's pocket leaves 0.4 mm over the recess: it is
+    notch. The display FPC's pocket leaves 0.55 mm over the recess: it is
     in the display's column, not under the leather's 1.0 mm floor rule."""
     z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
     ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening(), cnc_case.antenna_bay()] if half == "A" else []
@@ -318,6 +318,17 @@ def test_floor_is_mec11_floor_except_under_tall_parts(half):
     if half == "A":
         ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan(), cnc_case.ufl_opening(), cnc_case.antenna_bay()]
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
+
+
+def test_display_fpc_pocket_keeps_jlccncs_minimum_floor():
+    """Beyond the display's edge the FPC only folds away from the outer face,
+    so its pocket stops short of the display's face."""
+    d = model.cover_display().bounding_box()
+    zone = cnc_case.fpc_pocket().bounding_box()
+    x, y = (zone.min.X + zone.max.X) / 2, (zone.min.Y + d.min.Y - p.DISPLAY_GAP) / 2
+    assert p.CNC_FPC_FLOOR_Z - cnc_case.Z_RECESS >= p.CNC_MIN_WEB
+    assert inside(tray("A"), x, y, p.CNC_FPC_FLOOR_Z - 0.05)
+    assert not inside(tray("A"), x, y, p.CNC_FPC_FLOOR_Z + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -776,6 +787,7 @@ def test_cartridge_matches_southco_drawing():
     assert (C["housing_depth_max"], C["adapter_depth_max"]) == (7.45, 4.15)
     assert (C["metal_bore"], C["key_width"], C["key_reach"], C["axis_offset"]) == (5.445, 2.254, 4.35, 0.45)
     assert C["radial_load_n"] == 223
+    assert (C["body"], C["key"], C["key_tip"], C["key_tip_radius"]) == (5.5, 2.3, 4.05, 0.5)
 
 
 def test_two_cartridges_hold_a_half_at_any_angle():
@@ -817,8 +829,38 @@ def test_barrel_pockets_are_blind_at_the_drawings_depth(half, y):
 
 
 def test_lug_key_keeps_jlccncs_minimum_wall():
-    corner = (C["axis_offset"] + C["key_reach"], C["key_width"] / 2)
-    assert R - (corner[0] ** 2 + corner[1] ** 2) ** 0.5 >= p.CNC_MIN_WEB
+    q, r = p.CNC_HINGE_POCKET, cnc_case.slot_radius("lug")
+    end = C["axis_offset"] + q["reach"]["lug"] - r
+    assert R - (math.hypot(end, q["key_width"] / 2 - r) + r) >= p.CNC_MIN_WEB
+
+
+@pytest.mark.parametrize("kind, depth", [("lug", C["adapter_depth_max"]), ("barrel", C["housing_depth_max"])])
+def test_slot_corners_take_jlccncs_cutter(kind, depth):
+    assert cnc_case.slot_radius(kind) >= cnc_case.corner_radius(depth) - 1e-6
+
+
+@pytest.mark.parametrize("kind", ["lug", "barrel"])
+def test_pocket_clears_the_cartridge_at_jlccncs_standard_tolerance(kind):
+    """Bonded, not pressed (2026-11-08), so every part of the cartridge has
+    to clear the pocket with the pocket 0.1 mm undersize."""
+    q, t = p.CNC_HINGE_POCKET, 0.1
+    assert q["bore"] - t > C["body"]
+    assert q["key_width"] - t > C["key"]
+    # The key's rounded tip corners sit inside the slot's rounded end.
+    r = cnc_case.slot_radius(kind)
+    half = q["key_width"] / 2 - t / 2
+    centre = q["reach"][kind] - t - r
+    tip_r = C["key_tip_radius"]
+    gap = r - tip_r - math.hypot(C["key_tip"] - tip_r - centre, max(C["key"] / 2 - tip_r - (half - r), 0.0))
+    assert gap >= 0.0
+
+
+def test_pockets_are_cut_to_the_bonded_size():
+    x, z = cnc_case.bore_centre("A", 2.0)
+    a = math.radians(cnc_case.key_angle("lug") + 90.0)
+    r = p.CNC_HINGE_POCKET["bore"] / 2
+    assert not inside(tray("A"), x + (r - 0.05) * math.cos(a), 2.0, z + (r - 0.05) * math.sin(a))
+    assert inside(tray("A"), x + (r + 0.05) * math.cos(a), 2.0, z + (r + 0.05) * math.sin(a))
 
 
 def test_keys_line_up_with_the_book_closed():
@@ -829,7 +871,7 @@ def test_keys_line_up_with_the_book_closed():
 
 def test_barrel_key_points_into_the_web():
     phi = math.radians(cnc_case.key_angle("barrel"))
-    r = C["axis_offset"] + C["key_reach"] + 0.8
+    r = C["axis_offset"] + p.CNC_HINGE_POCKET["reach"]["barrel"] + 0.8
     assert inside(tray("B"), AX + r * math.cos(phi), 10.0, AZ + r * math.sin(phi))
 
 
