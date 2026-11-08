@@ -470,7 +470,8 @@ def ufl_opening():
 
 def antenna_cable_route():
     """The cable's centre line, lying on the floor, from where it leaves the
-    plug to the antenna's spine end. The floor under the leather can't take
+    plug to the middle of the antenna's lower edge, where it leaves the
+    antenna once flipped (Albert, 2026-11-08). The floor under the leather can't take
     a channel, but nothing but U1 hangs low enough to touch the cable. It
     runs beside U1 where the spine pads are notched for it, then steps
     inboard of the spine pad within the flex span."""
@@ -479,8 +480,17 @@ def antenna_cable_route():
     beside_u1 = W + hw
     jog = sum(case.flex_span()) / 2
     inboard = W + p.BOARD_TO_WALL + p.LEDGE_REACH + 0.3 + hw
-    end_y = p.CNC_ANTENNA_Y0 - hw
-    return [(x - p.UFL_PLUG_REACH, y), (beside_u1, y), (beside_u1, jog), (inboard, jog), (inboard, end_y), (p.CNC_ANTENNA_X0, end_y)]
+    run_y = p.CNC_ANTENNA_Y0 - hw
+    exit_x = p.CNC_ANTENNA_X0 + p.ANTENNA_SIZE[0] / 2
+    return [
+        (x - p.UFL_PLUG_REACH, y),
+        (beside_u1, y),
+        (beside_u1, jog),
+        (inboard, jog),
+        (inboard, run_y),
+        (exit_x, run_y),
+        (exit_x, p.CNC_ANTENNA_Y0),
+    ]
 
 
 def antenna_cable_length():
