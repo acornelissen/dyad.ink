@@ -294,7 +294,7 @@ def test_walls_are_full_thickness_above_the_openings(half):
 
 
 def test_wall_openings_leave_a_full_wall_to_the_rim():
-    tops = [case.usb_centre_z() + p.USB_OPENING[1] / 2, case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
+    tops = [case.usb_centre_z() + p.CNC_USB_OPENING[1] / 2, case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
     assert max(tops) <= cnc_case.Z_RIM - p.MIN_WALL
 
 
@@ -1040,7 +1040,7 @@ def test_tapped_holes_keep_mec07_round_them(half):
 
 def test_half_a_bottom_screw_clears_the_usb_opening():
     x = [q for q in cnc_case.screw_points("A") if q[1] < 0][0][0]
-    assert x - M2 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.USB_OPENING[0] / 2
+    assert x - M2 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.CNC_USB_OPENING[0] / 2
 
 
 @pytest.mark.parametrize("half, y", [("A", 80.0), ("B", 20.0)])

@@ -560,9 +560,20 @@ RESET_HOLE = 1.2  # print
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
 # and 3.16 tall; the shell, 8.34 x 2.56, sits 0.27 in from that face.
 USB_SHELL_CENTRE_DROP = 0.27 + 2.56 / 2  # below the PCB's panel-side face
-# print: room for a plug's overmould, which enters 1.7 mm to reach the
-# receptacle face at the board edge. Slim cables only; tune on the print.
-USB_OPENING = (11.0, 5.0)
+# USB-IF USB Type-C Compliance Document rev 1.2 (2017-08-22), Figure B-1,
+# full-featured plug: overmold/insulator width (dimension 1) 12.35 max and
+# height (dimension 14) 6.5 max.
+USB_OVERMOULD_MAX = (12.35, 6.5)
+# Room for any compliant overmould, square-cornered, with 0.2 mm round it
+# (Albert, 2026-11-09: cables didn't fit the 11 x 5 opening). Under the plug
+# it reaches into the face's bevel, accepted. Corner radius: the largest that
+# still clears a square corner at the limit.
+USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.4, USB_OVERMOULD_MAX[1] + 0.4)
+USB_OPENING_RADIUS = 0.6
+# cnc: unchanged until the bench settles it (dip-ul1). The CNC body is
+# thinner: MEC-07's wall above the opening leaves room for 6.5 mm with no
+# clearance at all, so the full overmould height needs J1 moved (dip-lly.8).
+CNC_USB_OPENING = (11.0, 5.0)
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
 SD_CENTRE_X = 66.3
 SD_CARD_WIDTH = 11.0  # microSD

@@ -962,6 +962,21 @@ def test_usb_opening_lines_up_with_the_receptacle():
         assert not inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, z)
 
 
+def test_usb_opening_takes_any_compliant_overmould():
+    # Albert, 2026-11-09: cables didn't fit the 11 x 5 opening. USB-IF's
+    # largest overmould passes the whole wall, tray and bezel, 0.2 mm off
+    # each flat and clear even at a square corner.
+    ow, oh = p.USB_OVERMOULD_MAX
+    assert (ow, oh) == (12.35, 6.5)
+    x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
+    for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0, p.MIN_WALL + 0.2):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                pt = (x + sx * ow / 2, y, z + sz * oh / 2)
+                assert not inside(tray("A"), *pt), pt
+                assert not inside(bezel("A"), *pt), pt
+
+
 def test_reset_pinhole_reaches_the_knob():
     for y in (case.BOTTOM + 0.1, -2.0, 0.1, 0.6, 1.1):
         assert not inside(tray("A"), p.RESET_X, y, case.switch_z())
@@ -977,14 +992,16 @@ def test_bottom_wall_runs_straight():
     y = case.BOTTOM + 0.5
     for x in (p.USB_NOTCH_CENTRE_X, p.SD_CENTRE_X):
         assert inside(bezel("A"), x, y, case.Z_RIM - 0.2), x
-    assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
+    # Under the plug the opening reaches into the face's bevel (Albert,
+    # 2026-11-09), so look past the bevel there.
+    assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, case.BOTTOM + p.FACE_CHAMFER + 0.2, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
     z0, z1 = case.sd_slot_z()
     assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
 
 
 def test_usb_pocket_takes_the_plug_through_the_wall():
-    # Every cable Albert tried seats in the 11 x 5 opening, so the pocket
-    # keeps that section all the way in, with a flared mouth.
+    # The pocket keeps the opening's section all the way in, with a flared
+    # mouth.
     x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
     w, h = p.USB_OPENING
     for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0, p.MIN_WALL + 0.2):
