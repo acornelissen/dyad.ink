@@ -921,19 +921,19 @@ def outer_end(half, name):
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_cap_rests_just_off_its_knob(half, name):
     wall, pos = wall_of(half, name)
-    assert inner_end(half, name) - case.knob_tip(half, wall, pos) == pytest.approx(p.PLUNGER_GAP)
+    assert inner_end(half, name) - case.knob_tip(half, wall, pos) == pytest.approx(p.CNC_PLUNGER_GAP)
 
 
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_cap_stands_proud_even_when_pressed(half, name):
     wall, _ = wall_of(half, name)
     face = FORE if wall == "fore" else TOP
-    assert outer_end(half, name) - face - p.PLUNGER_GAP - p.SWITCH_TRAVEL >= 0.2
+    assert outer_end(half, name) - face - p.CNC_PLUNGER_GAP - p.SWITCH_TRAVEL >= 0.2
 
 
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_cap_slides_free_in_its_bore(half, name):
-    for depth in (0.0, p.PLUNGER_GAP, p.PLUNGER_GAP + p.SWITCH_TRAVEL):
+    for depth in (0.0, p.CNC_PLUNGER_GAP, p.CNC_PLUNGER_GAP + p.SWITCH_TRAVEL):
         assert overlap(pressed(cap(half, name), half, name, depth), tray(half)) < 1e-3, depth
 
 
@@ -944,7 +944,7 @@ def test_each_flange_keeps_its_cap_in(half, name):
 
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_a_pressed_cap_clears_the_board(half, name):
-    moved = pressed(cap(half, name), half, name, p.PLUNGER_GAP + p.SWITCH_TRAVEL)
+    moved = pressed(cap(half, name), half, name, p.CNC_PLUNGER_GAP + p.SWITCH_TRAVEL)
     assert overlap(moved, case.board_slab(half)) < 1e-3
 
 

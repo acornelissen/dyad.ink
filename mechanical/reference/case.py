@@ -726,7 +726,7 @@ def plunger_cuts(half, name):
     pocket_face = plunger_flange_rect(name, 0.3)
     bb = pocket_face.bounding_box()
     pocket_face = rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y + 3.0)
-    pocket = extrude(pocket_face.moved(Location((0, 0, block))), end - block + 0.5)
+    pocket = extrude(pocket_face.moved(Location((0, 0, block))), end - block + 0.65)
     return [s_.moved(Location(plane)) for s_ in (bore, pocket)]
 
 

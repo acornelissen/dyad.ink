@@ -147,22 +147,22 @@
 <path d="M63.7,2063.8 L63.7,2042.1 L397.2,2042.1 L415.2,2060.2 L415.2,2160.9 L400.8,2175.3 L228.0,2175.3 L228.0,2160.9 L192.0,2160.9 L192.0,2175.3 L30.0,2175.3 L30.0,2063.8 L63.7,2063.8 Z" class="bezel" fill-rule="evenodd"/>
 <path d="M184.8,2175.3 L184.8,2204.1 L30.0,2204.1 L30.0,2175.3 L184.8,2175.3 Z" class="board" fill-rule="evenodd"/>
 <path d="M60.6,2252.8 L60.6,2204.1 L188.4,2204.1 L188.4,2252.8 L60.6,2252.8 Z" class="parts" fill-rule="evenodd"/>
-<path d="M193.8,2250.0 L193.8,2206.8 L211.8,2206.8 L211.8,2198.8 L226.2,2198.8 L247.8,2220.3 L426.0,2220.3 L436.8,2231.1 L436.8,2303.2 L426.0,2313.9 L247.8,2313.9 L226.2,2335.5 L211.8,2335.5 L211.8,2250.0 L193.8,2250.0 Z" class="plunger" fill-rule="evenodd"/>
-<circle cx="466.0" cy="2158.4" r="10" fill="#222"/>
-<text x="466.0" y="2162.6" class="num" text-anchor="middle">1</text>
-<path d="M458.0,2172.4 L426.0,2228.4" class="lead" marker-end="url(#dot)"/>
-<circle cx="376.8" cy="2068.0" r="10" fill="#222"/>
-<text x="376.8" y="2072.2" class="num" text-anchor="middle">2</text>
-<path d="M370.8,2090.0 L346.8,2178.0" class="lead" marker-end="url(#dot)"/>
+<path d="M199.2,2250.0 L199.2,2206.8 L211.8,2206.8 L211.8,2198.8 L226.2,2198.8 L247.8,2220.3 L431.4,2220.3 L442.2,2231.1 L442.2,2303.2 L431.4,2313.9 L247.8,2313.9 L226.2,2335.5 L211.8,2335.5 L211.8,2250.0 L199.2,2250.0 Z" class="plunger" fill-rule="evenodd"/>
+<circle cx="471.4" cy="2158.4" r="10" fill="#222"/>
+<text x="471.4" y="2162.6" class="num" text-anchor="middle">1</text>
+<path d="M463.4,2172.4 L431.4,2228.4" class="lead" marker-end="url(#dot)"/>
+<circle cx="382.2" cy="2068.0" r="10" fill="#222"/>
+<text x="382.2" y="2072.2" class="num" text-anchor="middle">2</text>
+<path d="M376.2,2090.0 L352.2,2178.0" class="lead" marker-end="url(#dot)"/>
 <circle cx="237.0" cy="2376.0" r="10" fill="#222"/>
 <text x="237.0" y="2380.2" class="num" text-anchor="middle">3</text>
 <path d="M237.0,2358.0 L237.0,2286.0" class="lead" marker-end="url(#dot)"/>
-<circle cx="161.0" cy="2108.4" r="10" fill="#222"/>
-<text x="161.0" y="2112.6" class="num" text-anchor="middle">4</text>
-<path d="M169.0,2132.4 L201.0,2228.4" class="lead" marker-end="url(#dot)"/>
+<circle cx="166.4" cy="2108.4" r="10" fill="#222"/>
+<text x="166.4" y="2112.6" class="num" text-anchor="middle">4</text>
+<path d="M174.4,2132.4 L206.4,2228.4" class="lead" marker-end="url(#dot)"/>
 <circle cx="500.0" cy="2047.3" r="10" fill="#222"/>
 <text x="500.0" y="2051.5" class="num" text-anchor="middle">1</text>
-<text x="520.0" y="2051.3" class="note"><tspan class="cap">Cap</tspan>, 0.6 mm proud; still 0.25 proud</text>
+<text x="520.0" y="2051.3" class="note"><tspan class="cap">Cap</tspan>, 0.75 mm proud; still 0.25 proud</text>
 <text x="520.0" y="2067.3" class="note">fully pressed.</text>
 <circle cx="500.0" cy="2119.3" r="10" fill="#222"/>
 <text x="500.0" y="2123.5" class="num" text-anchor="middle">2</text>
@@ -175,7 +175,7 @@
 <text x="520.0" y="2227.3" class="note">standing on its cap.</text>
 <circle cx="500.0" cy="2263.3" r="10" fill="#222"/>
 <text x="500.0" y="2267.5" class="num" text-anchor="middle">4</text>
-<text x="520.0" y="2267.3" class="note"><tspan class="cap">Nose</tspan>, 0.15 mm off the switch&#x27;s knob, under the</text>
+<text x="520.0" y="2267.3" class="note"><tspan class="cap">Nose</tspan>, 0.3 mm off the switch&#x27;s knob, under the</text>
 <text x="520.0" y="2283.3" class="note">board&#x27;s edge, so the flange never reaches the</text>
 <text x="520.0" y="2299.3" class="note">board when pressed.</text>
 <text x="20.0" y="2426.9" class="head">E  A screw, in detail</text>
