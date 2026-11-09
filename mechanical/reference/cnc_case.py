@@ -550,10 +550,10 @@ def cap_frame(half, name):
     on the bore's axis, its z runs inwards, its x along the wall, its y up."""
     wall, pos = p.SWITCHES[half][name]
     if wall == "fore":
-        end, inward, origin = FORE + p.CAP_PROUD, Vector(-1, 0, 0), None
+        end, inward, origin = FORE + p.CNC_CAP_PROUD, Vector(-1, 0, 0), None
         origin = Vector(end, pos, CAP_Z)
     else:
-        end, inward = TOP_Y + p.CAP_PROUD, Vector(0, -1, 0)
+        end, inward = TOP_Y + p.CNC_CAP_PROUD, Vector(0, -1, 0)
         origin = Vector(pos, end, CAP_Z)
     plane = Plane(origin=origin, x_dir=Vector(0, 0, 1).cross(inward), z_dir=inward)
     return plane, end - case.knob_tip(half, wall, pos)
@@ -571,15 +571,15 @@ def cap_section(name, grow=0.0):
 def cap_depths(half, name):
     """Along the cap from its outer end: (flange's outer face, nose's end)."""
     _, depth = cap_frame(half, name)
-    end = depth - p.PLUNGER_GAP
-    return end - p.PLUNGER_NOSE[2] - p.PLUNGER_FLANGE[1], end
+    end = depth - p.CNC_PLUNGER_GAP
+    return end - p.CNC_PLUNGER_NOSE[2] - p.PLUNGER_FLANGE[1], end
 
 
 def cap_local(half, name):
     """The aluminium cap in its own frame, its outer end at z = 0."""
     flange_z, end = cap_depths(half, name)
     thick = p.PLUNGER_FLANGE[1]
-    nose_w, nose_h, nose_len = p.PLUNGER_NOSE
+    nose_w, nose_h, nose_len = p.CNC_PLUNGER_NOSE
     body = extrude(cap_section(name), flange_z + 0.01)
     body = chamfer(body.edges().group_by(Axis.Z)[0], p.CAP_CHAMFER)
     flange = extrude(offset(cap_section(name), p.PLUNGER_FLANGE[0]).moved(Location((0, 0, flange_z))), thick)
@@ -605,7 +605,7 @@ def bore_cut(half, name):
     g = p.PLUNGER_BORE_GAP
     bore = extrude(cap_section(name, g).moved(Location((0, 0, -1.0))), flange_z + 1.01)
     wall, _ = p.SWITCHES[half][name]
-    surface = p.CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
+    surface = p.CNC_CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
     run = 1.0 + surface + p.BORE_MOUTH_CHAMFER
     bore += extrude(cap_section(name, g + run).moved(Location((0, 0, -1.0))), run, taper=45)
     return bore.moved(Location(plane))
@@ -618,7 +618,7 @@ def flange_pockets(half):
     names = [n for n, v in p.SWITCHES[half].items() if v[0] == "fore"]
     ys = [p.SWITCHES[half][n][1] for n in names]
     flange_z, _ = cap_depths(half, names[0])
-    x1 = FORE + p.CAP_PROUD - flange_z
+    x1 = FORE + p.CNC_CAP_PROUD - flange_z
     reach = p.PAGE_CAP[0] / 2 + p.PLUNGER_FLANGE[0] + 0.3
     return dogboned(HW - W - 1.0, x1, min(ys) - reach, max(ys) + reach, R_DEEP)
 
@@ -634,7 +634,7 @@ def top_boss_faces(half):
     name = next(n for n, v in p.SWITCHES[half].items() if v[0] == "top")
     _, pos = p.SWITCHES[half][name]
     flange_z, _ = cap_depths(half, name)
-    y0 = TOP_Y + p.CAP_PROUD - flange_z
+    y0 = TOP_Y + p.CNC_CAP_PROUD - flange_z
     x0 = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + W)
     pad = max(b for wall, _, b in notches(half) if wall == "top") + R_DEEP
     boss = case.rect(x0, pad + 0.01, y0, L - W + 0.01)

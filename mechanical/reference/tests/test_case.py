@@ -843,6 +843,18 @@ def test_each_flange_keeps_its_plunger_in(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("angle", [0.5, 1, 2, 3, 8])
+def test_knobs_fold_past_plungers_that_have_slid_in_a_little(half, angle):
+    # Nothing holds a plunger out until the board is in, and a knob swings up
+    # to 0.1 mm fore of its place as it comes level with the nose.
+    moving = swung(sandwich(half), half, angle)
+    for name in p.SWITCHES[half]:
+        slid = pressed(case.plunger(half, name), half, name, 0.15)
+        slid = case.place_a(slid, 180) if half == "A" else slid
+        assert overlap(moving, slid) < 1e-3, name
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_a_pressed_plunger_clears_the_board(half):
     # Fully in, only the nose, under the board's edge, reaches past it.
     for name in p.SWITCHES[half]:

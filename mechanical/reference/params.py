@@ -526,12 +526,19 @@ SWITCHES = {
 }
 SWITCH_TRAVEL = 0.2  # Panasonic EVQP7A01P datasheet
 # print: plunger's nose to the knob at rest. As the sandwich swings in, a
-# knob stands up to 0.12 mm fore of its place while level with the plunger.
-PLUNGER_GAP = 0.15
+# knob stands up to 0.1 mm fore of its place while level with the plunger,
+# and nothing holds a plunger out until the board is in. 0.15 left 0.05 mm
+# and the knobs caught; 0.5 would meet the 0.4 mm rule but rattle. Halfway,
+# on Albert's call, 2026-11-09.
+PLUNGER_GAP = 0.3
 PLUNGER_BORE_GAP = 0.2  # print: bore round the plunger's body, each side
-PLUNGER_NOSE = (2.0, 1.2, 0.5)  # print: width along the wall, height, length
+PLUNGER_NOSE = (2.0, 1.2, 0.35)  # print: width along the wall, height, length
 PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
-CAP_PROUD = 0.6  # print: tune on the print (ERG-05)
+CAP_PROUD = 0.75  # print: tune on the print (ERG-05)
+# cnc: the board drops straight in past metal caps, so no swing to clear.
+CNC_PLUNGER_GAP = 0.15
+CNC_PLUNGER_NOSE = (2.0, 1.2, 0.5)
+CNC_CAP_PROUD = 0.6
 # print: elongated page caps, length x height, and the MENU and SELECT caps'
 # diameter (ERG-03). As big as the walls allow (Albert, 2026-11-07, dip-3jm.31:
 # 5.0 x 1.8 and 2.6 were too small to find): the page pair's bores keep
