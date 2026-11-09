@@ -14,6 +14,7 @@ from build123d import Vector
 import build_case
 import case
 import params as p
+import test_case
 
 HALVES = ["A", "B"]
 C = p.CNC_HINGE_CARTRIDGE
@@ -153,3 +154,24 @@ def test_only_the_hinge_changes(half):
 def test_tray_goes_on_the_bed_in_one_piece(half):
     piece = build_case.print_piece(half, "tray", st5a=True)
     assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+
+
+# --------------------------------------------------------------------------
+# Fitting: the sandwich swings in past the barrels, as with the pin trays
+# --------------------------------------------------------------------------
+
+
+@functools.cache
+def open_flat(half):
+    shape = tray(half) - case.crush_zones(half)
+    for name in p.SWITCHES[half]:
+        shape += case.plunger(half, name)
+    return case.place_a(shape, 180) if half == "A" else shape
+
+
+@pytest.mark.parametrize("half", HALVES)
+@pytest.mark.parametrize("angle", [1, 3, 8, 20, 60])
+def test_sandwich_swings_in_past_both_st5a_trays(half, angle):
+    moving = test_case.swung(test_case.sandwich(half), half, angle)
+    for which in HALVES:
+        assert overlap(moving, open_flat(which)) < 1e-3, which
