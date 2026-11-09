@@ -6,6 +6,7 @@ written as an STL and a 3MF, turned the way it prints on the H2D, flat face
 on the bed:
 
 - tray-a, tray-b: outer face down. Support under the barrel only.
+- tray-a-st5a, tray-b-st5a: the same, for Southco ST-5A-10S hinges, not pins.
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
@@ -41,14 +42,14 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
-def print_piece(half, name):
+def print_piece(half, name, st5a=False):
     """A tray or bezel as it goes on the bed: as it lies in the open book.
 
     Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
     are turned about the hinge first; printed in the local frame they would
     come out as their mirror image.
     """
-    shape = case.tray(half) if name == "tray" else case.bezel(half)
+    shape = case.tray(half, st5a=st5a) if name == "tray" else case.bezel(half)
     if half == "A":
         shape = case.place_a(shape, 180)
     return on_bed(shape)
@@ -100,6 +101,7 @@ def main():
     for half in ("A", "B"):
         for name in ("tray", "bezel"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
+        write_print(print_piece(half, "tray", st5a=True), f"tray-{half.lower()}-st5a")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     for height in p.LIP_VARIANTS:

@@ -351,6 +351,59 @@ def knuckle_spans(half):
     return [(y0, y1) for owner, y0, y1 in knuckle_layout() if owner == half]
 
 
+def st5a_layout():
+    """(owner, y0, y1, kind) for the ST-5A variant. One split per end: Half
+    A's lug at the outer end, Half B's knuckle with the blind pocket, then
+    Half A's middle knuckle as before."""
+    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
+    k, g = p.PRINT_ST5A["knuckle"], p.KNUCKLE_GAP
+    f0, f1 = flex_span()
+    b, t = BOTTOM, TOP
+    return [
+        ("A", b, b + lug, "lug"),
+        ("B", b + lug + g, b + lug + g + k, "pocket"),
+        ("A", b + lug + 2 * g + k, f0, "middle"),
+        ("A", f1, t - lug - 2 * g - k, "middle"),
+        ("B", t - lug - g - k, t - lug - g, "pocket"),
+        ("A", t - lug, t, "lug"),
+    ]
+
+
+def st5a_key_angle(kind):
+    """The slot's direction from +x towards +z in its own half's frame. The
+    pocket's points down into the web; the lug's mirrors it, so the slots
+    line up with the book closed, when the hinge goes in."""
+    return -60.0 if kind == "pocket" else 60.0
+
+
+def st5a_pocket(kind, y0, y1):
+    """Bore and key slot. The lug's slot runs out through the barrel, since
+    the thin wall left at its end would be under two printed lines."""
+    q, off = p.PRINT_ST5A, p.CNC_HINGE_CARTRIDGE["axis_offset"]
+    ax, az = hinge_axis()
+    a = math.radians(st5a_key_angle(kind))
+    x, z = ax + off * math.cos(a), az + off * math.sin(a)
+    w = q["key_width"] / 2
+    reach = q["pocket_reach"] if kind == "pocket" else BARREL_R + 2.0
+    key = box(0.0, reach, y0, y1, -w, w).rotate(Axis.Y, -st5a_key_angle(kind)).moved(Location((x, 0, z)))
+    return along_y(q["bore"] / 2, y0, y1, x, z) + key
+
+
+def st5a_pockets(half):
+    depth = p.CNC_HINGE_CARTRIDGE["housing_depth_max"]
+    out = []
+    for owner, y0, y1, kind in st5a_layout():
+        if owner != half or kind == "middle":
+            continue
+        if kind == "lug":
+            out.append(st5a_pocket(kind, y0 - 1.0, y1 + 1.0))
+        elif y1 < L / 2:
+            out.append(st5a_pocket(kind, y0 - 1.0, y0 + depth))
+        else:
+            out.append(st5a_pocket(kind, y1 - depth, y1 + 1.0))
+    return out
+
+
 def pin_reach():
     """Each pin runs in from its end face to this far from it."""
     return 3 * p.HINGE_CARTRIDGE["half_length"] + p.PIN_DEPTH
@@ -382,13 +435,16 @@ def knuckle(y0, y1):
     return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
 
 
-def hinge(half):
-    """(added, removed) solids for this half's tray."""
+def hinge(half, st5a=False):
+    """(added, removed) solids for this half's tray: on pins, or with st5a on
+    ST-5A hinges."""
     ax, az = hinge_axis()
     # Whole barrels: the board, at board height, stands outside their
     # radius, and the sandwich swings in about their axis, so they hang over
     # the bezel's spine edge and hold it down (dip-3jm.17).
-    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
+    spans = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o == half] if st5a else knuckle_spans(half)
+    others = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o != half] if st5a else knuckle_spans(other(half))
+    added = [knuckle(y0, y1) for y0, y1 in spans]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
     # the flex span they run up to the rim, so the barrel and the other
     # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
@@ -398,11 +454,14 @@ def hinge(half):
     added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
-    for y0, y1 in knuckle_spans(other(half)):
+    for y0, y1 in others:
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
-    bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
-    r = pin_reach()
-    removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    if st5a:
+        removed += st5a_pockets(half)
+    else:
+        bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
+        r = pin_reach()
+        removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -1136,15 +1195,15 @@ def mark_window():
     return fillet(face.vertices(), g)
 
 
-def tray(half):
+def tray(half, st5a=False):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
-    knuckles and feet."""
+    knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
     for solid in ledges(half):
         shape += solid
     for rib in crush_ribs(half):
         shape += rib
-    added, removed = hinge(half)
+    added, removed = hinge(half, st5a)
     for solid in added:
         shape += solid
     for solid in removed:
