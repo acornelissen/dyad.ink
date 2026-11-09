@@ -1368,3 +1368,66 @@ def test_back_vinyl_leaves_the_mark_bare():
     assert (sheet & case.mark_face()).area == pytest.approx(0.0, abs=1e-6)
     assert min(sheet.distance_to(f) for f in case.mark_face().faces()) >= p.MARK_VINYL_GAP - 0.05
     assert window.area < 0.05 * sheet.area
+
+
+# --------------------------------------------------------------------------
+# Cover display guides (Albert, 2026-11-09)
+# --------------------------------------------------------------------------
+
+
+def guide_points():
+    """(x, y) on the middle of each guide's run, one per side."""
+    d = model.cover_display().bounding_box()
+    g, (w, _, _) = p.DISPLAY_GAP, p.DISPLAY_GUIDE
+    return [
+        ((p.DISPLAY_GUIDE_TOP_FROM + d.max.X) / 2, d.max.Y + g + w / 2),  # top
+        (d.max.X + g + w / 2, 80.0),  # fore
+        (d.min.X - g - w / 2, 70.0),  # spine
+        (27.0, d.min.Y - g - w / 2),  # bottom, spine of the FPC
+        (50.0, d.min.Y - g - w / 2),  # bottom, fore of the FPC
+    ]
+
+
+def test_guides_fence_the_cover_display():
+    # Low walls on the floor, DISPLAY_GAP off the glass on all four sides,
+    # so it drops into place as the sandwich folds in and can't creep.
+    w, h, c = p.DISPLAY_GUIDE
+    d = model.cover_display().bounding_box()
+    top = case.Z_FLOOR + h
+    for x, y in guide_points():
+        assert inside(tray("A"), x, y, top - c - 0.1), (x, y)
+        assert not inside(tray("A"), x, y, top + 0.05), (x, y)
+    assert not inside(tray("A"), d.max.X + p.DISPLAY_GAP / 2, 80.0, case.Z_FLOOR + 0.3)
+
+
+def test_guides_lead_the_display_in():
+    # A 45 degree lead-in on each guide's inner top edge catches a display
+    # placed up to 1 mm out on its pads and slides it home.
+    w, h, c = p.DISPLAY_GUIDE
+    d = model.cover_display().bounding_box()
+    top = case.Z_FLOOR + h
+    inner = d.max.X + p.DISPLAY_GAP
+    assert not inside(tray("A"), inner + 0.1, 80.0, top - 0.1)
+    assert inside(tray("A"), inner + c + 0.1, 80.0, top - 0.1)
+    assert p.DISPLAY_GAP + c >= 1.0
+    assert w - c >= 0.4 - 1e-9  # a flat top left to print
+
+
+def test_guides_stay_under_the_board_parts():
+    # 0.4 mm, one line, under every part's box over a guide, PART_CLEARANCE round it.
+    _, h, _ = p.DISPLAY_GUIDE
+    room = case.Z_PCB_F - (case.Z_FLOOR + h)
+    k = p.PART_CLEARANCE
+    for face in case.display_guide_faces():
+        bb = face.bounding_box()
+        for x0, x1, y0, y1, height in case.part_boxes("A"):
+            if x0 - k < bb.max.X and x1 + k > bb.min.X and y0 - k < bb.max.Y and y1 + k > bb.min.Y:
+                assert room - height >= 0.4, (bb.min.X, bb.min.Y, height)
+
+
+def test_guides_keep_off_the_cable_and_the_fpc():
+    guides = case.display_guides()
+    for cut in case.antenna_cable_cuts():
+        assert overlap(guides, cut) < 1e-3
+    assert overlap(guides, case.slab(case.display_fpc_pocket(), case.Z_FLOOR - 1.0, case.Z_PCB_F)) < 1e-3
+    assert overlap(guides, model.cover_display()) < 1e-3

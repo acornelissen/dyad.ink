@@ -578,6 +578,20 @@ USB_MOUTH_FLARE = 0.8
 
 # Half A's floor.
 DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
+# print (Albert, 2026-11-09): low walls on Half A's floor round the cover
+# display, DISPLAY_GAP off its glass, so it drops into place as the sandwich
+# folds in and can't creep on its foam pads. Width, height above the floor,
+# and the 45 degree lead-in on the inner top edge: a display placed up to
+# DISPLAY_GAP plus that out still lands on the slope.
+DISPLAY_GUIDE = (1.2, 1.2, 0.8)
+# They run where the board's parts leave room over them (board_parts.json):
+# the top edge from this x, clear of the antenna cable's channel round the
+# spine corner, the fore edge from this y, the spine edge from this y, and
+# the bottom edge's runs in x either side of the FPC.
+DISPLAY_GUIDE_TOP_FROM = 21.5
+DISPLAY_GUIDE_FORE_FROM = 47.0
+DISPLAY_GUIDE_SPINE_FROM = 32.0
+DISPLAY_GUIDE_BOTTOM = ((23.5, 31.0), (44.5, 57.0))
 # print: the display rests face down on a ledge in the floor, the first
 # layers on the bed, which also shades its border (SUN-06). The aperture
 # through the face is the active area plus its position tolerance and
