@@ -1,7 +1,6 @@
 """The stack through each half, spec section 3.3, against PHY-02.
 
-PHY-02 limits the closed body to 17 mm and the closed device over the grip
-lips to 20 mm. The body is two halves, each as thick as its thickest column
+PHY-02 limits the closed body to 17.5 mm. The body is two halves, each as thick as its thickest column
 in the section 3.3 table.
 """
 
@@ -51,8 +50,3 @@ def test_closed_body_with_mec19_rim_meets_phy02_at_worst_case_panel():
     assert model.closed_body_thickness(worst) <= 17.5 + EPS
 
 
-def test_closed_over_lips_meets_phy02_at_worst_case_panel():
-    # PHY-02: 20 mm over the lips. MEC-20: a 1.2 mm lip on each outer face.
-    worst = params.PANEL_THICKNESS + params.PANEL_THICKNESS_TOL
-    over_lips = model.closed_body_thickness(worst) + 2 * params.LIP_HEIGHT
-    assert over_lips <= 20.0 + EPS

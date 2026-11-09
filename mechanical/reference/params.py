@@ -99,8 +99,6 @@ COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 PRINT_COVER_SHEET = 0.6
 PRINT_COVER_TAPE = 0.0
 PRINT_COVER_BELOW_RIM = 0.0
-LIP_HEIGHT = 1.2  # MEC-20: start at 1.2 mm high
-LIP_WIDTH = 6.0  # MEC-20: start at 6 mm wide
 
 # --------------------------------------------------------------------------
 # Outline and layout of each half
@@ -651,7 +649,6 @@ PRINT_HALL_MARGIN = 1.4
 PRINT_TRIGGER_MAGNET = (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
-LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 
 # Finish (Albert, 2026-11-07, dip-3jm.31). Chamfers at 45 degrees on the
 # fore, top and bottom edges; the spine edge is the hinge's. They print
@@ -776,9 +773,9 @@ CNC_CELL_RECESS_Z = 1.1
 WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
 MEC14_LEATHER_TO_WINDOW = (0.3, 0.5)  # MEC-14: the covering's aperture, clear of the window
-MEC21_LEATHER_BESIDE_LIP = 6.0  # MEC-21: leather between the lip and the window, at least
-# MEC-24: a 45 degree chamfer round the outer-face and rim perimeters. The
-# face chamfer stops at the grip lip's foot, whose edge is MEC-20's R1.
+FORE_FLAT = 1.5  # MEC-21: brushed flat between the fore chamfer and the recess
+# MEC-24: a 45 degree chamfer round the outer-face and rim perimeters. Along
+# the fore-edge the face chamfer is MEC-20's FORE_CHAMFER.
 EDGE_CHAMFER = 0.5
 # Board support: pads along the walls under the board's edge, clear of the
 # keep-outs. A pad shorter than this along the wall is left out.

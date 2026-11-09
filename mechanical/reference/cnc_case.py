@@ -34,7 +34,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Align, Axis, Circle, Cone, Edge, Face, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, Wire, chamfer, extrude, fillet, offset
+from build123d import Align, Axis, Circle, Cone, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, chamfer, extrude, fillet, offset
 
 import case
 import model
@@ -54,7 +54,6 @@ FORE = case.cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + W
 R_DEEP = p.CNC_RADIUS_DEEP
 R_SHALLOW = p.CNC_RADIUS_SHALLOW
 
-Z_LIP = -p.LIP_HEIGHT
 Z_RECESS = p.STACK_HALF_A_MODULE["leather recess"]
 Z_DISPLAY = model.cover_display().bounding_box().min.Z
 Z_RIM = model.half_body_thickness()  # the stack's, not the thicker print's
@@ -356,8 +355,8 @@ def boss_keepout():
 
 
 def recess_fore_edge():
-    """MEC-21: the recess stops where the lip's foot meets the face."""
-    return lip_foot_x()
+    """MEC-21: the recess stops behind the chamfer and a brushed flat."""
+    return FORE - p.FORE_CHAMFER - p.FORE_FLAT
 
 
 def recess_corner_radii():
@@ -368,8 +367,8 @@ def recess_corner_radii():
 
 
 def recess():
-    """The leather recess (MEC-10, 11): border on three sides, the lip on
-    the fourth. Half A's runs all round the window."""
+    """The leather recess (MEC-10, 11): border on three sides, the fore
+    chamfer's flat on the fourth. Half A's runs all round the window."""
     t = p.LEATHER_BORDER
     radii = recess_corner_radii()
     face = case.rect(t, recess_fore_edge(), BOTTOM_Y + t, TOP_Y - t)
@@ -399,68 +398,8 @@ def sd_notch_plan():
     """The microSD finger notch, cut from the outer face up to the slot."""
     nw, reach = p.SD_FINGER_NOTCH
     x = p.SD_CENTRE_X
-    r = corner_radius(case.sd_slot_z()[0] - Z_LIP)
+    r = corner_radius(case.sd_slot_z()[0])
     return rounded_rect(x - nw / 2, x + nw / 2, BOTTOM_Y - 1.0 - r, reach, r)
-
-
-def lip_run():
-    """Across the lip's inner flank. At 1.2 high it has no room for a 1 mm
-    cove and a 1 mm round one above the other, so the flank is an S of two
-    R1 arcs, 6 mm in from the fore-edge at half height (MEC-20)."""
-    r, h = p.LIP_RADIUS, p.LIP_HEIGHT
-    return 2 * r * math.sin(math.acos(1 - h / (2 * r)))
-
-
-def lip_foot_x():
-    return FORE - p.LIP_WIDTH - lip_run() / 2
-
-
-def lip_section(s0, s1, outer, axis):
-    """The lip's section on a plane through z, as a face: from s0 to s1
-    along axis, z from 0 out to Z_LIP. With outer, s0 is the foot of the S
-    and s1 the fore-edge, rounded R1; otherwise both ends are rounded R1
-    down to the end faces."""
-    r, h = p.LIP_RADIUS, p.LIP_HEIGHT
-    top = r - h  # height of the centres of the R1 rounds under the top
-
-    def v(s, z):
-        return Vector(s, 0, z) if axis == "x" else Vector(0, s, z)
-
-    def arc(cs, cz, a0, a1):
-        ends = (a0, (a0 + a1) / 2, a1)
-        return Edge.make_three_point_arc(*(v(cs + r * math.cos(a), cz + r * math.sin(a)) for a in ends))
-
-    if outer:
-        theta = math.acos(1 - h / (2 * r))
-        run = lip_run()
-        edges = [
-            Edge.make_line(v(s0, 0.05), v(s0, 0.0)),
-            arc(s0, -r, math.pi / 2, math.pi / 2 - theta),
-            arc(s0 + run, top, -math.pi / 2 - theta, -math.pi / 2),
-            Edge.make_line(v(s0 + run, -h), v(s1 - r, -h)),
-        ]
-    else:
-        edges = [
-            Edge.make_line(v(s0, 0.05), v(s0, top)),
-            arc(s0 + r, top, math.pi, 3 * math.pi / 2),
-            Edge.make_line(v(s0 + r, -h), v(s1 - r, -h)),
-        ]
-    edges += [
-        arc(s1 - r, top, -math.pi / 2, 0.0),
-        Edge.make_line(v(s1, top), v(s1, 0.05)),
-        Edge.make_line(v(s1, 0.05), v(s0, 0.05)),
-    ]
-    return Face(Wire(edges))
-
-
-def lip():
-    """MEC-20: along the fore-edge, 1.2 high, every transition R1 or more,
-    its ends rounded down to the end faces, clipped to the outline in plan."""
-    x0 = lip_foot_x()
-    across = extrude(lip_section(x0, FORE, True, "x"), amount=TOP_Y - BOTTOM_Y, dir=(0, 1, 0)).moved(Location((0, BOTTOM_Y, 0)))
-    along = extrude(lip_section(BOTTOM_Y, TOP_Y, False, "y"), amount=FORE - x0 + 1.0, dir=(1, 0, 0))
-    along = along.moved(Location((x0 - 0.5, 0, 0)))
-    return across & along & case.slab(outer_outline(), Z_LIP - 1.0, 0.05)
 
 
 # --------------------------------------------------------------------------
@@ -675,21 +614,26 @@ def screw_points(half):
 # --------------------------------------------------------------------------
 
 
+def fore_chamfer():
+    """MEC-20: the outer face's 1.5 mm chamfer along the fore-edge, round the
+    fore corners and on to the end edges, ending as a 45 degree chamfer
+    cutter lifting out leaves it: a cone round the end of its path."""
+    c = p.FORE_CHAMFER
+    x = FORE - p.CASE_CORNER_RADIUS - 1.0
+    kept = extrude(outer_outline().moved(Location((0, 0, c))), c, dir=(0, 0, -1), taper=45)
+    cut = case.box(x, FORE + 1.0, BOTTOM_Y - 1.0, TOP_Y + 1.0, 0.0, c) - kept
+    for y in (BOTTOM_Y, TOP_Y):
+        cut += Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 0.0)))
+    return cut
+
+
 def body():
     """The outline's slab, its rim and outer-face perimeters chamfered
-    (MEC-24). Under the lip the face's edge is the lip's own R1 round
-    (MEC-20), so the face chamfer is filled back there. It stops at the
-    lip's foot as a 45 degree chamfer cutter lifting out leaves it: a cone
-    round the end of its path."""
+    (MEC-24), the fore-edge's chamfer the larger one (MEC-20)."""
     slab = case.slab(outer_outline(), 0.0, Z_RIM)
     c = p.EDGE_CHAMFER
     edges = slab.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6 or abs(e.center().Z - Z_RIM) < 1e-6)
-    shape = chamfer(edges, c)
-    x = lip_foot_x()
-    fill = case.slab(outer_outline() & case.rect(x, FORE + 1.0, BOTTOM_Y - 1.0, TOP_Y + 1.0), 0.0, c + 0.01)
-    for y in (BOTTOM_Y, TOP_Y):
-        fill -= Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 0.0)))
-    return shape + fill
+    return chamfer(edges, c) - fore_chamfer()
 
 
 # --------------------------------------------------------------------------
@@ -858,9 +802,9 @@ def flex_slot():
 
 @functools.cache
 def blank(half):
-    """The stock once its outside is shaped: body, lip (MEC-20), the hinge's
-    stop feet and its knuckles, with their pockets and sweeps."""
-    shape = body() + lip() + stop_feet()
+    """The stock once its outside is shaped: body, the hinge's stop feet and
+    its knuckles, with their pockets and sweeps."""
+    shape = body() + stop_feet()
     for solid in knuckles(half):
         shape += solid
     for solid in sweeps(half) + pockets(half) + [flex_slot()]:
@@ -901,13 +845,13 @@ def from_rim(half):
 
 def face_cuts(half):
     """Solids cut from the outer face."""
-    cuts = [case.slab(recess(), Z_LIP - 1.0, Z_RECESS)]
+    cuts = [case.slab(recess(), -1.0, Z_RECESS)]
     if half == "A":
-        cuts.append(case.slab(window_pocket(), Z_LIP - 1.0, p.WINDOW_THICKNESS))
-        cuts.append(case.slab(aperture(), Z_LIP - 1.0, Z_DISPLAY + 0.01))
-        cuts.append(case.slab(sd_notch_plan(), Z_LIP - 1.0, case.sd_slot_z()[0] + 0.01))
-        cuts.append(case.slab(ufl_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
-        cuts.append(case.slab(antenna_opening(), Z_LIP - 1.0, case.Z_FLOOR + 0.01))
+        cuts.append(case.slab(window_pocket(), -1.0, p.WINDOW_THICKNESS))
+        cuts.append(case.slab(aperture(), -1.0, Z_DISPLAY + 0.01))
+        cuts.append(case.slab(sd_notch_plan(), -1.0, case.sd_slot_z()[0] + 0.01))
+        cuts.append(case.slab(ufl_opening(), -1.0, case.Z_FLOOR + 0.01))
+        cuts.append(case.slab(antenna_opening(), -1.0, case.Z_FLOOR + 0.01))
     return cuts
 
 

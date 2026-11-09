@@ -2,7 +2,7 @@
 
 Each tray is machined from the solid: from the rim, from the outer face and
 through the walls. These tests hold it to the cutter (JLCCNC's corner rule,
-no undercuts), to the spec's floors, recess, window and lip, and to the
+no undercuts), to the spec's floors, recess, window and chamfers, and to the
 Rev A boards, panels and parts as ordered.
 
 Plans are compared as shapely polygons, from the tray sliced at a height.
@@ -93,10 +93,13 @@ def unreachable(region, radius, away=None):
 
 @functools.cache
 def chamfer_band():
-    """MEC-24's chamfers round the outline: a chamfer cutter's, not an end
-    mill's, so the end-mill corner rule does not hold there. Their own tests
+    """MEC-20 and MEC-24's chamfers round the outline: a chamfer cutter's, not
+    an end mill's, so the end-mill rules do not hold there. Their own tests
     pin them down."""
-    return plan([cnc_case.outer_outline()]).boundary.buffer(p.EDGE_CHAMFER + 0.05)
+    edge = plan([cnc_case.outer_outline()]).boundary
+    end = FORE - p.CASE_CORNER_RADIUS - 1.0 - p.FORE_CHAMFER - 0.05
+    fore = edge.buffer(p.FORE_CHAMFER + 0.05).intersection(shapely.box(end, BOTTOM - 5.0, FORE + 5.0, TOP + 5.0))
+    return edge.buffer(p.EDGE_CHAMFER + 0.05).union(fore)
 
 
 def overlap(a, b):
@@ -138,9 +141,9 @@ def test_corner_rule():
 # Heights inside each cut from the rim: the display pocket, the tall-part
 # pockets, the floor, the pads and the rim.
 RIM_LEVELS = [1.1, 1.5, case.Z_FLOOR + 0.1, case.Z_PCB_F - 0.1, cnc_case.Z_RIM - 0.1]
-# Heights inside each cut from the outer face: the lip, the recess, the
-# window pocket and the aperture through the ledge.
-FACE_LEVELS = [-0.6, 0.3, 0.65, 0.85]
+# Heights inside each cut from the outer face: the recess, the window pocket
+# and the aperture through the ledge.
+FACE_LEVELS = [0.3, 0.65, 0.85]
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -153,7 +156,7 @@ def test_cuts_from_the_rim_take_the_deep_cutter(half, z):
 def test_cuts_from_the_rim_have_no_undercut(half):
     levels = [cavity(from_rim(half), z) for z in RIM_LEVELS]
     for lower, upper in zip(levels, levels[1:]):
-        assert lower.difference(upper).difference(HINGE_BAND).area < SLIVER
+        assert lower.difference(upper).difference(HINGE_BAND.union(chamfer_band())).area < SLIVER
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -164,7 +167,7 @@ def test_cuts_from_the_face_take_the_shallow_cutter(half, z):
 
 def test_finger_notch_takes_a_cutter_for_its_depth():
     z = case.sd_slot_z()[0]
-    radius = cnc_case.corner_radius(z - cnc_case.Z_LIP)
+    radius = cnc_case.corner_radius(z)
     assert unreachable(cavity(from_face("A"), z - 0.1), radius, HINGE_BAND) < SLIVER
 
 
@@ -317,7 +320,7 @@ def test_floor_is_at_least_mec11_tall_part_floor(half):
     in the display's column, not under the leather's 1.0 mm floor rule."""
     z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
     ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening(), cnc_case.antenna_opening()] if half == "A" else [cnc_case.cell_lead_recess()]
-    assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
+    assert floor_holes(half, z).difference(allowed(ok)).difference(chamfer_band()).area < SLIVER
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -386,7 +389,7 @@ def test_pads_reach_the_board(half):
 
 
 # --------------------------------------------------------------------------
-# Outer face: leather recess and grip lip (MEC-10, 11, 16, 20, 21)
+# Outer face: leather recess and fore-edge chamfer (MEC-10, 11, 16, 20, 21)
 # --------------------------------------------------------------------------
 
 
@@ -405,15 +408,13 @@ def test_recess_depth_and_border(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_recess_stops_at_the_lip(half):
-    """MEC-21: the recess ends where the lip's foot meets the face."""
-    edge = cnc_case.lip_foot_x()
+def test_recess_stops_behind_the_fore_chamfer(half):
+    """MEC-21: 1.5 mm chamfer and 1.5 mm brushed flat, then the recess."""
+    edge = FORE - 3.0
     z = cnc_case.Z_RECESS / 2
     assert cnc_case.recess_fore_edge() == pytest.approx(edge)
-    assert inside(tray(half), edge + 0.05, 20.0, -0.001)
-    assert not inside(tray(half), edge - 0.05, 20.0, -0.001)
-    assert not inside(tray(half), edge - 0.05, 20.0, z)
     assert inside(tray(half), edge + 0.05, 20.0, z)
+    assert not inside(tray(half), edge - 0.05, 20.0, z)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -430,22 +431,10 @@ def test_recess_corners_follow_mec16(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_lip_is_machined_from_the_solid(half):
-    """MEC-20: 1.2 high, 6 wide at half height, 1 mm radius on every
-    transition."""
-    x, y, h = FORE - p.LIP_WIDTH / 2, 50.0, p.LIP_HEIGHT
-    assert inside(tray(half), x, y, -h + 0.05)
-    assert not inside(tray(half), x, y, -h - 0.05)
-    assert inside(tray(half), FORE - p.LIP_WIDTH + 0.05, y, -h / 2)
-    assert not inside(tray(half), FORE - p.LIP_WIDTH - 0.05, y, -h / 2)
-    # Top edges rounded: a sharp corner would hold these points.
-    assert not inside(tray(half), FORE - 0.1, y, -h + 0.1)
-    assert not inside(tray(half), FORE - p.LIP_WIDTH + 0.1, y, -h + 0.1)
-    # Foot rounded into the face: the cove holds this point.
-    assert inside(tray(half), FORE - p.LIP_WIDTH - 0.1, y, -0.1)
-    # The lip's ends blend down to the corners.
-    assert not inside(tray(half), x, BOTTOM + 0.1, -h + 0.1)
-    assert not inside(tray(half), x, TOP - 0.1, -h + 0.1)
+def test_no_lip_stands_on_the_outer_face(half):
+    """MEC-20, MEC-22: nothing stands below the face, so it lies on it."""
+    assert not inside(tray(half), FORE - 3.0, 50.0, -0.05)
+    assert tray(half).bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -460,18 +449,32 @@ def test_rim_edges_are_chamfered(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_face_edges_are_chamfered_to_the_lip(half):
-    """MEC-24: along the spine and on the end edges out to the lip's foot.
-    Under the lip its R1 round is the edge (MEC-20), so no chamfer there."""
+def test_face_edges_are_chamfered(half):
+    """MEC-24: 0.5 along the spine and on the end edges."""
     c, d = p.EDGE_CHAMFER, 0.1
     cut, kept = c - d - 0.05, c - d + 0.05
     for x, y, inward in ((0.0, FLEX_Y, (1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
-    x = (cnc_case.lip_foot_x() + FORE) / 2
-    for y in (BOTTOM + 0.05, TOP - 0.05):
-        assert inside(tray(half), x, y, d), y
-    assert inside(tray(half), FORE - 0.05, 60.0, d)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_fore_edge_chamfer_is_1_5(half):
+    """MEC-20: 1.5 mm at 45 degrees along the fore-edge."""
+    c, y = p.FORE_CHAMFER, 60.0
+    assert not inside(tray(half), FORE - 0.4 * c, y, 0.4 * c)
+    assert inside(tray(half), FORE - 0.6 * c, y, 0.6 * c)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_fore_chamfer_ends_on_the_end_edges_clear_of_the_buttons(half):
+    end = FORE - p.CASE_CORNER_RADIUS - 1.0
+    a = 0.6  # past the 0.5 chamfer's line, inside the 1.5's
+    for y, dy in ((TOP, -1), (BOTTOM, 1)):
+        assert not inside(tray(half), end + p.FORE_CHAMFER + 0.2, y + dy * a, a), y
+        assert inside(tray(half), end - p.FORE_CHAMFER - 0.2, y + dy * a, a), y
+    menu = max(pos for wall, pos in p.SWITCHES[half].values() if wall == "top")
+    assert end - p.FORE_CHAMFER > menu + p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
 
 
 # --------------------------------------------------------------------------
@@ -502,12 +505,6 @@ def test_window_covers_the_display():
     w = plan([cnc_case.window_outline()])
     assert w.bounds == pytest.approx((d.min.X, d.min.Y, d.max.X, d.max.Y))
     assert plan([cnc_case.window_pocket()]).contains(w)
-
-
-def test_leather_beside_the_lip_meets_mec21():
-    window_edge = cnc_case.window_pocket().bounding_box().max.X
-    leather = cnc_case.recess_fore_edge() - (window_edge + max(p.MEC14_LEATHER_TO_WINDOW))
-    assert leather >= p.MEC21_LEATHER_BESIDE_LIP
 
 
 def test_recess_surrounds_the_window():
@@ -753,7 +750,7 @@ def test_feet_clear_the_barrels_sweep():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_feet_stay_off_the_table(half):
-    """MEC-22: open flat the device rests on its lips."""
+    """MEC-22: open flat the device rests on its outer faces."""
     assert cnc_case.stop_foot_plan().bounding_box().min.X == pytest.approx(AX)
     assert sum(b - a for a, b in cnc_case.stop_foot_spans()) > 80.0
     assert not inside(tray(half), AX + 1.0, 20.0, -0.05)
@@ -963,9 +960,9 @@ def test_page_bores_leave_a_full_wall_between_them():
     assert pitch - p.PAGE_CAP[0] - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
 
 
-def test_page_bores_clear_the_lip_and_rim():
+def test_page_bores_clear_the_fore_chamfer_and_rim():
     r = p.PAGE_CAP[1] / 2 + p.PLUNGER_BORE_GAP
-    assert cnc_case.CAP_Z - r >= p.MIN_WALL
+    assert cnc_case.CAP_Z - r - p.BORE_MOUTH_CHAMFER >= p.FORE_CHAMFER
     assert cnc_case.Z_RIM - (cnc_case.CAP_Z + r) >= p.MIN_WALL
 
 
