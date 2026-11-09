@@ -416,7 +416,7 @@ def sd_slot():
 
 
 def usb_plan():
-    w, _ = p.USB_OPENING
+    w, _ = p.CNC_USB_OPENING
     x = p.USB_NOTCH_CENTRE_X
     return case.rect(x - w / 2, x + w / 2, BOTTOM_Y - 1.0, W + p.BOARD_TO_WALL + 0.1)
 
@@ -605,7 +605,7 @@ def screw_points(half):
     Half A's bottom one stands fore of the USB-C opening."""
     x_fore = (HW - W + FORE) / 2
     wall = p.CNC_END_WALL / 2
-    bottom_x = p.SPINE_SCREW_X if half == "B" else case.usb_span()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+    bottom_x = p.SPINE_SCREW_X if half == "B" else case.usb_span(p.CNC_USB_OPENING[0])[1] + W + p.SCREW_HEAD_BORE[0] / 2
     return [(x_fore, y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_Y - wall), (bottom_x, BOTTOM_Y + wall)]
 
 
@@ -873,7 +873,7 @@ def tray(half):
     for name in p.SWITCHES[half]:
         shape -= bore_cut(half, name)
     if half == "A":
-        shape -= case.usb_opening()
+        shape -= case.usb_opening(p.CNC_USB_OPENING, p.CNC_USB_OPENING[1] / 2)
         shape -= sd_slot()
         shape -= case.reset_hole()
     shape.label = f"cnc tray {half}"

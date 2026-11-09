@@ -36,6 +36,7 @@ from build123d import (
     GeomType,
     Location,
     Plane,
+    RectangleRounded,
     SlotOverall,
     Text,
     Vector,
@@ -768,18 +769,22 @@ def usb_centre_z():
     return Z_PCB_B - p.USB_SHELL_CENTRE_DROP
 
 
-def usb_opening():
+def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS):
     """The plug's way in to J1: through the full bottom wall, which runs
-    straight (dip-3jm.27), its mouth flared at 45 degrees."""
-    w, h = p.USB_OPENING
-    r = h / 2
+    straight (dip-3jm.27), its mouth flared at 45 degrees. Corners of
+    radius, or round ends when it is half the height."""
+    w, h = size
     x, z = p.USB_NOTCH_CENTRE_X, usb_centre_z()
     y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
-    body = box(x - w / 2 + r, x + w / 2 - r, y0, y1, z - r, z + r)
-    out = body + along_y(r, y0, y1, x - w / 2 + r, z) + along_y(r, y0, y1, x + w / 2 - r, z)
     f = p.USB_MOUTH_FLARE
     plane = Plane(origin=(x, BOTTOM + f, z), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
-    return out + extrude(plane * SlotOverall(w, h), f + 1.0, taper=-45)
+    if radius >= h / 2:
+        r = h / 2
+        body = box(x - w / 2 + r, x + w / 2 - r, y0, y1, z - r, z + r)
+        body += along_y(r, y0, y1, x - w / 2 + r, z) + along_y(r, y0, y1, x + w / 2 - r, z)
+        return body + extrude(plane * SlotOverall(w, h), f + 1.0, taper=-45)
+    body = fillet(box(x - w / 2, x + w / 2, y0, y1, z - h / 2, z + h / 2).edges().filter_by(Axis.Y), radius)
+    return body + extrude(plane * RectangleRounded(w, h, radius), f + 1.0, taper=-45)
 
 
 def sd_socket_height():
@@ -815,10 +820,10 @@ def reset_hole():
     return (rod + sink).rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
 
 
-def usb_span():
+def usb_span(width=p.USB_OPENING[0]):
     """(x0, x1): the USB-C opening and USB_SCREW_MARGIN each side, which
     Half A's bottom screw stands clear of (dip-3jm.21)."""
-    w = p.USB_OPENING[0] / 2 + p.USB_SCREW_MARGIN
+    w = width / 2 + p.USB_SCREW_MARGIN
     return p.USB_NOTCH_CENTRE_X - w, p.USB_NOTCH_CENTRE_X + w
 
 
