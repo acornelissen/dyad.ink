@@ -933,6 +933,35 @@ def display_cutout():
     return rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
 
 
+def display_guide_faces():
+    """In plan: the guides round the cover display, DISPLAY_GAP off its
+    glass, where the board's parts leave room over them."""
+    d = model.cover_display().bounding_box()
+    g = p.DISPLAY_GAP
+    w, _, _ = p.DISPLAY_GUIDE
+    x0, x1, y0, y1 = d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g
+    out = [
+        rect(p.DISPLAY_GUIDE_TOP_FROM, x1 + w, y1, y1 + w),
+        rect(x1, x1 + w, p.DISPLAY_GUIDE_FORE_FROM, y1),
+        rect(x0 - w, x0, p.DISPLAY_GUIDE_SPINE_FROM, y1),
+    ]
+    return out + [rect(a, b, y0 - w, y0) for a, b in p.DISPLAY_GUIDE_BOTTOM]
+
+
+def display_guides():
+    """Low walls on Half A's floor the cover display drops between as the
+    sandwich folds in, each with a 45 degree lead-in on its inner top edge,
+    so a display a little out on its pads slides home."""
+    _, h, c = p.DISPLAY_GUIDE
+    top = Z_FLOOR + h
+    faces = display_guide_faces()
+    walls = slab(faces[0], Z_FLOOR - 0.01, top)
+    for face in faces[1:]:
+        walls += slab(face, Z_FLOOR - 0.01, top)
+    lead = extrude(offset(display_cutout(), c).moved(Location((0, 0, top))), c, dir=(0, 0, -1), taper=45)
+    return walls - lead
+
+
 def display_active_area():
     """(x0, x1, y0, y1) of the cover display's active area, nominal."""
     return model.cover_display_active_area()
@@ -1216,6 +1245,8 @@ def tray(half, st5a=False):
         shape += solid
     for rib in crush_ribs(half):
         shape += rib
+    if half == "A":
+        shape += display_guides()
     added, removed = hinge(half, st5a)
     for solid in added:
         shape += solid
