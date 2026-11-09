@@ -1,7 +1,7 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.57 (draft)
-**Date:** 8 November 2026
+**Spec version:** 0.58 (draft)
+**Date:** 9 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -63,7 +63,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | ID | Requirement | Target |
 |---|---|---|
 | PHY-01 | Size per half | 78.8 × 129.9 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18), the top for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03), and each end wall is 4.4 mm thick so the inner frame's spine end takes a tapped M2 (decided 2026-11-08). Closed, the spine (MEC-04, MEC-15) stands 7.2 mm proud of the spine edge: about 86.0 × 129.9 mm overall |
-| PHY-02 | Closed thickness | ≤17.5 mm body; ≤20 mm over the grip lips (MEC-20). The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
+| PHY-02 | Closed thickness | ≤17.5 mm. The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
 | PHY-05 | Hinge life | ≥10,000 open/close cycles without flex failure |
@@ -321,12 +321,12 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-17 | Closure: two pairs of N52 neodymium disc magnets near the fore-edge corners, one magnet of each pair per half, with opposite poles facing. They sit in blind pockets machined from inside the rim, leaving a 0.3 to 0.5 mm aluminium skin, so they're invisible and pull through the metal. Bond them with epoxy. |
 | MEC-18 | Size the magnets on the printed prototype for an opening force of about 3 to 5 N, with 5×2 mm discs. Beside the centred panel the band outside the panel pocket is 6.3 mm, which leaves room for 5 mm discs only: 6×2 and 8×2 do not fit (decided 2026-10-20, dip-hpb). If two pairs fall short, Rev B moves the panel towards the spine, widens the half, or adds a pair. Keep them at least 10 mm from the booster inductors and the LED driver's inductor. |
 | MEC-19 | When closed, only the metal rims touch. Recess the inner covers about 0.2 mm below the rim so the covers never meet glass to glass. |
-| MEC-20 | Grip lip: each outer face has a raised lip along its fore-edge, where the fingers wrap round behind the device when it's held open. Start at 1.2 mm high and 6 mm wide, running the full edge length, with a radius of at least 1 mm on every transition and ends that blend into the corners. Machined from the solid as part of the brushed border, not added on. Tune height and width on the printed prototype (ERG-05). |
-| MEC-21 | The leather recess on each outer face stops at the lip's inner edge. On Half A, the lip sits in the 14 mm margin beside the cover display window, leaving at least 6 mm of leather between them. |
-| MEC-22 | The lips must not obstruct the page buttons on the outer edges, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both lips, so fingers can get under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
+| MEC-20 | Fore-edge grip: no raised lip (removed 2026-11-09). Along the fore-edge, where the fingers wrap round behind the device when it's held open, each outer face's edge is a 1.5 mm 45° chamfer, running round the fore corners and ending on the top and bottom edges. |
+| MEC-21 | The leather recess on each outer face stops 3 mm in from the fore-edge: MEC-20's 1.5 mm chamfer and a 1.5 mm brushed flat. |
+| MEC-22 | The fore-edge chamfer must not reach the page buttons' bores, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both outer faces, the chamfer leaving room to get a finger under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). The aluminium ledge round the aperture hides and shields the display's inactive margin (SUN-06). |
 | MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 49 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Thickness to be measured on arrival; `mechanical/reference/model.py` still holds the 0.7 mm custom outlines until then (dip-s5l.15). No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
-| MEC-24 | Edges: a 0.5 mm 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal. Along the fore-edge the outer face's edge is the grip lip's R1 round (MEC-20), so the face chamfer runs along the spine and on the top and bottom edges to the lip's foot (decided 2026-11-03). The spine's rim edge is the hinge's. |
+| MEC-24 | Edges: a 0.5 mm 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal. Along the fore-edge the outer face's chamfer is MEC-20's 1.5 mm, so the 0.5 mm face chamfer runs along the spine and on the top and bottom edges to where that one ends (decided 2026-11-09). The spine's rim edge is the hinge's. |
 
 ---
 
