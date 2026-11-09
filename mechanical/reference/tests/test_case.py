@@ -1156,17 +1156,18 @@ def test_cover_display_active_area_shows_at_every_tolerance():
 def test_closure_magnets_drop_in_from_the_rim(half):
     # In the bezel's corners, so nothing in the tray stands over the board
     # (dip-3jm.15). Open at the rim, so there is no bridge to print over the
-    # pocket. The disc sits MEC-17's skin below the rim: the same gap, in air.
+    # pocket. The disc sits flush with the rim (Albert, 2026-11-09), pressed
+    # there on its glue, so the pocket is a little deeper than the disc.
     rim = case.Z_RIM
     d, t = p.CLOSURE_MAGNET
-    top = rim - p.MAGNET_SKIN
+    top = rim
     for x, y in case.closure_magnet_centres():
         magnet = case.magnet_solid(x, y, top - t, d, t)
         assert overlap(magnet, tray(half)) < 1e-3
         assert overlap(magnet, bezel(half)) < 1e-3
         assert not inside(bezel(half), x, y, rim - 0.05)
-        assert inside(bezel(half), x, y, top - t - 0.1)  # it has a floor to sit on
-        assert 0.3 <= p.MAGNET_SKIN <= 0.5  # MEC-17
+        assert not inside(bezel(half), x, y, top - t - 0.05)  # room for the glue
+        assert inside(bezel(half), x, y, top - t - 0.15)  # and a floor close under it
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1176,7 +1177,7 @@ def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
     # whole depth: to the bezel's edges and to the panel and cover pockets.
     r = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
     rim = case.Z_RIM
-    floor = rim - p.MAGNET_SKIN - p.CLOSURE_MAGNET[1]
+    floor = rim - p.MAGNET_GLUE - p.CLOSURE_MAGNET[1]
     for x, y in case.closure_magnet_centres():
         for z in (floor + 0.05, (floor + rim) / 2, rim - 0.05):
             for k in range(36):

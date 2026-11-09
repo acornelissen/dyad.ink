@@ -1258,7 +1258,7 @@ def bezel(half):
     shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
     # The closure magnets, pocketed from the rim.
     d, t = p.CLOSURE_MAGNET
-    floor = Z_RIM - p.MAGNET_SKIN - t
+    floor = Z_RIM - p.MAGNET_GLUE - t
     for x, y in closure_magnet_centres():
         shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
     # The fore-edge screws: a clearance hole, the head in a counterbore below the rim.

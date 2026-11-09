@@ -623,15 +623,15 @@ TALL_PARTS = {
 # Beside a centred panel the corner has 4.9 mm between the panel pocket and
 # the wall, so only the 5 mm candidate fits; 6 and 8 do not (dip-hpb). The skin over
 # the pocket printed as a ragged two-layer bridge, so on the print the
-# pocket opens at the rim instead (dip-3jm.2) and the disc sits MEC-17's
-# skin below the rim: the same gap between the closed halves' discs, in air.
+# pocket opens at the rim instead (dip-3jm.2). The disc sits flush with the
+# rim, so the closed halves' discs meet and pull hardest (Albert, 2026-11-09).
 # A 0.4 mm side skin broke on the print, so the print's fore-edge stands out
 # past HALF_WIDTH far enough for a full wall all round (dip-3jm.13). The
 # magnets sit in the bezel, not the tray, so nothing in the tray stands over
 # the board and it drops straight in (dip-3jm.15).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
 MAGNET_POCKET_GAP = 0.1  # print: radial
-MAGNET_SKIN = 0.4  # MEC-17 asks 0.3 to 0.5; on the print, the disc's recess below the rim
+MAGNET_GLUE = 0.1  # print: pocket's depth beyond the disc, for the glue it is pressed flush on
 MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
 # N52 disc behind Half B's panel, facing U8, which main's place.toml puts at

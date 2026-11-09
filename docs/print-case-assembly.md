@@ -86,7 +86,7 @@ Skip the pins. You need two Southco ST-5A-10S-33 hinges and gel epoxy (retaining
 
 Polarity first: snap two discs together and mark the faces that touch. Those faces must point **towards the rim**, one disc in each half, so the halves attract. Do the same for the second pair.
 
-1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Drop each disc in, marked face up, and fix it with a drop of epoxy or CA under it. It sits 0.4 mm below the rim; keep glue off its top face. From here on, keep the two bezels apart: their corners snap together.
+1. **Closure magnets**, two per bezel. The pockets are in the bezel's fore-edge corners, open at the rim side. Put a small drop of epoxy or CA in the pocket and drop the disc in, marked face up. Press it down with a flat plastic card laid across the rim, not a steel rule, which the disc will grab, and hold until the glue grips, so the disc ends flush with the rim. Keep glue off its top face. From here on, keep the two bezels apart: their corners snap together.
 2. **Trigger magnet**, Half B only. It sits in the round boss on Half B's floor, near the fore-edge, a little above halfway up (local x 68, y 70 of 118). It faces the hall sensor U8 across the closed book. It is two discs stacked: the raised hinge (dip-3jm.23) opens the closed gap to 10.8 mm, where one disc gives too little field. U8 (DRV5032FA) is omnipolar, so either face can point up. Fix the pair so its top is flush with the boss.
 
 Let the CA and epoxy from sections 3 and 4 cure and air out for a day before the cover display goes in: Sharp warns that fumes from curing adhesives can corrode or discolour it (LD-29205C set-design precautions 11 and 14).

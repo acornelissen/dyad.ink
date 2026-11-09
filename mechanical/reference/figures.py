@@ -477,7 +477,7 @@ def plan_a(svg, top):
         tx = x + 150 if x == left else x - 6
         svg.lead(tx, y + 16 * len(lines) - 10, *v.pt(*target))
 
-    label(left, top + 60, "Closure magnets", [",", "two per bezel, in its", "fore-edge corners, open", "at the rim; each disc", "0.4 mm below it"], to_b("A", *case.closure_magnet_centres()[1]))
+    label(left, top + 60, "Closure magnets", [",", "two per bezel, in its", "fore-edge corners, open", "at the rim; each disc", "flush with it"], to_b("A", *case.closure_magnet_centres()[1]))
     label(left, top + 230, "U8", [" on Half A's board,", "facing the floor. It trips", "when the trigger magnet", "closes over it"], (ux, uy))
     label(left, top + 380, "Screws", [", five per half: three", "along the fore-edge, one", "at the spine end of the", "top and bottom edges;", "heads below the rim"], to_b("A", *case.screw_points("A")[0]))
     route = case.antenna_cable_route()
@@ -505,7 +505,7 @@ def plan_b(svg, top):
         svg.add(f'<path d="M{x0 + 45},{face:.1f} L{x0 + 135},{face:.1f}" stroke="#fff" stroke-width="3"/>')
         svg.text(x0 - 20, yy + 34, f"Half {half}", "cap", "end")
     svg.lead(410, top + 92, x0 + 125, y0 + 60)
-    svg.block(415, top + 80, "", ["White line: the face you marked, where the two", "discs touched when you snapped them together.", "It points to the rim in both halves, so the halves", "attract. Each disc sits 0.4 mm below its rim.", "", "Glue goes under the disc, never on its top face."])
+    svg.block(415, top + 80, "", ["White line: the face you marked, where the two", "discs touched when you snapped them together.", "It points to the rim in both halves, so the halves", "attract. Each disc sits flush with its rim.", "", "Glue goes under the disc, never on its top face."])
     return top + 200
 
 
