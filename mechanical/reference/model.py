@@ -56,7 +56,7 @@ def half_body_thickness(panel_thickness=p.PANEL_THICKNESS):
 
 
 def closed_body_thickness(panel_thickness=p.PANEL_THICKNESS):
-    """Both halves closed, rim to rim, without the grip lips (PHY-02)."""
+    """Both halves closed, rim to rim (PHY-02)."""
     return 2 * half_body_thickness(panel_thickness)
 
 
@@ -167,13 +167,6 @@ def relay_board_outline():
 def half_body(label=""):
     """The PHY-01 outline, outer face to rim."""
     return box_between(0, p.HALF_WIDTH, 0, p.HALF_LENGTH, 0, half_body_thickness(), label)
-
-
-def lip(label=""):
-    """MEC-20 grip lip: along the fore-edge, standing proud of the outer face."""
-    return box_between(
-        p.HALF_WIDTH - p.LIP_WIDTH, p.HALF_WIDTH, 0, p.HALF_LENGTH, -p.LIP_HEIGHT, 0, label
-    )
 
 
 def stack_column(half):
@@ -394,7 +387,7 @@ def window_glass_opening():
 
 def half_parts(half):
     """Every reference solid in one half, in its local frame."""
-    parts = [half_body(f"half {half}"), lip(f"lip {half}"), panel(half)]
+    parts = [half_body(f"half {half}"), panel(half)]
     parts += fpc_fold_zones(half)
     if half == "A":
         parts += [cover_display(), antenna_window()]
@@ -434,8 +427,8 @@ def barrel():
 def envelope_outer_body():
     """The closed outer shape only, for a printed proportions check."""
     closed = closed_body_thickness()
-    half_a = (half_body() + lip()).mirror(Plane.XY).moved(Location((0, 0, closed)))
-    return half_body() + lip() + half_a + barrel()
+    half_a = half_body().mirror(Plane.XY).moved(Location((0, 0, closed)))
+    return half_body() + half_a + barrel()
 
 
 # --------------------------------------------------------------------------

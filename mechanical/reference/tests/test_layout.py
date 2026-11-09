@@ -122,22 +122,6 @@ def test_cover_display_sits_behind_a_flush_window():
     assert model.cover_display().bounding_box().min.Z == pytest.approx(1.0)
 
 
-def test_margin_beside_the_window_takes_lip_and_leather():
-    # MEC-21: the lip sits in the margin beside the window, with at least
-    # 6 mm of leather between them. MEC-14: leather aperture up to 0.5 mm
-    # clear of the window.
-    margin = (p.HALF_WIDTH - p.COVER_DISPLAY_WIDTH) / 2
-    assert margin >= p.LIP_WIDTH + 6.0 + 0.5
-
-
-def test_lip_runs_the_full_fore_edge_on_the_outer_face():
-    # MEC-20: 1.2 mm high, 6 mm wide, full edge length, on the outer face.
-    bb = model.lip().bounding_box()
-    assert (bb.min.X, bb.max.X) == pytest.approx((p.HALF_WIDTH - 6.0, p.HALF_WIDTH))
-    assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, p.HALF_LENGTH))
-    assert (bb.min.Z, bb.max.Z) == pytest.approx((-1.2, 0.0))
-
-
 def test_antenna_window_is_in_half_a_top_edge():
     # MCU-03: at least 25 x 8 mm. MEC-03: part of Half A's top edge.
     bb = model.antenna_window().bounding_box()
@@ -148,10 +132,10 @@ def test_antenna_window_is_in_half_a_top_edge():
     assert bb.max.Z <= model.half_body_thickness()
 
 
-def test_closed_envelope_is_both_halves_both_lips_and_the_barrel():
+def test_closed_envelope_is_both_halves_and_the_barrel():
     # PHY-01 outline plus the spine barrel standing proud of it (MEC-04,
-    # 2026-09-27); PHY-02 thickness over the lips (MEC-20).
-    expected_z = model.closed_body_thickness() + 2 * p.LIP_HEIGHT
+    # 2026-09-27); PHY-02 thickness, no lips since MEC-20 lost them.
+    expected_z = model.closed_body_thickness()
     assert size(model.envelope()) == pytest.approx(
         (model.closed_width(), p.HALF_LENGTH, expected_z)
     )
