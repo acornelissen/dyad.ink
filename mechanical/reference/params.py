@@ -498,6 +498,10 @@ PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if ti
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
 KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+# print, ST-5A variant (dip-s5l.16's rehearsal for the bonded hinge): pockets for
+# CNC_HINGE_CARTRIDGE, bonded with epoxy. FDM holes print undersize, so these are
+# larger than the CNC's; open them with a 6 mm drill if tight.
+PRINT_ST5A = {"bore": 6.0, "key_width": 3.0, "pocket_reach": 4.6, "knuckle": 9.0}
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height

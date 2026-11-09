@@ -1,0 +1,155 @@
+"""The Rev A print case on Southco ST-5A-10S hinges, a variant of the pin hinge.
+
+Only the trays change. Each end is a short lug of Half A and a knuckle of
+Half B, one split per end; the hinge goes in from the outer end and is bonded
+with epoxy, since retaining compound won't cure on plastic.
+"""
+
+import functools
+import math
+
+import pytest
+from build123d import Vector
+
+import build_case
+import case
+import params as p
+
+HALVES = ["A", "B"]
+C = p.CNC_HINGE_CARTRIDGE
+Q = p.PRINT_ST5A
+AX, AZ = case.hinge_axis()
+AS_PRINTED = 0.3  # diametral: FDM holes come out undersize
+
+
+@functools.cache
+def tray(half):
+    return case.tray(half, st5a=True)
+
+
+def overlap(a, b):
+    common = a & b
+    return sum(s.volume for s in common.solids())
+
+
+def inside(shape, x, y, z):
+    return shape.is_inside(Vector(x, y, z))
+
+
+def spans():
+    return case.st5a_layout()
+
+
+def lug_ends():
+    return [k for k in spans() if k[3] == "lug"]
+
+
+def pockets():
+    return [k for k in spans() if k[3] == "pocket"]
+
+
+def along(angle, r):
+    a = math.radians(angle)
+    return AX + r * math.cos(a), AZ + r * math.sin(a)
+
+
+def bore_of(kind):
+    return along(case.st5a_key_angle(kind), C["axis_offset"])
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_prints_as_one_solid(half):
+    assert len(tray(half).solids()) == 1
+
+
+def test_each_end_has_one_split():
+    assert len(lug_ends()) == 2 and len(pockets()) == 2
+    assert all(k[0] == "A" for k in lug_ends()) and all(k[0] == "B" for k in pockets())
+
+
+def test_lugs_are_no_longer_than_the_adapters_pocket():
+    for _, y0, y1, _ in lug_ends():
+        assert y1 - y0 == pytest.approx(C["adapter_depth_max"])
+
+
+def test_knuckle_holds_the_housing_pocket_with_a_wall_behind_it():
+    for _, y0, y1, _ in pockets():
+        assert y1 - y0 >= C["housing_depth_max"] + 1.2
+
+
+def test_joints_take_what_the_cartridge_stands_proud():
+    proud = (C["adapter"] - C["adapter_depth_max"]) + (C["housing"] - C["housing_depth_max"])
+    assert p.KNUCKLE_GAP >= proud
+
+
+def test_knuckles_stay_clear_of_the_flex_span():
+    f0, f1 = case.flex_span()
+    for _, y0, y1, _ in spans():
+        assert y1 <= f0 + 1e-6 or y0 >= f1 - 1e-6
+
+
+def test_pocket_clears_the_cartridge_as_printed():
+    assert Q["bore"] - AS_PRINTED > C["body"]
+    assert Q["key_width"] - AS_PRINTED > C["key"]
+    assert Q["pocket_reach"] - AS_PRINTED / 2 > C["key_tip"]
+
+
+def test_lug_is_bored_through():
+    x, z = bore_of("lug")
+    for _, y0, y1, _ in lug_ends():
+        assert not inside(tray("A"), x, (y0 + y1) / 2, z)
+
+
+def test_lug_key_slot_breaks_out_rather_than_leave_a_thin_wall():
+    x, z = along(case.st5a_key_angle("lug"), p.HINGE_BARREL_DIAMETER / 2 - 0.1)
+    for _, y0, y1, _ in lug_ends():
+        assert not inside(tray("A"), x, (y0 + y1) / 2, z)
+
+
+def test_pockets_are_blind_at_the_drawings_depth():
+    x, z = bore_of("pocket")
+    for _, y0, y1, _ in pockets():
+        lower = y0 < 60
+        open_y = y0 + 1.0 if lower else y1 - 1.0
+        solid_y = y0 + C["housing_depth_max"] + 0.5 if lower else y1 - C["housing_depth_max"] - 0.5
+        assert not inside(tray("B"), x, open_y, z)
+        assert inside(tray("B"), x, solid_y, z)
+
+
+def test_pocket_key_points_into_the_web():
+    x, z = along(case.st5a_key_angle("pocket"), C["axis_offset"] + Q["pocket_reach"] + 0.8)
+    _, y0, y1, _ = pockets()[0]
+    assert inside(tray("B"), x, y0 + 3.0, z)
+
+
+def test_keys_line_up_with_the_book_closed():
+    assert case.st5a_key_angle("lug") == -case.st5a_key_angle("pocket")
+
+
+def test_pin_bores_are_gone():
+    y = case.pin_ends()[0]
+    assert inside(tray("A"), AX, y, AZ)
+
+
+@pytest.mark.parametrize("angle", [0, 45, 90, 135, 180])
+def test_halves_clear_each_other_through_the_opening(angle):
+    assert overlap(case.place_a(tray("A"), angle), tray("B")) < 1e-3
+
+
+def test_feet_stop_the_book_flat():
+    assert overlap(case.place_a(tray("A"), 182), tray("B")) > 0.01
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_only_the_hinge_changes(half):
+    """Against the board it matches the pin version, whose crush ribs bite
+    its edges on purpose, and it stays clear of the panel."""
+    board = case.slab(case.board_local(half), case.Z_PCB_F + p.BOARD_PRELOAD, case.Z_PCB_B)
+    assert overlap(tray(half), board) == pytest.approx(overlap(case.tray(half), board), abs=1e-3)
+    assert overlap(tray(half), case.panel_worst_case(half)) < 1e-3
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_goes_on_the_bed_in_one_piece(half):
+    piece = build_case.print_piece(half, "tray", st5a=True)
+    assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
