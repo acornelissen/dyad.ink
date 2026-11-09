@@ -10,7 +10,6 @@ on the bed:
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
-- lip-<height>: one grip lip strip per height, flat side down.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 
@@ -104,8 +103,6 @@ def main():
         write_print(print_piece(half, "tray", st5a=True), f"tray-{half.lower()}-st5a")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
-    for height in p.LIP_VARIANTS:
-        write_print(case.lip_strip(height), f"lip-{height:g}")
     for name, width, line in case.scoring_bars():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")

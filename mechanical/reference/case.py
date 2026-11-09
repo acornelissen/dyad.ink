@@ -647,11 +647,12 @@ def plunger_frame(half, name):
     return plane, depth
 
 
-def cap_centre_z():
-    """The caps' centre height: midway between the face's bevel and the
-    seam's line, so the biggest cap fits (dip-3jm.31). Below the knob; the
-    plunger's nose steps up to it."""
-    return (Z_FACE + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
+def cap_centre_z(wall):
+    """The caps' centre height on a wall: midway between the face's bevel,
+    larger on the fore-edge (MEC-20), and the seam's line, so the biggest cap
+    fits (dip-3jm.31). Below the knob; the plunger's nose steps up to it."""
+    bevel_height = p.FORE_CHAMFER if wall == "fore" else p.FACE_CHAMFER
+    return (Z_FACE + bevel_height + Z_PCB_B - p.SEAM_CHAMFER) / 2
 
 
 def plunger_section(name, grow=0.0):
@@ -663,7 +664,7 @@ def plunger_section(name, grow=0.0):
         face = SlotOverall(length + 2 * grow, height + 2 * grow)
     else:
         face = Circle(p.ROUND_CAP / 2 + grow)
-    return face.moved(Location((0, cap_centre_z() - switch_z())))
+    return face.moved(Location((0, cap_centre_z(wall) - switch_z())))
 
 
 def plunger_flange_face(name, grow=0.0):
@@ -738,7 +739,7 @@ def scallop(half):
     ys = [pos for wall, pos in p.SWITCHES[half].values() if wall == "fore"]
     mid = sum(ys) / len(ys)
     y0, y1 = mid - length / 2 + height / 2, mid + length / 2 - height / 2
-    x, z = fore_face() + r - depth, cap_centre_z()
+    x, z = fore_face() + r - depth, cap_centre_z("fore")
     return along_y(r, y0, y1, x, z) + Sphere(r).moved(Location((x, y0, z))) + Sphere(r).moved(Location((x, y1, z)))
 
 
@@ -1173,6 +1174,18 @@ def bevel(z, c, rising, x_min=-30.0):
     return box(x_min, fore_face() + 5.0, BOTTOM - 5.0, TOP + 5.0, z0, z1) - body
 
 
+def fore_bevel():
+    """The fore-edge's larger face chamfer (MEC-20), round the fore corners
+    and a little way along the top and bottom edges, ending there in a cone
+    so the band narrows smoothly to FACE_CHAMFER."""
+    c = p.FORE_CHAMFER
+    x = fore_face() - max(outer_corner_radii()) - 1.0
+    cut = bevel(Z_FACE, c, rising=True, x_min=x)
+    for y in (BOTTOM, TOP):
+        cut += Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, Z_FACE)))
+    return cut
+
+
 def bevel_x_min():
     """Rim and seam bevels stop where the bezel's spine arc starts."""
     return hinge_axis()[0] + BARREL_R + p.SWEEP_GAP
@@ -1232,9 +1245,8 @@ def tray(half, st5a=False):
         shape -= pocket
     if half == "B":
         shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
-    for cut in lip_recess():
-        shape -= cut
     shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
+    shape -= fore_bevel()
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
     return shape
@@ -1275,47 +1287,6 @@ def bezel(half):
     shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"
     return shape
-
-
-def lip_x():
-    """(x0, x1) of the grip lip in plan: LIP_EDGE_MARGIN inboard of the
-    face's bevel (dip-3jm.31)."""
-    x1 = fore_face() - p.FACE_CHAMFER - p.LIP_EDGE_MARGIN
-    return x1 - p.LIP_WIDTH, x1
-
-
-def lip_footprint():
-    """In plan: the lip, its ends following the fore corners."""
-    x0, x1 = lip_x()
-    flat = offset(outer_outline(), -(p.FACE_CHAMFER + p.LIP_EDGE_MARGIN))
-    return flat & rect(x0, x1, BOTTOM - 1.0, TOP + 1.0)
-
-
-def lip_recess():
-    """The lip's recess in the outer face, and the holes for its inserts."""
-    d = p.LIP_RECESS_DEPTH
-    out = [slab(offset(lip_footprint(), p.LIP_RECESS_GAP), Z_FACE - 1.0, Z_FACE + d)]
-    x = sum(lip_x()) / 2
-    top = Z_FACE + d + p.LIP_INSERT_HOLE_DEPTH
-    out += [magnet_solid(x, y, Z_FACE - 1.0, p.INSERT_HOLE, top - Z_FACE + 1.0) for y in p.LIP_SCREWS_Y]
-    return out
-
-
-def lip_strip(height):
-    """A grip lip (MEC-20), height above the outer face, screwed into its
-    recess with two countersunk M2s, heads flush with its top. In its own
-    frame, its outer edge at x = LIP_WIDTH and its seat on z = 0, printed
-    that way up."""
-    _, x1 = lip_x()
-    t = height + p.LIP_RECESS_DEPTH
-    strip = extrude(lip_footprint().moved(Location((p.LIP_WIDTH - x1, 0))), t)
-    strip = fillet(strip.edges().group_by(Axis.Z)[-1], p.LIP_RADIUS)
-    r0, r1 = p.LIP_SCREW_HEAD / 2, p.SCREW_CLEARANCE / 2
-    for y in p.LIP_SCREWS_Y:
-        hole = Cylinder(r1, t + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((p.LIP_WIDTH / 2, y, -1.0)))
-        sink = Cone(r1, r0 + 0.01, r0 - r1 + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        strip -= hole + sink.moved(Location((p.LIP_WIDTH / 2, y, t - (r0 - r1))))
-    return strip
 
 
 # --------------------------------------------------------------------------
@@ -1416,9 +1387,7 @@ def outer_vinyl_face(half):
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
     face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
-    face = face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
-    edge = lip_x()[0] - p.LIP_RECESS_GAP - p.VINYL_EDGE_INSET  # short of the lip's recess
-    return face & rect(-50.0, edge, BOTTOM - 1.0, TOP + 1.0)
+    return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
 
 
 def outer_vinyl_pieces(half):
