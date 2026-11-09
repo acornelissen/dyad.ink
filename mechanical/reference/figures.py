@@ -40,7 +40,6 @@ STYLE = """
       .insert { fill: #d4a017; stroke: #7a5c00; stroke-width: 1; }
       .screw { fill: #78909c; stroke: #37474f; stroke-width: 1; }
       .magnet { fill: #c62828; stroke: #7f0000; stroke-width: 1; }
-      .lip { fill: #cfd8dc; stroke: #546e7a; stroke-width: 1; stroke-dasharray: 4 2; }
       .ghost { fill: none; stroke: #888; stroke-width: 1; stroke-dasharray: 4 3; }
       .cloth { fill: #ede7f6; stroke: #b39ddb; stroke-width: 1; }
       .flex { fill: none; stroke: #e65100; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -200,13 +199,6 @@ def window_sheet():
     return case.box(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, case.Z_FACE, case.Z_FACE + 0.6)
 
 
-def lip_strip():
-    """The 1.2 mm grip lip in its recess along the fore-edge, under the face
-    (dip-3jm.31)."""
-    x0, x1 = case.lip_x()
-    return case.box(x0, x1, case.BOTTOM, case.TOP, case.Z_FACE - 1.2, case.Z_FACE + p.LIP_RECESS_DEPTH)
-
-
 def screw(view, u, v_rim, sign=1):
     """An M2 screw and its insert, drawn: head in the counterbore, shank
     into the insert in the tray. sign is -1 for a half drawn upside down."""
@@ -231,7 +223,6 @@ def stack_section_a(svg, top):
     v = View(svg, -9.5, 80.5, -1.5, 15.0, 30, top + 180, 9.8, 29.4)
     plane, proj = across(y)
     v.shape(case.tray("A"), plane, proj, "tray")
-    v.shape(lip_strip(), plane, proj, "lip")
     v.shape(case.bezel("A"), plane, proj, "bezel")
     v.shape(case.board_slab("A"), plane, proj, "board")
     v.shape(case.parts_solid("A"), plane, proj, "parts")
@@ -260,7 +251,6 @@ def stack_section_a(svg, top):
         (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges, taped to the bezel's floor"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
         (290, "Window", [", the same sheet,", "taped into a pocket in the", "face over the aperture"], at(20.0, case.Z_FACE + 0.3)),
         (510, "Cover display", [", face down on", "a 0.4 mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
-        (760, "Grip lip", [", screwed into", "its recess (dashed)"], at(sum(case.lip_x()) / 2, case.Z_FACE - 0.6)),
     ]
     base = top + 180 + 16.5 * 29.4 + 40
     for tx, title, lines, (px, py) in labels_bottom:

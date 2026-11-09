@@ -550,7 +550,7 @@ CAP_CHAMFER = 0.3  # round each cap's face, on the bed
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:
 # length along the wall, height, depth.
-SCALLOP = (17.0, 4.0, 0.4)
+SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band left by the fore chamfer (MEC-20)
 # The switch is 1.35 tall (Panasonic datasheet; its STEP model agrees);
 # the knob is taken at mid-height.
 SWITCH_KNOB_HEIGHT = 1.35 / 2
@@ -651,16 +651,16 @@ PRINT_HALL_MARGIN = 1.4
 PRINT_TRIGGER_MAGNET = (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
-# Grip lips (MEC-20) print as separate strips, glued to the outer face along
-# the fore-edge, so each height can be tried (ERG-05). Heights above the
-# outer face, which takes the covering's place on the print.
-LIP_VARIANTS = (1.2, 1.6, 2.0)
 LIP_RADIUS = 1.0  # MEC-20: at least 1 mm on every transition
 
 # Finish (Albert, 2026-11-07, dip-3jm.31). Chamfers at 45 degrees on the
 # fore, top and bottom edges; the spine edge is the hinge's. They print
 # cleanly on the bed, where a round would leave a lip.
-FACE_CHAMFER = 1.0  # round each outer face; the glued lip starts inside it
+FACE_CHAMFER = 1.0  # round each outer face
+# MEC-20: the outer face's edge along the fore-edge, in place of a grip lip
+# (Albert, 2026-11-09). Top edges stay at FACE_CHAMFER: MENU and SELECT need
+# the height.
+FORE_CHAMFER = 1.5
 RIM_CHAMFER = 0.5  # round each rim: closed, the seam reads as a small V
 SEAM_CHAMFER = 0.4  # each side of the tray-bezel joint: a V shadow line
 KNUCKLE_END_CHAMFER = 0.3  # round the top of each knuckle's ends
@@ -672,19 +672,6 @@ MARK_SIZE = 5.0  # font size
 MARK_DEPTH = 0.4  # two layers
 MARK_CENTRE = (40.0, 14.0)
 MARK_VINYL_GAP = 1.5
-# The lip strips are screwed into a recess in each outer face, so heights
-# swap in a minute (Albert, 2026-11-07, ERG-05). Countersunk M2 x 5 into
-# Albert's M2 x 2.5 inserts (3.5 OD), heat-set from the face, clear of the
-# fore screws and the page buttons. The countersink takes a head up to
-# LIP_SCREW_HEAD across, 90 degrees: check one of the screws.
-LIP_RECESS_DEPTH = 0.4  # two layers; the strip is this much thicker
-LIP_RECESS_GAP = 0.2  # print: round the strip
-LIP_EDGE_MARGIN = 0.6  # flat face left between the recess and the bevel
-LIP_SCREWS_Y = (28.0, 91.0)
-LIP_INSERT_LENGTH = 2.5
-LIP_INSERT_HOLE_DEPTH = 4.0  # from the recess's floor: the insert and the screw's tip
-LIP_SCREW_LENGTH = 5.0  # overall, as countersunk screws are sold
-LIP_SCREW_HEAD = 4.2
 
 # print (Albert, 2026-11-06, dip-3jm.26): thin matte black self-adhesive craft
 # vinyl over each bezel's inner face, cut on the H2D's cutting module. It
