@@ -1466,7 +1466,9 @@ def test_guides_lead_the_display_in():
     assert not inside(tray("A"), inner + 0.1, 80.0, top - 0.1)
     assert inside(tray("A"), inner + c + 0.1, 80.0, top - 0.1)
     assert p.DISPLAY_GAP + c >= 1.0
-    assert w - c >= 0.4 - 1e-9  # a flat top left to print
+    # The flat top left above the lead-in prints two lines wide: one line
+    # alone is a ridge a fingernail breaks (audit, 2026-11-13).
+    assert w - c >= 2 * p.PRINT_NOZZLE - 1e-9
 
 
 def test_guides_stay_under_the_board_parts():
