@@ -126,7 +126,9 @@ class View:
         return sbox(self.u0, self.v0, self.u1, self.v1)
 
     def geom(self, geometry, cls):
-        geometry = geometry.intersection(self.window())
+        # Normalised, so the rings come out in the same order and from the same
+        # start point on every run: the cut's faces don't.
+        geometry = shapely.normalize(geometry.intersection(self.window()))
         polys = [geometry] if isinstance(geometry, Polygon) else [g for g in getattr(geometry, "geoms", []) if isinstance(g, Polygon)]
         d = []
         for poly in polys:
