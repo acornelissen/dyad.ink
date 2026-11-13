@@ -677,7 +677,7 @@ RESET_COUNTERSINK = 2.4  # print: across, at the face, 90 degrees
 # The mark, debossed in Half B's back, centred low on it. The back vinyl is
 # cut round it with this much gap.
 MARK_TEXT = "dyad.ink"
-MARK_SIZE = 5.0  # font size
+MARK_SIZE = 7.0  # font size: the smallest whose strokes all print a line wide
 MARK_DEPTH = 0.4  # two layers
 MARK_CENTRE = (40.0, 14.0)
 MARK_VINYL_GAP = 1.5
