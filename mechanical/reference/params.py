@@ -547,6 +547,16 @@ RESET_HOLE = 1.2  # print
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
 # and 3.16 tall; the shell, 8.34 x 2.56, sits 0.27 in from that face.
 USB_SHELL_CENTRE_DROP = 0.27 + 2.56 / 2  # below the PCB's panel-side face
+# J1's four shell legs are through-hole, the only such joints on either board
+# (main.kicad_pcb, footprint USB-C-SMD_TYPE-C-16P-CB0.8-073): 5.62 either side
+# of its centre, 2.10 and 6.10 in from the board's edge, on pads 1.2 wide and
+# up to 2.4 long. Their joints stand proud of the board's back face.
+USB_LEG_OFFSET_X = 5.62
+USB_LEG_FROM_EDGE = (2.10, 6.10)
+USB_LEG_PAD = (1.2, 2.4)
+# print (dip-3jm.30): the bezel's floor is let in over the legs, this far
+# round their pads, as deep as leaves FLOOR_MIN of floor.
+USB_LEG_RELIEF = 0.5
 # USB-IF USB Type-C Compliance Document rev 1.2 (2017-08-22), Figure B-1,
 # full-featured plug: overmold/insulator width (dimension 1) 12.35 max and
 # height (dimension 14) 6.5 max.
