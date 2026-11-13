@@ -469,6 +469,22 @@ def test_nothing_under_the_board_prints_as_a_sliver(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_spine_wall_ends_two_lines_wide(half):
+    # Audit, 2026-11-13: where the other half's knuckles sweep past and no
+    # lip backs it, the spine wall's top tapered to 0.3 mm, a ragged crest
+    # beside a 0.3 mm sweep gap. Midway up each of its top two layers the
+    # wall along the spine is nowhere under two lines wide.
+    r = p.PRINT_NOZZLE - 0.01
+    ax, _ = case.hinge_axis()
+    strip = shapely.box(ax, case.BOTTOM, 3.0, case.TOP)
+    for z in (case.Z_PCB_B - 0.45, case.Z_PCB_B - 0.2):
+        solid = section(tray(half), z)
+        opened = solid.buffer(-r, join_style="mitre").buffer(r * 1.02)
+        thin = [(round(q.area, 2), [round(v, 1) for v in q.bounds]) for q in shapely.get_parts(solid.difference(opened).intersection(strip)) if q.area > 0.3]
+        assert thin == [], (z, thin)
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_bezel_shows_where_the_board_is_taped(half):
     # dip-3jm.20: the board is taped to the bezel floor's underside before
     # the sandwich goes in. A shallow groove there traces its outline, just

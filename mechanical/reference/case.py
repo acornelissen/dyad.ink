@@ -436,6 +436,34 @@ def knuckle(y0, y1):
     return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
 
 
+def uncovered(span, covers):
+    """The stretches of span, a (lo, hi), that none of covers reaches."""
+    out = [span]
+    for a, b in covers:
+        out = [(lo, hi) for start, end in out for lo, hi in ((start, min(end, a)), (max(start, b), end)) if hi - lo > 1e-6]
+    return out
+
+
+def spine_crest_cuts(half, sweeps):
+    """Where the other half's knuckles sweep past (sweeps, in y) and no lip
+    stands behind it, the sweep leaves the spine wall's top a feather edge
+    0.3 mm wide. There the wall stops where it is still two lines wide."""
+    ax, az = hinge_axis()
+    reach = BARREL_R + p.SWEEP_GAP
+    z = az - math.sqrt(reach**2 - (W - 2 * p.PRINT_NOZZLE - ax) ** 2)
+    backed = lip_face(half) & rect(W, W + 0.1, BOTTOM, TOP)
+    lips = [(f.bounding_box().min.Y, f.bounding_box().max.Y) for f in backed.faces()]
+    # A stub of lip shorter than the wall is thick backs nothing.
+    lips = [(lo, hi) for lo, hi in lips if hi - lo >= W]
+    out = []
+    for y0, y1 in sweeps:
+        # Past the cavity's ends the top and bottom walls stand behind it.
+        span = (max(y0, W), min(y1, CAVITY_TOP))
+        if span[1] > span[0]:
+            out += [box(ax, W, lo, hi, z, Z_PCB_B + 1.0) for lo, hi in uncovered(span, lips)]
+    return out
+
+
 def hinge(half, st5a=False):
     """(added, removed) solids for this half's tray: on pins, or with st5a on
     ST-5A hinges."""
@@ -457,6 +485,7 @@ def hinge(half, st5a=False):
     g = p.KNUCKLE_GAP
     for y0, y1 in others:
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
+    removed += spine_crest_cuts(half, [(y0 - g, y1 + g) for y0, y1 in others])
     if st5a:
         removed += st5a_pockets(half)
     else:
