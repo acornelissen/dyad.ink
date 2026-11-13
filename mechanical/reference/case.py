@@ -378,16 +378,22 @@ def st5a_key_angle(kind):
 
 
 def st5a_pocket(kind, y0, y1):
-    """Bore and key slot. The lug's slot runs out through the barrel, since
-    the thin wall left at its end would be under two printed lines."""
+    """Bore and key slot for a cartridge pressed in. Where they meet, the
+    corners are rounded off past the fillets at the key's root. The lug's
+    slot runs out through the barrel, since the thin wall left at its end
+    would be under two printed lines."""
     q, off = p.PRINT_ST5A, p.CNC_HINGE_CARTRIDGE["axis_offset"]
     ax, az = hinge_axis()
     a = math.radians(st5a_key_angle(kind))
     x, z = ax + off * math.cos(a), az + off * math.sin(a)
-    w = q["key_width"] / 2
+    r, w = q["bore"] / 2, q["key_width"] / 2
     reach = q["pocket_reach"] if kind == "pocket" else BARREL_R + 2.0
-    key = box(0.0, reach, y0, y1, -w, w).rotate(Axis.Y, -st5a_key_angle(kind)).moved(Location((x, 0, z)))
-    return along_y(q["bore"] / 2, y0, y1, x, z) + key
+    # In the bore's own frame: the key along +x.
+    profile = Circle(r) + rect(0.0, reach, -w, w)
+    roots = [v for v in profile.vertices() if abs(math.hypot(v.X, v.Y) - r) < 1e-4]
+    profile = fillet(roots, q["root_relief"])
+    solid = extrude(Plane.XZ.offset(-y1) * profile, y1 - y0)
+    return solid.rotate(Axis.Y, -st5a_key_angle(kind)).moved(Location((x, 0, z)))
 
 
 def st5a_pockets(half):

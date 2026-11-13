@@ -1,8 +1,8 @@
 """The Rev A print case on Southco ST-5A-10S hinges, a variant of the pin hinge.
 
 Only the trays change. Each end is a short lug of Half A and a knuckle of
-Half B, one split per end; the hinge goes in from the outer end and is bonded
-with epoxy, since retaining compound won't cure on plastic.
+Half B, one split per end; the hinge goes in from the outer end and is
+pressed in (Albert, 2026-11-13; bonded with epoxy before that).
 """
 
 import functools
@@ -89,10 +89,43 @@ def test_knuckles_stay_clear_of_the_flex_span():
         assert y1 <= f0 + 1e-6 or y0 >= f1 - 1e-6
 
 
-def test_pocket_clears_the_cartridge_as_printed():
-    assert Q["bore"] - AS_PRINTED > C["body"]
-    assert Q["key_width"] - AS_PRINTED > C["key"]
+def test_pocket_grips_the_cartridge():
+    # Albert, 2026-11-13: pressed in, not bonded, so the pocket no longer
+    # clears the cartridge. The bore is the body's own diameter: it prints
+    # tight, and a drill of that size opens it, as with the pins. The key
+    # slot is a little over the key, so as printed it is snug and the key
+    # carries the torque with no play. The slot's end still clears the tip.
+    assert Q["bore"] == pytest.approx(C["body"])
+    assert 0.0 < Q["key_width"] - C["key"] <= 0.15
     assert Q["pocket_reach"] - AS_PRINTED / 2 > C["key_tip"]
+
+
+def root_fillet_points(kind, beyond):
+    """(x, z) each side of the key, on the bisector of the fillet where the
+    key meets the body (Southco's STEP model: R1.0), beyond the cartridge's
+    surface by `beyond`: negative is inside the cartridge."""
+    rb, k, rf = C["body"] / 2, C["key"] / 2, C["key_root_radius"]
+    # In the bore's frame, u along the key: the fillet's centre, and the
+    # corner where the body's circle meets the key's flank.
+    fu, fv = math.sqrt((rb + rf) ** 2 - (k + rf) ** 2), k + rf
+    au, av = math.sqrt(rb**2 - k**2), k
+    d = math.hypot(au - fu, av - fv)
+    u, v = fu + (au - fu) / d * (rf - beyond), fv + (av - fv) / d * (rf - beyond)
+    a = math.radians(case.st5a_key_angle(kind))
+    x0, z0 = bore_of(kind)
+    return [(x0 + u * math.cos(a) - s * v * math.sin(a), z0 + u * math.sin(a) + s * v * math.cos(a)) for s in (-1, 1)]
+
+
+def test_pocket_clears_the_keys_root_fillets():
+    # The key meets the body in two R1.0 fillets, which a plain bore and
+    # slot meeting in a sharp corner would foul. Each pocket's corners are
+    # rounded off past them.
+    for half, ends, kind in (("A", lug_ends(), "lug"), ("B", pockets(), "pocket")):
+        for _, y0, y1, _ in ends:
+            y = (y0 + y1) / 2 if kind == "lug" else (y0 + 2.0 if y0 < 60 else y1 - 2.0)
+            for beyond in (-0.02, 0.05):
+                for x, z in root_fillet_points(kind, beyond):
+                    assert not inside(tray(half), x, y, z), (half, kind, beyond)
 
 
 def test_lug_is_bored_through():

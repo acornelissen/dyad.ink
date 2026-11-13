@@ -72,12 +72,12 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 ### If you printed the ST-5A trays (`tray-a-st5a`, `tray-b-st5a`)
 
-Skip the pins. You need two Southco ST-5A-10S-33 hinges and gel epoxy (retaining compound won't cure on plastic).
+Skip the pins. You need two Southco ST-5A-10S-33 hinges and a 5.5 mm drill. The hinges are pressed in, not glued (Albert, 2026-11-13). Southco calls a pressed-in ST-4A single use, so take the ST-5A as the same: fit each one once.
 
-1. Open each bore with a 6 mm drill by hand, and clear the key slots.
-2. Close the book so the slots line up, and try a hinge dry from each end face: housing first, through Half A's lug into the blind pocket in Half B's knuckle. It should go in with the key seated, and turn.
-3. Take it out. Put a thin smear of epoxy on the pocket walls and the lug's bore, away from the joint between the knuckles, so none reaches the hinge's split.
-4. Push the hinge home, keep the book closed until the epoxy has set, then swing it from closed to flat. Nothing should bind.
+1. Offer a hinge to each bore's mouth. The bores are the hinge body's own 5.5 mm and print tight: if it won't start under firm thumb pressure, turn a 5.5 mm drill through the bore by hand. Clear strings from the key slots; they are 2.4 mm for a 2.3 mm key, and their corners at the bore are rounded off to clear the fillets at the key's root.
+2. Close the book so the two slots line up.
+3. From each end face, housing first and key in the slot, press the hinge through Half A's lug into the blind pocket in Half B's knuckle, in one push: a vice or clamp, with a flat block on the hinge's end and another behind the knuckle. Stop when it bottoms; its end then sits about 0.1 mm below the end face. Half A's lug is open along its slot, so it grips lightly; Half B's knuckle does the holding.
+4. Swing the book from closed to flat. Nothing should bind, and there should be no play before the hinge's friction takes up.
 
 ## 4. Magnets
 
