@@ -469,6 +469,32 @@ def test_nothing_under_the_board_prints_as_a_sliver(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_walls_between_floor_pockets_are_two_lines_wide(half):
+    # Audit, 2026-11-13: the ridge left between the cover display's pocket
+    # and the antenna cable's corner bay was 0.6 mm wide. Just below the
+    # floor's level, what stands between its pockets is two lines or more.
+    r = p.PRINT_NOZZLE - 0.01
+    solid = section(tray(half), case.Z_FLOOR - 0.2)
+    opened = solid.buffer(-r, join_style="mitre").buffer(r * 1.02)
+    thin = [(round(q.area, 2), [round(v, 1) for v in q.bounds]) for q in shapely.get_parts(solid.difference(opened)) if q.area > 0.3]
+    assert thin == [], thin
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_board_groove_keeps_off_the_screw_holes(half):
+    # Audit, 2026-11-13: the groove that shows where the board is taped ran
+    # 0.6 mm from each fore screw's hole, in the bezel's first layers. Two
+    # lines of floor stand round every hole.
+    z = case.Z_PCB_B + p.BOARD_MARK[1] / 2
+    r = p.SCREW_CLEARANCE / 2
+    for x, y in case.screw_points(half):
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            for s_ in (0.05, 2 * p.PRINT_NOZZLE - 0.05):
+                assert inside(bezel(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (x, y, k, s_)
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_spine_wall_ends_two_lines_wide(half):
     # Audit, 2026-11-13: where the other half's knuckles sweep past and no
     # lip backs it, the spine wall's top tapered to 0.3 mm, a ragged crest
