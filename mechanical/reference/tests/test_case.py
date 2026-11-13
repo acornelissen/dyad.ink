@@ -9,7 +9,7 @@ import functools
 import math
 
 import pytest
-from build123d import Axis, Location, Mesher, Vector, offset
+from build123d import Axis, Location, Mesher, Vector, fillet, offset
 
 import build_case
 import case
@@ -77,20 +77,10 @@ def obstacles(half):
     return out
 
 
-@functools.cache
-def tray_but_crush(half):
-    """The tray less the crush ribs' bite into the board, which is meant to
-    overlap it (dip-3jm.20)."""
-    shape = tray(half)
-    for zone in case.crush_zones(half):
-        shape -= zone
-    return shape
-
-
 @pytest.mark.parametrize("half", HALVES)
 @pytest.mark.parametrize("piece", ["tray", "bezel"])
 def test_case_clears_board_panel_and_parts(half, piece):
-    shape = tray_but_crush(half) if piece == "tray" else bezel(half)
+    shape = tray(half) if piece == "tray" else bezel(half)
     hits = {name: v for name, solid in obstacles(half).items() if (v := overlap(shape, solid)) > 1e-3}
     assert hits == {}
 
@@ -406,7 +396,7 @@ def test_board_sits_in_a_lip(half):
     z = (case.Z_PCB_F + case.Z_PCB_B) / 2
     bb = case.board_local(half).bounding_box()
     g = p.BOARD_LIP_GAP
-    # Points clear of the crush ribs, the keep-outs and Half B's cell cut-out.
+    # Points clear of the keep-outs and Half B's cell cut-out.
     # Half A's spine lip gives way to the antenna cable's channel along U1
     # (dip-3jm.19), so the spine point is below it.
     for x, y, sx, sy in ((bb.max.X, 85.0, 1, 0), (bb.min.X, 5.0, -1, 0), (68.0, bb.max.Y, 0, 1), (3.0, bb.min.Y, 0, -1)):
@@ -434,27 +424,16 @@ def test_board_is_clamped_between_ledge_and_bezel_floor(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_crush_ribs_grip_the_board(half):
-    # dip-3jm.20: the boards were hard to place and to keep in place. The
-    # fore, top and bottom ribs bite CRUSH_RIB_INTERFERENCE into the board's
-    # edge; each has a lead-in chamfer at its top. The spine ribs only touch.
-    i, lead = p.CRUSH_RIB_INTERFERENCE, p.CRUSH_RIB_LEAD_IN
-    assert 0.1 <= i <= 0.2
-    assert lead > i
-    for wall, c in p.CRUSH_RIBS[half]:
-        axis, _, _, sign = case.wall_frame(wall)
-        edge = case.board_edge(half, wall)
-
-        def at(n, z):
-            return inside(tray(half), n, c, z) if axis == "y" else inside(tray(half), c, n, z)
-
-        low = case.Z_PCB_F + p.BOARD_PRELOAD + 0.05  # above the ledge
-        bite = i if wall != "spine" else 0.0
-        assert at(edge - sign * (bite - 0.02), low), (wall, c)
-        assert not at(edge - sign * (bite + 0.02), low), (wall, c)
-        # The chamfer: at the rib's top its face stands back past the edge.
-        n = min(lead - bite, p.BOARD_LIP_GAP) - 0.05  # short of the lip
-        assert not at(edge + sign * n, case.Z_PCB_B - 0.12), (wall, c)
+def test_nothing_grips_the_board_edge(half):
+    # dip-3jm.20: crush ribs bit 0.15 mm into the board's edges. On the bench
+    # they were too tight and pushed the boards off position (Albert,
+    # 2026-11-13). The board is taped to its bezel and the bezel is screwed
+    # down, so nothing grips it: at board height the tray keeps BOARD_LIP_GAP
+    # off the board's bounding outline all round, as the lip does.
+    bb = case.board_local(half).bounding_box()
+    outline = fillet(case.rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y).vertices(), p.BOARD_CORNER_RADIUS)
+    band = case.slab(offset(outline, p.BOARD_LIP_GAP - 0.02), case.Z_PCB_F + 0.02, case.Z_PCB_B)
+    assert overlap(tray(half), band) < 1e-3
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -510,7 +489,7 @@ def swung(shape, half, angle):
 def open_flat(half):
     """A half's tray, with its plungers in, at rest, the book open flat, in
     Half B's frame."""
-    shape = tray_but_crush(half)
+    shape = tray(half)
     for name in p.SWITCHES[half]:
         shape += case.plunger(half, name)
     return case.place_a(shape, 180) if half == "A" else shape

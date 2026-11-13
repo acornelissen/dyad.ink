@@ -542,7 +542,7 @@ def place_a(shape, angle):
 
 
 # --------------------------------------------------------------------------
-# Walls: crush ribs, buttons (plungers)
+# Walls: buttons (plungers)
 # --------------------------------------------------------------------------
 
 
@@ -556,55 +556,10 @@ def wall_frame(wall):
     }[wall]
 
 
-def wall_box(wall, t0, t1, z0, z1, n0, n1):
-    """A box given along the wall (t), up (z) and across it (n, absolute)."""
-    axis = wall_frame(wall)[0]
-    if axis == "y":
-        return box(n0, n1, t0, t1, z0, z1)
-    return box(t0, t1, n0, n1, z0, z1)
-
-
 def board_edge(half, wall):
     """Where the board's edge facing a wall is, across that wall."""
     bb = board_local(half).bounding_box()
     return {"fore": bb.max.X, "spine": bb.min.X, "top": bb.max.Y, "bottom": bb.min.Y}[wall]
-
-
-def rib_bite(wall):
-    """How far a crush rib on this wall reaches into the board's nominal
-    outline (dip-3jm.20): the spine ribs only touch."""
-    return 0.0 if wall == "spine" else p.CRUSH_RIB_INTERFERENCE
-
-
-def crush_ribs(half):
-    """From the wall to rib_bite into the board's edge, at board height, with
-    a lead-in chamfer along the top of the face the board meets."""
-    out = []
-    for wall, c in p.CRUSH_RIBS[half]:
-        axis, inner, _, sign = wall_frame(wall)
-        w = p.CRUSH_RIB_WIDTH / 2
-        face = board_edge(half, wall) - sign * rib_bite(wall)
-        rib = wall_box(wall, c - w, c + w, Z_PCB_F, Z_PCB_B - 0.1, inner + sign * 0.01, face)
-        along = Axis.Y if axis == "y" else Axis.X
-        top = rib.edges().filter_by(along).group_by(Axis.Z)[-1]
-        across = (lambda e: abs(e.center().X - face)) if axis == "y" else (lambda e: abs(e.center().Y - face))
-        out.append(chamfer(min(top, key=across), p.CRUSH_RIB_LEAD_IN))
-    return out
-
-
-def crush_zones(half):
-    """Where the crush ribs stand inside the board's nominal outline: the bite
-    they are meant to take out of its edge (dip-3jm.20)."""
-    out = []
-    for wall, c in p.CRUSH_RIBS[half]:
-        bite = rib_bite(wall)
-        if not bite:
-            continue
-        _, _, _, sign = wall_frame(wall)
-        w = p.CRUSH_RIB_WIDTH / 2
-        edge = board_edge(half, wall)
-        out.append(wall_box(wall, c - w - 0.01, c + w + 0.01, Z_PCB_F - 0.01, Z_PCB_B, edge - sign * (bite + 0.01), edge + sign * 0.01))
-    return out
 
 
 def board_mark(half):
@@ -1248,8 +1203,6 @@ def tray(half, st5a=False):
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
     for solid in ledges(half):
         shape += solid
-    for rib in crush_ribs(half):
-        shape += rib
     if half == "A":
         shape += display_guides()
     added, removed = hinge(half, st5a)
