@@ -1104,11 +1104,28 @@ def lip_face(half):
     return subtract_all(face, faces)
 
 
+def ledge_slivers(half):
+    """In plan: where the keep-outs would leave the ledge a fin or a peg, 3.2
+    mm tall and under two lines wide in places, so none stands there. Under
+    the FPC notch's inner edge the tails' corridors leave a peg between
+    them; on Half A's side of the notch nearer the spine, the reset switch's
+    pads leave a fin 0.6 mm wide."""
+    notch = model.fpc_notch(half).bounding_box()
+    x0, x1, _, y1 = to_local(half, notch.min.X, notch.max.X, notch.min.Y, notch.max.Y)
+    reach = p.LEDGE_REACH + 0.1
+    out = [rect(x0, x1, y1 - 0.3, y1 + reach)]
+    if half == "A":
+        out.append(rect(x0 - reach, x0 + 0.3, 0, y1 + reach))
+    return out
+
+
 def ledge_face(half):
-    """In plan: under the board's edge, LEDGE_REACH in, clear of the keep-outs."""
+    """In plan: under the board's edge, LEDGE_REACH in, clear of the keep-outs
+    and of where they would leave only a sliver."""
     board = board_local(half)
     band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
-    return subtract_all(band, keepouts(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear()))
+    clear = keepouts(half) + ledge_slivers(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear())
+    return subtract_all(band, clear)
 
 
 def ledges(half):

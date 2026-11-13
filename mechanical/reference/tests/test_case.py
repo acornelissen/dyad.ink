@@ -9,7 +9,9 @@ import functools
 import math
 
 import pytest
-from build123d import Axis, Location, Mesher, Vector, fillet, offset
+import shapely
+from build123d import Axis, Location, Mesher, Plane, Vector, fillet, offset
+from shapely.geometry import Polygon
 
 import build_case
 import case
@@ -37,6 +39,16 @@ def overlap(a, b):
 
 def inside(shape, x, y, z):
     return shape.is_inside(Vector(x, y, z))
+
+
+def section(shape, z):
+    """A solid cut at height z, in plan, as one shapely geometry."""
+    triangles = []
+    for face in shape.intersect(Plane.XY.offset(z)).faces():
+        vertices, tris = face.tessellate(0.005, 0.05)
+        for a, b, c in tris:
+            triangles.append(Polygon([(vertices[i].X, vertices[i].Y) for i in (a, b, c)]))
+    return shapely.union_all(triangles).buffer(0)
 
 
 # --------------------------------------------------------------------------
@@ -434,6 +446,21 @@ def test_nothing_grips_the_board_edge(half):
     outline = fillet(case.rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y).vertices(), p.BOARD_CORNER_RADIUS)
     band = case.slab(offset(outline, p.BOARD_LIP_GAP - 0.02), case.Z_PCB_F + 0.02, case.Z_PCB_B)
     assert overlap(tray(half), band) < 1e-3
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_nothing_under_the_board_prints_as_a_sliver(half):
+    # Audit, 2026-11-13: what the keep-outs left of Half A's ledge beside the
+    # reset switch was a fin 0.6 mm wide, and between the panel's two tails a
+    # peg 0.4 mm thick in the middle, both 3.2 mm tall. From the floor to the
+    # board, nothing the tray prints is under two lines wide, bar the odd
+    # corner and tooth a slicer drops.
+    r = p.PRINT_NOZZLE - 0.01
+    for z in (case.Z_FLOOR + 0.3, (case.Z_FLOOR + case.Z_PCB_F) / 2, case.Z_PCB_F - 0.3):
+        solid = section(tray(half), z)
+        opened = solid.buffer(-r, join_style="mitre").buffer(r * 1.02)
+        thin = [(round(q.area, 2), [round(v, 1) for v in q.bounds]) for q in shapely.get_parts(solid.difference(opened)) if q.area > 0.3]
+        assert thin == [], (z, thin)
 
 
 @pytest.mark.parametrize("half", HALVES)
