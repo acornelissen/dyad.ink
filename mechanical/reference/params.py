@@ -297,7 +297,7 @@ PRINT_HINGE_FLEX_SLACK = 0.6
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
 # Caps and bores are set in Fusion (ERG-03, ERG-05); buttons are marked as
 # points only.
-BUTTON_SWITCH = "Panasonic EVQP7A01P"
+
 # Half B's cell, width x length x thickness (PWR-01, decided 2026-09-27): Jauch
 # LP305166JH+PCM. Width and thickness are datasheet maxima; 3.3 is the thickness
 # after cycling (3.0 new). Length is the delivered cell, PCM included, measured
@@ -478,7 +478,7 @@ FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # is left open where the hinge flex crosses (FLEX_SPAN), so the other half's
 # flex can enter at any angle. Which half owns it is MEC-09's open question.
 MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for the other print
-PIN_DIAMETER = 1.5  # Albert's piano wire
+# The pins are Albert's 1.5 mm piano wire.
 PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
@@ -796,7 +796,6 @@ CNC_CELL_RECESS_Z = 1.1
 # The print takes the same window (dip-s5l.10).
 WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
-MEC14_LEATHER_TO_WINDOW = (0.3, 0.5)  # MEC-14: the covering's aperture, clear of the window
 FORE_FLAT = 1.5  # MEC-21: brushed flat between the fore chamfer and the recess
 # MEC-24: a 45 degree chamfer round the outer-face and rim perimeters. Along
 # the fore-edge the face chamfer is MEC-20's FORE_CHAMFER.
