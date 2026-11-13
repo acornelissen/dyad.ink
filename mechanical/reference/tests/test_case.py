@@ -533,8 +533,12 @@ def test_each_insert_has_a_full_wall(half):
     r = p.INSERT_HOLE / 2
     bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
     assert bottom - case.Z_FACE >= p.MIN_WALL - 1e-9
+    # Every 0.4 mm down the hole, not only at its ends: Half A's bottom insert
+    # stood 0.64 mm from the reset pinhole, which crosses the wall at the
+    # switch's height, between them (audit, 2026-11-13).
+    levels = [bottom + 0.1 + 0.4 * k for k in range(int((case.Z_PCB_B - bottom - 0.2) / 0.4) + 1)] + [case.Z_PCB_B - 0.1]
     for x, y in case.screw_points(half):
-        for z in (bottom + 0.1, case.Z_PCB_B - 0.1):
+        for z in levels:
             assert not inside(tray(half), x, y, z)
             for k in range(12):
                 a = 2 * math.pi * k / 12
