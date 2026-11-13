@@ -593,10 +593,13 @@ def board_edge(half, wall):
 
 def board_mark(half):
     """In plan: the groove tracing the board's outline, BOARD_LIP_GAP outside
-    it, in the bezel floor's underside (dip-3jm.20)."""
+    it, in the bezel floor's underside (dip-3jm.20). It keeps two lines off
+    every screw's hole, so it narrows a little beside the fore ones."""
     board = board_local(half)
     w, _ = p.BOARD_MARK
-    return offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
+    groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
+    keep = p.SCREW_CLEARANCE / 2 + 2 * p.PRINT_NOZZLE
+    return subtract_all(groove, [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)])
 
 
 def switch_z():
@@ -876,7 +879,8 @@ def corner_bay():
     hw = cable_half_width()
     x0 = board_edge("A", "spine") + p.LEDGE_REACH + 0.3
     x1 = antenna_pocket()[0] + p.ANTENNA_POCKET_GAP + hw + 0.3
-    y0 = display_cutout().bounding_box().max.Y + 0.6
+    # Two lines of floor stand between the display's pocket and the bay.
+    y0 = display_cutout().bounding_box().max.Y + 2 * p.PRINT_NOZZLE
     return x0, x1, y0, CAVITY_TOP
 
 
