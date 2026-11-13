@@ -483,10 +483,14 @@ PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if ti
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
 KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
-# print, ST-5A variant (dip-s5l.16's rehearsal for the bonded hinge): pockets for
-# CNC_HINGE_CARTRIDGE, bonded with epoxy. FDM holes print undersize, so these are
-# larger than the CNC's; open them with a 6 mm drill if tight.
-PRINT_ST5A = {"bore": 6.0, "key_width": 3.0, "pocket_reach": 4.6, "knuckle": 9.0}
+# print, ST-5A variant: pockets for CNC_HINGE_CARTRIDGE, pressed in (Albert,
+# 2026-11-13; bonded with epoxy in 6.0 mm bores before that). The bore is the
+# body's own diameter: FDM holes print undersize, so it comes out tight, and a
+# 5.5 mm drill opens it to size, as with the pins. The key slot is 0.1 over
+# the key, snug as printed, so the key carries the torque without play.
+# root_relief rounds the corner where bore meets slot, past the R1.0 fillets
+# at the key's root.
+PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.6, "knuckle": 9.0, "root_relief": 1.3}
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
@@ -761,6 +765,10 @@ CNC_HINGE_CARTRIDGE = {
     "key": 2.3,  # sheet 1, reference only
     "key_tip": 4.05,  # sheet 1: key's end from the bore's centre
     "key_tip_radius": 0.5,  # sheet 1: 2X R0.5 on the key's end
+    # Southco's STEP model (step/Southco-ST-5A-10S-33.step, 2019-01-23): 2X R1.0
+    # where the key meets the body. It draws the body 5.5 and the key tip at
+    # 4.05, as sheet 1 does, and the key 2.27 wide.
+    "key_root_radius": 1.0,
     "radial_load_n": 223,  # applied once, TD-ST-5-J
     "cycles": 20000,  # closed to 180 degrees and back, TD-ST-5-J
 }
