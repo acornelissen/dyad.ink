@@ -250,7 +250,7 @@ def stack_section_a(svg, top):
     labels_bottom = [
         (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges, taped to the bezel's floor"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
         (290, "Window", [", the same sheet,", "taped into a pocket in the", "face over the aperture"], at(20.0, case.Z_FACE + 0.3)),
-        (510, "Cover display", [", face down on", "a 0.4 mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
+        (510, "Cover display", [", face down on", "a 0.5 mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
     ]
     base = top + 180 + 16.5 * 29.4 + 40
     for tx, title, lines, (px, py) in labels_bottom:

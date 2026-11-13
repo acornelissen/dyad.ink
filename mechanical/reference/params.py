@@ -335,7 +335,7 @@ CELL_LEADS_FROM = 30.0
 # in a lip round its edge. Each half's bezel, board and panel swing in about
 # the hinge axis like a closing page, so the bezel's spine edge, an arc round
 # the axis, tucks under the knuckle barrels; M2 screws into heat-set inserts
-# hold its fore-edge.
+# hold its fore-edge and the spine end of its top and bottom edges.
 # --------------------------------------------------------------------------
 
 # print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
@@ -346,8 +346,10 @@ PRINT_NOZZLE = 0.4
 # outer face takes the covering's place at the stack's outer plane, so both
 # floors are the 0.6 mm leather recess thicker and the halves lie level
 # open flat. The cover window sits flush in a pocket in Half A's face.
-# Both faces stand 0.1 past that plane, so the 0.7 mm glass window still
-# leaves FLOOR_MIN of ledge under the display (Albert, 2026-11-02, dip-s5l.10).
+# Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
+# still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
+# dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET, 0.6 mm, which
+# leaves 0.5.
 PRINT_FACE_Z = -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
@@ -431,9 +433,9 @@ USB_SCREW_MARGIN = 1.0
 CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 
 # Board support. Ledges run along the walls under the board's component
-# face, clear of every part (board_parts.json); the bezel's rib presses the
+# face, clear of every part (board_parts.json); the bezel's floor presses the
 # board's other face down on to them.
-LEDGE_REACH = 1.0  # print: how far the ledges and the bezel's rib reach in under the board edge
+LEDGE_REACH = 1.0  # print: how far the ledges reach in under the board edge
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
 FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
@@ -459,8 +461,9 @@ COVER_LEDGE = 1.0  # the inner cover overlaps the panel pocket by this all round
 COVER_GAP = 0.15  # glass to its pocket, each side
 # MEC-23: one set of glass, two panel covers and the window, fits every case
 # (Albert, 2026-11-02). Corners rounded, since a sharp corner is where
-# strengthened glass chips. On the print, 0.6 mm picture-frame acrylic cut
-# to the same outlines also fits, square-cornered, 0.1 lower.
+# strengthened glass chips. The print's ledges are set for 0.6 mm
+# picture-frame acrylic cut to the same outlines, square-cornered
+# (PRINT_COVER_SHEET); the 0.7 mm glass stands 0.1 proud there.
 COVER_GLASS_THICKNESS = 0.7
 COVER_GLASS_CORNER = 0.5
 # PLACEHOLDER: the glass maker's outline tolerance; set from the quote (dip-s5l.9).

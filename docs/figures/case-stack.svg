@@ -75,7 +75,7 @@
 <text x="290.0" y="767.1" class="note">face over the aperture</text>
 <path d="M330.0,721.1 L319.1,645.1" class="lead" marker-end="url(#dot)"/>
 <text x="510.0" y="735.1" class="note"><tspan class="cap">Cover display</tspan>, face down on</text>
-<text x="510.0" y="751.1" class="note">a 0.4 mm ledge, just clear of it.</text>
+<text x="510.0" y="751.1" class="note">a 0.5 mm ledge, just clear of it.</text>
 <text x="510.0" y="767.1" class="note">Foam pads on the board hold</text>
 <text x="510.0" y="783.1" class="note">its back (not in this cut)</text>
 <path d="M550.0,721.1 L564.1,611.3" class="lead" marker-end="url(#dot)"/>
