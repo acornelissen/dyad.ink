@@ -580,8 +580,10 @@ DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # display, DISPLAY_GAP off its glass, so it drops into place as the sandwich
 # folds in and can't creep on its foam pads. Width, height above the floor,
 # and the 45 degree lead-in on the inner top edge: a display placed up to
-# DISPLAY_GAP plus that out still lands on the slope.
-DISPLAY_GUIDE = (1.2, 1.2, 0.8)
+# DISPLAY_GAP plus that out still lands on the slope. Wide enough to leave a
+# flat top of two lines above the lead-in: at 1.2 it was one, a ridge that
+# breaks.
+DISPLAY_GUIDE = (1.6, 1.2, 0.8)
 # They run where the board's parts leave room over them (board_parts.json):
 # the top edge from this x, clear of the antenna cable's channel round the
 # spine corner, the fore edge from this y, the spine edge from this y, and
