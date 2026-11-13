@@ -41,14 +41,19 @@ def inside(shape, x, y, z):
     return shape.is_inside(Vector(x, y, z))
 
 
-def section(shape, z):
-    """A solid cut at height z, in plan, as one shapely geometry."""
+def plan(faces):
+    """Faces in the xy plane, as one shapely geometry."""
     triangles = []
-    for face in shape.intersect(Plane.XY.offset(z)).faces():
+    for face in faces:
         vertices, tris = face.tessellate(0.005, 0.05)
         for a, b, c in tris:
             triangles.append(Polygon([(vertices[i].X, vertices[i].Y) for i in (a, b, c)]))
     return shapely.union_all(triangles).buffer(0)
+
+
+def section(shape, z):
+    """A solid cut at height z, in plan, as one shapely geometry."""
+    return plan(shape.intersect(Plane.XY.offset(z)).faces())
 
 
 # --------------------------------------------------------------------------
@@ -1375,6 +1380,30 @@ def test_mark_is_debossed_in_half_bs_back():
     assert overlap(tray("B"), skin) == pytest.approx(skin.volume, rel=1e-3)
     # Half A's face carries none.
     assert overlap(tray("A"), case.slab(face, case.Z_FACE, case.Z_FACE + depth - 0.05)) > 1.0
+
+
+def narrowest(region):
+    """The width, to 0.02 mm, below which no stretch of region goes: found by
+    opening it with wider and wider discs until a stretch drops out."""
+    w = 0.2
+    while w < 2.0:
+        r = w / 2
+        left = region.difference(region.buffer(-r, join_style="mitre").buffer(r * 1.03))
+        if max((q.area for q in shapely.get_parts(left)), default=0.0) > 1.5 * w * w:
+            return w - 0.02
+        w += 0.02
+    return w
+
+
+def test_mark_prints_legibly():
+    # Audit, 2026-11-13: at 5 mm the letters' strokes thinned to 0.32 mm,
+    # under one line, so the slicer would close them. Every stroke is a line
+    # wide or more, and the face left between and inside the letters two.
+    letters = plan(case.mark_face().faces())
+    x0, y0, x1, y1 = letters.bounds
+    face = shapely.box(x0 - 2.0, y0 - 2.0, x1 + 2.0, y1 + 2.0).difference(letters)
+    assert narrowest(letters) >= p.PRINT_NOZZLE
+    assert narrowest(face) >= 2 * p.PRINT_NOZZLE
 
 
 def test_mark_reads_from_outside():
