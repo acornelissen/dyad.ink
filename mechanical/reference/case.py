@@ -961,8 +961,15 @@ def insert_x():
 def screw_points(half):
     """(x, y) of the screws: the fore-edge ones first (dip-3jm.17), then one
     at the spine end of the top and of the bottom wall (dip-3jm.21). Half A's
-    bottom one stands fore of the USB-C opening."""
-    bottom_x = p.SPINE_SCREW_X if half == "B" else usb_span()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+    bottom one stands fore of the USB-C opening, and no nearer the reset
+    pinhole, which crosses the wall at the insert's height, than MEC-07's
+    wall from the insert's hole."""
+    if half == "B":
+        bottom_x = p.SPINE_SCREW_X
+    else:
+        fore_of_usb = usb_span()[1] + W + p.SCREW_HEAD_BORE[0] / 2
+        short_of_reset = p.RESET_X - p.RESET_HOLE / 2 - W - p.INSERT_HOLE / 2
+        bottom_x = min(fore_of_usb, short_of_reset)
     return [(insert_x(), y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_SCREW_Y), (bottom_x, BOTTOM_SCREW_Y)]
 
 

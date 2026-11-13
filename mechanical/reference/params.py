@@ -421,7 +421,8 @@ FORE_SCREWS_Y = (13.0, 72.0, 110.0)
 # spine arc. Half A's bottom one stands fore of the USB-C opening instead.
 SPINE_SCREW_X = 6.5
 # print: Half A's bottom screw stands this far fore of the USB-C opening,
-# plus MEC-07's wall and the counterbore (dip-3jm.21).
+# plus MEC-07's wall and the counterbore (dip-3jm.21). On the print the
+# reset pinhole's wall holds its insert nearer still (case.screw_points).
 USB_SCREW_MARGIN = 1.0
 # print: fore-edge corners in plan. The board's corner (1.0 radius, 1.7 in)
 # keeps its 0.5 mm clearance to a 1.5 mm inner radius under a 1.2 mm wall.
