@@ -408,8 +408,8 @@ SCREW_CLEARANCE = 2.4  # print: through the bezel
 # print: counterbore for the head, below the rim. ISO 4762 M2 heads are 3.8
 # across and 2.0 tall, ISO 7045 pan heads 4.0 and 1.6.
 SCREW_HEAD_BORE = (4.4, 2.2)
-# print: y of the fore-edge screws, clear of the page buttons, the crush
-# ribs and the closure magnets. The end ones stand as close to the magnets
+# print: y of the fore-edge screws, clear of the page buttons and the
+# closure magnets. The end ones stand as close to the magnets
 # as their 8 mm clearance allows: the magnets pull the bezels' fore corners
 # up and a PETG bezel flexes, so at 20 and 100 the corners stood off their
 # trays (Albert, 2026-11-05, dip-3jm.23).
@@ -436,35 +436,18 @@ LEDGE_REACH = 1.0  # print: how far the ledges and the bezel's rib reach in unde
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
 FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
-# print: crush ribs on the walls at board height locate the board. The fore,
-# top and bottom ribs press CRUSH_RIB_INTERFERENCE into its edge, so the board
-# clicks in as the sandwich comes down and stays put before the screws go in
-# (dip-3jm.20). The spine ribs only touch: the board's spine edge goes in
-# under the barrels first, and the fore ribs push it home against them.
-CRUSH_RIB_INTERFERENCE = 0.15
-# print: a 45 degree chamfer on each rib's top inner edge, so the board's
-# edge rides on to the rib instead of landing on it.
-CRUSH_RIB_LEAD_IN = 0.3
-CRUSH_RIB_WIDTH = 2.0
 # print (dip-3jm.20): each board is taped to the underside of its bezel's
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
-# BOARD_LIP_GAP outside it, to show where the board goes; the lip and crush
-# ribs in the tray then set it exactly. The tape is the thin transfer tape
+# BOARD_LIP_GAP outside it, to show where the board goes; the tray's lip
+# stands the same gap off it. Nothing grips the board's edge: crush ribs that
+# bit 0.15 mm into it were too tight on the bench and pushed the boards off
+# position (Albert, 2026-11-13). The tape is the thin transfer tape
 # the panels use, straight on the flat floor (Albert, 2026-11-05, dip-3jm.23).
 # The bezel prints floor down, so the groove is in the first layers on the
 # bed: 0.2 deep, one layer, squished shut, so two layers and 2.5 lines.
 # (width, depth)
 BOARD_MARK = (1.0, 0.4)
-# (wall, position along it) in the half's local frame, clear of the
-# switches, connectors and notches on each board. "spine" ribs sit where the
-# half's own spine wall stands at board height.
-# Half A's top ribs stand fore of the antenna cable's gutter and its spine rib
-# below the cable's channel (dip-3jm.19).
-CRUSH_RIBS = {
-    "A": [("fore", 25.0), ("fore", 90.0), ("bottom", 18.0), ("top", 58.5), ("top", 69.5), ("spine", 8.0), ("spine", 75.0)],
-    "B": [("fore", 25.0), ("fore", 90.0), ("bottom", 8.0), ("bottom", 60.0), ("top", 70.0), ("spine", 7.0)],
-}
 
 # Bezel
 BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall

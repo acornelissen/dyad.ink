@@ -143,8 +143,8 @@ def test_feet_stop_the_book_flat():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_only_the_hinge_changes(half):
-    """Against the board it matches the pin version, whose crush ribs bite
-    its edges on purpose, and it stays clear of the panel."""
+    """Against the board it matches the pin version, and it stays clear of
+    the panel."""
     board = case.slab(case.board_local(half), case.Z_PCB_F + p.BOARD_PRELOAD, case.Z_PCB_B)
     assert overlap(tray(half), board) == pytest.approx(overlap(case.tray(half), board), abs=1e-3)
     assert overlap(tray(half), case.panel_worst_case(half)) < 1e-3
@@ -163,7 +163,7 @@ def test_tray_goes_on_the_bed_in_one_piece(half):
 
 @functools.cache
 def open_flat(half):
-    shape = tray(half) - case.crush_zones(half)
+    shape = tray(half)
     for name in p.SWITCHES[half]:
         shape += case.plunger(half, name)
     return case.place_a(shape, 180) if half == "A" else shape
