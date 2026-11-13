@@ -771,6 +771,21 @@ def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS):
     return body + extrude(plane * RectangleRounded(w, h, radius), f + 1.0, taper=-45)
 
 
+def usb_leg_reliefs():
+    """In plan: one slot each side of J1 over its two through-hole shell
+    legs, USB_LEG_RELIEF round their pads, running out into the USB-C
+    opening so no sliver is left between them (dip-3jm.30)."""
+    w, length = p.USB_LEG_PAD
+    m = p.USB_LEG_RELIEF
+    edge = board_edge("A", "bottom")
+    y1 = edge + max(p.USB_LEG_FROM_EDGE) + length / 2 + m
+    out = []
+    for sx in (-1, 1):
+        x = p.USB_NOTCH_CENTRE_X + sx * p.USB_LEG_OFFSET_X
+        out.append(rect(x - w / 2 - m, x + w / 2 + m, edge - 0.5, y1))
+    return out
+
+
 def sd_socket_height():
     return max(h for x0, x1, y0, y1, h in part_boxes("A") if x0 <= p.SD_CENTRE_X <= x1 and y0 < 8)
 
@@ -1325,6 +1340,10 @@ def bezel(half):
         shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
     if half == "A":
         shape -= usb_opening()
+        # J1's shell legs are soldered through the board: the floor is let in
+        # over their joints, down to FLOOR_MIN (dip-3jm.30).
+        for face in usb_leg_reliefs():
+            shape -= slab(face, Z_PCB_B - 0.01, Z_PCB_B + p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN)
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
     shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"

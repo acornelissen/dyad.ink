@@ -1030,6 +1030,25 @@ def test_bottom_wall_runs_straight():
     assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
 
 
+def test_bezel_clears_the_usb_receptacles_solder_joints():
+    # dip-3jm.30: J1's four shell legs are the only through-hole joints on
+    # either board, and they stand proud of the board's back face under the
+    # bezel's flat floor, 4.4 mm from the spine at the corner that stood 1.6
+    # mm proud on the bench. The floor is let in over each pad, with room
+    # round it, and keeps FLOOR_MIN above.
+    depth = p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
+    w, length = p.USB_LEG_PAD
+    edge = case.board_edge("A", "bottom")
+    for sx in (-1, 1):
+        for from_edge in p.USB_LEG_FROM_EDGE:
+            x, y = p.USB_NOTCH_CENTRE_X + sx * p.USB_LEG_OFFSET_X, edge + from_edge
+            joint = case.box(x - w / 2 - 0.3, x + w / 2 + 0.3, y - length / 2 - 0.3, y + length / 2 + 0.3, case.Z_PCB_B, case.Z_PCB_B + depth - 0.05)
+            assert overlap(bezel("A"), joint) < 1e-3, (x, y)
+            assert inside(bezel("A"), x, y, case.Z_PCB_B + depth + 0.05), (x, y)
+    # Nowhere else: Half B's floor is flat there.
+    assert inside(bezel("B"), p.USB_NOTCH_CENTRE_X + p.USB_LEG_OFFSET_X, edge + p.USB_LEG_FROM_EDGE[0], case.Z_PCB_B + 0.05)
+
+
 def test_usb_pocket_takes_the_plug_through_the_wall():
     # The pocket keeps the opening's section all the way in, with a flared
     # mouth.
