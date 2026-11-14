@@ -306,10 +306,10 @@ def square_round(face):
 
 def cover_ledge_z():
     """Where the print's inner cover rests: its sheet and tape below the
-    bezel's top, flush (dip-3jm.31), under the frame if there is one. Above
-    the thickest panel, so the cover always rests here and the panel's
-    pocket opens up to it."""
-    return Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET
+    bezel's top in whole layers, so flush or up to a layer below
+    (dip-3jm.31), under the frame if there is one. Above the thickest panel,
+    so the cover always rests here and the panel's pocket opens up to it."""
+    return Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_POCKET
 
 
 def cover_pocket():
@@ -338,8 +338,9 @@ def window_outline():
 
 def window_seat_z():
     """The cover window's seat: the print's sheet and tape in from the
-    face, so it sits flush (dip-3jm.11, dip-3jm.31)."""
-    return Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    face in whole layers, so it sits flush or up to a layer in (dip-3jm.11,
+    dip-3jm.31)."""
+    return Z_FACE + p.PRINT_COVER_POCKET
 
 
 def window_pocket():

@@ -7,6 +7,7 @@ README's Placeholders section. Change a placeholder by deciding it, then
 update both places.
 """
 
+import math
 import os
 
 # The print case's covers (Albert, 2026-11-14, dip-3jm.36): "vinyl", black
@@ -107,11 +108,18 @@ COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 # print (Albert, 2026-11-07, dip-3jm.31): the clear sheet he uses is 0.6 mm
 # acrylic, and on the ledge sized for 0.7 glass it sat 0.3 below the rim, so
 # the thin transfer tape under it adds nothing measurable. The print's ledge
-# is set for that sheet, flush with the rim, so the mask vinyl lies flat
-# across the joint instead of lifting at a step.
-PRINT_COVER_SHEET = 0.6
+# is set for its sheet, flush with the rim, so the mask vinyl lies flat
+# across the joint instead of lifting at a step. Now the tempered glass
+# protectors (dip-3jm.32), 0.33 mm as listed, their silicone included
+# (Albert, 2026-11-14); measure a set to confirm.
+PRINT_COVER_SHEET = 0.33
 PRINT_COVER_TAPE = 0.0
 PRINT_COVER_BELOW_RIM = 0.0
+# The H2D's layer height. Every pocket a cover sits in is cut to whole layers,
+# rounded up so the cover never stands proud: the slicer would round a
+# 0.33 mm step anyway. The glass sits up to a layer below flush.
+PRINT_LAYER = 0.2
+PRINT_COVER_POCKET = math.ceil((PRINT_COVER_TAPE + PRINT_COVER_SHEET) / PRINT_LAYER - 1e-6) * PRINT_LAYER
 
 # --------------------------------------------------------------------------
 # Outline and layout of each half
@@ -389,8 +397,8 @@ PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 # open flat. The cover window sits flush in a pocket in Half A's face.
 # Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
 # still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
-# dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET, 0.6 mm, which
-# leaves 0.5.
+# dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET, 0.33 mm, which
+# leaves 0.77.
 # mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
 # is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
 # thicker (Albert, 2026-11-14: the case may grow to meet their rules).
@@ -512,9 +520,9 @@ COVER_LEDGE = 1.0  # the inner cover overlaps the panel pocket by this all round
 COVER_GAP = 0.15  # glass to its pocket, each side
 # MEC-23: one set of glass, two panel covers and the window, fits every case
 # (Albert, 2026-11-02). Corners rounded, since a sharp corner is where
-# strengthened glass chips. The print's ledges are set for 0.6 mm
-# picture-frame acrylic cut to the same outlines, square-cornered
-# (PRINT_COVER_SHEET); the 0.7 mm glass stands 0.1 proud there.
+# strengthened glass chips. The print's ledges are set for the tempered
+# protectors below (PRINT_COVER_SHEET); its pockets stay square-cornered,
+# so a square-cut sheet fits too.
 COVER_GLASS_THICKNESS = 0.7
 COVER_GLASS_CORNER = 0.5
 # PLACEHOLDER: the glass maker's outline tolerance; set from the quote (dip-s5l.9).

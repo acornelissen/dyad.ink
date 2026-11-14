@@ -49,7 +49,7 @@ def test_every_floor_pocket_leaves_a_millimetre(half):
         pockets = pockets + [case.slab(face, case.Z_FACE + p.FLOOR_MIN, case.Z_FLOOR) for face in case.cell_lead_pockets()]
     for pocket in pockets:
         low = pocket.bounding_box().min.Z
-        assert low >= case.Z_FACE + p.FLOOR_MIN - 1e-6 or low < case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET + 1e-6, low
+        assert low >= case.Z_FACE + p.FLOOR_MIN - 1e-6 or low < case.Z_FACE + p.PRINT_COVER_POCKET + 1e-6, low
 
 
 def test_display_ledge_is_a_millimetre_thick():

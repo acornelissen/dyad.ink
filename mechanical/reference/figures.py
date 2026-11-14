@@ -242,7 +242,7 @@ def stack_section_a(svg, top):
 
     labels_top = [
         (40, "Middle knuckle", [", Half A's. The bezel's", "spine edge is an arc under it,", "so the barrels hold it down"], at(-4.0, az + 3.0)),
-        (330, "Inner cover", [", 0.6 mm sheet, taped to", "the bezel's 1 mm step round the", "panel, flush with the rim"], at(30.0, case.cover_ledge_z() + 0.3)),
+        (330, "Inner cover", [f", {p.PRINT_COVER_SHEET:g} mm glass, on", "the bezel's 1 mm step round the", "panel, flush with the rim"], at(30.0, case.cover_ledge_z() + 0.3)),
         (580, "Panel", [". Taped to the bezel's", "1.0 mm floor along its border,", "never under the active area"], at(45.0, case.Z_PANEL_BACK + 0.9)),
         (790, "Bezel", " sits on the tray's walls,|the whole outline wide. Its|floor clamps the board;|screws hold its fore-edge|(detail E)".split("|"), at(72.0, case.Z_RIM - 1.0)),
     ]
