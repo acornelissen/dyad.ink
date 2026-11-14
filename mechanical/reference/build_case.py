@@ -23,8 +23,8 @@ has printed frames screwed over the glass in place of the vinyl
 (dip-3jm.36), into case-frame and case-mjf-frame: frame-a and frame-b, the
 inner frames, and frame-front, round the cover window, each face down. No
 bezel vinyl is cut. Each outer face has a raised border round a recess for
-0.5 mm leatherette: leatherette-front.dxf (four strips round the front
-frame) and leatherette-back.dxf (round the mark) take the vinyl's place.
+0.5 mm leatherette: leatherette-front.dxf (one piece, open round the front
+frame) and leatherette-back.dxf (open round the mark) take the vinyl's place.
 
 case-closed.step is the closed book on those trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
@@ -144,7 +144,7 @@ def main():
     if not p.FRAMED:
         for half in ("A", "B"):
             write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
-    # frame: the outer faces take leatherette in their recesses, cut alike.
+    # frame: the outer faces take leatherette in their recesses, one piece each.
     outer = "leatherette" if p.FRAMED else "vinyl"
     write_dxf(case.outer_vinyl_cut("A"), OUT / f"{outer}-front.dxf")
     write_dxf(case.outer_vinyl_cut("B"), OUT / f"{outer}-back.dxf")
