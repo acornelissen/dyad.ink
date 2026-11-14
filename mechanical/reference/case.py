@@ -1680,17 +1680,15 @@ def vinyl_face(half):
     return offset(rim_face(half), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
 
 
-def frame_pieces(face, window, radius=0.0):
+def frame_pieces(face, window):
     """[bottom, top, left, right]: a vinyl frame cut in four along its
     window's edges, butted when laid (Albert, 2026-11-07: one piece round a
     window is hard to lay). The bottom and top strips run the full width and
     the sides sit between them, so the thin spine-side strip is no longer
-    than the window. A window with corners rounded to radius leaves the
-    rounds with the bottom and top strips."""
+    than the window."""
     x0, x1, y0, y1 = window
     bb = face.bounding_box()
     lo_x, hi_x, lo_y, hi_y = bb.min.X - 1.0, bb.max.X + 1.0, bb.min.Y - 1.0, bb.max.Y + 1.0
-    y0, y1 = y0 + radius, y1 - radius
     regions = (
         rect(lo_x, hi_x, lo_y, y0),
         rect(lo_x, hi_x, y1, hi_y),
@@ -1759,8 +1757,7 @@ def outer_vinyl_pieces(half):
     """In plan: the front vinyl as its four strips. Half A only: the back
     has no window and stays one sheet."""
     assert half == "A", half
-    radius = p.FRONT_FRAME_CORNER + p.VINYL_REGISTRATION if p.FRAMED else 0.0
-    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window(), radius)
+    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window())
 
 
 def outer_vinyl_cut(half):
@@ -1768,7 +1765,9 @@ def outer_vinyl_cut(half):
     origin: the front as four strips, the back as one sheet. Half A's
     mirrored frame seen from inside is its outside view; Half B's local
     frame is the inside view, so it is mirrored."""
-    face = spread(outer_vinyl_pieces(half)) if half == "A" else outer_vinyl_face(half)
+    # frame: the leatherette is one piece on each face (Albert, 2026-11-14).
+    strips = half == "A" and not p.FRAMED
+    face = spread(outer_vinyl_pieces(half)) if strips else outer_vinyl_face(half)
     if half == "B":
         face = face.mirror(Plane.YZ)
     bb = face.bounding_box()

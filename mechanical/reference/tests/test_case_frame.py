@@ -296,11 +296,12 @@ def test_front_leatherette_follows_the_frames_rounded_corners():
             assert front.contains(shapely.Point(x + sx * 0.2, y + sy * 0.2)), (x, y)
 
 
-def test_front_leatherette_strips_keep_every_corner():
-    # Cut in four, the strips hold all of the leatherette, the rounded
-    # corners round the frame included.
-    strips = sum(piece.area for piece in case.outer_vinyl_pieces("A"))
-    assert strips == pytest.approx(case.outer_vinyl_face("A").area, rel=1e-4)
+@pytest.mark.parametrize("half", HALVES)
+def test_leatherette_is_one_piece_on_each_face(half):
+    # Albert, 2026-11-14: one piece, open round the front frame or the mark.
+    (face,) = case.outer_vinyl_cut(half).faces()
+    assert len(face.inner_wires()) == 1
+    assert face.area == pytest.approx(case.outer_vinyl_face(half).area, rel=1e-6)
 
 
 def test_mark_lies_in_the_recess():
