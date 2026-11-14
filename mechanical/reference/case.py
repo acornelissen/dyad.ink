@@ -1539,10 +1539,20 @@ def frame(half):
         shape -= closure_magnet_pocket(x, y)
     for x, y in frame_screw_points(half):
         shape -= countersink(x, y, Z_RIM, p.FRAME_THICKNESS, +1)
+    shape -= opening_chamfer(frame_window(), Z_RIM, +1)
     shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape -= bevel(Z_BEZEL_TOP, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
     shape.label = f"frame {half}"
     return shape
+
+
+def opening_chamfer(window, face_z, outward):
+    """What FRAME_WINDOW_CHAMFER takes off round a frame's opening (x0, x1,
+    y0, y1) at its face at face_z: a 45 degree band widening to the face.
+    outward: +1 if the face looks up, -1 if down."""
+    c = p.FRAME_WINDOW_CHAMFER
+    start = rect(*window).moved(Location((0, 0, face_z - outward * c)))
+    return extrude(start, c, dir=(0, 0, outward), taper=-45)
 
 
 def front_frame_window():
@@ -1583,6 +1593,7 @@ def front_frame():
     shape = slab(outline, z0 + c, Z_FACE)
     shape += extrude(outline.moved(Location((0, 0, z0 + c))), c, dir=(0, 0, -1), taper=45)
     shape -= slab(rect(*front_frame_window()), z0 - 1.0, Z_FACE + 1.0)
+    shape -= opening_chamfer(front_frame_window(), z0, -1)
     for x, y in p.FRONT_FRAME_SCREWS:
         shape -= countersink(x, y, z0, p.FRONT_FRAME_THICKNESS, -1)
     shape.label = "frame front"
