@@ -23,6 +23,8 @@ import json
 import math
 from pathlib import Path
 
+import shapely
+
 from build123d import (
     Align,
     Axis,
@@ -40,6 +42,7 @@ from build123d import (
     SlotOverall,
     Text,
     Vector,
+    Wire,
     chamfer,
     extrude,
     fillet,
@@ -467,17 +470,24 @@ def spine_crest_cuts(half, sweeps):
     0.3 mm wide. There the wall stops where it is still two lines wide."""
     ax, az = hinge_axis()
     reach = BARREL_R + p.SWEEP_GAP
-    z = az - math.sqrt(reach**2 - (W - 2 * p.PRINT_NOZZLE - ax) ** 2)
+    z = az - math.sqrt(reach**2 - (W - p.PRINT_MIN_FEATURE - ax) ** 2)
     backed = lip_face(half) & rect(W, W + 0.1, BOTTOM, TOP)
     lips = [(f.bounding_box().min.Y, f.bounding_box().max.Y) for f in backed.faces()]
     # A stub of lip shorter than the wall is thick backs nothing.
     lips = [(lo, hi) for lo, hi in lips if hi - lo >= W]
+    # mjf: where a lip does stand behind it, wall and lip together still
+    # taper to 0.6 mm at the top. Both stop where they are PRINT_MIN_FEATURE
+    # wide together, as 3DPeople ask of a tapered edge.
+    inner = board_local(half).bounding_box().min.X - p.BOARD_LIP_GAP
+    z_backed = az - math.sqrt(reach**2 - (inner - p.PRINT_MIN_FEATURE - ax) ** 2)
     out = []
     for y0, y1 in sweeps:
         # Past the cavity's ends the top and bottom walls stand behind it.
         span = (max(y0, W), min(y1, CAVITY_TOP))
         if span[1] > span[0]:
             out += [box(ax, W, lo, hi, z, Z_PCB_B + 1.0) for lo, hi in uncovered(span, lips)]
+            if p.MJF:
+                out.append(box(ax, inner, *span, z_backed, Z_PCB_B + 1.0))
     return out
 
 
@@ -615,7 +625,7 @@ def board_mark(half):
     board = board_local(half)
     w, _ = p.BOARD_MARK
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
-    keep = p.SCREW_CLEARANCE / 2 + 2 * p.PRINT_NOZZLE
+    keep = p.SCREW_CLEARANCE / 2 + p.PRINT_MIN_FEATURE
     return subtract_all(groove, [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)])
 
 
@@ -730,7 +740,9 @@ def plunger_cuts(half, name):
     bore += extrude(mouth, run, taper=45)
     pocket_face = plunger_flange_rect(name, 0.3)
     bb = pocket_face.bounding_box()
-    pocket_face = rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y + 3.0)
+    # No deeper than leaves FLOOR_MIN under it.
+    low = max(bb.min.Y, Z_FACE + p.FLOOR_MIN - switch_z())
+    pocket_face = rect(bb.min.X, bb.max.X, low, bb.max.Y + 3.0)
     pocket = extrude(pocket_face.moved(Location((0, 0, block))), end - block + 0.65)
     return [s_.moved(Location(plane)) for s_ in (bore, pocket)]
 
@@ -826,7 +838,10 @@ def sd_openings():
     nw, depth = p.SD_TWEEZER_NOTCH
     x = p.SD_CENTRE_X
     y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
-    return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
+    # mjf: the wall left over the slot, 0.65 mm, is under 3DPeople's minimum,
+    # so the slot is open to the seam and the bezel's floor closes it.
+    top = Z_PCB_B + 0.1 if p.MJF else z1
+    return [box(x - w, x + w, y0, y1, z0, top), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
 def reset_hole():
@@ -896,7 +911,7 @@ def corner_bay():
     x0 = board_edge("A", "spine") + p.LEDGE_REACH + 0.3
     x1 = antenna_pocket()[0] + p.ANTENNA_POCKET_GAP + hw + 0.3
     # Two lines of floor stand between the display's pocket and the bay.
-    y0 = display_cutout().bounding_box().max.Y + 2 * p.PRINT_NOZZLE
+    y0 = display_cutout().bounding_box().max.Y + p.PRINT_MIN_FEATURE
     return x0, x1, y0, CAVITY_TOP
 
 
@@ -1168,6 +1183,30 @@ def lip_face(half):
     return subtract_all(face, faces)
 
 
+def without_narrow(face, width):
+    """A plan face less its stretches under width wide: opened with a square
+    of that width, so a narrower stretch drops out. Arcs come back as short
+    chords."""
+    triangles = []
+    for f in face.faces():
+        vertices, tris = f.tessellate(0.005, 0.05)
+        triangles += [shapely.Polygon([(vertices[i].X, vertices[i].Y) for i in t]) for t in tris]
+    plan = shapely.union_all(triangles).buffer(0)
+    r = width / 2 - 0.01
+    kept = plan.buffer(-r, join_style="mitre").buffer(r + 0.02, join_style="mitre").intersection(plan)
+    out = None
+    for part in shapely.get_parts(kept):
+        if part.geom_type != "Polygon" or part.area < 0.01:
+            continue
+        # Anticlockwise outside, so the face looks up, as the model's do.
+        part = shapely.geometry.polygon.orient(part.simplify(0.001), 1.0)
+        rings = [part.exterior, *part.interiors]
+        wires = [Wire.make_polygon([Vector(x, y) for x, y in ring.coords[:-1]], close=True) for ring in rings]
+        piece = Face(wires[0], wires[1:])
+        out = piece if out is None else out + piece
+    return out
+
+
 def ledge_slivers(half):
     """In plan: where the keep-outs would leave the ledge a fin or a peg, 3.2
     mm tall and under two lines wide in places, so none stands there. Under
@@ -1189,7 +1228,9 @@ def ledge_face(half):
     board = board_local(half)
     band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
     clear = keepouts(half) + ledge_slivers(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear())
-    return subtract_all(band, clear)
+    face = subtract_all(band, clear)
+    # mjf: what the keep-outs leave under PRINT_MIN_FEATURE wide goes.
+    return without_narrow(face, p.PRINT_MIN_FEATURE) if p.MJF else face
 
 
 def ledges(half):
@@ -1337,12 +1378,23 @@ def bezel(half):
     # the ledges and carries the panel (taped to it, MEC-05).
     shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, cover_ledge_z())
     shape -= slab(rect(*cover_pocket()), cover_ledge_z(), Z_RIM + 1.0)
+    _, _, cover_y0, _ = cover_pocket()
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
+        if p.MJF:
+            # The cover's ledge would stand over the fold as a 0.3 mm skin,
+            # so under the cover the fold's opening runs up to it.
+            shape -= box(bb.min.X - f, bb.max.X + f, cover_y0, bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
     ax, az = hinge_axis()
-    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
+    reach = BARREL_R + p.BEZEL_ARC_GAP
+    shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
+    if p.MJF:
+        # The arc leaves the floor's spine edge a feather. Blunted to
+        # PRINT_MIN_FEATURE thick, as 3DPeople ask of a tapered edge.
+        blunt = ax + math.sqrt(reach**2 - (az - Z_PCB_B - p.PRINT_MIN_FEATURE) ** 2)
+        shape -= box(ax, blunt, BOTTOM - 1.0, TOP + 1.0, Z_PCB_B - 1.0, Z_PCB_B + p.PRINT_MIN_FEATURE)
     # The closure magnets, pocketed from the rim.
     d, t = p.CLOSURE_MAGNET
     floor = Z_RIM - p.MAGNET_GLUE - t
@@ -1359,9 +1411,12 @@ def bezel(half):
     if half == "A":
         shape -= usb_opening()
         # J1's shell legs are soldered through the board: the floor is let in
-        # over their joints, down to FLOOR_MIN (dip-3jm.30).
+        # over their joints, down to FLOOR_MIN (dip-3jm.30). Where that is
+        # the whole floor (mjf), the slots go through it, under the panel.
+        relief = p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
+        top = Z_PCB_B + relief if relief >= p.USB_LEG_RELIEF else Z_PANEL_BACK + 0.01
         for face in usb_leg_reliefs():
-            shape -= slab(face, Z_PCB_B - 0.01, Z_PCB_B + p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN)
+            shape -= slab(face, Z_PCB_B - 0.01, top)
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
     shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"

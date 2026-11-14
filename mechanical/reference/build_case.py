@@ -14,6 +14,10 @@ on the bed:
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 
+With DYADINK_PROCESS=mjf (`mise run case:mjf`) the same pieces are written
+for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
+buttons and closed book only, since the jigs and the cut sheets do not change.
+
 case-closed.step is the closed book on those trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
 cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
@@ -33,7 +37,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case-mjf" if p.MJF else "case")
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -103,6 +107,10 @@ def main():
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
+    export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
+    if p.MJF:
+        print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
+        return
     for name, width, line in case.scoring_bars():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
@@ -111,7 +119,6 @@ def main():
         write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
     write_dxf(case.outer_vinyl_cut("A"), OUT / "vinyl-front.dxf")
     write_dxf(case.outer_vinyl_cut("B"), OUT / "vinyl-back.dxf")
-    export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 
