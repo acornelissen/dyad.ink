@@ -145,11 +145,11 @@ def test_cnc_window_pocket_takes_the_largest_glass():
 
 
 def test_print_window_seat_is_the_sheet_thickness_down():
-    # Flush in the face (MEC-13), on the print's thicker face, for the 0.6 mm
-    # acrylic the print uses (dip-3jm.31).
+    # Flush in the face (MEC-13), on the print's thicker face, for the sheet
+    # the print uses, in whole layers (dip-3jm.31).
     x0, x1, y0, y1 = bounds(case.window_outline())
     cx, cy = (x0 + x1) / 2, y0 + 0.5
-    seat = case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    seat = case.Z_FACE + p.PRINT_COVER_POCKET
     assert not section(print_tray_a(), seat - 0.05).contains(shapely.Point(cx, cy))
     assert section(print_tray_a(), seat + 0.05).contains(shapely.Point(cx, cy))
 
@@ -172,14 +172,22 @@ def test_print_cover_sits_flush_with_the_rim():
     # rim on a ledge sized for 0.7 glass, and the mask vinyl lifted at the
     # step. The print's ledge is set for his sheet, flush, so the vinyl lies
     # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
+    # 2026-11-14: 0.33 mm tempered glass isn't whole layers, so it sits up to
+    # a layer below flush, never proud. With FRAMED, under the frame.
     ledge = case.cover_ledge_z()
-    # With FRAMED, flush with the bezel's top under the frame.
     top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
-    assert top == pytest.approx(case.Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM)
+    below = case.Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - top
+    assert 0.0 - 1e-6 <= below < p.PRINT_LAYER - 1e-6
     assert p.PRINT_COVER_BELOW_RIM == 0.0
     # The pocket's depth is whole 0.2 mm layers, so the slicer can't round it.
     depth = case.Z_BEZEL_TOP - ledge
     assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
+
+
+def test_print_window_pocket_is_whole_layers_and_never_leaves_the_glass_proud():
+    depth = case.window_seat_z() - case.Z_FACE
+    assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
+    assert 0.0 - 1e-6 <= depth - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET < p.PRINT_LAYER - 1e-6
 
 
 # --------------------------------------------------------------------------

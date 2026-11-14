@@ -70,9 +70,10 @@ def test_frame_lies_on_the_bezel(half):
 
 
 def test_glass_lies_flush_with_the_bezel_under_the_frame():
-    # So the frame bears on the glass and holds it.
+    # So the frame holds it: never proud, which would lift the frame, and
+    # under a layer below, since the pocket is whole layers (2026-11-14).
     top = case.cover_ledge_z() + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
-    assert top == pytest.approx(case.Z_BEZEL_TOP)
+    assert 0.0 - 1e-6 <= case.Z_BEZEL_TOP - top < p.PRINT_LAYER - 1e-6
 
 
 def test_frame_laps_the_cover_glass_all_round():
@@ -208,7 +209,8 @@ def test_front_frame_stands_proud_of_the_face():
 
 
 def test_window_glass_lies_flush_with_the_face_under_the_front_frame():
-    assert case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET == pytest.approx(case.Z_FACE)
+    under = case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET - case.Z_FACE
+    assert 0.0 - 1e-6 <= under < p.PRINT_LAYER - 1e-6
 
 
 def test_front_frame_laps_the_window_glass_all_round():

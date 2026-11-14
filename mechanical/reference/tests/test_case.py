@@ -1260,9 +1260,9 @@ def test_cover_display_rests_on_a_ledge():
 
 def test_cover_window_sits_flush_in_the_face():
     # dip-3jm.11: let into Half A's face, on a seat the sheet's thickness down:
-    # Albert's 0.6 mm acrylic, flush (dip-3jm.31).
+    # in whole layers, flush or up to a layer in (dip-3jm.31).
     w = case.window_outline().bounding_box()
-    t = case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    t = case.Z_FACE + p.PRINT_COVER_POCKET
     assert case.window_seat_z() == pytest.approx(t)
     cy = (w.min.Y + w.max.Y) / 2
     for x in (w.min.X + 0.1, w.max.X - 0.1):
