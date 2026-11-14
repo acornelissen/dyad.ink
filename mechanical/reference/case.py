@@ -1680,15 +1680,17 @@ def vinyl_face(half):
     return offset(rim_face(half), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
 
 
-def frame_pieces(face, window):
+def frame_pieces(face, window, radius=0.0):
     """[bottom, top, left, right]: a vinyl frame cut in four along its
     window's edges, butted when laid (Albert, 2026-11-07: one piece round a
     window is hard to lay). The bottom and top strips run the full width and
     the sides sit between them, so the thin spine-side strip is no longer
-    than the window."""
+    than the window. A window with corners rounded to radius leaves the
+    rounds with the bottom and top strips."""
     x0, x1, y0, y1 = window
     bb = face.bounding_box()
     lo_x, hi_x, lo_y, hi_y = bb.min.X - 1.0, bb.max.X + 1.0, bb.min.Y - 1.0, bb.max.Y + 1.0
+    y0, y1 = y0 + radius, y1 - radius
     regions = (
         rect(lo_x, hi_x, lo_y, y0),
         rect(lo_x, hi_x, y1, hi_y),
@@ -1744,10 +1746,12 @@ def outer_vinyl_face(half):
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
     if p.FRAMED:
-        # The leatherette, in the recess with its registration all round.
+        # The leatherette, in the recess with its registration all round,
+        # open round the front frame as it is, its corners rounded.
         face = offset(leatherette_recess(), -p.VINYL_REGISTRATION)
-    else:
-        face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
+        opening = offset(front_frame_outline(), p.VINYL_REGISTRATION)
+        return face - opening if half == "A" else face - mark_window()
+    face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
     return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
 
 
@@ -1755,7 +1759,8 @@ def outer_vinyl_pieces(half):
     """In plan: the front vinyl as its four strips. Half A only: the back
     has no window and stays one sheet."""
     assert half == "A", half
-    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window())
+    radius = p.FRONT_FRAME_CORNER + p.VINYL_REGISTRATION if p.FRAMED else 0.0
+    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window(), radius)
 
 
 def outer_vinyl_cut(half):

@@ -281,6 +281,28 @@ def test_leatherette_cuts_lie_in_the_recess():
     assert back.intersection(plan(case.mark_window())).area == pytest.approx(0.0, abs=1e-3)
 
 
+def test_front_leatherette_follows_the_frames_rounded_corners():
+    # Its opening is the frame's outline grown by the registration, rounded
+    # as the frame is, so no corner shows a gap.
+    inset = plan(case.leatherette_recess()).buffer(-p.VINYL_REGISTRATION, join_style="round")
+    opening = plan(case.front_frame_outline()).buffer(p.VINYL_REGISTRATION, join_style="round")
+    front = plan(case.outer_vinyl_face("A"))
+    assert front.area == pytest.approx(inset.area - opening.area, abs=0.2)
+    assert front.intersection(opening).area == pytest.approx(0.0, abs=1e-3)
+    # Just inside each corner of the opening's box, outside its round.
+    ox0, oy0, ox1, oy1 = opening.bounds
+    for x, sx in ((ox0, 1), (ox1, -1)):
+        for y, sy in ((oy0, 1), (oy1, -1)):
+            assert front.contains(shapely.Point(x + sx * 0.2, y + sy * 0.2)), (x, y)
+
+
+def test_front_leatherette_strips_keep_every_corner():
+    # Cut in four, the strips hold all of the leatherette, the rounded
+    # corners round the frame included.
+    strips = sum(piece.area for piece in case.outer_vinyl_pieces("A"))
+    assert strips == pytest.approx(case.outer_vinyl_face("A").area, rel=1e-4)
+
+
 def test_mark_lies_in_the_recess():
     assert plan(case.leatherette_recess()).contains(plan(case.mark_window()))
 
