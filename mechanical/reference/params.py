@@ -682,12 +682,10 @@ TRIGGER_BOSS_WALL = MIN_WALL  # print
 # Finish (Albert, 2026-11-07, dip-3jm.31). Chamfers at 45 degrees on the
 # fore, top and bottom edges; the spine edge is the hinge's. They print
 # cleanly on the bed, where a round would leave a lip.
-# The print's outer faces carry this all round, the fore-edge too (Albert,
-# 2026-11-14): where FORE_CHAMFER ended on the end edges read as awkward.
+# Each outer face carries this all round, the fore-edge too, on the print
+# and, as MEC-20 and MEC-24's, on the CNC case (Albert, 2026-11-14): MEC-20's
+# 1.5 mm along the fore-edge ended awkwardly on the end edges.
 FACE_CHAMFER = 1.0
-# MEC-20: the outer face's edge along the fore-edge, in place of a grip lip
-# (Albert, 2026-11-09). The CNC case's only.
-FORE_CHAMFER = 1.5
 # print: a round on each outer face's spine edge, where it meets the stop
 # feet, to soften it (Albert, 2026-11-14; 0.5 was too slight). As large as
 # FACE_CHAMFER, so it meets the end edges' chamfers evenly; on the bed each
@@ -811,9 +809,9 @@ CNC_CELL_RECESS_Z = 1.1
 # The print takes the same window (dip-s5l.10).
 WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
-FORE_FLAT = 1.5  # MEC-21: brushed flat between the fore chamfer and the recess
-# MEC-24: a 45 degree chamfer round the outer-face and rim perimeters. Along
-# the fore-edge the face chamfer is MEC-20's FORE_CHAMFER.
+# MEC-24: a 45 degree chamfer round the rim's perimeter. The outer face's is
+# FACE_CHAMFER, which with LEATHER_BORDER leaves MEC-21's 1.0 mm brushed
+# flat on every side of the recess.
 EDGE_CHAMFER = 0.5
 # Board support: pads along the walls under the board's edge, clear of the
 # keep-outs. A pad shorter than this along the wall is left out.

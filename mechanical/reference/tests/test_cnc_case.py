@@ -97,9 +97,7 @@ def chamfer_band():
     an end mill's, so the end-mill rules do not hold there. Their own tests
     pin them down."""
     edge = plan([cnc_case.outer_outline()]).boundary
-    end = FORE - p.CASE_CORNER_RADIUS - 1.0 - p.FORE_CHAMFER - 0.05
-    fore = edge.buffer(p.FORE_CHAMFER + 0.05).intersection(shapely.box(end, BOTTOM - 5.0, FORE + 5.0, TOP + 5.0))
-    return edge.buffer(p.EDGE_CHAMFER + 0.05).union(fore)
+    return edge.buffer(max(p.FACE_CHAMFER, p.EDGE_CHAMFER) + 0.05)
 
 
 def overlap(a, b):
@@ -408,9 +406,11 @@ def test_recess_depth_and_border(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_recess_stops_behind_the_fore_chamfer(half):
-    """MEC-21: 1.5 mm chamfer and 1.5 mm brushed flat, then the recess."""
-    edge = FORE - 3.0
+def test_recess_keeps_the_same_border_on_the_fore_edge(half):
+    """MEC-21 (2026-11-14): the border of the other sides, 2 mm: the 1.0 mm
+    chamfer and a 1.0 mm brushed flat, then the recess."""
+    edge = FORE - p.LEATHER_BORDER
+    assert p.LEATHER_BORDER - p.FACE_CHAMFER == pytest.approx(1.0)
     z = cnc_case.Z_RECESS / 2
     assert cnc_case.recess_fore_edge() == pytest.approx(edge)
     assert inside(tray(half), edge + 0.05, 20.0, z)
@@ -450,31 +450,25 @@ def test_rim_edges_are_chamfered(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_face_edges_are_chamfered(half):
-    """MEC-24: 0.5 along the spine and on the end edges."""
-    c, d = p.EDGE_CHAMFER, 0.1
+    """MEC-20, MEC-24 (2026-11-14): 1.0 mm at 45 degrees round the whole
+    outer face, the fore-edge, its corners and the spine alike. MEC-20's 1.5
+    mm along the fore-edge met the rest awkwardly on the end edges."""
+    c, d = p.FACE_CHAMFER, 0.1
+    assert c == pytest.approx(1.0)
     cut, kept = c - d - 0.05, c - d + 0.05
-    for x, y, inward in ((0.0, FLEX_Y, (1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):
+    k = math.sqrt(0.5)
+    r = p.CASE_CORNER_RADIUS * (1 - k)
+    points = (
+        (0.0, FLEX_Y, (1, 0)),
+        (30.0, BOTTOM, (0, 1)),
+        (TOP_EDGE_X, TOP, (0, -1)),
+        (FORE, 60.0, (-1, 0)),
+        (FORE - r, BOTTOM + r, (-k, k)),
+        (FORE - r, TOP - r, (-k, -k)),
+    )
+    for x, y, inward in points:
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_fore_edge_chamfer_is_1_5(half):
-    """MEC-20: 1.5 mm at 45 degrees along the fore-edge."""
-    c, y = p.FORE_CHAMFER, 60.0
-    assert not inside(tray(half), FORE - 0.4 * c, y, 0.4 * c)
-    assert inside(tray(half), FORE - 0.6 * c, y, 0.6 * c)
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_fore_chamfer_ends_on_the_end_edges_clear_of_the_buttons(half):
-    end = FORE - p.CASE_CORNER_RADIUS - 1.0
-    a = 0.6  # past the 0.5 chamfer's line, inside the 1.5's
-    for y, dy in ((TOP, -1), (BOTTOM, 1)):
-        assert not inside(tray(half), end + p.FORE_CHAMFER + 0.2, y + dy * a, a), y
-        assert inside(tray(half), end - p.FORE_CHAMFER - 0.2, y + dy * a, a), y
-    menu = max(pos for wall, pos in p.SWITCHES[half].values() if wall == "top")
-    assert end - p.FORE_CHAMFER > menu + p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
 
 
 # --------------------------------------------------------------------------
@@ -759,7 +753,7 @@ def test_feet_stay_off_the_table(half):
 
 def test_foot_carries_the_outer_face_chamfer():
     """MEC-24: along the spine the outer face's edge is the foot's."""
-    c, d = p.EDGE_CHAMFER, 0.1
+    c, d = p.FACE_CHAMFER, 0.1
     assert not inside(tray("A"), AX + c - d - 0.05, 20.0, d)
     assert inside(tray("A"), AX + c - d + 0.05, 20.0, d)
 
@@ -960,10 +954,13 @@ def test_page_bores_leave_a_full_wall_between_them():
     assert pitch - p.PAGE_CAP[0] - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
 
 
-def test_page_bores_clear_the_fore_chamfer_and_rim():
-    r = p.PAGE_CAP[1] / 2 + p.PLUNGER_BORE_GAP
-    assert cnc_case.CAP_Z - r - p.BORE_MOUTH_CHAMFER >= p.FORE_CHAMFER
-    assert cnc_case.Z_RIM - (cnc_case.CAP_Z + r) >= p.MIN_WALL
+def test_bores_clear_the_face_chamfer_and_rim():
+    """MEC-22. The round caps on the top edge too, now that edge carries the
+    same 1.0 mm."""
+    for size in (p.PAGE_CAP[1], p.ROUND_CAP):
+        r = size / 2 + p.PLUNGER_BORE_GAP
+        assert cnc_case.CAP_Z - r - p.BORE_MOUTH_CHAMFER >= p.FACE_CHAMFER, size
+        assert cnc_case.Z_RIM - (cnc_case.CAP_Z + r) >= p.MIN_WALL, size
 
 
 @pytest.mark.parametrize("names", [("L-NEXT", "L-PREV", "R-NEXT", "R-PREV"), ("MENU", "SELECT")])

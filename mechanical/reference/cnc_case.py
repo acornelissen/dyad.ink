@@ -34,7 +34,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Align, Axis, Circle, Cone, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, chamfer, extrude, fillet, offset
+from build123d import Axis, Circle, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, chamfer, extrude, fillet, offset
 
 import case
 import model
@@ -355,8 +355,9 @@ def boss_keepout():
 
 
 def recess_fore_edge():
-    """MEC-21: the recess stops behind the chamfer and a brushed flat."""
-    return FORE - p.FORE_CHAMFER - p.FORE_FLAT
+    """MEC-21: the border of the other sides: the chamfer and a brushed
+    flat."""
+    return FORE - p.LEATHER_BORDER
 
 
 def recess_corner_radii():
@@ -367,8 +368,8 @@ def recess_corner_radii():
 
 
 def recess():
-    """The leather recess (MEC-10, 11): border on three sides, the fore
-    chamfer's flat on the fourth. Half A's runs all round the window."""
+    """The leather recess (MEC-10, 11, 21): one border all round. Half A's
+    runs all round the window."""
     t = p.LEATHER_BORDER
     radii = recess_corner_radii()
     face = case.rect(t, recess_fore_edge(), BOTTOM_Y + t, TOP_Y - t)
@@ -614,26 +615,14 @@ def screw_points(half):
 # --------------------------------------------------------------------------
 
 
-def fore_chamfer():
-    """MEC-20: the outer face's 1.5 mm chamfer along the fore-edge, round the
-    fore corners and on to the end edges, ending as a 45 degree chamfer
-    cutter lifting out leaves it: a cone round the end of its path."""
-    c = p.FORE_CHAMFER
-    x = FORE - p.CASE_CORNER_RADIUS - 1.0
-    kept = extrude(outer_outline().moved(Location((0, 0, c))), c, dir=(0, 0, -1), taper=45)
-    cut = case.box(x, FORE + 1.0, BOTTOM_Y - 1.0, TOP_Y + 1.0, 0.0, c) - kept
-    for y in (BOTTOM_Y, TOP_Y):
-        cut += Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 0.0)))
-    return cut
-
-
 def body():
-    """The outline's slab, its rim and outer-face perimeters chamfered
-    (MEC-24), the fore-edge's chamfer the larger one (MEC-20)."""
+    """The outline's slab, its outer-face and rim perimeters chamfered
+    (MEC-24): FACE_CHAMFER all round the face, the fore-edge too (MEC-20),
+    and EDGE_CHAMFER round the rim."""
     slab = case.slab(outer_outline(), 0.0, Z_RIM)
-    c = p.EDGE_CHAMFER
-    edges = slab.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6 or abs(e.center().Z - Z_RIM) < 1e-6)
-    return chamfer(edges, c) - fore_chamfer()
+    for z, c in ((0.0, p.FACE_CHAMFER), (Z_RIM, p.EDGE_CHAMFER)):
+        slab = chamfer(slab.edges().filter_by(lambda e: abs(e.center().Z - z) < 1e-6), c)
+    return slab
 
 
 # --------------------------------------------------------------------------
@@ -660,7 +649,7 @@ def stop_foot_faces():
     to fill the outer face's chamfer, with a cove at the wall on its end
     facing the flex span."""
     ax, r = -p.HINGE_AXIS_OFFSET, R_DEEP
-    x1 = p.EDGE_CHAMFER + 0.1
+    x1 = p.FACE_CHAMFER + 0.1
     (a0, b0), (a1, b1) = stop_foot_spans()
     faces = []
     for y0, y1, y, side in ((a0, b0, b0, 1), (a1, b1, a1, -1)):
@@ -683,7 +672,7 @@ def stop_feet():
     for face in stop_foot_faces():
         foot = case.slab(face, 0.0, p.STOP_FOOT_TOP)
         edge = foot.edges().filter_by(lambda e: abs(e.center().X - ax) < 1e-6 and abs(e.center().Z) < 1e-6)
-        foot = chamfer(edge, p.EDGE_CHAMFER)
+        foot = chamfer(edge, p.FACE_CHAMFER)
         feet = foot if feet is None else feet + foot
     return feet
 
