@@ -221,9 +221,68 @@ def test_front_frame_opens_over_the_whole_aperture():
         assert lap >= 0.0, lap
 
 
-def test_front_frame_stands_inside_the_face_and_its_chamfer():
-    face = plan(case.face_outline("A")).buffer(-p.FACE_CHAMFER)
-    assert face.contains(plan(case.front_frame_outline()))
+def test_front_frame_stands_in_the_leatherette_recess():
+    # With the leatherette's registration all round it.
+    recess = plan(case.leatherette_recess()).buffer(-p.VINYL_REGISTRATION)
+    assert recess.contains(plan(case.front_frame_outline()))
+
+
+def test_front_frame_stands_proud_of_the_leatherette():
+    assert p.FRONT_FRAME_THICKNESS - p.LEATHERETTE_THICKNESS >= 1.0
+
+
+# --------------------------------------------------------------------------
+# Leatherette recess
+# --------------------------------------------------------------------------
+
+
+def test_border_is_as_tall_as_the_leatherette():
+    # Albert's leatherette lies flush with the border (2026-11-14).
+    assert case.Z_FACE - case.Z_OUTER == pytest.approx(p.LEATHERETTE_THICKNESS)
+    assert p.LEATHERETTE_THICKNESS == pytest.approx(0.5)
+
+
+def test_border_is_the_chamfer_and_a_flat():
+    # As MEC-21's on the CNC case: the 1.0 mm chamfer and a 1.0 mm flat.
+    assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + 1.0)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_raised_border_runs_round_each_face(half):
+    # On the flat inside the chamfer the border stands to Z_OUTER; past it
+    # the face is the recess floor, LEATHERETTE_THICKNESS back.
+    tray = case.tray(half, st5a=True)
+    ax, _ = case.hinge_axis()
+    f = case.fore_face()
+    z = case.Z_OUTER + 0.05
+    edges = [(ax, 60.0, 1, 0), (f, 60.0, -1, 0), (40.0, case.BOTTOM, 0, 1), (40.0, case.TOP, 0, -1)]
+    for x, y, dx, dy in edges:
+        on = p.FACE_BORDER - 0.3
+        off = p.FACE_BORDER + 0.3
+        assert inside(tray, x + dx * on, y + dy * on, z), (x, y)
+        assert not inside(tray, x + dx * off, y + dy * off, z), (x, y)
+        assert inside(tray, x + dx * off, y + dy * off, case.Z_FACE + 0.05), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_reaches_the_border(half):
+    assert case.tray(half, st5a=True).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
+
+
+def test_leatherette_cuts_lie_in_the_recess():
+    recess = plan(case.leatherette_recess())
+    for half in HALVES:
+        cut = plan(case.outer_vinyl_face(half))
+        assert recess.buffer(-p.VINYL_REGISTRATION + 0.01).contains(cut), half
+    # The front opens round the frame, the back round the mark.
+    front = plan(case.outer_vinyl_face("A"))
+    assert front.intersection(plan(case.front_frame_outline())).area == pytest.approx(0.0, abs=1e-3)
+    back = plan(case.outer_vinyl_face("B"))
+    assert back.intersection(plan(case.mark_window())).area == pytest.approx(0.0, abs=1e-3)
+
+
+def test_mark_lies_in_the_recess():
+    assert plan(case.leatherette_recess()).contains(plan(case.mark_window()))
 
 
 def test_front_screws_sit_flush():

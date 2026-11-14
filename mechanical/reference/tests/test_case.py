@@ -424,6 +424,7 @@ def test_book_closes_with_vinyl_on_both_rims():
     assert overlap(case.place_a(bezel("A"), 0), vinyl["B"]) < 1e-3
 
 
+@pytest.mark.skipif(p.FRAMED, reason="frame: leatherette in a recess round each face (test_case_frame)")
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_face_takes_the_coverings_place(half):
     # dip-3jm.11: no leatherette on the print. Both faces reach the covering's
@@ -957,7 +958,7 @@ def test_a_pressed_plunger_clears_the_board(half):
 def cap_band(wall):
     """(z0, z1) the bores and their mouths stay between on the outside: over
     the face's bevel and under the seam's shadow line (dip-3jm.31)."""
-    return case.Z_FACE + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
+    return case.Z_OUTER + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
 
 
 def test_caps_are_as_big_as_the_walls_allow():
@@ -1362,6 +1363,7 @@ def test_outer_face_is_plain_where_the_lip_was(half):
     assert x > case.fore_face() - 6.0
 
 
+@pytest.mark.skipif(p.FRAMED, reason="frame: the leatherette stops inside the raised border (test_case_frame)")
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_vinyl_reaches_the_fore_chamfer(half):
     # No lip to stop short of: the vinyl runs to the face's flat.
@@ -1426,8 +1428,8 @@ def test_outer_face_edges_are_chamfered(half):
     c = p.FACE_CHAMFER
     for x, y, dx, dy in edge_points(half):
         a, b = 0.4 * c, 0.6 * c
-        assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_FACE + a), (x, y)
-        assert inside(tray(half), x + dx * b, y + dy * b, case.Z_FACE + b), (x, y)
+        assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_OUTER + a), (x, y)
+        assert inside(tray(half), x + dx * b, y + dy * b, case.Z_OUTER + b), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1437,10 +1439,10 @@ def test_outer_faces_spine_edge_is_rounded(half):
     r = p.SPINE_FILLET
     ax, _ = case.hinge_axis()
     for y in (case.BOTTOM + 3.0, 20.0, 42.0, 60.0, case.TOP - 3.0):
-        assert not inside(tray(half), ax + 0.1 * r, y, case.Z_FACE + 0.1 * r), y
-        assert inside(tray(half), ax + 0.4 * r, y, case.Z_FACE + 0.4 * r), y
+        assert not inside(tray(half), ax + 0.1 * r, y, case.Z_OUTER + 0.1 * r), y
+        assert inside(tray(half), ax + 0.4 * r, y, case.Z_OUTER + 0.4 * r), y
         # Above it the stop foot still stands on the axis plane.
-        assert inside(tray(half), ax + 0.02, y, case.Z_FACE + r + 0.1), y
+        assert inside(tray(half), ax + 0.02, y, case.Z_OUTER + r + 0.1), y
     # Across the flex span, where the feet are lowest, they still meet on
     # 1.5 mm; elsewhere they run up to the rim.
     assert p.STOP_FOOT_TOP - case.Z_FACE - r >= 1.5
