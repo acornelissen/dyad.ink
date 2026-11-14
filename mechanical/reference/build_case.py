@@ -5,16 +5,17 @@ are not committed: regenerate them after a change. Each printed piece is
 written as an STL and a 3MF, turned the way it prints on the H2D, flat face
 on the bed:
 
-- tray-a, tray-b: outer face down. Support under the barrel only.
-- tray-a-st5a, tray-b-st5a: the same, for Southco ST-5A-10S hinges, not pins.
+- tray-a, tray-b: outer face down, for the Southco ST-5A-10S-33 hinges
+  (Albert, 2026-11-14: only the hinge that was ordered; case.tray still
+  models the pin hinge). Support under the barrel only.
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 
-case-closed.step is the closed book with both boards and panels, for a look
-in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
+case-closed.step is the closed book on those trays, with both boards and
+panels, for a look in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
 cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
 vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
 from that face: cut them vinyl side up on the H2D's cutting module.
@@ -41,7 +42,7 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
-def print_piece(half, name, st5a=False):
+def print_piece(half, name, st5a=True):
     """A tray or bezel as it goes on the bed: as it lies in the open book.
 
     Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
@@ -71,7 +72,7 @@ def plunger_piece(kind):
 def closed_book():
     solids = []
     for half in ("A", "B"):
-        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
+        pieces = [case.tray(half, st5a=True), case.bezel(half), case.board_slab(half), case.panel(half)]
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
@@ -100,7 +101,6 @@ def main():
     for half in ("A", "B"):
         for name in ("tray", "bezel"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
-        write_print(print_piece(half, "tray", st5a=True), f"tray-{half.lower()}-st5a")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     for name, width, line in case.scoring_bars():
