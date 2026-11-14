@@ -338,7 +338,10 @@ CELL_LEADS_FROM = 30.0
 # 2026-11-14 (3dpeople.uk/design-guide, /pa12-nylon-mjf): walls and edges 1.0
 # mm; through holes 1.5 mm plus 1 mm per 10 mm deep; parts that fit together
 # 0.2 mm free, 0.1 close; engraving 0.4 mm wide and deep; flat parts up to
-# about A5. Their tolerance did not render on the page.
+# about A5. Their guaranteed tolerance (/tolerance-accuracy, read in a
+# browser the same day): +/-0.3 mm or +/-0.3 %, whichever is greater, with
+# 95 % of parts inside +/-0.2 %. No gap here is widened for it: the README's
+# MJF section sets each fit against it.
 PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
 if PROCESS not in ("fdm", "mjf"):
     raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or mjf")
@@ -428,6 +431,9 @@ PRINT_BENCH_SPINE_RISE = 1.3
 PRINT_FORE_PROP_MAX = 1.5
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
+# mjf: the same hole, for the same inserts, set by Albert. 3DPeople's own M2
+# inserts, fitted by them, want a 3.1 hole 4.4 deep with 2.0 mm of wall round
+# it (/threaded-inserts-service, read 2026-11-14); these have MEC-07's 1.2.
 INSERT_LENGTH = 4.0
 INSERT_OD = 3.5
 INSERT_HOLE = 3.2
@@ -518,8 +524,8 @@ KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
 # root_relief rounds the corner where bore meets slot, past the R1.0 fillets
 # at the key's root.
 # mjf: the same pocket. MJF holes do not print undersize as FDM's do, and
-# 3DPeople's tolerance is not known, so the fit is untested: the drill opens
-# a tight bore, and a loose one wants a drop of CA. The blind slot stops
+# 3DPeople guarantee no better than +/-0.3 mm, so the fit is untested: the
+# drill opens a tight bore, and a loose one wants a drop of CA. The blind slot stops
 # 0.25 past the key's tip, not 0.55: the barrel left outside it is then 0.75
 # mm, the most an 11 mm barrel allows, where 4.6 left 0.45.
 PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 9.0, "root_relief": 1.3}
