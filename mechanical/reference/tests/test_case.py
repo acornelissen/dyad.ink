@@ -403,6 +403,12 @@ def test_vinyl_seams_run_from_the_window_corners(kind, half):
     _, pieces, _ = frame(kind, half)
     window = case.vinyl_window() if kind == "vinyl" else case.outer_vinyl_window()
     x0, x1, y0, y1 = window
+    # frame: the front's opening is rounded as the front frame is; its
+    # rounds stay with the bottom and top strips, so the seams start where
+    # the rounds end.
+    if kind == "outer" and p.FRAMED:
+        r = p.FRONT_FRAME_CORNER + p.VINYL_REGISTRATION
+        y0, y1 = y0 + r, y1 - r
     bottom, top, left, right = (piece.bounding_box() for piece in pieces)
     assert bottom.max.Y == pytest.approx(y0, abs=1e-6)
     assert top.min.Y == pytest.approx(y1, abs=1e-6)
