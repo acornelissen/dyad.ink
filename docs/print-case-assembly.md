@@ -32,7 +32,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 **Bench parts:**
 
-- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 25 mm hinge flex in black (JLCPCB; the 36 mm one creases and stands out of the spine, dip-3jm.23), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
+- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 25 mm hinge flex in black (JLCPCB; the 36 mm one creases and stands out of the spine, dip-3jm.23; 27 mm for the frames variant), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - Two Southco ST-5A-10S-33 hinges.
 - Six 5 × 2 mm N52 discs: four for closure, two stacked to trigger the hall sensor.
 - Ten M2 × 4 mm heat-set inserts, 3.5 mm OD, and ten M2 × 5 screws, socket or pan head: five of each per half.
@@ -162,6 +162,14 @@ For each half:
 2. **Inner covers.** Last, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits flush with the rim.
 3. **Vinyl masks** (dip-3jm.26). Cut `vinyl-a.dxf` and `vinyl-b.dxf` from the thin matte black vinyl on the H2D's cutting module, vinyl side up; each is drawn as seen from its bezel's inner face, as four strips set 3 mm apart. Lay the bottom strip first, its outer edges 0.3 mm inside the rim's flat, where its bevel starts, then the top, then butt the two side strips between them. Press each down over the step on to the cover's edge. It covers the screw heads and the panel's border; to take a bezel off, peel the vinyl first and cut a new one.
 4. **Front and back vinyl** (dip-3jm.26). `vinyl-front.dxf` goes on Half A's outer face and `vinyl-back.dxf` on Half B's, each drawn as seen from outside; cut vinyl side up. Each sits on the face's flat, inside its bevel. Lay the back from the spine edge, 0.3 mm inside the flat's edges; its small window leaves the debossed mark bare. The front is four strips: lay the bottom and top 0.3 mm inside the flat's edges, then butt the sides between them. Its opening sits over the display and the vinyl laps over the cover window's edge, which holds the window, so the tape in step 1 is optional.
+
+### The frames variant
+
+`mise run case:frame` (or `case:mjf-frame`) builds the case with printed frames screwed over the glass in place of the bezel vinyl (dip-3jm.36). It needs the 27 mm hinge flex, two 6 × 2 N52 discs for the trigger magnet in place of the 5 × 2 pair, six M2 × 4 countersunk self-tapping screws per inner frame and four M2 × 5 for the front frame. Steps 1 to 7 are as above; the screws need no inserts.
+
+1. **Cover window.** As in step 1, then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread. The front vinyl, cut round the frame, goes on after.
+2. **Inner covers.** As in step 2, the glass flush with the bezel's top. Lay the frame on the bezel, the closure magnets through its holes, and drive its six M2 × 4 screws. It covers the screw heads, the panel's border and the glass's edge. Skip step 3: the bezels take no vinyl.
+3. **Taking it apart:** take the frame's six screws out first, then the bezel's five.
 
 ## 9. Taking it apart
 

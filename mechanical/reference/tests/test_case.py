@@ -31,6 +31,13 @@ def bezel(half):
     return case.bezel(half)
 
 
+@functools.cache
+def rim_piece(half):
+    """What the closed halves meet on: the bezel, or with FRAMED the bezel
+    and the inner frame on it (dip-3jm.36)."""
+    return case.bezel(half) + case.frame(half) if p.FRAMED else case.bezel(half)
+
+
 def overlap(a, b):
     """Volume two solids share, in mm^3."""
     common = a & b
@@ -221,9 +228,9 @@ def test_tray_stops_at_the_board_and_the_bezel_reaches_the_rim(half):
     x = case.fore_face() - 0.6
     assert inside(tray(half), x, 80.0, case.Z_PCB_B - 0.05)
     assert not inside(tray(half), x, 80.0, case.Z_PCB_B + 0.05)
-    assert inside(bezel(half), x, 80.0, case.Z_PCB_B + 0.05)
-    assert inside(bezel(half), x, 80.0, case.Z_RIM - 0.05)
-    assert not inside(bezel(half), x, 80.0, case.Z_RIM + 0.05)
+    assert inside(rim_piece(half), x, 80.0, case.Z_PCB_B + 0.05)
+    assert inside(rim_piece(half), x, 80.0, case.Z_RIM - 0.05)
+    assert not inside(rim_piece(half), x, 80.0, case.Z_RIM + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -238,7 +245,10 @@ def test_bezel_has_a_full_floor_under_the_panel(half):
 
 def test_rim_and_hinge_rise_with_the_floor():
     lift = p.PRINT_BEZEL_FLOOR - p.STACK_HALF_A_MODULE["clearance"]
-    assert case.Z_RIM == pytest.approx(model.half_body_thickness() + lift)
+    assert case.Z_BEZEL_TOP == pytest.approx(model.half_body_thickness() + lift)
+    # frame: the halves meet on the inner frames, on the bezels' tops.
+    frame = p.FRAME_THICKNESS if p.FRAMED else 0.0
+    assert case.Z_RIM == pytest.approx(case.Z_BEZEL_TOP + frame)
     # dip-3jm.23: the axis stands PRINT_HINGE_RAISE above the rim, so the
     # closed rims part by twice that.
     assert case.hinge_axis() == pytest.approx((model.hinge_axis()[0], case.Z_RIM + p.PRINT_HINGE_RAISE))
@@ -246,6 +256,7 @@ def test_rim_and_hinge_rise_with_the_floor():
     assert case.Z_PCB_B == pytest.approx(model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"])
 
 
+@pytest.mark.skipif(p.FRAMED, reason="frame: the covers lie under the inner frames, FRAME_THICKNESS deeper (dip-3jm.36)")
 def test_spec_cover_sits_below_the_rim():
     # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
     top = case.Z_PANEL_FRONT + p.STACK_HALF_A_MODULE["inner cover"]
@@ -323,6 +334,7 @@ def test_vinyl_stays_on_the_rim(half):
     assert (grown - rim).area == pytest.approx(0.0, abs=1e-3)
 
 
+@pytest.mark.skipif(p.FRAMED, reason="frame: the front frame holds the window; the vinyl goes round it (test_case_frame)")
 def test_front_vinyl_shows_the_cover_display_and_holds_its_window():
     x0, x1, y0, y1 = case.outer_vinyl_window()
     a = case.display_aperture().bounding_box()
@@ -645,12 +657,14 @@ def test_each_insert_has_a_full_wall(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_each_screw_head_sits_below_the_rim(half):
     d, depth = p.SCREW_HEAD_BORE
+    # Below the bezel's top: with FRAMED, under the inner frame.
+    top = case.Z_BEZEL_TOP
     for x, y in case.screw_points(half):
-        assert not inside(bezel(half), x + d / 2 - 0.1, y, case.Z_RIM - 0.05)
+        assert not inside(bezel(half), x + d / 2 - 0.1, y, top - 0.05)
         assert not inside(bezel(half), x, y, case.Z_PCB_B + 0.1)  # clearance hole
-        seat = case.Z_RIM - depth
+        seat = top - depth
         assert inside(bezel(half), x + p.SCREW_CLEARANCE / 2 + 0.1, y, seat - 0.05)
-        assert inside(bezel(half), x - d / 2 - 0.3, y, case.Z_RIM - 0.05)
+        assert inside(bezel(half), x - d / 2 - 0.3, y, top - 0.05)
     assert depth >= 2.0  # ISO 4762 M2 head height
 
 
@@ -658,7 +672,7 @@ def test_each_screw_head_sits_below_the_rim(half):
 def test_bezel_keeps_a_full_wall_round_each_counterbore(half):
     # dip-3jm.17: the bezels were too thin; MEC-07's 1.2 mm round each head.
     r = p.SCREW_HEAD_BORE[0] / 2
-    z = case.Z_RIM - p.SCREW_HEAD_BORE[1] / 2
+    z = case.Z_BEZEL_TOP - p.SCREW_HEAD_BORE[1] / 2
     for x, y in case.screw_points(half):
         for k in range(24):
             a = 2 * math.pi * k / 24
@@ -667,7 +681,7 @@ def test_bezel_keeps_a_full_wall_round_each_counterbore(half):
 
 
 def test_screw_length_engages_the_insert():
-    seat = case.Z_RIM - p.SCREW_HEAD_BORE[1]
+    seat = case.Z_BEZEL_TOP - p.SCREW_HEAD_BORE[1]
     tip = seat - p.SCREW_LENGTH
     hole_bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
     engaged = case.Z_PCB_B - max(tip, case.Z_PCB_B - p.INSERT_LENGTH)
@@ -752,8 +766,8 @@ def test_hinge_turns_with_each_bezel_riding_high(angle):
 
 
 def test_closed_rims_part_by_twice_the_raise():
-    a_bezel = case.place_a(bezel("A"), 0)
-    gap = a_bezel.bounding_box().min.Z - bezel("B").bounding_box().max.Z
+    a_bezel = case.place_a(rim_piece("A"), 0)
+    gap = a_bezel.bounding_box().min.Z - rim_piece("B").bounding_box().max.Z
     assert gap == pytest.approx(2 * p.PRINT_HINGE_RAISE, abs=0.01)
     assert p.PRINT_HINGE_RAISE <= 0.6  # the closure magnets still pull
 
@@ -766,8 +780,8 @@ def test_bench_rise_at_the_spine_barely_props_the_fore_edge():
     ax, az = case.hinge_axis()
     corner = case.BARREL_R + p.BEZEL_ARC_GAP
     x = ax + math.sqrt(corner**2 - (az - case.Z_RIM) ** 2)
-    assert inside(bezel("B"), x + 0.05, 20.0, case.Z_RIM - 0.05)
-    assert not inside(bezel("B"), x - 0.05, 20.0, case.Z_RIM - 0.05)
+    assert inside(rim_piece("B"), x + 0.05, 20.0, case.Z_RIM - 0.05)
+    assert not inside(rim_piece("B"), x - 0.05, 20.0, case.Z_RIM - 0.05)
     angle = max(0.0, (p.PRINT_BENCH_SPINE_RISE - 2 * p.PRINT_HINGE_RAISE) / corner)
     assert (case.fore_face() - ax) * angle <= p.PRINT_FORE_PROP_MAX
 
@@ -1067,7 +1081,7 @@ def test_bottom_wall_runs_straight():
     # them, the tray below the plug and above and below the card.
     y = case.BOTTOM + 0.5
     for x in (p.USB_NOTCH_CENTRE_X, p.SD_CENTRE_X):
-        assert inside(bezel("A"), x, y, case.Z_RIM - 0.2), x
+        assert inside(rim_piece("A"), x, y, case.Z_RIM - 0.2), x
     # Under the plug the opening reaches into the face's bevel (Albert,
     # 2026-11-09), so look past the bevel there.
     assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, case.BOTTOM + p.FACE_CHAMFER + 0.2, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
@@ -1137,7 +1151,7 @@ def test_sd_t_slot_takes_tweezers_under_the_card():
 def test_outer_fore_corners_are_rounded(half, piece):
     # dip-3jm.21: Albert asked for rounded outer corners. A point 1.5 mm in
     # from both faces lies outside any fillet over 5.2 mm radius.
-    shape = tray(half) if piece == "tray" else bezel(half)
+    shape = tray(half) if piece == "tray" else rim_piece(half)
     z = case.Z_FLOOR if piece == "tray" else case.Z_RIM - 0.5
     f = case.fore_face()
     for y in (case.BOTTOM + 1.5, case.TOP - 1.5):
@@ -1305,7 +1319,7 @@ def test_closure_magnet_pockets_keep_a_full_wall_all_round(half):
             for k in range(36):
                 a = 2 * math.pi * k / 36
                 for s in (0.05, p.MIN_WALL - 0.02):
-                    assert inside(bezel(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, z, k, s)
+                    assert inside(rim_piece(half), x + (r + s) * math.cos(a), y + (r + s) * math.sin(a), z), (x, y, z, k, s)
 
 
 def test_trigger_magnet_faces_the_hall_sensor():
@@ -1437,8 +1451,8 @@ def test_rim_edges_are_chamfered(half):
     c = p.RIM_CHAMFER
     for x, y, dx, dy in edge_points(half):
         a, b = 0.4 * c, 0.6 * c
-        assert not inside(bezel(half), x + dx * a, y + dy * a, case.Z_RIM - a), (x, y)
-        assert inside(bezel(half), x + dx * b, y + dy * b, case.Z_RIM - b), (x, y)
+        assert not inside(rim_piece(half), x + dx * a, y + dy * a, case.Z_RIM - a), (x, y)
+        assert inside(rim_piece(half), x + dx * b, y + dy * b, case.Z_RIM - b), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)

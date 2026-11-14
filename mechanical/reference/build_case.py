@@ -18,6 +18,12 @@ With DYADINK_PROCESS=mjf (`mise run case:mjf`) the same pieces are written
 for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
 buttons and closed book only, since the jigs and the cut sheets do not change.
 
+With DYADINK_COVERS=frame (`mise run case:frame`, `case:mjf-frame`) the case
+has printed frames screwed over the glass in place of the vinyl
+(dip-3jm.36), into case-frame and case-mjf-frame: frame-a and frame-b, the
+inner frames, and frame-front, round the cover window, each face down. No
+bezel vinyl is cut; the front vinyl is cut round the front frame.
+
 case-closed.step is the closed book on those trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
 the covers' outlines: MEC-23's tempered glass, or 0.6 mm picture-frame
@@ -38,7 +44,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case-mjf" if p.MJF else "case")
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-frame" if p.FRAMED else ""))
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -54,10 +60,20 @@ def print_piece(half, name, st5a=True):
     are turned about the hinge first; printed in the local frame they would
     come out as their mirror image.
     """
-    shape = case.tray(half, st5a=st5a) if name == "tray" else case.bezel(half)
+    pieces = {"tray": lambda: case.tray(half, st5a=st5a), "bezel": lambda: case.bezel(half), "frame": lambda: case.frame(half)}
+    shape = pieces[name]()
     if half == "A":
         shape = case.place_a(shape, 180)
+    if name == "frame":
+        # Face down on the bed, for its finish and so each countersink opens
+        # downwards and needs no support.
+        shape = shape.rotate(Axis.Y, 180)
     return on_bed(shape)
+
+
+def front_frame_piece():
+    """The front frame, face down, as it lies on the turned tray-a."""
+    return on_bed(case.place_a(case.front_frame(), 180))
 
 
 PLUNGER_KINDS = {"button-page": "fore", "button-round": "top"}
@@ -79,6 +95,10 @@ def closed_book():
     for half in ("A", "B"):
         pieces = [case.tray(half, st5a=True), case.bezel(half), case.board_slab(half), case.panel(half)]
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
+        if p.FRAMED:
+            pieces.append(case.frame(half))
+            if half == "A":
+                pieces.append(case.front_frame())
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
@@ -103,9 +123,12 @@ def write_dxf(face, path):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    names = ("tray", "bezel", "frame") if p.FRAMED else ("tray", "bezel")
     for half in ("A", "B"):
-        for name in ("tray", "bezel"):
+        for name in names:
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
+    if p.FRAMED:
+        write_print(front_frame_piece(), "frame-front")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
@@ -116,8 +139,9 @@ def main():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
-    for half in ("A", "B"):
-        write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
+    if not p.FRAMED:
+        for half in ("A", "B"):
+            write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
     write_dxf(case.outer_vinyl_cut("A"), OUT / "vinyl-front.dxf")
     write_dxf(case.outer_vinyl_cut("B"), OUT / "vinyl-back.dxf")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")

@@ -10,7 +10,7 @@ A parametric model of the dyad.ink envelope, written in build123d. This model ex
 | `mechanical/exports/board-main.dxf` | KiCad board outline, Half A, with keep-out under the cover display |
 | `mechanical/exports/board-half-b.dxf` | KiCad board outline, Half B |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
-| `mechanical/exports/hinge-flex-<length>.dxf` | The hinge flex laid flat, one per ordered length |
+| `mechanical/exports/hinge-flex-<length>.dxf` | The hinge flex laid flat: the CNC case's three, and the print's for each cover variant (25 vinyl, 27 frames) |
 
 ## Build
 
@@ -37,6 +37,7 @@ Decided with Albert 2026-10-19 (dip-3jm): a printed case for the H2D, matte PLA 
 ```sh
 mise run case         # STLs, cover DXFs and case-closed.step into mechanical/exports/case (not committed)
 mise run case:mjf     # the MJF PA12 variant's STLs and case-closed.step into mechanical/exports/case-mjf
+mise run case:frame   # the frames variant (frames screwed over the glass) into case-frame; case:mjf-frame for MJF
 mise run case:parts   # after a board changes: re-read part heights into board_parts.json
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
@@ -110,6 +111,15 @@ What differs from the FDM case, each beside its value in `params.py` or under `p
 - **Hinge pockets.** The blind key slot stops 0.25 mm past the key's tip, which leaves 0.75 mm of barrel outside it; an 11 mm barrel allows no more.
 
 Still under 1.0 mm, for 3DPeople to judge at the quote: the engraved board groove in the bezels' 1.0 mm floor (0.6 left under a 1.0 mm line), 0.7 mm over the reset pinhole, the 0.75 mm outside each blind key slot, the buttons' flange rims (0.5), and the run-outs where chamfers meet the screw counterbores and bore mouths.
+
+### Frames variant
+
+Printed black frames screwed down over the glass in place of the vinyl (Albert, 2026-11-14, dip-3jm.36), for either process. `DYADINK_COVERS=frame` chooses it when `params.py` is read; `mise run case:frame` and `mise run case:mjf-frame` write the trays, bezels, the three frames, buttons and closed book into `case-frame` and `case-mjf-frame`. Each frame prints face down, so its countersinks open downwards.
+
+- **Inner frames**, 1.0 mm thick (3DPeople's thinnest wall), out to the bezel's edges and open over the vinyl's window. Each laps its cover glass at least 3.3 mm a side and covers the bezel's screw heads and the panel's FPC folds. The bezel under it is the vinyl case's, so the glass still sits flush with its top and the frame bears on it.
+- **The halves meet on the frames**, so the rim, the hinge axis and everything set from them stand 1.0 mm higher: 22.0 mm closed on FDM, 23.2 on MJF. The hinge flex's worst path grows from 24.4 to 26.2 mm, so the variant takes a 27 mm flex (`PRINT_FRAME_FLEX_LENGTH`); the 25 mm one is 1.2 short. The trigger magnet sits 2.0 further from U8, so it grows to two 6 x 2 N52 discs (1.61 times the trip field; two 5 x 2 would give 1.14). The closure magnets come up through the frames, still flush, so their pull is the vinyl case's.
+- **Inner frame screws**: six M2 x 4 countersunk self-tappers each, straight into 1.6 mm pilots in the bezel (Albert: screws into the plastic, no inserts), two in the top strip, two in the bottom, two along the fore-edge between the bezel screws. The spine side has 2 mm of bezel between the hinge arc and the cover pocket, so the spine bar is held only at its ends. The pilots stop 0.3 past the screw's tip, over 0.4 mm of bezel on FDM; on MJF, where that would be under 1.0, they run through.
+- **Front frame**, 1.5 mm proud of Half A's face round the cover window, so it guards the glass's face too. It laps the window glass 2.0 mm or more a side and opens over the aperture. Four M2 x 5 countersunk self-tappers come in from outside, through the face, into blind pilots in bosses that stand from the tray's floor to 0.3 mm under the board, where the board has no part as it swings in: at y 53 and 100, 9.5 from the spine and at 65.5. The spine side's corners are taken by a tall part and the antenna cable's channel. The front vinyl is cut round the frame.
 
 ## M2 CNC case
 
@@ -190,6 +200,8 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
 - `COVER_GLASS_TOL` = 0.1: the glass maker's outline tolerance, until the quote (dip-s5l.9).
 - `COVER_PRINT_REGISTRATION` = 0.1: the printed border's registration to the glass edge, until the quote (dip-s5l.9).
+- `FRONT_FRAME_THICKNESS` = 1.5: how proud the frames variant's front frame stands of Half A's face, the least that seats a countersunk M2 head. Albert's call on the look (dip-3jm.36).
+- `FRAME_SCREW_PILOT` = 1.6: the frames' pilot holes for M2 thread-forming screws in PETG and PA12. Try it in a test piece; open it if the screw binds or the boss splits.
 
 ## Known conflicts
 
