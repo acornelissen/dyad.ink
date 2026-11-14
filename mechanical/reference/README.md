@@ -83,7 +83,21 @@ Things to check on the print: that each board drops into its lip without forcing
 
 ### MJF PA12 variant
 
-The same case for MJF PA12 at 3DPeople (Albert, 2026-11-14, dip-3jm.35): a nicer copy of the print case, separate from the CNC case's MJF rehearsal (dip-wvq). `DYADINK_PROCESS=mjf` chooses it when `params.py` is read, and `mise run case:mjf` writes the trays, bezels, buttons and closed book; the jigs and cut sheets are the FDM run's. Their design guide (3dpeople.uk/design-guide and /pa12-nylon-mjf, read 2026-11-14) asks 1.0 mm of every wall and edge, 1.5 mm of a through hole, 0.2 mm between parts that fit together and 0.4 mm of an engraving. Their tolerance did not render on the page, so every fit here is untested: ask them, and ask what hole a heat-set M2 insert wants.
+The same case for MJF PA12 at 3DPeople (Albert, 2026-11-14, dip-3jm.35): a nicer copy of the print case, separate from the CNC case's MJF rehearsal (dip-wvq). `DYADINK_PROCESS=mjf` chooses it when `params.py` is read, and `mise run case:mjf` writes the trays, bezels, buttons and closed book; the jigs and cut sheets are the FDM run's. Their design guide (3dpeople.uk/design-guide and /pa12-nylon-mjf, read 2026-11-14) asks 1.0 mm of every wall and edge, 1.5 mm of a through hole, 0.2 mm between parts that fit together and 0.4 mm of an engraving.
+
+Their guaranteed tolerance (3dpeople.uk/tolerance-accuracy, read 2026-11-14) is ±0.3 mm or ±0.3 %, whichever is greater, with 95 % of parts inside ±0.2 %. No gap is widened for it, so every fit is untested, and at the guaranteed limit some close up:
+
+| Fit | Slack in the model | Tolerance on its span | At the limit |
+|---|---|---|---|
+| Board in the tray's lip (71.6 x 114.6) | 0.4 | 0.30, 0.34 | 0.1 and 0.06 left |
+| Panel in its pocket (62.9 x 105.9) | 0.5, 0.6 nominal; 0.2 at the drawing's largest panel | 0.30, 0.32 | clear nominally; 0.1 tight on the largest panel |
+| Cover sheet in its pocket (64.9 x 107.9) | 0.3 | 0.30, 0.32 | none; trim the acrylic |
+| Screws through the bezel (holes 126.7 apart) | 0.4 on the diameter | 0.38 a part | open the bezel's holes if tray and bezel differ |
+| Knuckles along the spine (133.5) | 0.3 a joint | 0.40 a tray | file a knuckle's end if the trays differ |
+| Hinge bore, 5.5 | pressed | 0.3 | drill a tight one, CA a loose one |
+| Buttons, magnets, cover display | 0.2, 0.1, 0.2 a side | 0.3 | their free fit is 0.2, close fit 0.1 |
+
+Order all four pieces together, so tray and bezel, and both trays, come out alike. The reset pinhole runs 6.2 mm through solid wall, for which their rule asks 2.1 mm, not 1.5: clear it with a 1.5 mm drill. The inserts are Albert's own 3.5 mm ones in 3.2 mm holes with 1.2 mm of wall, as in the FDM case; 3DPeople's fitted M2 inserts want a 3.1 mm hole 4.4 deep, 2.0 mm of wall and 25 mm of access round each (3dpeople.uk/threaded-inserts-service), which this case does not give.
 
 What differs from the FDM case, each beside its value in `params.py` or under `p.MJF` in `case.py`:
 
