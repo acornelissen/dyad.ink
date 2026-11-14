@@ -84,6 +84,37 @@ def test_frame_opens_over_the_whole_viewing_area():
     assert case.frame_window() == case.vinyl_window()
 
 
+def window_edge_points(window):
+    """(x, y, outward x, outward y) at the middle of each edge of an
+    opening, outward meaning into the frame."""
+    x0, x1, y0, y1 = window
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return [(x0, cy, -1, 0), (x1, cy, 1, 0), (cx, y0, 0, -1), (cx, y1, 0, 1)]
+
+
+def assert_opening_chamfered(frame, window, face_z, inward):
+    # A 45 degree chamfer of FRAME_WINDOW_CHAMFER round the opening at the
+    # face: gone where reach and depth sum under it, there where over.
+    c = p.FRAME_WINDOW_CHAMFER
+    for x, y, dx, dy in window_edge_points(window):
+        a, b = 0.4 * c, 0.6 * c
+        assert not inside(frame, x + dx * a, y + dy * a, face_z - inward * a), (x, y)
+        assert inside(frame, x + dx * b, y + dy * b, face_z - inward * b), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_opening_is_chamfered(half):
+    assert_opening_chamfered(case.frame(half), case.frame_window(), case.Z_RIM, +1)
+
+
+def test_front_frame_opening_is_chamfered():
+    assert_opening_chamfered(case.front_frame(), case.front_frame_window(), case.front_frame_face_z(), -1)
+
+
+def test_opening_chamfers_are_subtle():
+    assert 0.0 < p.FRAME_WINDOW_CHAMFER <= p.RIM_CHAMFER
+
+
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_covers_the_fpc_folds_and_the_bezel_screws(half):
     # Closed over the panel's FPC folds at the bottom and the bezel's screw
