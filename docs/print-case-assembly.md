@@ -16,7 +16,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG, with PLA as the support interface so the supports come away cleanly; 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2). `tray-b`'s debossed mark is two layers into the bed face: the third layer bridges the letters, so no support there |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | For the Southco ST-5A-10S-33 hinges. PETG, with PLA as the support interface so the supports come away cleanly; 0.4 mm nozzle. Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2). `tray-b`'s debossed mark is two layers into the bed face: the third layer bridges the letters, so no support there |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
 | `button-page.stl`, `button-round.stl` | Standing on the cap, as exported | Four page plungers and two round ones. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -31,24 +31,22 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 **Bench parts:**
 
 - Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 25 mm hinge flex in black (JLCPCB; the 36 mm one creases and stands out of the spine, dip-3jm.23), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
-- 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
+- Two Southco ST-5A-10S-33 hinges.
 - Six 5 × 2 mm N52 discs: four for closure, two stacked to trigger the hall sensor.
 - Ten M2 × 4 mm heat-set inserts, 3.5 mm OD, and ten M2 × 5 screws, socket or pan head: five of each per half.
 - Adhesive transfer tape (adhesive only, no carrier) for the panels, the inner covers and the cover window.
 - Double-sided foam tape for the cover display's four pads, about 3 mm in all, in one layer or stacked (section 6).
-- Epoxy or CA for the magnets and pins only.
+- Epoxy or CA for the magnets only.
 - Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
-**Tools:** a heat-set insert tip for the soldering iron (or a clean conical tip), a driver to suit the M2 screws, pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
+**Tools:** a heat-set insert tip for the soldering iron (or a clean conical tip), a driver to suit the M2 screws, a 5.5 mm drill, a vice or clamp and two flat blocks for pressing the hinges in, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
 
 ## 2. Prepare the prints
 
 1. **Check Half A's handedness** (dip-3jm.6). STLs exported before 28 October 2026 printed `tray-a` and `bezel-a` as mirror images; reprint them if yours are older. Lay `tray-a` inner face up with its bottom edge, the one with the USB-C and microSD openings, towards you: the knuckles must be on the right, and the USB-C opening near them. On `bezel-a`, floor down, the USB-C cut-out in its bottom edge must also be at the right-hand end. Half B's pieces and the jigs were never affected.
-2. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
-3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
-   - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
-   - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
+2. Remove the support under each barrel.
+3. **Hinge pockets.** At each end of the spine, Half A's lug and Half B's knuckle carry a bore with a key slot. Offer a hinge to each bore's mouth. The bores are the hinge body's own 5.5 mm and print tight: if it won't start under firm thumb pressure, turn a 5.5 mm drill through the bore by hand. Clear strings from the key slots; they are 2.4 mm for a 2.3 mm key, and their corners at the bore are rounded off to clear the fillets at the key's root. Don't press a hinge in yet.
 4. **Buttons.** Each button is a printed plunger in a bore through the wall. Clear any strings from the bores with the blade, and push each plunger in from inside the tray, cap first: the four elongated ones go in the fore-edges, the two round ones in the top edges. Each should slide freely and stop on its flange. They stay in from here on; the board holds them once it is in.
 5. **Inserts.** Each tray has five holes in the top of the wall the bezel sits on: three in its fore-edge, and one at the spine end of the top and of the bottom wall. On Half A the bottom one stands just fore of the USB-C opening. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PETG, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
 6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
@@ -63,21 +61,12 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 ## 3. Join the trays
 
-1. Cut two pins 16.5 mm long and file the ends square.
-2. Lay the trays open flat, inner faces up, and mesh the knuckles: at each end, Half A's outer knuckle, Half B's knuckle, then Half A's middle knuckle.
-3. Push a pin in from each end face until it is flush. It runs through Half B's knuckle into a blind hole in Half A's middle knuckle.
-4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180. Nothing should bind on the way.
+The hinges are pressed in, not glued (Albert, 2026-11-13). Southco calls a pressed-in ST-4A single use, so take the ST-5A as the same: fit each one once.
 
-![The knuckles along the spine, and one end cut along the axis showing the pin through Half A's end knuckle and Half B's knuckle into a blind hole in Half A's middle knuckle](figures/hinge-pins.svg)
-
-### If you printed the ST-5A trays (`tray-a-st5a`, `tray-b-st5a`)
-
-Skip the pins. You need two Southco ST-5A-10S-33 hinges and a 5.5 mm drill. The hinges are pressed in, not glued (Albert, 2026-11-13). Southco calls a pressed-in ST-4A single use, so take the ST-5A as the same: fit each one once.
-
-1. Offer a hinge to each bore's mouth. The bores are the hinge body's own 5.5 mm and print tight: if it won't start under firm thumb pressure, turn a 5.5 mm drill through the bore by hand. Clear strings from the key slots; they are 2.4 mm for a 2.3 mm key, and their corners at the bore are rounded off to clear the fillets at the key's root.
-2. Close the book so the two slots line up.
+1. Lay the trays open flat, inner faces up, and mesh the knuckles: at each end, Half A's lug, then Half B's knuckle; Half A's middle knuckles lie between.
+2. Close the book so the two key slots at each end line up.
 3. From each end face, housing first and key in the slot, press the hinge through Half A's lug into the blind pocket in Half B's knuckle, in one push: a vice or clamp, with a flat block on the hinge's end and another behind the knuckle. Stop when it bottoms; its end then sits about 0.1 mm below the end face. Half A's lug is open along its slot, so it grips lightly; Half B's knuckle does the holding.
-4. Swing the book from closed to flat. Nothing should bind, and there should be no play before the hinge's friction takes up.
+4. Swing the book from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180. Nothing should bind on the way, and there should be no play before the hinge's friction takes up.
 
 ## 4. Magnets
 

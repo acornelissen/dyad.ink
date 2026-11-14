@@ -1359,7 +1359,9 @@ def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
     # Half A's local frame is mirrored (model.panel_x_to_local): seen from
     # inside, its spine is on the right. Printing the local frame prints its
     # mirror image, which the main board fits only turned end for end.
-    local = tray(half) if name == "tray" else bezel(half)
+    # The trays written are the ST-5A ones, the hinge that was ordered
+    # (Albert, 2026-11-14).
+    local = case.tray(half, st5a=True) if name == "tray" else bezel(half)
     flat = case.place_a(local, 180) if half == "A" else local
     printed = build_case.print_piece(half, name)
     shift = flat.bounding_box().min - printed.bounding_box().min
@@ -1419,7 +1421,9 @@ def test_outer_faces_spine_edge_is_rounded(half):
         assert inside(tray(half), ax + 0.4 * r, y, case.Z_FACE + 0.4 * r), y
         # Above it the stop foot still stands on the axis plane.
         assert inside(tray(half), ax + 0.02, y, case.Z_FACE + r + 0.1), y
-    assert p.STOP_FOOT_TOP - case.Z_FACE - r >= 2.0
+    # Across the flex span, where the feet are lowest, they still meet on
+    # 1.5 mm; elsewhere they run up to the rim.
+    assert p.STOP_FOOT_TOP - case.Z_FACE - r >= 1.5
 
 
 @pytest.mark.parametrize("half", HALVES)

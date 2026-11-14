@@ -689,9 +689,10 @@ FACE_CHAMFER = 1.0
 # (Albert, 2026-11-09). The CNC case's only.
 FORE_CHAMFER = 1.5
 # print: a round on each outer face's spine edge, where it meets the stop
-# feet, to soften it (Albert, 2026-11-14). Small enough to print on the bed
-# as two shallow steps.
-SPINE_FILLET = 0.5
+# feet, to soften it (Albert, 2026-11-14; 0.5 was too slight). As large as
+# FACE_CHAMFER, so it meets the end edges' chamfers evenly; on the bed each
+# layer still steps out less than a line's width.
+SPINE_FILLET = 1.0
 RIM_CHAMFER = 0.5  # round each rim: closed, the seam reads as a small V
 SEAM_CHAMFER = 0.4  # each side of the tray-bezel joint: a V shadow line
 KNUCKLE_END_CHAMFER = 0.3  # round the top of each knuckle's ends
