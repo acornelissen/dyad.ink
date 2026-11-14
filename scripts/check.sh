@@ -64,6 +64,18 @@ check_mechanical() {
     mechanical/reference/tests/test_case.py \
     mechanical/reference/tests/test_case_st5a.py \
     mechanical/reference/tests/test_case_mjf.py || fail=1
+  # And as the frames variant (params.COVERS), for each process: the tests
+  # that hold for every variant, and the frames' own.
+  echo "tests: print case, frames variant"
+  DYADINK_COVERS=frame uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_case_st5a.py \
+    mechanical/reference/tests/test_cover_glass.py \
+    mechanical/reference/tests/test_case_frame.py || fail=1
+  echo "tests: print case, frames variant, MJF"
+  DYADINK_PROCESS=mjf DYADINK_COVERS=frame uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case_mjf.py \
+    mechanical/reference/tests/test_case_frame.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware

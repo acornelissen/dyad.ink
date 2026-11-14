@@ -108,11 +108,12 @@ def test_print_cover_laps_the_panel_pocket_all_round():
 @pytest.mark.parametrize("half", ["A", "B"])
 def test_print_cover_pocket_keeps_a_wall_all_round(half):
     # MEC-07's wall between the pocket and the screw heads at either end,
-    # the closure magnets and the arc at the spine, at the rim.
+    # the closure magnets and the arc at the spine, at the bezel's top (the
+    # rim, or under the frame with FRAMED).
     x0, x1, y0, y1 = case.cover_pocket()
     pocket = shapely.box(x0, y0, x1, y1)
     wall = pocket.buffer(p.MIN_WALL - 0.02, join_style="mitre").difference(pocket)
-    rim = section(case.bezel(half), case.Z_RIM - 0.02)
+    rim = section(case.bezel(half), case.Z_BEZEL_TOP - 0.02)
     assert wall.difference(rim).area < 1e-3
 
 
@@ -171,11 +172,12 @@ def test_print_cover_sits_flush_with_the_rim():
     # step. The print's ledge is set for his sheet, flush, so the vinyl lies
     # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
     ledge = case.cover_ledge_z()
+    # With FRAMED, flush with the bezel's top under the frame.
     top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
-    assert top == pytest.approx(case.Z_RIM - p.PRINT_COVER_BELOW_RIM)
+    assert top == pytest.approx(case.Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM)
     assert p.PRINT_COVER_BELOW_RIM == 0.0
     # The pocket's depth is whole 0.2 mm layers, so the slicer can't round it.
-    depth = case.Z_RIM - ledge
+    depth = case.Z_BEZEL_TOP - ledge
     assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
 
 

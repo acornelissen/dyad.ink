@@ -14,6 +14,10 @@ knuckle barrels; M2 screws into heat-set inserts hold its fore-edge
 (dip-3jm.17) and the spine end of its top and bottom edges (dip-3jm.21).
 The hinge turns on 1.5 mm piano wire.
 
+With params.FRAMED (dip-3jm.36), printed frames screwed over the glass take
+the vinyl's place: one on each bezel, which the halves meet on, and one
+proud of Half A's outer face round the cover window.
+
 Every solid is in the local frame of its half (model.py): x from the spine,
 y up from the bottom edge, z from the outer face towards the inner cover.
 """
@@ -84,7 +88,10 @@ Z_PCB_F = Z_PCB_B - p.STACK_HALF_A_MODULE["pcb"]
 Z_PANEL_BACK = Z_PCB_B + p.PRINT_BEZEL_FLOOR
 Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
 LIFT = Z_PANEL_BACK - model.panel_back_z("A")
-Z_RIM = model.half_body_thickness() + LIFT
+# The bezel's top, and the rim, where the closed halves meet: on the bezel,
+# or with FRAMED on the inner frame lying on it (dip-3jm.36).
+Z_BEZEL_TOP = model.half_body_thickness() + LIFT
+Z_RIM = Z_BEZEL_TOP + (p.FRAME_THICKNESS if p.FRAMED else 0.0)
 
 BARREL_R = p.HINGE_BARREL_DIAMETER / 2
 
@@ -296,9 +303,10 @@ def square_round(face):
 
 def cover_ledge_z():
     """Where the print's inner cover rests: its sheet and tape below the
-    rim, flush (dip-3jm.31). Above the thickest panel, so the cover always
-    rests here and the panel's pocket opens up to it."""
-    return Z_RIM - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET
+    bezel's top, flush (dip-3jm.31), under the frame if there is one. Above
+    the thickest panel, so the cover always rests here and the panel's
+    pocket opens up to it."""
+    return Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET
 
 
 def cover_pocket():
@@ -1084,6 +1092,17 @@ def magnet_solid(x, y, z0, diameter, thickness):
     return Cylinder(diameter / 2, thickness, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, z0)))
 
 
+def trigger_boss_radius():
+    """MEC-07's wall round the trigger magnet's pocket. Where that would end
+    on the fore ledge's inner edge, as the frames variant's 6 mm magnet's
+    does, the two would touch along a line, which leaves the tray a face
+    lib3mf refuses; the boss runs 0.3 into the ledge instead."""
+    x, _ = p.HALL_SENSOR_XY
+    r = p.PRINT_TRIGGER_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + p.TRIGGER_BOSS_WALL
+    ledge = board_local("B").bounding_box().max.X - p.LEDGE_REACH
+    return ledge - x + 0.3 if abs(x + r - ledge) < 0.2 else r
+
+
 def trigger_magnet_top_z():
     """Just under Half B's board, facing U8 across the closed book."""
     return Z_PCB_F - 0.05
@@ -1340,6 +1359,9 @@ def tray(half, st5a=False):
         shape += solid
     if half == "A":
         shape += display_guides()
+        if p.FRAMED:
+            for boss in front_bosses():
+                shape += boss
     added, removed = hinge(half, st5a)
     for solid in added:
         shape += solid
@@ -1356,12 +1378,15 @@ def tray(half, st5a=False):
         for solid in sd_openings() + antenna_cable_cuts():
             shape -= solid
         shape -= reset_hole()
+        if p.FRAMED:
+            for pilot in front_pilots():
+                shape -= pilot
     else:
         x, y = p.HALL_SENSOR_XY
         d, t = p.PRINT_TRIGGER_MAGNET
         top = trigger_magnet_top_z()
         r = d / 2 + p.MAGNET_POCKET_GAP
-        shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * (r + p.TRIGGER_BOSS_WALL), top - Z_FLOOR + 0.01)
+        shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * trigger_boss_radius(), top - Z_FLOOR + 0.01)
         shape -= magnet_solid(x, y, top - t, 2 * r, t + 0.1)
         shape -= cell_wall_pocket()
         for face in cell_lead_pockets():
@@ -1381,12 +1406,14 @@ def tray(half, st5a=False):
 def bezel(half):
     """On top of the tray's walls, the whole outline: holds the panel and
     cover on a full floor and clamps the board. Its spine edge is an arc
-    round the hinge axis under the barrels. Printed floor down."""
-    shape = slab(outer_outline(), Z_PCB_B, Z_RIM)
+    round the hinge axis under the barrels. Printed floor down. With FRAMED
+    its top is under the inner frame, which carries the rim (frame)."""
+    z_top = Z_BEZEL_TOP
+    shape = slab(outer_outline(), Z_PCB_B, z_top)
     # The floor, PRINT_BEZEL_FLOOR thick, presses the whole board down on to
     # the ledges and carries the panel (taped to it, MEC-05).
     shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, cover_ledge_z())
-    shape -= slab(rect(*cover_pocket()), cover_ledge_z(), Z_RIM + 1.0)
+    shape -= slab(rect(*cover_pocket()), cover_ledge_z(), z_top + 1.0)
     _, _, cover_y0, _ = cover_pocket()
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
@@ -1404,19 +1431,22 @@ def bezel(half):
         # PRINT_MIN_FEATURE thick, as 3DPeople ask of a tapered edge.
         blunt = ax + math.sqrt(reach**2 - (az - Z_PCB_B - p.PRINT_MIN_FEATURE) ** 2)
         shape -= box(ax, blunt, BOTTOM - 1.0, TOP + 1.0, Z_PCB_B - 1.0, Z_PCB_B + p.PRINT_MIN_FEATURE)
-    # The closure magnets, pocketed from the rim.
-    d, t = p.CLOSURE_MAGNET
-    floor = Z_RIM - p.MAGNET_GLUE - t
+    # The closure magnets, pocketed from the rim: with FRAMED, through the
+    # frame too, so they still close flush (closure_magnet_pocket).
     for x, y in closure_magnet_centres():
-        shape -= magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
-    # The fore-edge screws: a clearance hole, the head in a counterbore below the rim.
+        shape -= closure_magnet_pocket(x, y)
+    # The fore-edge screws: a clearance hole, the head in a counterbore below
+    # the bezel's top.
     bore, depth = p.SCREW_HEAD_BORE
     # The board is taped to the floor's flat underside: a groove shows where
     # it goes (dip-3jm.20).
     shape -= slab(board_mark(half), Z_PCB_B - 0.01, Z_PCB_B + p.BOARD_MARK[1])
     for x, y in screw_points(half):
-        shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, Z_RIM - Z_PCB_B + 2.0)
-        shape -= magnet_solid(x, y, Z_RIM - depth, bore, depth + 1.0)
+        shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, z_top - Z_PCB_B + 2.0)
+        shape -= magnet_solid(x, y, z_top - depth, bore, depth + 1.0)
+    if p.FRAMED:
+        for pilot in frame_pilots(half):
+            shape -= pilot
     if half == "A":
         shape -= usb_opening()
         # J1's shell legs are soldered through the board: the floor is let in
@@ -1427,9 +1457,162 @@ def bezel(half):
         for face in usb_leg_reliefs():
             shape -= slab(face, Z_PCB_B - 0.01, top)
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
-    shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
+    if p.FRAMED:
+        # The frame's joint reads as the tray's does, a V shadow line.
+        shape -= bevel(z_top, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
+    else:
+        shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"
     return shape
+
+
+def closure_magnet_pocket(x, y):
+    """A closure magnet's pocket, its face flush with the rim, MAGNET_GLUE
+    under it; up through the frame with FRAMED."""
+    d, t = p.CLOSURE_MAGNET
+    floor = Z_RIM - p.MAGNET_GLUE - t
+    return magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
+
+
+# --------------------------------------------------------------------------
+# Frames (FRAMED, dip-3jm.36)
+# --------------------------------------------------------------------------
+
+
+def countersink(x, y, z, depth, outward):
+    """A countersunk M2's hole through a frame depth thick whose face is at
+    z: the clearance hole, and a 90 degree cone from FRAME_COUNTERSINK
+    across at the face. outward: +1 if the face looks up, -1 if down."""
+    r0, r1 = p.SCREW_CLEARANCE / 2, p.FRAME_COUNTERSINK / 2
+    cone = Cone(r0, r1, r1 - r0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    if outward < 0:
+        cone = cone.rotate(Axis.X, 180)
+    cone = cone.moved(Location((x, y, z - outward * (r1 - r0))))
+    above = magnet_solid(x, y, z if outward > 0 else z - 1.0, 2 * r1, 1.0)
+    hole = magnet_solid(x, y, min(z, z - outward * depth) - 1.0, p.SCREW_CLEARANCE, depth + 2.0)
+    return cone + above + hole
+
+
+def frame_screw_points(half):
+    """(x, y) of an inner frame's screws (FRAME_SCREW_TOP_X and the rest),
+    each on the middle line of its strip of bezel round the cover pocket."""
+    x0, x1, y0, y1 = cover_pocket()
+    top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
+    return (
+        [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
+        + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]
+        + [(fore_x, y) for y in p.FRAME_SCREW_FORE_Y]
+    )
+
+
+def frame_pilot_bottom():
+    """Where an inner frame screw's pilot stops in the bezel: FRAME_SCREW_TIP
+    past the screw's tip. Where that would leave the bezel's underside
+    under FLOOR_MIN (mjf), the pilot runs through instead."""
+    bottom = Z_RIM - p.FRAME_SCREW_LENGTH - p.FRAME_SCREW_TIP
+    return bottom if bottom - Z_PCB_B >= p.FLOOR_MIN - 1e-9 else Z_PCB_B - 1.0
+
+
+def frame_pilots(half):
+    bottom = frame_pilot_bottom()
+    return [magnet_solid(x, y, bottom, p.FRAME_SCREW_PILOT, Z_BEZEL_TOP + 0.01 - bottom) for x, y in frame_screw_points(half)]
+
+
+def frame_window():
+    """(x0, x1, y0, y1): an inner frame's opening, the vinyl's: the panel's
+    viewing area at every tolerance, with VINYL_REGISTRATION for the
+    frame's play on its screws (0.4 across the clearance holes)."""
+    return vinyl_window()
+
+
+@functools.cache
+def frame(half):
+    """FRAMED: the inner frame, FRAME_THICKNESS on the bezel's top and the
+    cover glass, flush with each other, out to the bezel's edges. It laps
+    the glass all round and holds it, and covers the bezel's screw heads,
+    the panel's border and the FPC folds. Its spine edge follows the
+    bezel's arc; the closure magnets show through it, flush."""
+    shape = slab(outer_outline(), Z_BEZEL_TOP, Z_RIM) - slab(rect(*frame_window()), Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
+    ax, az = hinge_axis()
+    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
+    for x, y in closure_magnet_centres():
+        shape -= closure_magnet_pocket(x, y)
+    for x, y in frame_screw_points(half):
+        shape -= countersink(x, y, Z_RIM, p.FRAME_THICKNESS, +1)
+    shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
+    shape -= bevel(Z_BEZEL_TOP, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
+    shape.label = f"frame {half}"
+    return shape
+
+
+def front_frame_window():
+    """(x0, x1, y0, y1): the front frame's opening, the aperture (the
+    display's active area at every tolerance) grown by VINYL_REGISTRATION
+    for its play on its screws."""
+    bb = display_aperture().bounding_box()
+    r = p.VINYL_REGISTRATION
+    return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
+
+
+def front_frame_outline():
+    """In plan: FRONT_FRAME_MARGIN past the window glass, and out far enough
+    to keep MEC-07's wall round each countersink inside the edge's chamfer."""
+    bb = window_outline().bounding_box()
+    m = p.FRONT_FRAME_MARGIN
+    reach = p.FRAME_COUNTERSINK / 2 + W + p.FRONT_FRAME_CHAMFER
+    xs = [x for x, _ in p.FRONT_FRAME_SCREWS]
+    ys = [y for _, y in p.FRONT_FRAME_SCREWS]
+    x0, x1 = min(bb.min.X - m, min(xs) - reach), max(bb.max.X + m, max(xs) + reach)
+    y0, y1 = min(bb.min.Y - m, min(ys) - reach), max(bb.max.Y + m, max(ys) + reach)
+    return fillet(rect(x0, x1, y0, y1).vertices(), p.FRONT_FRAME_CORNER)
+
+
+def front_frame_face_z():
+    """The front frame's face, FRONT_FRAME_THICKNESS proud of Half A's."""
+    return Z_FACE - p.FRONT_FRAME_THICKNESS
+
+
+@functools.cache
+def front_frame():
+    """FRAMED: the frame round Half A's cover window, on the outer face and
+    the glass, standing proud of both so it guards the glass's face. It
+    laps the glass all round and holds it; its screws come in from outside
+    into bosses inside the tray (front_bosses). In Half A's local frame."""
+    z0, c = front_frame_face_z(), p.FRONT_FRAME_CHAMFER
+    outline = front_frame_outline()
+    shape = slab(outline, z0 + c, Z_FACE)
+    shape += extrude(outline.moved(Location((0, 0, z0 + c))), c, dir=(0, 0, -1), taper=45)
+    shape -= slab(rect(*front_frame_window()), z0 - 1.0, Z_FACE + 1.0)
+    for x, y in p.FRONT_FRAME_SCREWS:
+        shape -= countersink(x, y, z0, p.FRONT_FRAME_THICKNESS, -1)
+    shape.label = "frame front"
+    return shape
+
+
+def front_boss_top():
+    return Z_PCB_F - p.FRONT_BOSS_BOARD_GAP
+
+
+def front_boss_radius():
+    """MEC-07's wall round the pilot."""
+    return p.FRAME_SCREW_PILOT / 2 + W
+
+
+def front_bosses():
+    """FRAMED: Half A's bosses for the front frame's screws, from the floor
+    to FRONT_BOSS_BOARD_GAP under the board, where it has no part."""
+    r = front_boss_radius()
+    return [magnet_solid(x, y, Z_FLOOR - 0.01, 2 * r, front_boss_top() - Z_FLOOR + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
+
+
+def front_pilot_top():
+    """FRAME_SCREW_TIP past the front screw's tip."""
+    return Z_FACE + p.FRONT_SCREW_LENGTH - p.FRONT_FRAME_THICKNESS + p.FRAME_SCREW_TIP
+
+
+def front_pilots():
+    top = front_pilot_top()
+    return [magnet_solid(x, y, Z_FACE - 1.0, p.FRAME_SCREW_PILOT, top - Z_FACE + 1.0) for x, y in p.FRONT_FRAME_SCREWS]
 
 
 # --------------------------------------------------------------------------
@@ -1440,9 +1623,10 @@ def bezel(half):
 def rim_face(half):
     """In plan: the bezel's inner face out to its edges, holes filled: the
     outline the vinyl is laid to."""
-    thin = bezel(half) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), Z_RIM - 0.02, Z_RIM)
+    z = Z_BEZEL_TOP
+    thin = bezel(half) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), z - 0.02, z)
     top = thin.faces().sort_by(Axis.Z)[-1]
-    return Face(top.outer_wire()).moved(Location((0, 0, -Z_RIM)))
+    return Face(top.outer_wire()).moved(Location((0, 0, -z)))
 
 
 def vinyl_window():
@@ -1519,8 +1703,8 @@ def face_outline(half):
 def outer_vinyl_window():
     """(x0, x1, y0, y1): the front vinyl's opening over the cover display,
     the aperture (its active area at every tolerance) grown by the vinyl's
-    placement."""
-    bb = display_aperture().bounding_box()
+    placement. With FRAMED, round the front frame instead."""
+    bb = (front_frame_outline() if p.FRAMED else display_aperture()).bounding_box()
     r = p.VINYL_REGISTRATION
     return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
 

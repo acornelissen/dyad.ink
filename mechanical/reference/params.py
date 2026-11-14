@@ -9,6 +9,17 @@ update both places.
 
 import os
 
+# The print case's covers (Albert, 2026-11-14, dip-3jm.36): "vinyl", black
+# vinyl masks over each bezel's face and Half A's outer face, or "frame",
+# printed frames screwed down over the glass in their place (see "Frames").
+# DYADINK_COVERS chooses, read once here like DYADINK_PROCESS, and `mise run
+# case:frame` sets it. A value that differs is written `<frame> if FRAMED
+# else <vinyl>` beside its reason.
+COVERS = os.environ.get("DYADINK_COVERS", "vinyl")
+if COVERS not in ("vinyl", "frame"):
+    raise ValueError(f"DYADINK_COVERS is {COVERS!r}: vinyl or frame")
+FRAMED = COVERS == "frame"
+
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
 # --------------------------------------------------------------------------
@@ -291,9 +302,15 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # from wall slot to wall slot round the axis, is 17.5 mm open flat and at
 # most 23.9 mm part open (case.print_flex_path), 24.4 since the hinge rose
 # to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05).
-PRINT_HINGE_FLEX_LENGTH = 25.0
-# print: the 25 mm flex's spare over its worst path. Under HINGE_FLEX_SLACK,
+# frame: the inner frames raise the hinge axis FRAME_THICKNESS, and the worst
+# path with it to 26.2 mm, so the variant takes its own, longer flex (Albert
+# ordering, 2026-11-14, dip-3jm.36). build.py writes both outlines.
+PRINT_VINYL_FLEX_LENGTH = 25.0
+PRINT_FRAME_FLEX_LENGTH = 27.0
+PRINT_HINGE_FLEX_LENGTH = PRINT_FRAME_FLEX_LENGTH if FRAMED else PRINT_VINYL_FLEX_LENGTH
+# print: the flex's spare over its worst path. Under HINGE_FLEX_SLACK,
 # itself a placeholder, since the hinge rose to 0.6 (Albert, 2026-11-07).
+# frame: 27 mm leaves 0.8.
 PRINT_HINGE_FLEX_SLACK = 0.6
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
@@ -523,6 +540,57 @@ TEMPERED_WINDOW_RISE = 1.0
 PRINT_GLASS_GAP = 0.25 if MJF else COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
+# Frames (FRAMED; Albert, 2026-11-14, dip-3jm.36). In place of the vinyl,
+# printed black frames lie over the glass, cover its edges, the panel's
+# border and the FPC folds at the bottom, and hold it down, each on its own
+# screws into the plastic. The two halves meet on the inner frames, so the
+# hinge axis, the rims' meeting plane and everything set from them stand
+# FRAME_THICKNESS higher; the bezel under each frame is the vinyl case's.
+# 1.0: 3DPeople's thinnest wall, so both processes print it (Albert).
+FRAME_THICKNESS = 1.0
+# The front frame stands proud of Half A's outer face round the cover
+# window, so it guards the glass's face too (Albert). Its screws come in
+# from outside, through the face, into bosses inside the tray. Thick enough
+# to sink a countersunk head and keep 0.3 under it.
+# PLACEHOLDER: Albert's call on the look; 1.5 is the least that seats the head.
+FRONT_FRAME_THICKNESS = 1.5
+# print: frame screws are M2 countersunk self-tappers, straight into the
+# plastic, no inserts (Albert, 2026-11-14). ISO 7046 M2 head: 3.8 across at
+# 90 degrees; the countersink is cut 0.2 wider so the head sits flush.
+FRAME_SCREW_HEAD = 3.8
+FRAME_COUNTERSINK = FRAME_SCREW_HEAD + 0.2
+# PLACEHOLDER: the pilot for a thread-forming M2 in PETG and PA12; try it in a test piece and open it if the screw binds or the boss splits.
+FRAME_SCREW_PILOT = 1.6
+FRAME_SCREW_TIP = 0.3  # print: pilot past the screw's tip
+# Lengths, head included as countersunk screws are measured: the inner
+# frames' through the frame into the bezel, the front frame's through the
+# frame and the floor into a boss.
+FRAME_SCREW_LENGTH = 4.0
+FRONT_SCREW_LENGTH = 5.0
+# Each inner frame's six screws stand on the middle line of the bezel's
+# strip round the cover pocket (case.frame_screw_points): two in the top
+# strip, two in the bottom, two along the fore-edge between the bezel
+# screws. The spine side has 2 mm of bezel between the hinge arc and the
+# cover pocket, too little for a pilot, so the spine bar is held at its
+# ends, as near them as the bezel screws' counterbores allow: on Half A's
+# bottom strip that is fore of its bezel screw, which stands fore of the
+# USB-C opening (case.screw_points).
+FRAME_SCREW_TOP_X = (13.0, 45.0)
+FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
+FRAME_SCREW_FORE_Y = (42.0, 91.0)
+# (x, y) of the front frame's screws, in Half A's local frame: where Half
+# A's board has no part to clear a boss under it (dip-3jm.36). The spine
+# side's corners are taken by a tall part at the bottom and the antenna
+# cable's channel at the top, so the screws stand level across the window,
+# as far apart as both sides allow with 0.3 mm to spare: the spine side is
+# clear from y 51 to 104.5, the fore side 48 to 66.5 and 73.5 to 110.
+FRONT_FRAME_SCREWS = ((9.5, 53.0), (9.5, 100.0), (65.5, 53.0), (65.5, 100.0))
+FRONT_BOSS_BOARD_GAP = 0.3  # print: a boss's top to the board's component face
+# print: the front frame's edge, past the window glass, and its corners.
+FRONT_FRAME_MARGIN = 3.0
+FRONT_FRAME_CORNER = 2.0
+FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
+
 # Hinge (MEC-04 layout, pins instead of cartridges). Each end keeps the
 # cartridge layout's three knuckles: the knuckle's own half, the other's,
 # the first's again. The middle knuckle belongs to MIDDLE_KNUCKLE_HALF and
@@ -730,7 +798,9 @@ PRINT_HALL_MARGIN = 1.4
 # print (dip-3jm.23): the raised hinge opens the closed gap to 10.8 mm, where
 # one 5 x 2 disc gives 1.07 times the trip field. Two of the same discs,
 # stacked, give 1.76.
-PRINT_TRIGGER_MAGNET = (5.0, 4.0)
+# frame: the inner frames open it 2.0 further, to 12.8 mm, where the pair
+# gives 1.14 times; two 6 x 2 N52 discs give 1.61 (dip-3jm.36).
+PRINT_TRIGGER_MAGNET = (6.0, 4.0) if FRAMED else (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
 

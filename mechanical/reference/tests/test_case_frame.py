@@ -1,0 +1,286 @@
+"""The print case's frames variant (dip-3jm.36), built with
+DYADINK_COVERS=frame: printed frames screwed down over the glass in place of
+the vinyl, the inner ones on each bezel, the front one proud of Half A's
+outer face round the cover window. These run only in that mode
+(scripts/check.sh runs it for each process, with the tests that hold for
+every variant).
+"""
+
+import pytest
+import shapely
+from build123d import Mesher, Plane, Vector
+
+import build_case
+import case
+import model
+import params as p
+
+pytestmark = pytest.mark.skipif(not p.FRAMED, reason="DYADINK_COVERS=frame only")
+
+HALVES = ["A", "B"]
+# Each frame holds its glass by at least as much as the window glass laps
+# the display's aperture under it.
+LAP_MIN = 2.0
+
+
+def inside(shape, x, y, z):
+    return shape.is_inside(Vector(x, y, z))
+
+
+def bounds(face):
+    bb = face.bounding_box()
+    return bb.min.X, bb.max.X, bb.min.Y, bb.max.Y
+
+
+def laps(outer, inner):
+    """How far the inner box sits inside the outer one, each side."""
+    ox0, ox1, oy0, oy1 = outer
+    ix0, ix1, iy0, iy1 = inner
+    return [ix0 - ox0, ox1 - ix1, iy0 - oy0, oy1 - iy1]
+
+
+def plan(face):
+    vertices, tris = face.tessellate(0.005, 0.05)
+    return shapely.union_all([shapely.Polygon([(vertices[i].X, vertices[i].Y) for i in t]) for t in tris])
+
+
+# --------------------------------------------------------------------------
+# Inner frames
+# --------------------------------------------------------------------------
+
+
+def test_halves_meet_on_the_frames():
+    # The rim, where the closed halves meet and the hinge axis is set from,
+    # is the frame's face, FRAME_THICKNESS on the bezel's top.
+    assert case.Z_RIM - case.Z_BEZEL_TOP == pytest.approx(p.FRAME_THICKNESS)
+    assert case.hinge_axis()[1] == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
+
+
+def test_frames_are_3dpeoples_thinnest_wall():
+    # Both processes print the same frames (Albert, 2026-11-14).
+    assert p.FRAME_THICKNESS >= 1.0
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_lies_on_the_bezel(half):
+    bb = case.frame(half).bounding_box()
+    assert bb.min.Z == pytest.approx(case.Z_BEZEL_TOP, abs=1e-3)
+    assert bb.max.Z == pytest.approx(case.Z_RIM, abs=1e-3)
+    assert case.frame(half).is_valid
+
+
+def test_glass_lies_flush_with_the_bezel_under_the_frame():
+    # So the frame bears on the glass and holds it.
+    top = case.cover_ledge_z() + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
+    assert top == pytest.approx(case.Z_BEZEL_TOP)
+
+
+def test_frame_laps_the_cover_glass_all_round():
+    for lap in laps(bounds(case.cover_outline()), case.frame_window()):
+        assert lap >= LAP_MIN, lap
+
+
+def test_frame_opens_over_the_whole_viewing_area():
+    assert case.frame_window() == case.vinyl_window()
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_covers_the_fpc_folds_and_the_bezel_screws(half):
+    # Closed over the panel's FPC folds at the bottom and the bezel's screw
+    # heads, as the vinyl was.
+    frame = case.frame(half)
+    z = (case.Z_BEZEL_TOP + case.Z_RIM) / 2
+    for zone in model.fpc_fold_zones(half):
+        bb = zone.bounding_box()
+        for x in (bb.min.X, (bb.min.X + bb.max.X) / 2, bb.max.X):
+            for y in (bb.min.Y, bb.max.Y):
+                assert inside(frame, x, y, z), (x, y)
+    r = p.SCREW_HEAD_BORE[0] / 2
+    for x, y in case.screw_points(half):
+        for dx, dy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r)):
+            assert inside(frame, x + dx, y + dy, z), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_keeps_outside_the_spine_arc(half):
+    # It swings in with the bezel, so it stays clear of the barrels too.
+    ax, az = case.hinge_axis()
+    arc = case.along_y(case.BARREL_R + p.BEZEL_ARC_GAP, case.BOTTOM - 1.0, case.TOP + 1.0, ax, az)
+    assert (case.frame(half) & arc).volume == pytest.approx(0.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_closure_magnets_close_flush_through_the_frame(half):
+    # The frame doesn't push the magnets apart: each sits flush with the rim.
+    d, t = p.CLOSURE_MAGNET
+    for x, y in case.closure_magnet_centres():
+        assert not inside(case.frame(half), x, y, case.Z_RIM - 0.5)
+        assert not inside(case.bezel(half), x, y, case.Z_RIM - p.MAGNET_GLUE - t + 0.05)
+        assert inside(case.bezel(half), x, y, case.Z_RIM - p.MAGNET_GLUE - t - 0.05)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_screws_sit_flush(half):
+    # A countersunk head, FRAME_SCREW_HEAD across, sinks to the face, and
+    # the frame stands under its cone to bear on.
+    frame = case.frame(half)
+    r_head = p.FRAME_SCREW_HEAD / 2
+    for x, y in case.frame_screw_points(half):
+        assert not inside(frame, x + r_head - 0.05, y, case.Z_RIM - 0.05)
+        assert not inside(frame, x, y, case.Z_BEZEL_TOP + 0.05)
+        assert inside(frame, x + p.SCREW_CLEARANCE / 2 + 0.1, y, case.Z_BEZEL_TOP + 0.05)
+        assert inside(frame, x + r_head + p.MIN_WALL - 0.05, y, case.Z_RIM - 0.05)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_screw_pilots_keep_a_wall_in_the_bezel(half):
+    # MEC-07's wall of bezel all round each pilot where the screw bites, its
+    # tip up, clear of the counterbores, magnets, pockets and openings.
+    bezel = case.bezel(half)
+    tip = case.Z_RIM - p.FRAME_SCREW_LENGTH
+    r = p.FRAME_SCREW_PILOT / 2
+    for x, y in case.frame_screw_points(half):
+        ring = case.magnet_solid(x, y, tip, 2 * (r + p.MIN_WALL), case.Z_BEZEL_TOP - tip)
+        ring -= case.magnet_solid(x, y, case.Z_PCB_B - 1.0, 2 * r, 20.0)
+        assert (ring - bezel).volume == pytest.approx(0.0, abs=1e-3), (x, y)
+        assert not inside(bezel, x, y, case.Z_BEZEL_TOP - 0.5)
+
+
+def test_frame_screws_bite_and_stop_short_of_the_pilot_end():
+    engaged = p.FRAME_SCREW_LENGTH - p.FRAME_THICKNESS
+    assert engaged >= 2.5
+    tip = case.Z_RIM - p.FRAME_SCREW_LENGTH
+    bottom = case.frame_pilot_bottom()
+    assert bottom <= tip - p.FRAME_SCREW_TIP + 1e-9
+    # Blind, over FLOOR_MIN of the bezel's underside, or open through it.
+    assert bottom - case.Z_PCB_B >= p.FLOOR_MIN - 1e-9 or bottom < case.Z_PCB_B
+
+
+def test_closed_frames_stand_apart():
+    # The closed halves mirror about the hinge axis, so the frames' faces
+    # part by twice the raise, as the vinyl case's rims do.
+    assert 2 * (case.hinge_axis()[1] - case.Z_RIM) == pytest.approx(2 * p.PRINT_HINGE_RAISE)
+
+
+# --------------------------------------------------------------------------
+# Front frame
+# --------------------------------------------------------------------------
+
+
+def test_front_frame_stands_proud_of_the_face():
+    frame = case.front_frame()
+    bb = frame.bounding_box()
+    assert frame.is_valid
+    assert bb.max.Z == pytest.approx(case.Z_FACE, abs=1e-3)
+    assert bb.min.Z == pytest.approx(case.Z_FACE - p.FRONT_FRAME_THICKNESS, abs=1e-3)
+    assert p.FRONT_FRAME_THICKNESS >= 1.0
+
+
+def test_window_glass_lies_flush_with_the_face_under_the_front_frame():
+    assert case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET == pytest.approx(case.Z_FACE)
+
+
+def test_front_frame_laps_the_window_glass_all_round():
+    for lap in laps(bounds(case.window_outline()), case.front_frame_window()):
+        assert lap >= LAP_MIN, lap
+
+
+def test_front_frame_opens_over_the_whole_aperture():
+    for lap in laps(case.front_frame_window(), bounds(case.display_aperture())):
+        assert lap >= 0.0, lap
+
+
+def test_front_frame_stands_inside_the_face_and_its_chamfer():
+    face = plan(case.face_outline("A")).buffer(-p.FACE_CHAMFER)
+    assert face.contains(plan(case.front_frame_outline()))
+
+
+def test_front_screws_sit_flush():
+    frame = case.front_frame()
+    z0 = case.front_frame_face_z()
+    r_head = p.FRAME_SCREW_HEAD / 2
+    for x, y in p.FRONT_FRAME_SCREWS:
+        assert not inside(frame, x + r_head - 0.05, y, z0 + 0.05)
+        assert inside(frame, x + p.SCREW_CLEARANCE / 2 + 0.1, y, case.Z_FACE - 0.05)
+        assert inside(frame, x + r_head + p.MIN_WALL - 0.05, y, z0 + 0.05)
+
+
+def test_front_bosses_clear_every_part_and_the_board():
+    # In plan clear of every part's keep-out as the board swings in, the
+    # FPC corridors and the antenna cable; in height under the board.
+    r = case.front_boss_radius()
+    keep = case.keepouts("A") + case.antenna_cable_faces()
+    blocked = shapely.union_all([plan(f) for f in keep])
+    for x, y in p.FRONT_FRAME_SCREWS:
+        disc = shapely.Point(x, y).buffer(r, 64)
+        assert disc.intersection(blocked).area == pytest.approx(0.0, abs=1e-4), (x, y)
+    assert case.front_boss_top() <= case.Z_PCB_F - p.FRONT_BOSS_BOARD_GAP + 1e-9
+
+
+def test_front_bosses_clear_the_display_and_its_window():
+    r = case.front_boss_radius()
+    for face in (case.display_cutout(), case.window_pocket(), case.display_fpc_pocket()):
+        for x, y in p.FRONT_FRAME_SCREWS:
+            assert shapely.Point(x, y).buffer(r, 64).intersection(plan(face)).area == pytest.approx(0.0, abs=1e-4), (x, y)
+
+
+def test_front_pilots_are_blind_in_their_bosses():
+    tray = case.tray("A", st5a=True)
+    top = case.front_pilot_top()
+    r = p.FRAME_SCREW_PILOT / 2
+    assert case.front_boss_top() - top >= p.FLOOR_MIN - 1e-9
+    assert p.FRONT_SCREW_LENGTH - p.FRONT_FRAME_THICKNESS >= 2.5
+    for x, y in p.FRONT_FRAME_SCREWS:
+        ring = case.magnet_solid(x, y, case.Z_FACE, 2 * (r + p.MIN_WALL), top - case.Z_FACE)
+        ring -= case.magnet_solid(x, y, case.Z_FACE - 1.0, 2 * r, 20.0)
+        assert (ring - tray).volume == pytest.approx(0.0, abs=1e-3), (x, y)
+        assert not inside(tray, x, y, top - 0.1)
+        assert inside(tray, x, y, top + 0.1)
+
+
+def test_front_vinyl_goes_round_the_front_frame():
+    x0, x1, y0, y1 = bounds(case.front_frame_outline())
+    r = p.VINYL_REGISTRATION
+    assert case.outer_vinyl_window() == pytest.approx((x0 - r, x1 + r, y0 - r, y1 + r))
+    (face,) = case.outer_vinyl_face("A").faces()
+    assert len(face.inner_wires()) == 1
+
+
+# --------------------------------------------------------------------------
+# Printing
+# --------------------------------------------------------------------------
+
+
+def frame_piece(name):
+    return build_case.front_frame_piece() if name == "front" else build_case.print_piece(name, "frame")
+
+
+@pytest.mark.parametrize("name", ["A", "B", "front"])
+def test_each_frame_meshes_to_a_valid_3mf(name):
+    Mesher().add_shape(frame_piece(name), linear_deflection=0.01, angular_deflection=0.1)
+
+
+@pytest.mark.parametrize("name", ["A", "B", "front"])
+def test_each_frame_prints_face_down(name):
+    # The face, with its chamfer and the countersinks' wide mouths, is on
+    # the bed: the section there is the smaller.
+    piece = frame_piece(name)
+    bb = piece.bounding_box()
+    assert bb.min.Z == pytest.approx(0.0, abs=1e-6)
+
+    def area(z):
+        return sum(f.area for f in piece.intersect(Plane.XY.offset(z)).faces())
+
+    assert area(0.05) < area(bb.max.Z - 0.05)
+
+
+# --------------------------------------------------------------------------
+# What the frames move
+# --------------------------------------------------------------------------
+
+
+def test_variant_takes_its_own_flex():
+    assert p.PRINT_HINGE_FLEX_LENGTH == p.PRINT_FRAME_FLEX_LENGTH
+    worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
+    assert p.PRINT_FRAME_FLEX_LENGTH > p.PRINT_VINYL_FLEX_LENGTH
+    assert p.PRINT_FRAME_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK

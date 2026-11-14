@@ -37,7 +37,7 @@ def test_outer_face_grows_and_nothing_inside_moves():
     assert case.Z_FACE == pytest.approx(-0.7)
     stack = p.STACK_HALF_A_MODULE
     assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
-    assert case.Z_RIM - case.Z_FACE == pytest.approx(10.0)
+    assert case.Z_BEZEL_TOP - case.Z_FACE == pytest.approx(10.0)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -65,7 +65,9 @@ def test_bezels_spine_edge_is_blunt(half):
     blunt = ax + math.sqrt(reach**2 - (az - case.Z_PCB_B - p.PRINT_MIN_FEATURE) ** 2)
     for y in (20.0, 60.0, 100.0):
         assert not inside(case.bezel(half), blunt - 0.05, y, case.Z_PCB_B + p.PRINT_MIN_FEATURE - 0.05), y
-        assert inside(case.bezel(half), blunt + 0.05, y, case.Z_PCB_B + 0.05), y
+        # Above the board's guide groove, which the blunt edge lands in with
+        # FRAMED's higher axis.
+        assert inside(case.bezel(half), blunt + 0.05, y, case.Z_PCB_B + p.BOARD_MARK[1] + 0.05), y
 
 
 @pytest.mark.parametrize("half", HALVES)
