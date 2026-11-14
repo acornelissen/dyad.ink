@@ -344,6 +344,10 @@ run = "uv run kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --p
 description = "Run forge's schematic-stage gates on hinge-flex-25"
 run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
 
+[tasks."forge:gate-sch:hinge-flex-27"]
+description = "Run forge's schematic-stage gates on hinge-flex-27"
+run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
+
 [tasks."forge:gate-sch:hinge-flex-32"]
 description = "Run forge's schematic-stage gates on hinge-flex-32"
 run = "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
@@ -362,7 +366,7 @@ run = "uv run kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb h
 
 [tasks."forge:gate-sch"]
 description = "Run forge's schematic-stage gates on every board"
-run = ["uv run kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."forge:gate-layout:antenna-relay"]
 description = "Run forge's layout-stage gates on antenna-relay"
@@ -375,6 +379,10 @@ run = "uv run kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch 
 [tasks."forge:gate-layout:hinge-flex-25"]
 description = "Run forge's layout-stage gates on hinge-flex-25"
 run = "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
+
+[tasks."forge:gate-layout:hinge-flex-27"]
+description = "Run forge's layout-stage gates on hinge-flex-27"
+run = "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
 
 [tasks."forge:gate-layout:hinge-flex-32"]
 description = "Run forge's layout-stage gates on hinge-flex-32"
@@ -394,7 +402,7 @@ run = "uv run kforge gate --stage layout --sch hardware/main/main.kicad_sch --pc
 
 [tasks."forge:gate-layout"]
 description = "Run forge's layout-stage gates on every board"
-run = ["uv run kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."forge:gate-fab:antenna-relay"]
 description = "Run forge's fab-stage gates on antenna-relay"
@@ -407,6 +415,10 @@ run = "uv run kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --p
 [tasks."forge:gate-fab:hinge-flex-25"]
 description = "Run forge's fab-stage gates on hinge-flex-25"
 run = "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
+
+[tasks."forge:gate-fab:hinge-flex-27"]
+description = "Run forge's fab-stage gates on hinge-flex-27"
+run = "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
 
 [tasks."forge:gate-fab:hinge-flex-32"]
 description = "Run forge's fab-stage gates on hinge-flex-32"
@@ -426,7 +438,7 @@ run = "uv run kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb h
 
 [tasks."forge:gate-fab"]
 description = "Run forge's fab-stage gates on every board"
-run = ["uv run kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
+run = ["uv run kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "uv run kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."forge:doctor"]
 description = "Check this repo is ready for forge"
