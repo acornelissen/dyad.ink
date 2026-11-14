@@ -46,11 +46,22 @@ L = p.CNC_HALF_LENGTH
 # The outer ends: the cavity runs W to L - W, with the end walls outside it.
 BOTTOM_Y = W - p.CNC_END_WALL
 TOP_Y = L - W + p.CNC_END_WALL
+
+
+def cover_pocket():
+    """(x0, x1, y0, y1): the frame's seat for a panel cover, COVER_GAP round
+    the custom outline in model.py. The CNC case's own, so the print case's
+    pocket for the tempered glass does not move this outline (dip-s5l.15)."""
+    bb = model.cover_glass().bounding_box()
+    g = p.COVER_GAP
+    return bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g
+
+
 # The outer fore face: a closure magnet in the frame's fore corner, clear of
 # the cover pocket, with its side skins, the frame's gap and a wall beyond,
 # as the first print's bezel had it (dip-3jm.15). BEZEL_GAP stands in for
 # the frame's gap to the wall until dip-s5l.3 designs the frame.
-FORE = case.cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + W
+FORE = cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + W
 R_DEEP = p.CNC_RADIUS_DEEP
 R_SHALLOW = p.CNC_RADIUS_SHALLOW
 

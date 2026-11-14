@@ -340,12 +340,13 @@ CELL_LEADS_FROM = 30.0
 # 0.2 mm free, 0.1 close; engraving 0.4 mm wide and deep; flat parts up to
 # about A5. Their guaranteed tolerance (/tolerance-accuracy, read in a
 # browser the same day): +/-0.3 mm or +/-0.3 %, whichever is greater, with
-# 95 % of parts inside +/-0.2 %. No gap here is widened for it: the README's
-# MJF section sets each fit against it.
+# 95 % of parts inside +/-0.2 %. Only the glass pockets are widened for it
+# (PRINT_GLASS_GAP): the README's MJF section sets each fit against it.
 PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
 if PROCESS not in ("fdm", "mjf"):
     raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or mjf")
 MJF = PROCESS == "mjf"
+MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if greater
 #
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
 # barely printed, its snaps let go and the boards rattled. The print is for
@@ -503,6 +504,23 @@ COVER_GLASS_CORNER = 0.5
 COVER_GLASS_TOL = 0.1
 # PLACEHOLDER: the printed border's registration to the glass edge; set from the quote (dip-s5l.9).
 COVER_PRINT_REGISTRATION = 0.1
+# print (MEC-23, decided 2026-11-08, dip-ni5; dip-3jm.32): the covers are
+# plain consumer tempered glass rectangles, as their listing sizes them,
+# (width, length): one over each panel, one for the cover display window.
+# Not measured yet, nor their thickness (PRINT_COVER_SHEET). The CNC case
+# keeps the custom outlines above until dip-s5l.15.
+TEMPERED_COVER = (65.0, 117.0)
+TEMPERED_WINDOW = (49.0, 75.0)
+# print (dip-3jm.32, 2026-11-07): the window sits this far towards the top
+# from the display's centre. The aperture sits high on the display, and
+# centred the glass would lap its top by 1.3 mm; any higher and the window's
+# pocket opens into the antenna cable's channel in the floor.
+TEMPERED_WINDOW_RISE = 1.0
+# print: glass to its pocket, each side. mjf: glass can't be trimmed
+# (Albert, 2026-11-14), so the pocket takes it when printed as small as
+# MJF_TOLERANCE allows, 0.35 mm on its length, with 0.15 over for the
+# glass's own error. The vinyl laps the joint and hides the gap.
+PRINT_GLASS_GAP = 0.25 if MJF else COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
 # Hinge (MEC-04 layout, pins instead of cartridges). Each end keeps the

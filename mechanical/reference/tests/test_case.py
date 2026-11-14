@@ -1254,7 +1254,7 @@ def test_cover_window_sits_flush_in_the_face():
         assert inside(tray("A"), x, cy, t + 0.05), x
     for y in (w.min.Y + 0.1, w.max.Y - 0.1):
         assert not inside(tray("A"), 40.0, y, t - 0.05), y
-    g = p.COVER_GAP
+    g = p.PRINT_GLASS_GAP
     assert not inside(tray("A"), w.min.X - g + 0.05, cy, case.Z_FACE + 0.05)
     assert inside(tray("A"), w.min.X - g - 0.1, cy, case.Z_FACE + 0.05)
 

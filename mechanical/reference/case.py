@@ -287,10 +287,10 @@ def panel_pocket():
 
 
 def square_round(face):
-    """(x0, x1, y0, y1): COVER_GAP round a glass outline's box. Square
-    cornered, so a square-cut sheet fits as well as the glass."""
+    """(x0, x1, y0, y1): PRINT_GLASS_GAP round a glass outline's box. Square
+    cornered, whatever the glass's own corners are."""
     bb = face.bounding_box()
-    g = p.COVER_GAP
+    g = p.PRINT_GLASS_GAP
     return bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g
 
 
@@ -307,13 +307,22 @@ def cover_pocket():
 
 
 def cover_outline():
-    """The inner cover: the shared glass (MEC-23), or clear sheet cut to it."""
-    return model.cover_glass()
+    """The inner cover: MEC-23's tempered rectangle, or clear sheet cut to
+    it (dip-3jm.32). Centred across the panel's pocket, so one piece fits
+    either half, and along the bezel, between the screw heads at its ends."""
+    w, length = p.TEMPERED_COVER
+    x0, x1, _, _ = panel_pocket()
+    cx, cy = (x0 + x1) / 2, (BOTTOM + TOP) / 2
+    return rect(cx - w / 2, cx + w / 2, cy - length / 2, cy + length / 2)
 
 
 def window_outline():
-    """Half A's cover display window: the shared glass (MEC-13, MEC-23)."""
-    return model.window_glass()
+    """Half A's cover display window: MEC-23's tempered rectangle (MEC-13),
+    centred across the display and TEMPERED_WINDOW_RISE above its centre."""
+    w, length = p.TEMPERED_WINDOW
+    d = model.cover_display().bounding_box()
+    cx, cy = (d.min.X + d.max.X) / 2, (d.min.Y + d.max.Y) / 2 + p.TEMPERED_WINDOW_RISE
+    return rect(cx - w / 2, cx + w / 2, cy - length / 2, cy + length / 2)
 
 
 def window_seat_z():
@@ -1386,7 +1395,7 @@ def bezel(half):
         if p.MJF:
             # The cover's ledge would stand over the fold as a 0.3 mm skin,
             # so under the cover the fold's opening runs up to it.
-            shape -= box(bb.min.X - f, bb.max.X + f, cover_y0, bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
+            shape -= box(bb.min.X - f, bb.max.X + f, max(cover_y0, bb.min.Y - f), bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
     ax, az = hinge_axis()
     reach = BARREL_R + p.BEZEL_ARC_GAP
     shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
