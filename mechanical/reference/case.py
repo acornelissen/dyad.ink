@@ -79,6 +79,9 @@ BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
 Z_FACE = p.PRINT_FACE_Z
+# The outermost face: Z_FACE, or with FRAMED the top of the raised border
+# round it, the leatherette's thickness further out (leatherette_recess).
+Z_OUTER = Z_FACE - (p.LEATHERETTE_THICKNESS if p.FRAMED else 0.0)
 Z_FLOOR = p.STACK_HALF_A_MODULE["leather recess"] + p.STACK_HALF_A_MODULE["floor"]
 # The board and everything under it keep the stack's heights. The bezel's
 # floor is PRINT_BEZEL_FLOOR in place of the stack's 0.3 mm clearance, so the
@@ -683,7 +686,7 @@ def cap_centre_z():
     """The caps' centre height: midway between the face's bevel and the
     seam's line, so the biggest cap fits (dip-3jm.31). Below the knob; the
     plunger's nose steps up to it."""
-    return (Z_FACE + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
+    return (Z_OUTER + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
 
 
 def plunger_section(name, grow=0.0):
@@ -1325,8 +1328,8 @@ def spine_round():
     where the face meets the stop feet."""
     r = p.SPINE_FILLET
     ax, _ = hinge_axis()
-    corner = box(ax - 1.0, ax + r, BOTTOM - 1.0, TOP + 1.0, Z_FACE - 1.0, Z_FACE + r)
-    return corner - along_y(r, BOTTOM - 2.0, TOP + 2.0, ax + r, Z_FACE + r)
+    corner = box(ax - 1.0, ax + r, BOTTOM - 1.0, TOP + 1.0, Z_OUTER - 1.0, Z_OUTER + r)
+    return corner - along_y(r, BOTTOM - 2.0, TOP + 2.0, ax + r, Z_OUTER + r)
 
 
 def bevel_x_min():
@@ -1355,6 +1358,9 @@ def tray(half, st5a=False):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
     knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
+    if p.FRAMED:
+        # The raised border round the leatherette's recess.
+        shape += slab(face_plan() - leatherette_recess(), Z_OUTER, Z_FACE + 0.01)
     for solid in ledges(half):
         shape += solid
     if half == "A":
@@ -1395,7 +1401,7 @@ def tray(half, st5a=False):
         shape -= pocket
     if half == "B":
         shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
-    shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
+    shape -= bevel(Z_OUTER, p.FACE_CHAMFER, rising=True)
     shape -= spine_round()
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
@@ -1553,6 +1559,19 @@ def opening_chamfer(window, face_z, outward):
     c = p.FRAME_WINDOW_CHAMFER
     start = rect(*window).moved(Location((0, 0, face_z - outward * c)))
     return extrude(start, c, dir=(0, 0, outward), taper=-45)
+
+
+def face_plan():
+    """In plan: each outer face out to its edges, the stop feet's strip at
+    the spine included."""
+    ax, _ = hinge_axis()
+    return outer_outline() + rect(ax, 1.0, BOTTOM, TOP)
+
+
+def leatherette_recess():
+    """FRAMED: in plan, the recess the raised border leaves in each outer
+    face, FACE_BORDER in from its edges, for the leatherette."""
+    return offset(face_plan(), -p.FACE_BORDER)
 
 
 def front_frame_window():
@@ -1724,7 +1743,11 @@ def outer_vinyl_face(half):
     """In plan: the vinyl on a half's outer face, VINYL_EDGE_INSET in from
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
-    face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
+    if p.FRAMED:
+        # The leatherette, in the recess with its registration all round.
+        face = offset(leatherette_recess(), -p.VINYL_REGISTRATION)
+    else:
+        face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
     return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
 
 

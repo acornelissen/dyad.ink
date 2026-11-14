@@ -167,9 +167,10 @@ For each half:
 
 `mise run case:frame` (or `case:mjf-frame`) builds the case with printed frames screwed over the glass in place of the bezel vinyl (dip-3jm.36). It needs the 27 mm hinge flex, two 6 × 2 N52 discs for the trigger magnet in place of the 5 × 2 pair, six M2 × 4 countersunk self-tapping screws per inner frame and four M2 × 5 for the front frame. Steps 1 to 7 are as above; the screws need no inserts.
 
-1. **Cover window.** As in step 1, then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread. The front vinyl, cut round the frame, goes on after.
+1. **Cover window.** As in step 1, then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread.
 2. **Inner covers.** As in step 2, the glass flush with the bezel's top. Lay the frame on the bezel, the closure magnets through its holes, and drive its six M2 × 4 screws. It covers the screw heads, the panel's border and the glass's edge. Skip step 3: the bezels take no vinyl.
-3. **Taking it apart:** take the frame's six screws out first, then the bezel's five.
+3. **Leatherette** in place of step 4's vinyl. Each outer face is a recess inside a raised 2.0 mm border, as deep as the 0.5 mm leatherette. Cut `leatherette-front.dxf` and `leatherette-back.dxf`, each drawn as seen from outside, and lay them 0.3 mm inside the border: the front as four strips round the front frame (bottom and top first, then the sides between them), the back as one sheet, its window round the debossed mark. Each lies flush with the border.
+4. **Taking it apart:** take the frame's six screws out first, then the bezel's five.
 
 ## 9. Taking it apart
 

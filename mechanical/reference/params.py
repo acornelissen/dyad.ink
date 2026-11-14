@@ -590,6 +590,14 @@ FRONT_BOSS_BOARD_GAP = 0.3  # print: a boss's top to the board's component face
 FRONT_FRAME_MARGIN = 3.0
 FRONT_FRAME_CORNER = 2.0
 FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
+# frame: both outer faces take Albert's leatherette, 0.5 mm thick
+# (2026-11-14), in a recess: a raised border FACE_BORDER wide and as tall as
+# the leatherette runs round each face's edge, so it lies flush (Albert).
+# The border is FACE_CHAMFER and a 1.0 mm flat, as MEC-21's on the CNC case.
+# The front frame and the mark stand in the recess; the leatherette is cut
+# round them, laid by hand (VINYL_REGISTRATION).
+LEATHERETTE_THICKNESS = 0.5
+FACE_BORDER = 2.0
 # print: round each frame's opening at its face, where it steps down on to
 # the glass, so the edge reads softly (Albert, 2026-11-14). The outer edges
 # carry RIM_CHAMFER and FRONT_FRAME_CHAMFER.
