@@ -191,7 +191,7 @@ def arc(cu, cv, r, a0, a1, n=24):
 def inner_cover(half):
     """The inner cover sheet on its ledge, flush with the rim."""
     x0, x1, y0, y1 = case.cover_pocket()
-    g = p.COVER_GAP
+    g = p.PRINT_GLASS_GAP
     z = case.cover_ledge_z() + p.PRINT_COVER_TAPE
     return case.box(x0 + g, x1 - g, y0 + g, y1 - g, z, z + p.PRINT_COVER_SHEET)
 

@@ -21,11 +21,13 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 | `button-page.stl`, `button-round.stl` | Standing on the cap, as exported | Four page plungers and two round ones. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
 
-**Clear sheet:** 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online). One sheet covers all three parts. Measure it with calipers: the inner covers' ledge is set for 0.6 mm, flush with the rim (dip-3jm.31), so a thinner sheet sits that much low and a thicker one stands proud. The M2 cover glass (MEC-23), 0.7 mm, stands 0.1 mm proud: closed, the covers still never meet. 0.5 mm PETG sits 0.1 mm low. Polycarbonate fits but scratches easily: if that is what you have, put a gloss hard-coated screen protector film on its outer face before cutting (never matte, SUN-07).
+**Covers:** the plain tempered glass rectangles of MEC-23, 117 × 65 mm over each panel and 75 × 49 mm for the cover display window, which the pockets are cut for (dip-3jm.32). Their thickness is not measured yet, so the ledges are still set for the clear sheet below; glass of another thickness sits that much low or proud until they are reset.
+
+**Clear sheet,** in place of the glass: 0.6 mm picture-frame acrylic (12 × 8 inch sheets, sold online), cut to the same sizes. One sheet covers all three parts. Measure it with calipers: the inner covers' ledge is set for 0.6 mm, flush with the rim (dip-3jm.31), so a thinner sheet sits that much low and a thicker one stands proud. A 0.7 mm cover stands 0.1 mm proud: closed, the covers still never meet. 0.5 mm PETG sits 0.1 mm low. Polycarbonate fits but scratches easily: if that is what you have, put a gloss hard-coated screen protector film on its outer face before cutting (never matte, SUN-07).
 
 - Vinyl masks, `vinyl-a.dxf` and `vinyl-b.dxf` for the bezels, `vinyl-front.dxf` and `vinyl-back.dxf` for the outer faces, from thin matte black self-adhesive vinyl, cut on the H2D's cutting module (section 8).
-- Inner covers, `inner-cover.dxf`, twice (64.6 × 107.6 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
-- Cover window, `cover-window.dxf`, once (47.0 × 76.0 mm, the display's own outline), from the same sheet.
+- Inner covers, `inner-cover.dxf`, twice (65 × 117 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
+- Cover window, `cover-window.dxf`, once (49 × 75 mm, 1 mm wider than the display each side), from the same sheet.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 
 **Bench parts:**
@@ -51,11 +53,11 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 5. **Inserts.** Each tray has five holes in the top of the wall the bezel sits on: three in its fore-edge, and one at the spine end of the top and of the bottom wall. On Half A the bottom one stands just fore of the USB-C opening. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PETG, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break.
 6. Check a panel with calipers against the drawing (62.37 × 105.33 × 1.8 mm), as the reference model README asks.
 7. **Clear sheet.** Each scoring bar is as wide as the piece it cuts. Lay it on the sheet with the film still on, press its hook against a straight edge, and hold it flat with a spread hand. Run the knife along the bar's far edge from end to end, a light pass first, then five to ten more; keep the blade against the plastic without pressing into it. Snap over a table edge, scored side up. Hook on a factory edge wherever you can: a snapped edge can carry a small lip. Cut in this order:
-   - `jig-1-strip`: across the short side of the sheet, giving a strip 107.6 mm wide and 203 mm long.
+   - `jig-1-strip`: across the short side of the sheet, giving a strip 117 mm wide and 203 mm long.
    - `jig-2-cover`: across the strip, from a factory end, twice: the two inner covers.
-   - `jig-3-window-length`: across the offcut (about 74 × 107.6 mm), hooked on its factory end, giving 76 mm.
-   - `jig-4-window-width`: across that piece, giving the 47 × 76 mm window. Neither of its long edges is a factory edge, so file any lip off the one you hook on.
-   - Check each piece in its pocket, or on the cover display for the window, before peeling the film.
+   - `jig-3-window-length`: across the offcut (about 73 × 117 mm), hooked on its factory end, giving 75 mm.
+   - `jig-4-window-width`: across that piece, giving the 49 × 75 mm window. Neither of its long edges is a factory edge, so file any lip off the one you hook on.
+   - Check each piece in its pocket before peeling the film.
 
    ![Using the scoring bars: the bar in section, the cut order, and the snap](figures/scoring-jig.svg)
 

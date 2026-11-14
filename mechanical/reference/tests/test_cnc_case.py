@@ -215,7 +215,7 @@ def test_fore_face_leaves_the_frame_room_for_its_magnets(half):
     """Wide enough for the frame's fore corners to hold the closure magnets
     with MEC-07's wall all round and the frame's gap to the wall, as the
     first print's bezel did (dip-3jm.15, dip-s5l.3)."""
-    need = case.cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + p.MIN_WALL
+    need = cnc_case.cover_pocket()[1] + case.magnet_pocket_reach() + p.BEZEL_GAP + p.MIN_WALL
     assert tray(half).bounding_box().max.X == pytest.approx(FORE)
     assert FORE == pytest.approx(need)
     assert FORE > HW

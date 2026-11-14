@@ -83,3 +83,15 @@ def test_no_skin_stands_over_the_panel_tails(half):
 def test_display_guides_have_a_millimetre_on_top():
     w, _, c = p.DISPLAY_GUIDE
     assert w - c >= p.PRINT_MIN_FEATURE - 1e-9
+
+
+@pytest.mark.parametrize("outline", [case.cover_outline, case.window_outline])
+def test_glass_pockets_take_3dpeoples_tolerance(outline):
+    # Glass can't be trimmed (Albert, 2026-11-14), so a pocket printed as
+    # small as 3DPeople guarantee still takes it: +/-0.3 mm or +/-0.3 %,
+    # whichever is greater (3dpeople.uk/tolerance-accuracy, read 2026-11-14).
+    least, share = p.MJF_TOLERANCE
+    assert (least, share) == (0.3, 0.003)
+    bb = outline().bounding_box()
+    for span in (bb.size.X, bb.size.Y):
+        assert 2 * p.PRINT_GLASS_GAP > max(least, share * (span + 2 * p.PRINT_GLASS_GAP)), span

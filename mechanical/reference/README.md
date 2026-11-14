@@ -51,8 +51,8 @@ The boards have no holes, so they are clamped: each sits in a lip 0.2 mm off its
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 1.0 mm floor; 0.2 mm layers are fine |
 | `button-page.stl` (four), `button-round.stl` (two) | Standing on the cap | The button plungers. No support |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | Hook up | Scoring bars, one per cut of the clear sheet: the hook catches the sheet's edge and the piece is the bar's width (dip-3wu) |
-| `inner-cover.dxf` | Cut two | The M2 glass, or 0.6 mm picture-frame acrylic, 64.6 x 107.6, score and snap |
-| `cover-window.dxf` | Cut one | Same sheet, 47.0 x 76.0 (the display's outline), flush in a pocket in Half A's face |
+| `inner-cover.dxf` | Cut two | MEC-23's tempered glass, 65 x 117, or 0.6 mm picture-frame acrylic scored and snapped to it |
+| `cover-window.dxf` | Cut one | The same glass or sheet, 49 x 75, flush in a pocket in Half A's face |
 
 Bench parts: two Southco ST-5A-10S-33 hinges; four 5 x 2 mm closure magnets; two 5 x 2 mm trigger magnets, stacked; ten M2 x 4 mm heat-set inserts, 3.5 mm OD, and ten M2 x 5 screws, socket or pan head.
 
@@ -77,6 +77,7 @@ How it departs from the spec, on purpose:
 - **Bigger than the half.** 79.7 x 133.5 against the half's 75 x 118: the fore-edge for the inserts, the top for the cell's plug, with 1.2 mm behind the cell's pocket in the top wall, and the top and bottom walls for the spine-end inserts. A 0.4 mm skin round each closure magnet broke on an earlier print (dip-3jm.13), so every pocket and insert keeps MEC-07's 1.2 mm. The trigger magnet's boss wall is 1.2 mm too.
 - **Closure magnets** are 5 x 2 mm only, in the bezel's fore-edge corners, each with 1.2 mm of wall all round. The fore-edge screws hold the bezel down against their pull. 6 and 8 mm (MEC-18) do not fit beside a centred panel. The pockets open at the rim, because a 0.4 mm skin over them printed as a ragged bridge (dip-3jm.2), and each disc is pressed in flush with it, so the closed halves' discs pull hardest (Albert, 2026-11-09).
 - **Cover display on a ledge.** The display sits face down over a 0.5 mm ledge in Half A's floor, which also shades its border (SUN-06); the aperture is the active area at every tolerance (Sharp LD-29205C Fig. 14-1). The window only covers the aperture, instead of holding the display through 0.3 mm tape (dip-3jm.4). Nothing is stuck to the display's face (DSP-12): foam pads on the board hold its rear glass perimeter, cut so it sits 0.1 to 0.3 mm clear of the ledge and the pads never squeeze its back (dip-3jm.7, assembly guide section 6). Low guides on the floor, 1.6 mm wide, 1.2 mm high and 0.2 mm off the glass with a 0.8 mm lead-in along their tops, which leaves them a flat top two lines wide, fence it on all four sides wherever the board's parts and the antenna cable leave room, so it drops into place as the sandwich folds in and can't creep on its pads.
+- **Covers** are MEC-23's plain tempered rectangles, 117 x 65 over each panel and 75 x 49 for the window, as listed; not measured yet (dip-3jm.32). Each pocket stands `PRINT_GLASS_GAP` off its glass, square cornered. The inner cover lies centred across the panel's pocket and along the bezel, 2.5 mm from the screw heads' counterbores at either end, and laps the panel's pocket 1.07 mm at the sides, 2.8 at the bottom and 8.3 at the top. The window lies centred across the display and 1.0 mm above its centre, lapping the aperture 2.3 mm at the top and 3.9 at the bottom; any higher and its pocket opens into the antenna cable's channel. The ledges' depth waits for the glass's thickness. The CNC case keeps its custom outlines until dip-s5l.15.
 - **Clear sheet** is what a hobbyist can buy: 0.6 mm picture-frame acrylic for the inner covers, flush with the rim on a ledge set for it (dip-3jm.31; MEC-19's 0.2 below stays for the CNC case), so the mask vinyl lies flat across the joint, and for the cover window. 0.7 mm acrylic (3.3) is hard to find.
 
 Things to check on the print: that each board drops into its lip without forcing, and doesn't move or rattle once screwed; that each sandwich still swings in without forcing; that the bezels stay down at the spine end and at the fore corners against the magnets' pull; that the inserts went in straight and hold; that the antenna's plug and cable fit their pocket and channel and the spare lies in the gutter; that a USB-C plug seats through its pocket; that U8 still trips reliably at the wider gap (INP-03); that the plungers slide freely, don't rattle, and feel right (ERG-05); that a USB-C plug's overmould enters the 12.75 x 6.9 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that tweezers pull the microSD card through the T-slot.
@@ -85,13 +86,14 @@ Things to check on the print: that each board drops into its lip without forcing
 
 The same case for MJF PA12 at 3DPeople (Albert, 2026-11-14, dip-3jm.35): a nicer copy of the print case, separate from the CNC case's MJF rehearsal (dip-wvq). `DYADINK_PROCESS=mjf` chooses it when `params.py` is read, and `mise run case:mjf` writes the trays, bezels, buttons and closed book; the jigs and cut sheets are the FDM run's. Their design guide (3dpeople.uk/design-guide and /pa12-nylon-mjf, read 2026-11-14) asks 1.0 mm of every wall and edge, 1.5 mm of a through hole, 0.2 mm between parts that fit together and 0.4 mm of an engraving.
 
-Their guaranteed tolerance (3dpeople.uk/tolerance-accuracy, read 2026-11-14) is ±0.3 mm or ±0.3 %, whichever is greater, with 95 % of parts inside ±0.2 %. No gap is widened for it, so every fit is untested, and at the guaranteed limit some close up:
+Their guaranteed tolerance (3dpeople.uk/tolerance-accuracy, read 2026-11-14) is ±0.3 mm or ±0.3 %, whichever is greater, with 95 % of parts inside ±0.2 %. Only the glass pockets are widened for it, since glass can't be trimmed (Albert, 2026-11-14): 0.25 mm a side, not 0.15. Every fit is untested, and at the guaranteed limit some close up:
 
 | Fit | Slack in the model | Tolerance on its span | At the limit |
 |---|---|---|---|
 | Board in the tray's lip (71.6 x 114.6) | 0.4 | 0.30, 0.34 | 0.1 and 0.06 left |
 | Panel in its pocket (62.9 x 105.9) | 0.5, 0.6 nominal; 0.2 at the drawing's largest panel | 0.30, 0.32 | clear nominally; 0.1 tight on the largest panel |
-| Cover sheet in its pocket (64.9 x 107.9) | 0.3 | 0.30, 0.32 | none; trim the acrylic |
+| Cover glass in its pocket (65.5 x 117.5) | 0.5 | 0.30, 0.35 | 0.2 and 0.15 left, for the glass's own error |
+| Window glass in its pocket (49.5 x 75.5) | 0.5 | 0.30 | 0.2 left |
 | Screws through the bezel (holes 126.7 apart) | 0.4 on the diameter | 0.38 a part | open the bezel's holes if tray and bezel differ |
 | Knuckles along the spine (133.5) | 0.3 a joint | 0.40 a tray | file a knuckle's end if the trays differ |
 | Hinge bore, 5.5 | pressed | 0.3 | drill a tight one, CA a loose one |
@@ -107,7 +109,7 @@ What differs from the FDM case, each beside its value in `params.py` or under `p
 - **Tray A.** The microSD slot is open to the seam, where 0.65 mm of wall stood over it, and the bezel closes it. The reset pinhole is 1.5 mm.
 - **Hinge pockets.** The blind key slot stops 0.25 mm past the key's tip, which leaves 0.75 mm of barrel outside it; an 11 mm barrel allows no more.
 
-Still under 1.0 mm, for 3DPeople to judge at the quote: the engraved board groove in the bezels' 1.0 mm floor (0.6 left under a 1.0 mm line), 0.7 mm over the reset pinhole, the 0.75 mm outside each blind key slot, the buttons' flange rims (0.5), 0.9 mm of rim over each fold where it runs under the bezel's bottom band, and the run-outs where chamfers meet the screw counterbores and bore mouths.
+Still under 1.0 mm, for 3DPeople to judge at the quote: the engraved board groove in the bezels' 1.0 mm floor (0.6 left under a 1.0 mm line), 0.7 mm over the reset pinhole, the 0.75 mm outside each blind key slot, the buttons' flange rims (0.5), and the run-outs where chamfers meet the screw counterbores and bore mouths.
 
 ## M2 CNC case
 

@@ -19,8 +19,9 @@ for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
 buttons and closed book only, since the jigs and the cut sheets do not change.
 
 case-closed.step is the closed book on those trays, with both boards and
-panels, for a look in Fusion. inner-cover.dxf (cut two, 0.6 mm picture-frame acrylic) and
-cover-window.dxf (the same sheet) are the clear sheet parts. vinyl-a.dxf and
+panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
+the covers' outlines: MEC-23's tempered glass, or 0.6 mm picture-frame
+acrylic cut to it. vinyl-a.dxf and
 vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
 from that face: cut them vinyl side up on the H2D's cutting module.
 vinyl-front.dxf (Half A's outer face, open over the cover display, holding

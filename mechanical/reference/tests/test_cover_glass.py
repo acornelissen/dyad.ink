@@ -1,7 +1,9 @@
-"""One set of cover glass fits the FDM, MJF and CNC cases (MEC-23, dip-s5l.10).
+"""The cover glass and the pockets it sits in (MEC-23).
 
-Two panel covers and the cover display window, 0.7 mm, R0.5 corners. The
-outlines live in model.py; each case cuts its own pockets round them.
+The print case, FDM and MJF, takes the plain tempered rectangles Albert
+ordered: 117 x 65 over each panel, 75 x 49 for the cover display window
+(dip-ni5, dip-3jm.32). The CNC case still holds the custom 0.7 mm, R0.5
+outlines in model.py until dip-s5l.15 moves it over.
 """
 
 import functools
@@ -70,25 +72,71 @@ def test_fit_gap_takes_the_glass_tolerance():
     assert p.COVER_GAP > p.COVER_GLASS_TOL
 
 
-def test_print_cover_pocket_takes_the_largest_glass():
-    pocket = shapely.box(*(case.cover_pocket()[i] for i in (0, 2, 1, 3)))
-    assert pocket.contains(grown(model.cover_glass(), p.COVER_GLASS_TOL))
+def size(face):
+    x0, x1, y0, y1 = bounds(face)
+    return x1 - x0, y1 - y0
 
 
-def test_print_takes_a_square_cut_sheet_too():
-    # The hand-scored PMMA fallback (assembly guide section 2) has square
-    # corners, so the print's pockets stay square.
+def test_print_covers_are_the_tempered_rectangles():
+    # MEC-23, decided 2026-11-08: 117 x 65 over each panel, 75 x 49 for the
+    # window, each lying with its length along the half's.
+    assert p.TEMPERED_COVER == (65.0, 117.0)
+    assert p.TEMPERED_WINDOW == (49.0, 75.0)
+    assert size(case.cover_outline()) == pytest.approx(p.TEMPERED_COVER)
+    assert size(case.window_outline()) == pytest.approx(p.TEMPERED_WINDOW)
+
+
+def test_print_pockets_stand_the_gap_off_the_glass():
+    # Square cornered, whatever the glass's corners turn out to be.
+    g = p.PRINT_GLASS_GAP
+    gx0, gx1, gy0, gy1 = bounds(case.cover_outline())
+    assert case.cover_pocket() == pytest.approx((gx0 - g, gx1 + g, gy0 - g, gy1 + g))
+    wx0, wx1, wy0, wy1 = bounds(case.window_outline())
+    assert bounds(case.window_pocket()) == pytest.approx((wx0 - g, wx1 + g, wy0 - g, wy1 + g))
+    assert plan([case.window_pocket()]).area == pytest.approx((wx1 - wx0 + 2 * g) * (wy1 - wy0 + 2 * g), rel=1e-6)
+
+
+def test_print_cover_laps_the_panel_pocket_all_round():
+    # MEC-05: the cover rests on a ledge round the panel's pocket.
+    gx0, gx1, gy0, gy1 = bounds(case.cover_outline())
+    px0, px1, py0, py1 = case.panel_pocket()
+    assert min(px0 - gx0, gx1 - px1, py0 - gy0, gy1 - py1) >= p.COVER_LEDGE - 1e-9
+    # Across the panel the laps are equal, so one glass fits either half.
+    assert px0 - gx0 == pytest.approx(gx1 - px1)
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_print_cover_pocket_keeps_a_wall_all_round(half):
+    # MEC-07's wall between the pocket and the screw heads at either end,
+    # the closure magnets and the arc at the spine, at the rim.
     x0, x1, y0, y1 = case.cover_pocket()
-    cx0, cx1, cy0, cy1 = bounds(model.cover_glass())
-    assert cx0 > x0 and cy0 > y0 and cx1 < x1 and cy1 < y1
-    wx0, wx1, wy0, wy1 = bounds(case.window_pocket())
-    gx0, gx1, gy0, gy1 = bounds(model.window_glass())
-    assert gx0 > wx0 and gy0 > wy0 and gx1 < wx1 and gy1 < wy1
-    assert plan([case.window_pocket()]).area == pytest.approx((wx1 - wx0) * (wy1 - wy0), rel=1e-3)
+    pocket = shapely.box(x0, y0, x1, y1)
+    wall = pocket.buffer(p.MIN_WALL - 0.02, join_style="mitre").difference(pocket)
+    rim = section(case.bezel(half), case.Z_RIM - 0.02)
+    assert wall.difference(rim).area < 1e-3
 
 
-def test_print_window_pocket_takes_the_largest_glass():
-    assert plan([case.window_pocket()]).contains(grown(model.window_glass(), p.COVER_GLASS_TOL))
+def test_print_window_laps_the_aperture():
+    # The front vinyl, open over the aperture, holds the glass by its lap:
+    # 2 mm at least on every side (dip-3jm.32).
+    a = case.display_aperture().bounding_box()
+    wx0, wx1, wy0, wy1 = bounds(case.window_outline())
+    assert a.min.X - wx0 == pytest.approx(wx1 - a.max.X)
+    assert min(a.min.X - wx0, a.min.Y - wy0, wy1 - a.max.Y) >= 2.0
+
+
+def test_print_floor_stands_under_the_whole_window():
+    # The window is wider than the display and reaches past its top edge:
+    # no pocket in the floor may open into its seat there.
+    ring = plan([case.window_pocket()]).difference(plan([case.display_aperture()]).buffer(0.05))
+    floor = section(print_tray_a(), case.window_seat_z() + p.FLOOR_MIN - 0.02)
+    assert ring.difference(floor).area < 1e-3
+
+
+def test_cnc_fore_face_keeps_its_own_cover_seat():
+    # dip-s5l.15: the CNC outline must not move with the print's pocket.
+    seat = bounds(model.cover_glass())[1] + p.COVER_GAP
+    assert cnc_case.FORE == pytest.approx(seat + case.magnet_pocket_reach() + p.BEZEL_GAP + p.MIN_WALL)
 
 
 def test_cnc_window_pocket_takes_the_largest_glass():
@@ -98,7 +146,7 @@ def test_cnc_window_pocket_takes_the_largest_glass():
 def test_print_window_seat_is_the_sheet_thickness_down():
     # Flush in the face (MEC-13), on the print's thicker face, for the 0.6 mm
     # acrylic the print uses (dip-3jm.31).
-    x0, x1, y0, y1 = bounds(model.window_glass())
+    x0, x1, y0, y1 = bounds(case.window_outline())
     cx, cy = (x0 + x1) / 2, y0 + 0.5
     seat = case.Z_FACE + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
     assert not section(print_tray_a(), seat - 0.05).contains(shapely.Point(cx, cy))
