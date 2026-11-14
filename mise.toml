@@ -90,6 +90,11 @@ exit $rc
 description = "Write the Rev A print case STLs, scoring bars, cover DXFs and closed-book STEP into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks."case:mjf"]
+description = "Write the print case's MJF PA12 variant (3DPeople) as STLs and a closed-book STEP into mechanical/exports/case-mjf"
+env = { DYADINK_PROCESS = "mjf" }
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
+
 [tasks.figures]
 description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"

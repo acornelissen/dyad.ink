@@ -481,7 +481,7 @@ def test_nothing_under_the_board_prints_as_a_sliver(half):
     # peg 0.4 mm thick in the middle, both 3.2 mm tall. From the floor to the
     # board, nothing the tray prints is under two lines wide, bar the odd
     # corner and tooth a slicer drops.
-    r = p.PRINT_NOZZLE - 0.01
+    r = p.PRINT_MIN_FEATURE / 2 - 0.01
     for z in (case.Z_FLOOR + 0.3, (case.Z_FLOOR + case.Z_PCB_F) / 2, case.Z_PCB_F - 0.3):
         solid = section(tray(half), z)
         opened = solid.buffer(-r, join_style="mitre").buffer(r * 1.02)
@@ -494,7 +494,7 @@ def test_walls_between_floor_pockets_are_two_lines_wide(half):
     # Audit, 2026-11-13: the ridge left between the cover display's pocket
     # and the antenna cable's corner bay was 0.6 mm wide. Just below the
     # floor's level, what stands between its pockets is two lines or more.
-    r = p.PRINT_NOZZLE - 0.01
+    r = p.PRINT_MIN_FEATURE / 2 - 0.01
     solid = section(tray(half), case.Z_FLOOR - 0.2)
     opened = solid.buffer(-r, join_style="mitre").buffer(r * 1.02)
     thin = [(round(q.area, 2), [round(v, 1) for v in q.bounds]) for q in shapely.get_parts(solid.difference(opened)) if q.area > 0.3]
@@ -511,7 +511,7 @@ def test_board_groove_keeps_off_the_screw_holes(half):
     for x, y in case.screw_points(half):
         for k in range(24):
             a = 2 * math.pi * k / 24
-            for s_ in (0.05, 2 * p.PRINT_NOZZLE - 0.05):
+            for s_ in (0.05, p.PRINT_MIN_FEATURE - 0.05):
                 assert inside(bezel(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (x, y, k, s_)
 
 
@@ -521,7 +521,7 @@ def test_spine_wall_ends_two_lines_wide(half):
     # lip backs it, the spine wall's top tapered to 0.3 mm, a ragged crest
     # beside a 0.3 mm sweep gap. Midway up each of its top two layers the
     # wall along the spine is nowhere under two lines wide.
-    r = p.PRINT_NOZZLE - 0.01
+    r = p.PRINT_MIN_FEATURE / 2 - 0.01
     ax, _ = case.hinge_axis()
     strip = shapely.box(ax, case.BOTTOM, 3.0, case.TOP)
     for z in (case.Z_PCB_B - 0.45, case.Z_PCB_B - 0.2):
@@ -1071,8 +1071,10 @@ def test_bottom_wall_runs_straight():
     # Under the plug the opening reaches into the face's bevel (Albert,
     # 2026-11-09), so look past the bevel there.
     assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, case.BOTTOM + p.FACE_CHAMFER + 0.2, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
+    # mjf: the 0.65 mm of wall over the card is under 3DPeople's 1.0 mm, so
+    # the slot is open to the seam there and the bezel closes it.
     z0, z1 = case.sd_slot_z()
-    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
+    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2) == (not p.MJF)
 
 
 def test_bezel_clears_the_usb_receptacles_solder_joints():
@@ -1080,8 +1082,12 @@ def test_bezel_clears_the_usb_receptacles_solder_joints():
     # either board, and they stand proud of the board's back face under the
     # bezel's flat floor, 4.4 mm from the spine at the corner that stood 1.6
     # mm proud on the bench. The floor is let in over each pad, with room
-    # round it, and keeps FLOOR_MIN above.
+    # round it, and keeps FLOOR_MIN above. Where FLOOR_MIN is the whole floor
+    # (mjf) the slots go through it instead.
     depth = p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
+    through = depth < p.USB_LEG_RELIEF
+    if through:
+        depth = p.PRINT_BEZEL_FLOOR
     w, length = p.USB_LEG_PAD
     edge = case.board_edge("A", "bottom")
     for sx in (-1, 1):
@@ -1089,7 +1095,8 @@ def test_bezel_clears_the_usb_receptacles_solder_joints():
             x, y = p.USB_NOTCH_CENTRE_X + sx * p.USB_LEG_OFFSET_X, edge + from_edge
             joint = case.box(x - w / 2 - 0.3, x + w / 2 + 0.3, y - length / 2 - 0.3, y + length / 2 + 0.3, case.Z_PCB_B, case.Z_PCB_B + depth - 0.05)
             assert overlap(bezel("A"), joint) < 1e-3, (x, y)
-            assert inside(bezel("A"), x, y, case.Z_PCB_B + depth + 0.05), (x, y)
+            if not through:
+                assert inside(bezel("A"), x, y, case.Z_PCB_B + depth + 0.05), (x, y)
     # Nowhere else: Half B's floor is flat there.
     assert inside(bezel("B"), p.USB_NOTCH_CENTRE_X + p.USB_LEG_OFFSET_X, edge + p.USB_LEG_FROM_EDGE[0], case.Z_PCB_B + 0.05)
 
@@ -1564,7 +1571,7 @@ def test_guides_lead_the_display_in():
     assert p.DISPLAY_GAP + c >= 1.0
     # The flat top left above the lead-in prints two lines wide: one line
     # alone is a ridge a fingernail breaks (audit, 2026-11-13).
-    assert w - c >= 2 * p.PRINT_NOZZLE - 1e-9
+    assert w - c >= p.PRINT_MIN_FEATURE - 1e-9
 
 
 def test_guides_stay_under_the_board_parts():

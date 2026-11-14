@@ -36,6 +36,7 @@ Decided with Albert 2026-10-19 (dip-3jm): a printed case for the H2D, matte PLA 
 
 ```sh
 mise run case         # STLs, cover DXFs and case-closed.step into mechanical/exports/case (not committed)
+mise run case:mjf     # the MJF PA12 variant's STLs and case-closed.step into mechanical/exports/case-mjf
 mise run case:parts   # after a board changes: re-read part heights into board_parts.json
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
@@ -79,6 +80,20 @@ How it departs from the spec, on purpose:
 - **Clear sheet** is what a hobbyist can buy: 0.6 mm picture-frame acrylic for the inner covers, flush with the rim on a ledge set for it (dip-3jm.31; MEC-19's 0.2 below stays for the CNC case), so the mask vinyl lies flat across the joint, and for the cover window. 0.7 mm acrylic (3.3) is hard to find.
 
 Things to check on the print: that each board drops into its lip without forcing, and doesn't move or rattle once screwed; that each sandwich still swings in without forcing; that the bezels stay down at the spine end and at the fore corners against the magnets' pull; that the inserts went in straight and hold; that the antenna's plug and cable fit their pocket and channel and the spare lies in the gutter; that a USB-C plug seats through its pocket; that U8 still trips reliably at the wider gap (INP-03); that the plungers slide freely, don't rattle, and feel right (ERG-05); that a USB-C plug's overmould enters the 12.75 x 6.9 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that tweezers pull the microSD card through the T-slot.
+
+### MJF PA12 variant
+
+The same case for MJF PA12 at 3DPeople (Albert, 2026-11-14, dip-3jm.35): a nicer copy of the print case, separate from the CNC case's MJF rehearsal (dip-wvq). `DYADINK_PROCESS=mjf` chooses it when `params.py` is read, and `mise run case:mjf` writes the trays, bezels, buttons and closed book; the jigs and cut sheets are the FDM run's. Their design guide (3dpeople.uk/design-guide and /pa12-nylon-mjf, read 2026-11-14) asks 1.0 mm of every wall and edge, 1.5 mm of a through hole, 0.2 mm between parts that fit together and 0.4 mm of an engraving. Their tolerance did not render on the page, so every fit here is untested: ask them, and ask what hole a heat-set M2 insert wants.
+
+What differs from the FDM case, each beside its value in `params.py` or under `p.MJF` in `case.py`:
+
+- **Outer faces 0.6 mm further out**, so every skin left under a floor pocket is 1.0 mm (the display's ledge 1.1) and nothing inside moves: 10.0 mm a half, 21.2 closed. The caps centre in the taller walls, 0.3 mm lower, so its buttons are its own.
+- **Narrow things are 1.0 mm**, not two 0.4 mm lines: the display guides' tops, the ridge by the cable's corner bay, the floor round each screw hole, the spine wall's crest. Where a lip backs that crest, wall and lip stop 0.3 mm lower, where they are 1.0 mm together. Ledge stretches the keep-outs leave under 1.0 mm go (a short stub near Half A's bottom fore corner, and Half B's under the cut edge beside the spine).
+- **Bezels.** The spine edge, a feather under the barrels, is blunted to 1.0 mm, and its arc stands 0.3 mm off the barrels, not 0.4, since nothing droops. The cover's ledge stops short of each panel tail's fold, where it was a 0.3 mm skin. The slots over the USB-C receptacle's legs go through the floor.
+- **Tray A.** The microSD slot is open to the seam, where 0.65 mm of wall stood over it, and the bezel closes it. The reset pinhole is 1.5 mm.
+- **Hinge pockets.** The blind key slot stops 0.25 mm past the key's tip, which leaves 0.75 mm of barrel outside it; an 11 mm barrel allows no more.
+
+Still under 1.0 mm, for 3DPeople to judge at the quote: the engraved board groove in the bezels' 1.0 mm floor (0.6 left under a 1.0 mm line), 0.7 mm over the reset pinhole, the 0.75 mm outside each blind key slot, the buttons' flange rims (0.5), 0.9 mm of rim over each fold where it runs under the bezel's bottom band, and the run-outs where chamfers meet the screw counterbores and bore mouths.
 
 ## M2 CNC case
 

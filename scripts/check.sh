@@ -57,6 +57,13 @@ check_mechanical() {
   fi
   echo "tests: mechanical reference model"
   uv run --quiet --only-group mechanical python -m pytest -q mechanical/reference/tests || fail=1
+  # The print case again as its MJF variant (params.PROCESS): the tests that
+  # hold for both processes, and the variant's own.
+  echo "tests: print case, MJF variant"
+  DYADINK_PROCESS=mjf uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_case_st5a.py \
+    mechanical/reference/tests/test_case_mjf.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware

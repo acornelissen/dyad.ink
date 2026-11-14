@@ -7,6 +7,8 @@ README's Placeholders section. Change a placeholder by deciding it, then
 update both places.
 """
 
+import os
+
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
 # --------------------------------------------------------------------------
@@ -327,6 +329,21 @@ CELL_LEADS_FROM = 30.0
 # choices for this print, not spec values; the spec still governs the CNC
 # case.
 #
+# The print case is built for one of two processes (Albert, 2026-11-14,
+# dip-3jm.35): "fdm", the H2D, or "mjf", PA12 at 3DPeople, whose design guide
+# asks 1.0 mm of every wall and edge, where the H2D prints two 0.4 mm lines.
+# DYADINK_PROCESS chooses, read once here, so everything derived from these
+# values agrees; `mise run case:mjf` sets it. A value that differs is written
+# `<mjf> if MJF else <fdm>` beside its reason. 3DPeople's rules, read
+# 2026-11-14 (3dpeople.uk/design-guide, /pa12-nylon-mjf): walls and edges 1.0
+# mm; through holes 1.5 mm plus 1 mm per 10 mm deep; parts that fit together
+# 0.2 mm free, 0.1 close; engraving 0.4 mm wide and deep; flat parts up to
+# about A5. Their tolerance did not render on the page.
+PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
+if PROCESS not in ("fdm", "mjf"):
+    raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or mjf")
+MJF = PROCESS == "mjf"
+#
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
 # barely printed, its snaps let go and the boards rattled. The print is for
 # feel and firmware, so it may be thicker and longer (Albert). The tray's
@@ -341,6 +358,9 @@ CELL_LEADS_FROM = 30.0
 # print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
 # under two, prints ragged or not at all (dip-3jm.2).
 PRINT_NOZZLE = 0.4
+# The narrowest a wall, rib or ridge may be: two lines on the H2D, 3DPeople's
+# minimum wall in MJF.
+PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 
 # No covering on the print (Albert, 2026-11-01, dip-3jm.11). The plastic
 # outer face takes the covering's place at the stack's outer plane, so both
@@ -350,7 +370,10 @@ PRINT_NOZZLE = 0.4
 # still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
 # dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET, 0.6 mm, which
 # leaves 0.5.
-PRINT_FACE_Z = -0.1
+# mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
+# is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
+# thicker (Albert, 2026-11-14: the case may grow to meet their rules).
+PRINT_FACE_Z = -0.7 if MJF else -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
@@ -383,7 +406,10 @@ BOARD_PRELOAD = 0.0
 # outside the barrels, so both halves' knuckles hold it down. One line wide:
 # the barrels' undersides print as overhangs and droop, and 0.15 left the
 # bezels sitting on the barrels instead of under them (dip-3jm.23).
-BEZEL_ARC_GAP = 0.4
+# mjf: nothing droops, and the bezel's edge is blunted to 1.0 mm thick
+# (case.bezel), which moves where the barrels meet it; 0.3, as SWEEP_GAP,
+# keeps the lift they allow near 0.5 mm.
+BEZEL_ARC_GAP = 0.3 if MJF else 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
 # closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
 # from the axis, so a bezel riding high there props the fore-edge open 14
@@ -439,7 +465,7 @@ CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 LEDGE_REACH = 1.0  # print: how far the ledges reach in under the board edge
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
-FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
+FLOOR_MIN = 1.0 if MJF else 0.4  # print: thinnest floor left under a pocket
 # print (dip-3jm.20): each board is taped to the underside of its bezel's
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
@@ -491,7 +517,12 @@ KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
 # the key, snug as printed, so the key carries the torque without play.
 # root_relief rounds the corner where bore meets slot, past the R1.0 fillets
 # at the key's root.
-PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.6, "knuckle": 9.0, "root_relief": 1.3}
+# mjf: the same pocket. MJF holes do not print undersize as FDM's do, and
+# 3DPeople's tolerance is not known, so the fit is untested: the drill opens
+# a tight bore, and a loose one wants a drop of CA. The blind slot stops
+# 0.25 past the key's tip, not 0.55: the barrel left outside it is then 0.75
+# mm, the most an 11 mm barrel allows, where 4.6 left 0.45.
+PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 9.0, "root_relief": 1.3}
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
@@ -546,7 +577,7 @@ SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and 
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6
-RESET_HOLE = 1.2  # print
+RESET_HOLE = 1.5 if MJF else 1.2  # print; mjf: 3DPeople's smallest through hole
 
 # Openings in Half A's bottom wall (main place.toml).
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
@@ -597,8 +628,8 @@ DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # and the 45 degree lead-in on the inner top edge: a display placed up to
 # DISPLAY_GAP plus that out still lands on the slope. Wide enough to leave a
 # flat top of two lines above the lead-in: at 1.2 it was one, a ridge that
-# breaks.
-DISPLAY_GUIDE = (1.6, 1.2, 0.8)
+# breaks. mjf: wider by 0.2, so the flat top is PRINT_MIN_FEATURE.
+DISPLAY_GUIDE = (1.8 if MJF else 1.6, 1.2, 0.8)
 # They run where the board's parts leave room over them (board_parts.json):
 # the top edge from this x, clear of the antenna cable's channel round the
 # spine corner, the fore edge from this y, the spine edge from this y, and
