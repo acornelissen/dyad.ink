@@ -1400,9 +1400,8 @@ def edge_points(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_face_edges_are_chamfered(half):
     # 45 degrees: a point inside the bevel is cut away, one just past it is
-    # solid. The same all round (Albert, 2026-11-14): MEC-20's wider chamfer
-    # along the fore-edge met the rest awkwardly on the end edges, so the
-    # print leaves it to the CNC case.
+    # solid. The same all round (MEC-20, Albert, 2026-11-14): a wider chamfer
+    # along the fore-edge met the rest awkwardly on the end edges.
     c = p.FACE_CHAMFER
     for x, y, dx, dy in edge_points(half):
         a, b = 0.4 * c, 0.6 * c
