@@ -153,7 +153,7 @@ For each half:
 
 **Half B only:**
 
-5. Tape the cell to Half B's tray floor in the top corner by the spine, square to the spine wall, its far end in the shallow pocket in the top wall. The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at the far end. At its protection-board end 5 mm stays clear for the plug, which reaches past the board's cut-out edge once seated in J4 (dip-3jm.22). The floor there is let down into a recess, and no ledge stands under the board's cut edge from J4 to the corner or under its edge along the cell for the first 2.5 mm: lay the leads from the protection board's fore end round the corner and along the cut edge to J4, down in the recess. Its lead plugs in as the sandwich goes in (section 7).
+5. Tape the cell to Half B's tray floor in the top corner by the spine, square to the spine wall, its far end in the shallow pocket in the top wall. The delivered cell is 67.34 mm long, 1.34 mm over its datasheet (dip-3jm.8), so there is only 0.3 mm at the far end. At its protection-board end 5 mm stays clear for the plug, which reaches past the board's cut-out edge once seated in J4 (dip-3jm.22). The floor there is let down into a recess, level with the pocket under J4, and no ledge stands under the board's cut edge from J4 to the corner or under its edge along the cell for the first 2.5 mm: lay the leads from the protection board's fore end round the corner and along the cut edge to J4, down in the recess. Its lead plugs in as the sandwich goes in (section 7).
 
 ## 7. Hinge flex and install
 
@@ -181,7 +181,7 @@ Open the book flat. Take the five screws out of a bezel and fold the sandwich up
 Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are the rework this print tests.
 
 - **Buttons** (ERG-05): positions, feel and force of all six; that a thumb finds the page pair by its dish (dip-3jm.31); that MENU and SELECT feel different from the page buttons (ERG-03); that each plunger slides without sticking and doesn't rattle; that every press clicks before the cap is flush (dip-3jm.16).
-- **Fore-edge** (MEC-20): that the 1.5 mm chamfer gives the fingers enough to hold; that the book lies flat on its faces and can be lifted off a table (MEC-22).
+- **Fore-edge** (MEC-20): that the chamfer gives the fingers enough to hold, bearing in mind the print's is 1.0 mm, like its other edges, where the CNC case's is 1.5; that the book lies flat on its faces and can be lifted off a table (MEC-22).
 - **Closure** (dip-hpb): opening force with 5 × 2 discs, against 3 to 5 N (MEC-18). That the bezels' fore corners stay down as the book opens against the magnets' pull.
 - **Seating** (dip-3jm.20): that the tape holds each board to its bezel while the sandwich is handled and folded in, and lines it up with the lip; that each board drops into its lip without forcing, now the crush ribs are gone (too tight, and they pushed the boards off position: Albert, 2026-11-13); that the sandwich still folds in without forcing; that the boards don't move or rattle once the screws are in. Shake it.
 - **Spine** (dip-3jm.21): that each bezel now stays down along the spine and at the spine end of the top and bottom edges.

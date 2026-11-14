@@ -364,8 +364,9 @@ PRINT_BEZEL_FLOOR = 1.0
 PLUG_ROOM = 5.0
 # print (dip-3jm.22): between the cut edge and the cell, from where the leads
 # leave the PCM end to its far side, the floor is let down to FLOOR_MIN so the
-# leads, their splices and the plug's tails lie below the cell's top. The
-# leads leave the PCM end on the cell's fore side and run along the board's
+# leads, their splices and the plug's tails lie below the cell's top. J4's
+# pocket, where the plug lies, goes down as far, so the leads run between
+# them on the flat (Albert, 2026-11-14). The leads leave the PCM end on the cell's fore side and run along the board's
 # cut edge to J4, so no ledge stands under the cut edge from J4 to the inner
 # corner, nor under the board's inner edge for this far past the PCM end
 # (Albert's sketch, 2026-11-04); the ledge under the inner edge carries on
@@ -539,7 +540,7 @@ CAP_CHAMFER = 0.3  # round each cap's face, on the bed
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:
 # length along the wall, height, depth.
-SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band left by the fore chamfer (MEC-20)
+SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and the seam's line
 # The switch is 1.35 tall (Panasonic datasheet; its STEP model agrees);
 # the knob is taken at mid-height.
 SWITCH_KNOB_HEIGHT = 1.35 / 2
@@ -681,11 +682,16 @@ TRIGGER_BOSS_WALL = MIN_WALL  # print
 # Finish (Albert, 2026-11-07, dip-3jm.31). Chamfers at 45 degrees on the
 # fore, top and bottom edges; the spine edge is the hinge's. They print
 # cleanly on the bed, where a round would leave a lip.
-FACE_CHAMFER = 1.0  # round each outer face
+# The print's outer faces carry this all round, the fore-edge too (Albert,
+# 2026-11-14): where FORE_CHAMFER ended on the end edges read as awkward.
+FACE_CHAMFER = 1.0
 # MEC-20: the outer face's edge along the fore-edge, in place of a grip lip
-# (Albert, 2026-11-09). Top edges stay at FACE_CHAMFER: MENU and SELECT need
-# the height.
+# (Albert, 2026-11-09). The CNC case's only.
 FORE_CHAMFER = 1.5
+# print: a round on each outer face's spine edge, where it meets the stop
+# feet, to soften it (Albert, 2026-11-14). Small enough to print on the bed
+# as two shallow steps.
+SPINE_FILLET = 0.5
 RIM_CHAMFER = 0.5  # round each rim: closed, the seam reads as a small V
 SEAM_CHAMFER = 0.4  # each side of the tray-bezel joint: a V shadow line
 KNUCKLE_END_CHAMFER = 0.3  # round the top of each knuckle's ends

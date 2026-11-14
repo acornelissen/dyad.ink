@@ -156,6 +156,27 @@ def test_cell_leads_have_a_recess():
             assert inside(tray("B"), x, y, bottom - 0.05), (x, y)
 
 
+def test_cell_lead_pockets_share_a_floor():
+    # Albert, 2026-11-14: J4's pocket, where the plug lies, stood 1.0 mm above
+    # the recess its leads run in. Both go down to the floor's minimum.
+    bottom = case.Z_FACE + p.FLOOR_MIN
+    pockets = plan(case.cell_lead_pockets()).buffer(-0.3)
+    assert pockets.area > 150.0
+    (jx0, jx1, jy0, jy1), _, _ = p.TALL_PARTS["B"][0]
+    jx0, jx1, jy0, jy1 = case.to_local("B", jx0, jx1, jy0, jy1)
+    assert pockets.contains(shapely.Point((jx0 + jx1) / 2, jy0 + 1.0))
+    assert pockets.intersection(section(tray("B"), bottom + 0.05)).area < 0.01
+    assert pockets.intersection(section(tray("B"), bottom - 0.05)).area > pockets.area - 0.01
+
+
+def test_nothing_overhangs_the_cell_lead_pockets():
+    # Albert, 2026-11-14: the ledge under the board's cut edge hung 0.25 mm
+    # over the recess, 1.4 mm above its floor.
+    pockets = plan(case.cell_lead_pockets()).buffer(-0.01)
+    for z in (1.0, case.Z_FLOOR + 0.15, (case.Z_FLOOR + case.Z_PCB_F) / 2, case.Z_PCB_B - 0.1):
+        assert pockets.intersection(section(tray("B"), z)).area < 1e-3, z
+
+
 def test_cell_leads_run_clear_of_the_ledges_to_j4():
     # Albert's sketch, 2026-11-04: the leads leave the PCM end on the cell's
     # fore side and run along the board's cut edge to J4. No ledge under the
@@ -400,7 +421,7 @@ def test_outer_face_takes_the_coverings_place(half):
     # abs: the bevels' tapered faces pad OCCT's box by 1e-7.
     assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z, abs=1e-6)
     assert p.PRINT_FACE_Z <= 0.0
-    x = case.fore_face() - p.FORE_CHAMFER - 1.0  # on the face's flat
+    x = case.fore_face() - p.FACE_CHAMFER - 1.0  # on the face's flat
     assert inside(tray(half), x, 60.0, p.PRINT_FACE_Z + 0.05)
     stack = p.STACK_HALF_A_MODULE
     assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
@@ -921,10 +942,8 @@ def test_a_pressed_plunger_clears_the_board(half):
 
 def cap_band(wall):
     """(z0, z1) the bores and their mouths stay between on the outside: over
-    the face's bevel, larger on the fore-edge (MEC-20), and under the seam's
-    shadow line (dip-3jm.31)."""
-    chamfer = p.FORE_CHAMFER if wall == "fore" else p.FACE_CHAMFER
-    return case.Z_FACE + chamfer, case.Z_PCB_B - p.SEAM_CHAMFER
+    the face's bevel and under the seam's shadow line (dip-3jm.31)."""
+    return case.Z_FACE + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
 
 
 def test_caps_are_as_big_as_the_walls_allow():
@@ -938,7 +957,7 @@ def test_caps_are_as_big_as_the_walls_allow():
     assert pitch - length - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
     for wall, size in (("fore", height), ("top", p.ROUND_CAP)):
         z0, z1 = cap_band(wall)
-        zc = case.cap_centre_z(wall)
+        zc = case.cap_centre_z()
         reach = size / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
         assert z0 + 0.04 <= zc - reach and zc + reach <= z1 - 0.04, size
 
@@ -947,7 +966,7 @@ def test_caps_are_as_big_as_the_walls_allow():
 def test_bore_mouths_are_chamfered(half):
     c = p.BORE_MOUTH_CHAMFER
     for name, (wall, pos) in p.SWITCHES[half].items():
-        zc = case.cap_centre_z(wall)
+        zc = case.cap_centre_z()
         size = p.PAGE_CAP[1] if wall == "fore" else p.ROUND_CAP
         _, _, outer, sign = case.wall_frame(wall)
         depth = p.SCALLOP[2] if wall == "fore" else 0.0
@@ -975,7 +994,7 @@ def test_cap_faces_are_chamfered():
 def test_scallop_round_the_page_pair(half):
     # A shallow dish in the fore-edge round both page caps, so a thumb finds
     # them without looking.
-    f, zc = case.fore_face(), case.cap_centre_z("fore")
+    f, zc = case.fore_face(), case.cap_centre_z()
     length, height, depth = p.SCALLOP
     mid = sum(pos for wall, pos in p.SWITCHES[half].values() if wall == "fore") / 2
     assert not inside(tray(half), f - depth + 0.1, mid, zc)  # between the caps
@@ -1316,28 +1335,16 @@ def test_no_closure_magnet_near_the_hall_sensor():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_face_is_plain_where_the_lip_was(half):
-    x = case.fore_face() - p.FORE_CHAMFER - 1.0
+    x = case.fore_face() - p.FACE_CHAMFER - 1.0
     for y in (28.0, 60.0, 91.0):
         assert inside(tray(half), x, y, case.Z_FACE + 0.05), y
     assert x > case.fore_face() - 6.0
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_fore_chamfer_ends_on_the_end_edges_clear_of_the_buttons(half):
-    # It wraps the fore corners; MENU and SELECT keep the top edge's height.
-    end = case.fore_face() - max(case.outer_corner_radii()) - 1.0
-    a = 0.6  # past the 1.0 bevel's line, inside the 1.5's: 0.6 + 0.6 = 1.2
-    for y, dy in ((case.TOP, -1), (case.BOTTOM, 1)):
-        assert not inside(tray(half), end + p.FORE_CHAMFER + 0.2, y + dy * a, case.Z_FACE + a), y
-        assert inside(tray(half), end - p.FORE_CHAMFER - 0.2, y + dy * a, case.Z_FACE + a), y
-    menu = max(pos for wall, pos in p.SWITCHES[half].values() if wall == "top")
-    assert end - p.FORE_CHAMFER > menu + p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
-
-
-@pytest.mark.parametrize("half", HALVES)
 def test_outer_vinyl_reaches_the_fore_chamfer(half):
     # No lip to stop short of: the vinyl runs to the face's flat.
-    edge = case.fore_face() - p.FORE_CHAMFER - p.VINYL_EDGE_INSET
+    edge = case.fore_face() - p.FACE_CHAMFER - p.VINYL_EDGE_INSET
     assert case.outer_vinyl_face(half).bounding_box().max.X == pytest.approx(edge, abs=0.01)
 
 
@@ -1374,20 +1381,45 @@ def test_each_piece_meshes_to_a_valid_3mf(half, name):
 
 def edge_points(half):
     """(x, y, inward x, inward y) at the middle of the fore, top and bottom
-    edges, clear of every opening. The spine edge is the hinge's."""
+    edges, clear of every opening, and half way round each fore corner. The
+    spine edge is the hinge's."""
     f = case.fore_face()
-    return [(f, p.HALF_LENGTH / 2, -1, 0), (40.0, case.TOP, 0, -1), (40.0, case.BOTTOM, 0, 1)]
+    d = math.sqrt(0.5)
+    rb, rt = case.outer_corner_radii()
+    return [
+        (f, p.HALF_LENGTH / 2, -1, 0),
+        (40.0, case.TOP, 0, -1),
+        (40.0, case.BOTTOM, 0, 1),
+        (f - rb * (1 - d), case.BOTTOM + rb * (1 - d), -d, d),
+        (f - rt * (1 - d), case.TOP - rt * (1 - d), -d, -d),
+    ]
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_outer_face_edges_are_chamfered(half):
     # 45 degrees: a point inside the bevel is cut away, one just past it is
-    # solid. FORE_CHAMFER along the fore-edge (MEC-20), else FACE_CHAMFER.
+    # solid. The same all round (Albert, 2026-11-14): MEC-20's wider chamfer
+    # along the fore-edge met the rest awkwardly on the end edges, so the
+    # print leaves it to the CNC case.
+    c = p.FACE_CHAMFER
     for x, y, dx, dy in edge_points(half):
-        c = p.FORE_CHAMFER if dx else p.FACE_CHAMFER
         a, b = 0.4 * c, 0.6 * c
         assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_FACE + a), (x, y)
         assert inside(tray(half), x + dx * b, y + dy * b, case.Z_FACE + b), (x, y)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_outer_faces_spine_edge_is_rounded(half):
+    # Albert, 2026-11-14: a slight round softens where the face meets the
+    # hinge. A round, not a chamfer: the point 0.4 in and up stays solid.
+    r = p.SPINE_FILLET
+    ax, _ = case.hinge_axis()
+    for y in (case.BOTTOM + 3.0, 20.0, 42.0, 60.0, case.TOP - 3.0):
+        assert not inside(tray(half), ax + 0.1 * r, y, case.Z_FACE + 0.1 * r), y
+        assert inside(tray(half), ax + 0.4 * r, y, case.Z_FACE + 0.4 * r), y
+        # Above it the stop foot still stands on the axis plane.
+        assert inside(tray(half), ax + 0.02, y, case.Z_FACE + r + 0.1), y
+    assert p.STOP_FOOT_TOP - case.Z_FACE - r >= 2.0
 
 
 @pytest.mark.parametrize("half", HALVES)

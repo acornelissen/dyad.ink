@@ -237,11 +237,21 @@ def cell_lead_recess():
     return min(jx0, p.CELL_LEADS_FROM) - c, cell.max.X + c, cut_edge, cell.min.Y
 
 
+def cell_lead_pockets():
+    """In plan: where Half B's floor is let down to FLOOR_MIN for the cell's
+    plug and leads: the recess along the cut edge and J4's pocket, which the
+    plug lies in, at one depth so the leads run between them on the flat."""
+    c = p.PART_CLEARANCE
+    courtyard, _, _ = p.TALL_PARTS["B"][0]
+    x0, x1, y0, y1 = to_local("B", *courtyard)
+    return [rect(*cell_lead_recess()), rect(x0 - c, x1 + c, y0 - c, y1 + c)]
+
+
 def cell_leads_clear():
     """In plan, where no ledge stands on Half B so the cell's leads can run
     from the PCM end to J4 (dip-3jm.22): under the cut edge from J4 to the
-    inner corner, and under the inner edge for PCM_LEADS_CLEAR past the
-    cell's PCM end."""
+    inner corner, under the inner edge for PCM_LEADS_CLEAR past the cell's
+    PCM end, and over the recess, which the ledge would overhang."""
     c = p.PART_CLEARANCE
     cell = cell_solid().bounding_box()
     inner = cell_cutout().bounding_box().max.X
@@ -252,6 +262,7 @@ def cell_leads_clear():
     return [
         rect(jx0 - c, reach, cut_edge - p.LEDGE_REACH - 0.5, cut_edge + 0.5),
         rect(cell.max.X - 0.5, reach, cut_edge, cell.min.Y + p.PCM_LEADS_CLEAR),
+        rect(*cell_lead_recess()),
     ]
 
 
@@ -641,12 +652,11 @@ def plunger_frame(half, name):
     return plane, depth
 
 
-def cap_centre_z(wall):
-    """The caps' centre height on a wall: midway between the face's bevel,
-    larger on the fore-edge (MEC-20), and the seam's line, so the biggest cap
-    fits (dip-3jm.31). Below the knob; the plunger's nose steps up to it."""
-    bevel_height = p.FORE_CHAMFER if wall == "fore" else p.FACE_CHAMFER
-    return (Z_FACE + bevel_height + Z_PCB_B - p.SEAM_CHAMFER) / 2
+def cap_centre_z():
+    """The caps' centre height: midway between the face's bevel and the
+    seam's line, so the biggest cap fits (dip-3jm.31). Below the knob; the
+    plunger's nose steps up to it."""
+    return (Z_FACE + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
 
 
 def plunger_section(name, grow=0.0):
@@ -658,7 +668,7 @@ def plunger_section(name, grow=0.0):
         face = SlotOverall(length + 2 * grow, height + 2 * grow)
     else:
         face = Circle(p.ROUND_CAP / 2 + grow)
-    return face.moved(Location((0, cap_centre_z(wall) - switch_z())))
+    return face.moved(Location((0, cap_centre_z() - switch_z())))
 
 
 def plunger_flange_face(name, grow=0.0):
@@ -733,7 +743,7 @@ def scallop(half):
     ys = [pos for wall, pos in p.SWITCHES[half].values() if wall == "fore"]
     mid = sum(ys) / len(ys)
     y0, y1 = mid - length / 2 + height / 2, mid + length / 2 - height / 2
-    x, z = fore_face() + r - depth, cap_centre_z("fore")
+    x, z = fore_face() + r - depth, cap_centre_z()
     return along_y(r, y0, y1, x, z) + Sphere(r).moved(Location((x, y0, z))) + Sphere(r).moved(Location((x, y1, z)))
 
 
@@ -1241,16 +1251,13 @@ def bevel(z, c, rising, x_min=-30.0):
     return box(x_min, fore_face() + 5.0, BOTTOM - 5.0, TOP + 5.0, z0, z1) - body
 
 
-def fore_bevel():
-    """The fore-edge's larger face chamfer (MEC-20), round the fore corners
-    and a little way along the top and bottom edges, ending there in a cone
-    so the band narrows smoothly to FACE_CHAMFER."""
-    c = p.FORE_CHAMFER
-    x = fore_face() - max(outer_corner_radii()) - 1.0
-    cut = bevel(Z_FACE, c, rising=True, x_min=x)
-    for y in (BOTTOM, TOP):
-        cut += Cone(c, 0.0, c, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, Z_FACE)))
-    return cut
+def spine_round():
+    """What a round of SPINE_FILLET takes off each outer face's spine edge,
+    where the face meets the stop feet."""
+    r = p.SPINE_FILLET
+    ax, _ = hinge_axis()
+    corner = box(ax - 1.0, ax + r, BOTTOM - 1.0, TOP + 1.0, Z_FACE - 1.0, Z_FACE + r)
+    return corner - along_y(r, BOTTOM - 2.0, TOP + 2.0, ax + r, Z_FACE + r)
 
 
 def bevel_x_min():
@@ -1307,13 +1314,14 @@ def tray(half, st5a=False):
         shape += magnet_solid(x, y, Z_FLOOR - 0.01, 2 * (r + p.TRIGGER_BOSS_WALL), top - Z_FLOOR + 0.01)
         shape -= magnet_solid(x, y, top - t, 2 * r, t + 0.1)
         shape -= cell_wall_pocket()
-        shape -= box(*cell_lead_recess(), Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1)
+        for face in cell_lead_pockets():
+            shape -= slab(face, Z_FACE + p.FLOOR_MIN, Z_FLOOR + 0.1)
     for pocket in floor_pockets(half):
         shape -= pocket
     if half == "B":
         shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
     shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
-    shape -= fore_bevel()
+    shape -= spine_round()
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
     return shape
