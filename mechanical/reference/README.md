@@ -190,7 +190,6 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `FH34_SLOT_HEIGHT` = 0.5: the FPC's mid-plane below the board inside an FH34SRJ, which is 1.0 mm high. Not drawn. Sets where the hinge flex leaves each connector.
 - `HINGE_FLEX_END_LENGTH` = 4.0: the straight, stiffened length at each end of the hinge flex, Hirose's 2.5 mm stiffener plus 1.5 mm.
 - `HINGE_FLEX_SLACK` = 1.0: hinge flex length over its tightest closed path. The printed prototype sets the real slack (MEC-09), and three lengths are made: `HINGE_FLEX_VARIANTS`.
-- `VINYL_THICKNESS` = 0.1: the print's black vinyl mask, adhesive included (dip-3jm.26). The roll doesn't list it; measure it. The closed book's 0.6 mm rim gap takes a layer on each rim.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
@@ -202,6 +201,7 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `BOARD_CORNER_RADIUS` = 1.0: board outline corners.
 - `COVER_GLASS_TOL` = 0.1: the glass maker's outline tolerance, until the quote (dip-s5l.9).
 - `COVER_PRINT_REGISTRATION` = 0.1: the printed border's registration to the glass edge, until the quote (dip-s5l.9).
+- `VINYL_THICKNESS` = 0.15: the print's black vinyl mask, adhesive included (dip-3jm.26). Albert measured 0.15 with the backing paper on (2026-11-16), so it errs thick; measure a piece stuck down. The closed book's rim gap takes a layer on each rim.
 - `FRONT_FRAME_THICKNESS` = 1.5: how proud the frames variant's front frame stands of Half A's face, the least that seats a countersunk M2 head. Albert's call on the look (dip-3jm.36).
 - `FRAME_SCREW_PILOT` = 1.6: the frames' pilot holes for M2 thread-forming screws in PETG and PA12. Try it in a test piece; open it if the screw binds or the boss splits.
 

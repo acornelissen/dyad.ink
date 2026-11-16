@@ -852,8 +852,10 @@ MARK_VINYL_GAP = 1.5
 # vinyl over each bezel's inner face, cut on the H2D's cutting module. It
 # covers the rim and screw heads, laps over the step on to the clear sheet
 # and holds it, and hides the panel's border, frontlight edge and FPC strip.
-# PLACEHOLDER: the vinyl's thickness, adhesive included; unlisted, measure it.
-VINYL_THICKNESS = 0.1
+# Unlisted. Albert measured 0.15 mm with the backing paper on (2026-11-16),
+# so applied it is thinner; 0.15 is the worst case for every clearance.
+# PLACEHOLDER: the vinyl's applied thickness, adhesive included, backing off; measure it stuck down.
+VINYL_THICKNESS = 0.15
 VINYL_EDGE_INSET = 0.3  # print: in from every edge of the bezel's face, so no edge lifts
 VINYL_REGISTRATION = 0.3  # print: laid by hand to the bezel's edges
 VINYL_CUT_GAP = 3.0  # print: between the four strips of a frame in its cut file (Albert, 2026-11-07)
