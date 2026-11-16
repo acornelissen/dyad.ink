@@ -172,7 +172,7 @@ def test_print_cover_sits_flush_with_the_rim():
     # rim on a ledge sized for 0.7 glass, and the mask vinyl lifted at the
     # step. The print's ledge is set for his sheet, flush, so the vinyl lies
     # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
-    # 2026-11-14: 0.33 mm tempered glass isn't whole layers, so it sits up to
+    # 2026-11-14: tempered glass (0.3 mm) isn't whole layers, so it sits up to
     # a layer below flush, never proud. With FRAMED, under the frame.
     ledge = case.cover_ledge_z()
     top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET

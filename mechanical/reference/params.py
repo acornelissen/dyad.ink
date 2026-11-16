@@ -110,14 +110,14 @@ COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 # the thin transfer tape under it adds nothing measurable. The print's ledge
 # is set for its sheet, flush with the rim, so the mask vinyl lies flat
 # across the joint instead of lifting at a step. Now the tempered glass
-# protectors (dip-3jm.32), 0.33 mm as listed, their silicone included
-# (Albert, 2026-11-14); measure a set to confirm.
-PRINT_COVER_SHEET = 0.33
+# protectors (dip-3jm.32): take the set on order as 0.3 mm, silicone
+# included (Albert, 2026-11-16); measure it when it arrives.
+PRINT_COVER_SHEET = 0.3
 PRINT_COVER_TAPE = 0.0
 PRINT_COVER_BELOW_RIM = 0.0
 # The H2D's layer height. Every pocket a cover sits in is cut to whole layers,
 # rounded up so the cover never stands proud: the slicer would round a
-# 0.33 mm step anyway. The glass sits up to a layer below flush.
+# 0.3 mm step anyway. The glass sits up to a layer below flush.
 PRINT_LAYER = 0.2
 PRINT_COVER_POCKET = math.ceil((PRINT_COVER_TAPE + PRINT_COVER_SHEET) / PRINT_LAYER - 1e-6) * PRINT_LAYER
 
@@ -397,8 +397,8 @@ PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 # open flat. The cover window sits flush in a pocket in Half A's face.
 # Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
 # still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
-# dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET, 0.33 mm, which
-# leaves 0.77.
+# dip-s5l.10). The pocket is now cut for PRINT_COVER_SHEET in whole layers,
+# 0.4 mm, which leaves 0.7.
 # mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
 # is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
 # thicker (Albert, 2026-11-14: the case may grow to meet their rules).
