@@ -634,7 +634,13 @@ KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
 # drill opens a tight bore, and a loose one wants a drop of CA. The blind slot stops
 # 0.25 past the key's tip, not 0.55: the barrel left outside it is then 0.75
 # mm, the most an 11 mm barrel allows, where 4.6 left 0.45.
-PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 9.0, "root_relief": 1.3}
+# plug (Albert, 2026-11-17): Half A's 4.15 mm end lug, a ring split by its
+# key slot, broke too easily on the FDM print. The hinge now sits this much
+# deeper and a printed plug closes the lug's outer end, keyed, pressed in
+# flush: body and key the cartridge's own (5.5, 2.3), so it fits as the
+# cartridge does. mjf: no plug; PA12 is tougher, and that case is unchanged.
+PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 9.0, "root_relief": 1.3,
+              "plug": 0.0 if MJF else 3.0, "plug_body": 5.5, "plug_key": 2.3}
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
