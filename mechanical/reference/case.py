@@ -389,9 +389,10 @@ def knuckle_spans(half):
 
 def st5a_layout():
     """(owner, y0, y1, kind) for the ST-5A variant. One split per end: Half
-    A's lug at the outer end, Half B's knuckle with the blind pocket, then
-    Half A's middle knuckle as before."""
-    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
+    A's lug at the outer end, the adapter's pocket and the end plug outside
+    it, Half B's knuckle with the blind pocket, then Half A's middle knuckle
+    as before."""
+    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"] + p.PRINT_ST5A["plug"]
     k, g = p.PRINT_ST5A["knuckle"], p.KNUCKLE_GAP
     f0, f1 = flex_span()
     b, t = BOTTOM, TOP
@@ -417,12 +418,19 @@ def st5a_pocket(kind, y0, y1):
     corners are rounded off past the fillets at the key's root. The lug's
     slot runs out through the barrel, since the thin wall left at its end
     would be under two printed lines."""
+    q = p.PRINT_ST5A
+    reach = q["pocket_reach"] if kind == "pocket" else BARREL_R + 2.0
+    return _st5a_prism(kind, y0, y1, q["bore"], q["key_width"], reach)
+
+
+def _st5a_prism(kind, y0, y1, bore, key_width, reach):
+    """A bore and key slot's shape, from y0 to y1, on the cartridge's axis
+    for that kind of knuckle."""
     q, off = p.PRINT_ST5A, p.CNC_HINGE_CARTRIDGE["axis_offset"]
     ax, az = hinge_axis()
     a = math.radians(st5a_key_angle(kind))
     x, z = ax + off * math.cos(a), az + off * math.sin(a)
-    r, w = q["bore"] / 2, q["key_width"] / 2
-    reach = q["pocket_reach"] if kind == "pocket" else BARREL_R + 2.0
+    r, w = bore / 2, key_width / 2
     # In the bore's own frame: the key along +x.
     profile = Circle(r) + rect(0.0, reach, -w, w)
     roots = [v for v in profile.vertices() if abs(math.hypot(v.X, v.Y) - r) < 1e-4]
@@ -444,6 +452,23 @@ def st5a_pockets(half):
         else:
             out.append(st5a_pocket(kind, y1 - depth, y1 + 1.0))
     return out
+
+
+def st5a_plug_at(face, inward):
+    """The printed plug closing a lug's outer end, in Half A's frame: from
+    the lug's outer face, at y = face, PRINT_ST5A["plug"] inward (+1 at the
+    bottom end, -1 at the top). The cartridge's body and key in section, out
+    through the slot to the barrel and its end chamfer, flush."""
+    q = p.PRINT_ST5A
+    y0, y1 = sorted((face, face + inward * q["plug"]))
+    lug = sorted((face, face + inward * (p.CNC_HINGE_CARTRIDGE["adapter_depth_max"] + q["plug"])))
+    return _st5a_prism("lug", y0, y1, q["plug_body"], q["plug_key"], BARREL_R + 2.0) & knuckle(*lug)
+
+
+def st5a_plug():
+    """The plug at the bottom end. Both ends' are the same part: the lug's
+    key points the same way at each, and the plug is a prism along y."""
+    return st5a_plug_at(BOTTOM, +1)
 
 
 def pin_reach():

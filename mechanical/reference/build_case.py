@@ -11,6 +11,8 @@ on the bed:
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
+- hinge-plug (print two): closes each ST-5A lug's outer end, keyed, pressed in
+  flush once the hinge is in, standing on its outer face. No support.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 
@@ -79,6 +81,12 @@ def front_frame_piece():
     return on_bed(case.place_a(case.front_frame(), 180))
 
 
+def plug_piece():
+    """An ST-5A lug's end plug standing on its outer face, which shows. One
+    part for both ends: print two."""
+    return on_bed(case.st5a_plug().rotate(Axis.X, 90))
+
+
 PLUNGER_KINDS = {"button-page": "fore", "button-round": "top"}
 
 
@@ -97,6 +105,11 @@ def closed_book():
     solids = []
     for half in ("A", "B"):
         pieces = [case.tray(half, st5a=True), case.bezel(half), case.board_slab(half), case.panel(half)]
+        if half == "A" and p.PRINT_ST5A["plug"] > 0:
+            for face, inward, end in ((case.BOTTOM, +1, "bottom"), (case.TOP, -1, "top")):
+                plug = case.st5a_plug_at(face, inward)
+                plug.label = f"hinge plug {end}"
+                pieces.append(plug)
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if p.FRAMED:
             pieces.append(case.frame(half))
@@ -134,6 +147,8 @@ def main():
         write_print(front_frame_piece(), "frame-front")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
+    if p.PRINT_ST5A["plug"] > 0:
+        write_print(plug_piece(), "hinge-plug")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     if p.MJF:
         print(f"wrote {sorted(f.name for f in OUT.iterdir())}")

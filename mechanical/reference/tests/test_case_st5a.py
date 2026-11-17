@@ -9,7 +9,7 @@ import functools
 import math
 
 import pytest
-from build123d import Vector
+from build123d import Axis, Vector
 
 import build_case
 import case
@@ -68,9 +68,72 @@ def test_each_end_has_one_split():
     assert all(k[0] == "A" for k in lug_ends()) and all(k[0] == "B" for k in pockets())
 
 
-def test_lugs_are_no_longer_than_the_adapters_pocket():
+def test_lugs_are_the_adapters_pocket_and_the_end_plug():
+    # Albert, 2026-11-17: the 4.15 mm lug broke too easily, so the hinge sits
+    # PRINT_ST5A["plug"] deeper and a printed plug closes the lug's outer end.
+    # mjf: unchanged, the lug is the adapter's pocket alone.
     for _, y0, y1, _ in lug_ends():
-        assert y1 - y0 == pytest.approx(C["adapter_depth_max"])
+        assert y1 - y0 == pytest.approx(C["adapter_depth_max"] + Q["plug"])
+    if not p.MJF:
+        assert Q["plug"] == pytest.approx(3.0)
+
+
+def cartridge_outer_ends():
+    """y of each cartridge's outer end, its housing bottomed in Half B's
+    blind pocket, with the lug's outer face and the plug's inner face."""
+    out = []
+    for (_, l0, l1, _), (_, k0, k1, _) in zip(lug_ends(), pockets()):  # bottom end, then top
+        if l0 < k0:  # bottom end: the hinge goes in along +y
+            out.append((k0 + C["housing_depth_max"] - C["length"], l0, l0 + Q["plug"], +1))
+        else:
+            out.append((k1 - C["housing_depth_max"] + C["length"], l1, l1 - Q["plug"], -1))
+    return out
+
+
+@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+def test_adapter_stops_short_of_the_plug():
+    # Pressing the plug home never pushes on the hinge, and the adapter
+    # stays wholly in the lug, past the plug.
+    for end, face, plug_face, inward in cartridge_outer_ends():
+        short = (end - plug_face) * inward
+        assert 0.05 <= short <= 0.3, short
+        assert (end - face) * inward > Q["plug"]
+
+
+@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+def test_plug_closes_each_lug_flush():
+    plug = case.st5a_plug()
+    assert len(plug.solids()) == 1
+    for end, face, plug_face, inward in cartridge_outer_ends():
+        placed = case.st5a_plug_at(face, inward)
+        # It fills the lug's bore and slot over its length, out to the
+        # barrel, and stands neither proud nor into the tray.
+        lo, hi = sorted((face, plug_face))
+        hole = case.st5a_pocket("lug", lo, hi) & case.knuckle(*sorted((face, face + inward * (C["adapter_depth_max"] + Q["plug"]))))
+        assert overlap(placed, tray("A")) < 1e-3
+        assert placed.volume == pytest.approx(hole.volume, rel=0.02)
+        bb = placed.bounding_box()
+        assert (bb.min.Y, bb.max.Y) == pytest.approx((lo, hi), abs=1e-6)
+
+
+@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+def test_plug_presses_in_as_the_cartridge_does():
+    # The bore is drilled to the cartridge body and the slot prints snug on
+    # its key; the plug's body and key are the cartridge's, so it fits alike.
+    assert Q["plug_body"] == pytest.approx(C["body"])
+    assert Q["plug_key"] == pytest.approx(C["key"])
+
+
+@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+def test_plug_prints_on_its_outer_face():
+    piece = build_case.plug_piece()
+    assert len(piece.solids()) == 1
+    bb = piece.bounding_box()
+    assert bb.min.Z == pytest.approx(0.0, abs=1e-6)
+    assert bb.max.Z == pytest.approx(Q["plug"], abs=1e-6)
+    # Its largest flat face lies on the bed.
+    lowest = max(piece.faces().group_by(Axis.Z)[0], key=lambda f: f.area)
+    assert lowest.area > 0.9 * piece.volume / Q["plug"]
 
 
 def test_knuckle_holds_the_housing_pocket_with_a_wall_behind_it():
@@ -161,8 +224,12 @@ def test_keys_line_up_with_the_book_closed():
 
 
 def test_pin_bores_are_gone():
-    y = case.pin_ends()[0]
-    assert inside(tray("A"), AX, y, AZ)
+    # On the axis in Half A's middle knuckles, where the pin variant bores
+    # them (since the longer lugs, 2026-11-17, its pins' ends lie in Half B).
+    for owner, y0, y1, kind in spans():
+        if kind == "middle":
+            for y in (y0 + 0.5, y1 - 0.5):
+                assert inside(tray("A"), AX, y, AZ), y
 
 
 @pytest.mark.parametrize("angle", [0, 45, 90, 135, 180])
