@@ -1712,11 +1712,12 @@ def vinyl_pieces(half):
     return frame_pieces(vinyl_face(half), vinyl_window())
 
 
-def vinyl_cut(half):
-    """The vinyl's four strips as they are cut, face up, seen from the inner
-    face, at the origin. Half A's frame is mirrored
+def vinyl_cut(half, strips=False):
+    """The vinyl as it is cut, face up, seen from the inner face, at the
+    origin: one piece open round its window (Albert, 2026-11-17), or with
+    strips its four strips, the fallback. Half A's frame is mirrored
     (build_case.print_piece), so it is turned about the hinge first."""
-    face = spread(vinyl_pieces(half))
+    face = spread(vinyl_pieces(half)) if strips else vinyl_face(half)
     if half == "A":
         face = face.mirror(Plane.YZ.offset(hinge_axis()[0]))
     bb = face.bounding_box()
@@ -1761,13 +1762,14 @@ def outer_vinyl_pieces(half):
     return frame_pieces(outer_vinyl_face(half), outer_vinyl_window())
 
 
-def outer_vinyl_cut(half):
+def outer_vinyl_cut(half, strips=False):
     """The outer vinyl as it is cut, face up, seen from outside, at the
-    origin: the front as four strips, the back as one sheet. Half A's
-    mirrored frame seen from inside is its outside view; Half B's local
+    origin: one piece on each face (Albert, 2026-11-17), or with strips the
+    front's four strips, the fallback; the back is always one sheet. Half
+    A's mirrored frame seen from inside is its outside view; Half B's local
     frame is the inside view, so it is mirrored."""
     # frame: the leatherette is one piece on each face (Albert, 2026-11-14).
-    strips = half == "A" and not p.FRAMED
+    strips = strips and half == "A" and not p.FRAMED
     face = spread(outer_vinyl_pieces(half)) if strips else outer_vinyl_face(half)
     if half == "B":
         face = face.mirror(Plane.YZ)
