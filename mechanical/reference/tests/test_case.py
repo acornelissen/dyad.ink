@@ -371,14 +371,26 @@ FRAMES = [("vinyl", "A"), ("vinyl", "B")] + ([] if p.FRAMED else [("outer", "A")
 
 def frame(kind, half):
     if kind == "vinyl":
-        return case.vinyl_face(half), case.vinyl_pieces(half), case.vinyl_cut(half)
-    return case.outer_vinyl_face(half), case.outer_vinyl_pieces(half), case.outer_vinyl_cut(half)
+        return case.vinyl_face(half), case.vinyl_pieces(half), case.vinyl_cut(half, strips=True)
+    return case.outer_vinyl_face(half), case.outer_vinyl_pieces(half), case.outer_vinyl_cut(half, strips=True)
+
+
+@pytest.mark.parametrize("kind, half", FRAMES)
+def test_each_vinyl_frame_cuts_as_one_piece_first(kind, half):
+    # Albert, 2026-11-17: try each frame in one piece first, open round its
+    # window; the strips stay as the fallback.
+    face = case.vinyl_face(half) if kind == "vinyl" else case.outer_vinyl_face(half)
+    cut = case.vinyl_cut(half) if kind == "vinyl" else case.outer_vinyl_cut(half)
+    (sheet,) = cut.faces()
+    assert len(sheet.inner_wires()) == 1
+    assert sheet.area == pytest.approx(face.area, rel=1e-6)
 
 
 @pytest.mark.parametrize("kind, half", FRAMES)
 def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half):
     # Albert, 2026-11-07: a frame round a window is hard to lay in one piece,
-    # so it is cut as four strips, butted along the window's edges.
+    # so it can be cut as four strips, butted along the window's edges: the
+    # fallback since one piece comes first (2026-11-17).
     face, pieces, cut = frame(kind, half)
     assert len(pieces) == 4
     for piece in pieces:

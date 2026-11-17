@@ -33,9 +33,10 @@ acrylic cut to it. vinyl-a.dxf and
 vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
 from that face: cut them vinyl side up on the H2D's cutting module.
 vinyl-front.dxf (Half A's outer face, open over the cover display, holding
-its window) and vinyl-back.dxf (Half B's) are seen from outside. Each frame
-round a window is cut as four strips, butted when laid; the back is one
-sheet.
+its window) and vinyl-back.dxf (Half B's) are seen from outside. Each is
+one piece, open round its window (Albert, 2026-11-17); vinyl-a-strips.dxf,
+vinyl-b-strips.dxf and vinyl-front-strips.dxf cut the same frames as four
+strips, butted when laid, should one piece prove hard to lay.
 """
 
 from pathlib import Path
@@ -142,8 +143,11 @@ def main():
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     if not p.FRAMED:
+        # One piece first (Albert, 2026-11-17); the strips are the fallback.
         for half in ("A", "B"):
             write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
+            write_dxf(case.vinyl_cut(half, strips=True), OUT / f"vinyl-{half.lower()}-strips.dxf")
+        write_dxf(case.outer_vinyl_cut("A", strips=True), OUT / "vinyl-front-strips.dxf")
     # frame: the outer faces take leatherette in their recesses, one piece each.
     outer = "leatherette" if p.FRAMED else "vinyl"
     write_dxf(case.outer_vinyl_cut("A"), OUT / f"{outer}-front.dxf")
