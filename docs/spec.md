@@ -325,7 +325,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-21 | The leather recess on each outer face stops 2 mm in from the fore-edge, the border of its other sides (MEC-11): the 1.0 mm chamfer and a 1.0 mm brushed flat (decided 2026-11-14). |
 | MEC-22 | The fore-edge chamfer must not reach the page buttons' bores, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both outer faces, the chamfer leaving room to get a finger under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). The aluminium ledge round the aperture hides and shields the display's inactive margin (SUN-06). |
-| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 49 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Thickness to be measured on arrival; `mechanical/reference/model.py` still holds the 0.7 mm custom outlines until then (dip-s5l.15). No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
+| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 50 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Measured on arrival, 2026-11-19: the panel covers are as listed; the window is 75 × 50 mm and 0.4 mm thick, where its listing gave 75 × 49. The panel covers' thickness is taken as 0.3 mm, not yet measured. `mechanical/reference/model.py` still holds the 0.7 mm custom outlines for the CNC case (dip-s5l.15). No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
 | MEC-24 | Edges: a 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal: 1.0 mm round the whole outer face, the fore-edge and the spine included, and 0.5 mm round the rim (decided 2026-11-14; until then 0.5 mm round both, with 1.5 mm along the fore-edge). The spine's rim edge is the hinge's. |
 
 ---
@@ -498,7 +498,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Hall sensor | DRV5032 |
 | Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1 and M2: Kyocera AVX W3P35X8W04-U150D3B0A |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
-| Covers | M1: JLCCNC PMMA plus UV film. M2: plain consumer tempered glass, 117 × 65 and 75 × 49 mm |
+| Covers | M1: JLCCNC PMMA plus UV film. M2: plain consumer tempered glass, 117 × 65 and 75 × 50 mm (the window measured 2026-11-19; listed as 75 × 49) |
 
 **Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
 
