@@ -189,16 +189,18 @@ def arc(cu, cv, r, a0, a1, n=24):
 
 
 def inner_cover(half):
-    """The inner cover sheet on its ledge, flush with the rim."""
+    """The inner cover glass on its ledge, just below the rim."""
     x0, x1, y0, y1 = case.cover_pocket()
-    g = p.PRINT_GLASS_GAP
+    g = case.cover_gap()
     z = case.cover_ledge_z() + p.PRINT_COVER_TAPE
     return case.box(x0 + g, x1 - g, y0 + g, y1 - g, z, z + p.PRINT_COVER_SHEET)
 
 
 def window_sheet():
+    """The window glass on its seat, just inside the face."""
     bb = case.window_outline().bounding_box()
-    return case.box(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, case.Z_FACE, case.Z_FACE + 0.6)
+    z = case.window_seat_z() - p.PRINT_COVER_TAPE
+    return case.box(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, z - p.PRINT_WINDOW_SHEET, z)
 
 
 def screw(view, u, v_rim, sign=1):
@@ -242,7 +244,7 @@ def stack_section_a(svg, top):
 
     labels_top = [
         (40, "Middle knuckle", [", Half A's. The bezel's", "spine edge is an arc under it,", "so the barrels hold it down"], at(-4.0, az + 3.0)),
-        (330, "Inner cover", [f", {p.PRINT_COVER_SHEET:g} mm glass, on", "the bezel's 1 mm step round the", "panel, flush with the rim"], at(30.0, case.cover_ledge_z() + 0.3)),
+        (330, "Inner cover", [f", {p.PRINT_COVER_SHEET:g} mm glass, on", "the bezel's 1 mm step round the", "panel, just below the rim"], at(30.0, case.cover_ledge_z() + 0.3)),
         (580, "Panel", [". Taped to the bezel's", "1.0 mm floor along its border,", "never under the active area"], at(45.0, case.Z_PANEL_BACK + 0.9)),
         (790, "Bezel", " sits on the tray's walls,|the whole outline wide. Its|floor clamps the board;|screws hold its fore-edge|(detail E)".split("|"), at(72.0, case.Z_RIM - 1.0)),
     ]
@@ -251,8 +253,8 @@ def stack_section_a(svg, top):
         svg.lead(tx + 40, top + 36 + 16 * len(lines) + 2, px, py)
     labels_bottom = [
         (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges, taped to the bezel's floor"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
-        (290, "Window", [", the same sheet,", "taped into a pocket in the", "face over the aperture"], at(20.0, case.Z_FACE + 0.3)),
-        (510, "Cover display", [", face down on", "a 0.5 mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
+        (290, "Window", [f", {p.PRINT_WINDOW_SHEET:g} mm glass,", "in a pocket in the face", "over the aperture"], at(20.0, case.Z_FACE + 0.3)),
+        (510, "Cover display", [", face down on", f"a {model.cover_display().bounding_box().min.Z - case.window_seat_z():.1f} mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
     ]
     base = top + 180 + 16.5 * 29.4 + 40
     for tx, title, lines, (px, py) in labels_bottom:

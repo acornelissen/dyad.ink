@@ -1,8 +1,8 @@
 """The cover glass and the pockets it sits in (MEC-23).
 
 The print case, FDM and MJF, takes the plain tempered rectangles Albert
-ordered: 117 x 65 over each panel, 75 x 49 for the cover display window
-(dip-ni5, dip-3jm.32). The CNC case still holds the custom 0.7 mm, R0.5
+ordered: 117 x 65 over each panel, 75 x 50 for the cover display window
+(dip-ni5, dip-3jm.32; measured 2026-11-19). The CNC case still holds the custom 0.7 mm, R0.5
 outlines in model.py until dip-s5l.15 moves it over.
 """
 
@@ -78,22 +78,42 @@ def size(face):
 
 
 def test_print_covers_are_the_tempered_rectangles():
-    # MEC-23, decided 2026-11-08: 117 x 65 over each panel, 75 x 49 for the
-    # window, each lying with its length along the half's.
+    # MEC-23, decided 2026-11-08: 117 x 65 over each panel and a window, each
+    # lying with its length along the half's. Albert measured the set on
+    # 2026-11-19: the covers as listed, the window 75 x 50, not 75 x 49, and
+    # 0.4 mm thick.
     assert p.TEMPERED_COVER == (65.0, 117.0)
-    assert p.TEMPERED_WINDOW == (49.0, 75.0)
+    assert p.TEMPERED_WINDOW == (50.0, 75.0)
+    assert p.PRINT_WINDOW_SHEET == 0.4
     assert size(case.cover_outline()) == pytest.approx(p.TEMPERED_COVER)
     assert size(case.window_outline()) == pytest.approx(p.TEMPERED_WINDOW)
 
 
 def test_print_pockets_stand_the_gap_off_the_glass():
-    # Square cornered, whatever the glass's corners turn out to be.
-    g = p.PRINT_GLASS_GAP
+    # Square cornered, whatever the glass's corners turn out to be. Each
+    # pocket is the process's fit gap a side, and on top of it the tolerance
+    # Albert asked for on that glass's width and length (2026-11-19): 0.1 on
+    # the covers, 0.2 on the window.
+    assert (p.TEMPERED_COVER_TOL, p.TEMPERED_WINDOW_TOL) == (0.1, 0.2)
+    g = case.cover_gap()
+    assert g == pytest.approx(p.PRINT_GLASS_GAP + p.TEMPERED_COVER_TOL / 2)
     gx0, gx1, gy0, gy1 = bounds(case.cover_outline())
     assert case.cover_pocket() == pytest.approx((gx0 - g, gx1 + g, gy0 - g, gy1 + g))
+    g = case.window_gap()
+    assert g == pytest.approx(p.PRINT_GLASS_GAP + p.TEMPERED_WINDOW_TOL / 2)
     wx0, wx1, wy0, wy1 = bounds(case.window_outline())
     assert bounds(case.window_pocket()) == pytest.approx((wx0 - g, wx1 + g, wy0 - g, wy1 + g))
     assert plan([case.window_pocket()]).area == pytest.approx((wx1 - wx0 + 2 * g) * (wy1 - wy0 + 2 * g), rel=1e-6)
+
+
+@pytest.mark.skipif(p.MJF, reason="mjf: each pocket is 0.2 mm larger again, for 3DPeople's tolerance")
+def test_print_pockets_are_the_sizes_albert_asked_for():
+    # 2026-11-19: 0.1 more on the cover pocket's width and length than the
+    # 65.3 x 117.3 that printed, and the 75 x 50 window with 0.2 on top of
+    # the same fit.
+    x0, x1, y0, y1 = case.cover_pocket()
+    assert (x1 - x0, y1 - y0) == pytest.approx((65.4, 117.4))
+    assert size(case.window_pocket()) == pytest.approx((50.5, 75.5))
 
 
 def test_print_cover_laps_the_panel_pocket_all_round():
@@ -149,7 +169,7 @@ def test_print_window_seat_is_the_sheet_thickness_down():
     # the print uses, in whole layers (dip-3jm.31).
     x0, x1, y0, y1 = bounds(case.window_outline())
     cx, cy = (x0 + x1) / 2, y0 + 0.5
-    seat = case.Z_FACE + p.PRINT_COVER_POCKET
+    seat = case.Z_FACE + p.PRINT_WINDOW_POCKET
     assert not section(print_tray_a(), seat - 0.05).contains(shapely.Point(cx, cy))
     assert section(print_tray_a(), seat + 0.05).contains(shapely.Point(cx, cy))
 
@@ -167,27 +187,55 @@ def test_print_faces_lie_level_open_flat():
         assert case.tray(half).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-6)
 
 
-def test_print_cover_sits_flush_with_the_rim():
-    # Albert, 2026-11-07 (dip-3jm.31): his 0.6 mm acrylic sat 0.3 below the
-    # rim on a ledge sized for 0.7 glass, and the mask vinyl lifted at the
-    # step. The print's ledge is set for his sheet, flush, so the vinyl lies
-    # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
-    # 2026-11-14: tempered glass (0.3 mm) isn't whole layers, so it sits up to
-    # a layer below flush, never proud. With FRAMED, under the frame.
-    ledge = case.cover_ledge_z()
-    top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
-    below = case.Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - top
-    assert 0.0 - 1e-6 <= below < p.PRINT_LAYER - 1e-6
+def below_flush(depth, sheet):
+    """How far a sheet's face sits below its pocket's mouth."""
+    return depth - p.PRINT_COVER_TAPE - sheet
+
+
+def test_print_cover_never_stands_proud_of_the_rim():
+    # Albert, 2026-11-07 (dip-3jm.31): the print's ledge is set for the sheet
+    # the print uses, not MEC-19's 0.2 step, which stays for the CNC case.
+    # 2026-11-19: the pocket takes the glass 0.2 mm over its thickness too,
+    # so it sits that far below the rim, and up to a layer more since the
+    # depth is whole layers; never proud. With FRAMED, under the frame.
+    assert p.PRINT_SHEET_TOL == 0.2
     assert p.PRINT_COVER_BELOW_RIM == 0.0
-    # The pocket's depth is whole 0.2 mm layers, so the slicer can't round it.
-    depth = case.Z_BEZEL_TOP - ledge
+    depth = case.Z_BEZEL_TOP - case.cover_ledge_z()
+    assert depth == pytest.approx(p.PRINT_COVER_POCKET)
+    assert depth == pytest.approx(0.6)
+    # Whole 0.2 mm layers, so the slicer can't round it.
     assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
+    assert below_flush(depth, p.PRINT_COVER_SHEET + p.PRINT_SHEET_TOL) >= -1e-6
+    assert below_flush(depth, p.PRINT_COVER_SHEET) < p.PRINT_SHEET_TOL + p.PRINT_LAYER - 1e-6
 
 
 def test_print_window_pocket_is_whole_layers_and_never_leaves_the_glass_proud():
     depth = case.window_seat_z() - case.Z_FACE
+    assert depth == pytest.approx(p.PRINT_WINDOW_POCKET)
+    assert depth == pytest.approx(0.6)
     assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
-    assert 0.0 - 1e-6 <= depth - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET < p.PRINT_LAYER - 1e-6
+    assert below_flush(depth, p.PRINT_WINDOW_SHEET + p.PRINT_SHEET_TOL) >= -1e-6
+    assert below_flush(depth, p.PRINT_WINDOW_SHEET) < p.PRINT_SHEET_TOL + p.PRINT_LAYER - 1e-6
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_print_cover_ledge_leaves_no_thin_skin_over_the_panel_tails(half):
+    # Albert, 2026-11-19: add thickness where a deeper pocket would leave
+    # less than the nozzle prints. Each panel tail folds down through an
+    # opening that runs up to the panel's face, and the cover's ledge
+    # crosses it: what is left there is FLOOR_MIN thick, or nothing (mjf).
+    skin = case.cover_ledge_z() - case.Z_PANEL_FRONT
+    if not p.MJF:
+        # PRINT_BEZEL_RAISE: the bezel's top stands the pocket's extra depth
+        # higher, so the ledge is where the earlier prints had it.
+        assert skin == pytest.approx(0.5)
+        assert p.PRINT_BEZEL_RAISE == pytest.approx(p.PRINT_COVER_POCKET - 0.4)
+    _, _, cover_y0, _ = case.cover_pocket()
+    for zone in model.fpc_fold_zones(half):
+        bb = zone.bounding_box()
+        y = (max(cover_y0, bb.min.Y) + bb.max.Y) / 2
+        if section(case.bezel(half), (case.Z_PANEL_FRONT + case.cover_ledge_z()) / 2).contains(shapely.Point(bb.center().X, y)):
+            assert skin >= p.FLOOR_MIN - 1e-6, skin
 
 
 # --------------------------------------------------------------------------
