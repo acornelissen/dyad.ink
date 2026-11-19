@@ -10,7 +10,7 @@ import math
 
 import pytest
 import shapely
-from build123d import Axis, Location, Mesher, Plane, Vector, fillet, offset
+from build123d import Axis, Edge, Location, Mesher, Plane, Vector, fillet, offset
 from shapely.geometry import Polygon
 
 import build_case
@@ -1202,9 +1202,9 @@ def test_ufl_plug_has_room():
 
 
 def cable_tube(a, b):
-    """The cable, square in section, lying on its channel's floor from a to b."""
+    """The cable, square in section, lying in its groove from a to b."""
     d = p.ANTENNA_CABLE_OD / 2
-    z0 = case.cable_floor() + 0.02
+    z0 = case.cable_groove_floor() + 0.02
     (x0, y0), (x1, y1) = a, b
     length = math.dist(a, b)
     piece = case.box(-d, d, 0, length, z0, z0 + p.ANTENNA_CABLE_OD)
@@ -1223,6 +1223,43 @@ def test_antenna_cable_has_a_clear_path_to_the_antenna():
         tube = cable_tube(a, b)
         assert overlap(tube, tray("A")) < 1e-3, (a, b)
         assert overlap(tube, things) < 1e-3, (a, b)
+
+
+def floor_under(x, y):
+    """Half A's floor at (x, y): how much plastic stands under the cavity."""
+    cut = tray("A") & Edge.make_line((x, y, case.Z_OUTER - 1.0), (x, y, case.Z_FLOOR + 0.05))
+    return sum(e.length for e in cut.edges())
+
+
+def test_cable_groove_leaves_a_floor_along_the_spine():
+    # dip-3jm.38: the channel was let in to FLOOR_MIN, 0.4 mm, for 95 mm
+    # along the spine and across the corner bay, and Half A's floor snapped
+    # there with the hinges in (Albert, 2026-11-19). Nothing hangs low over
+    # those runs, so the cable lies in a shallow groove; only the plug's
+    # pocket and the stub under U1 go down to FLOOR_MIN.
+    hw = case.cable_half_width()
+    route = case.antenna_cable_route()
+    (_, stub_y), bay = route[1], case.corner_bay()
+    points = [(bay[0] + 1.0, bay[2] + 1.0), (bay[1] - 1.0, bay[3] - 1.0)]
+    for a, b in zip(route[1:-1], route[2:]):
+        n = max(2, round(math.dist(a, b) / 3.0))
+        points += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+    for x, y in points:
+        if abs(y - stub_y) <= hw + 0.1:  # the stub, where the cable comes out from under U1
+            continue
+        assert floor_under(x, y) >= max(p.FLOOR_MIN, p.CABLE_GROOVE_FLOOR) - 1e-6, (x, y)
+    # Deep enough to keep the cable where it is laid: over half its diameter.
+    assert case.Z_FLOOR - case.cable_groove_floor() >= p.ANTENNA_CABLE_OD / 2
+
+
+def test_cable_groove_lies_under_everything_on_the_board():
+    top = case.cable_groove_floor() + p.ANTENNA_CABLE_OD
+    *channel, _ = case.antenna_cable_faces()
+    for face in channel[2:]:  # the runs and the bay; the plug's pocket and the stub are deeper
+        bb = face.bounding_box()
+        for x0, x1, y0, y1, h in case.part_boxes("A"):
+            if x0 < bb.max.X and x1 > bb.min.X and y0 < bb.max.Y and y1 > bb.min.Y:
+                assert case.Z_PCB_F - h - top >= p.PART_CLEARANCE, (x0, y0, h)
 
 
 def test_antenna_cable_is_long_enough():
