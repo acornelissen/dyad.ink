@@ -1433,13 +1433,31 @@ def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
     # Half A's local frame is mirrored (model.panel_x_to_local): seen from
     # inside, its spine is on the right. Printing the local frame prints its
     # mirror image, which the main board fits only turned end for end.
-    # The trays written are the ST-5A ones, the hinge that was ordered
-    # (Albert, 2026-11-14).
-    local = case.tray(half, st5a=True) if name == "tray" else bezel(half)
+    # tray-a and tray-b are the pin trays again: the ST-5A hinges have too
+    # much torque for the plastic (Albert, 2026-11-19).
+    local = tray(half) if name == "tray" else bezel(half)
     flat = case.place_a(local, 180) if half == "A" else local
     printed = build_case.print_piece(half, name)
     shift = flat.bounding_box().min - printed.bounding_box().min
     assert overlap(printed.moved(Location(shift)), flat) == pytest.approx(flat.volume, rel=1e-6)
+
+
+def test_closed_book_stands_on_the_pin_trays():
+    # Albert, 2026-11-19: the print turns on piano wire, so the closed book
+    # shows those trays, and no ST-5A end plug.
+    book = {solid.label: solid for solid in build_case.closed_book().children}
+    assert not [label for label in book if "plug" in label]
+    for half in HALVES:
+        assert book[f"tray {half}"].volume == pytest.approx(tray(half).volume, rel=1e-6)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_st5a_trays_are_still_written_beside_the_pin_trays(half):
+    names = dict(build_case.tray_pieces(half))
+    assert set(names) == {f"tray-{half.lower()}", f"tray-{half.lower()}-st5a"}
+    pins, st5a = names[f"tray-{half.lower()}"], names[f"tray-{half.lower()}-st5a"]
+    assert pins.volume == pytest.approx(tray(half).volume, rel=1e-6)
+    assert st5a.volume == pytest.approx(case.tray(half, st5a=True).volume, rel=1e-6)
 
 
 @pytest.mark.parametrize("half", HALVES)

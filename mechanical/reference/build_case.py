@@ -5,14 +5,17 @@ are not committed: regenerate them after a change. Each printed piece is
 written as an STL and a 3MF, turned the way it prints on the H2D, flat face
 on the bed:
 
-- tray-a, tray-b: outer face down, for the Southco ST-5A-10S-33 hinges
-  (Albert, 2026-11-14: only the hinge that was ordered; case.tray still
-  models the pin hinge). Support under the barrel only.
+- tray-a, tray-b: outer face down, on 1.5 mm piano wire pins (Albert,
+  2026-11-19: the ST-5A hinges have too much torque for the plastic).
+  Support under the barrel only.
+- tray-a-st5a, tray-b-st5a: the same, for Southco ST-5A-10S-33 hinges, not
+  pins. Still written, not the ones to print.
 - bezel-a, bezel-b: floor down, rim up. No support.
 - button-page (print four), button-round (print two): the plungers, standing
   on their caps. No support.
-- hinge-plug (print two): closes each ST-5A lug's outer end, keyed, pressed in
-  flush once the hinge is in, standing on its outer face. No support.
+- hinge-plug (print two, with the ST-5A trays only): closes each ST-5A lug's
+  outer end, keyed, pressed in flush once the hinge is in, standing on its
+  outer face. No support.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 
@@ -28,7 +31,7 @@ bezel vinyl is cut. Each outer face has a raised border round a recess for
 0.5 mm leatherette: leatherette-front.dxf (one piece, open round the front
 frame) and leatherette-back.dxf (open round the mark) take the vinyl's place.
 
-case-closed.step is the closed book on those trays, with both boards and
+case-closed.step is the closed book on the pin trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
 the covers' outlines: MEC-23's tempered glass, or 0.6 mm picture-frame
 acrylic cut to it. vinyl-a.dxf and
@@ -58,7 +61,7 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
-def print_piece(half, name, st5a=True):
+def print_piece(half, name, st5a=False):
     """A tray or bezel as it goes on the bed: as it lies in the open book.
 
     Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
@@ -74,6 +77,13 @@ def print_piece(half, name, st5a=True):
         # downwards and needs no support.
         shape = shape.rotate(Axis.Y, 180)
     return on_bed(shape)
+
+
+def tray_pieces(half):
+    """(stem, piece) of each tray written for a half: on pins, the ones to
+    print (Albert, 2026-11-19), and for ST-5A hinges."""
+    stem = f"tray-{half.lower()}"
+    return [(stem, print_piece(half, "tray")), (f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
 
 
 def front_frame_piece():
@@ -104,12 +114,7 @@ def plunger_piece(kind):
 def closed_book():
     solids = []
     for half in ("A", "B"):
-        pieces = [case.tray(half, st5a=True), case.bezel(half), case.board_slab(half), case.panel(half)]
-        if half == "A" and p.PRINT_ST5A["plug"] > 0:
-            for face, inward, end in ((case.BOTTOM, +1, "bottom"), (case.TOP, -1, "top")):
-                plug = case.st5a_plug_at(face, inward)
-                plug.label = f"hinge plug {end}"
-                pieces.append(plug)
+        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if p.FRAMED:
             pieces.append(case.frame(half))
@@ -139,8 +144,10 @@ def write_dxf(face, path):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    names = ("tray", "bezel", "frame") if p.FRAMED else ("tray", "bezel")
+    names = ("bezel", "frame") if p.FRAMED else ("bezel",)
     for half in ("A", "B"):
+        for stem, piece in tray_pieces(half):
+            write_print(piece, stem)
         for name in names:
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     if p.FRAMED:
