@@ -252,11 +252,17 @@ def test_border_is_the_chamfer_and_a_flat():
     assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + 1.0)
 
 
+# The frames variant is written on both hinges: pins, which the print turns
+# on (Albert, 2026-11-19), and the ST-5A trays beside them.
+HINGES = [False, True]
+
+
+@pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
-def test_raised_border_runs_round_each_face(half):
+def test_raised_border_runs_round_each_face(half, st5a):
     # On the flat inside the chamfer the border stands to Z_OUTER; past it
     # the face is the recess floor, LEATHERETTE_THICKNESS back.
-    tray = case.tray(half, st5a=True)
+    tray = case.tray(half, st5a=st5a)
     ax, _ = case.hinge_axis()
     f = case.fore_face()
     z = case.Z_OUTER + 0.05
@@ -269,9 +275,10 @@ def test_raised_border_runs_round_each_face(half):
         assert inside(tray, x + dx * off, y + dy * off, case.Z_FACE + 0.05), (x, y)
 
 
+@pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
-def test_tray_reaches_the_border(half):
-    assert case.tray(half, st5a=True).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
+def test_tray_reaches_the_border(half, st5a):
+    assert case.tray(half, st5a=st5a).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
 
 
 def test_leatherette_cuts_lie_in_the_recess():
@@ -342,8 +349,9 @@ def test_front_bosses_clear_the_display_and_its_window():
             assert shapely.Point(x, y).buffer(r, 64).intersection(plan(face)).area == pytest.approx(0.0, abs=1e-4), (x, y)
 
 
-def test_front_pilots_are_blind_in_their_bosses():
-    tray = case.tray("A", st5a=True)
+@pytest.mark.parametrize("st5a", HINGES)
+def test_front_pilots_are_blind_in_their_bosses(st5a):
+    tray = case.tray("A", st5a=st5a)
     top = case.front_pilot_top()
     r = p.FRAME_SCREW_PILOT / 2
     assert case.front_boss_top() - top >= p.FLOOR_MIN - 1e-9
