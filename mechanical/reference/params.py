@@ -316,9 +316,10 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 PRINT_VINYL_FLEX_LENGTH = 25.0
 PRINT_FRAME_FLEX_LENGTH = 27.0
 PRINT_HINGE_FLEX_LENGTH = PRINT_FRAME_FLEX_LENGTH if FRAMED else PRINT_VINYL_FLEX_LENGTH
-# print: the flex's spare over its worst path. Under HINGE_FLEX_SLACK,
-# itself a placeholder, since the hinge rose to 0.6 (Albert, 2026-11-07).
-# frame: 27 mm leaves 0.8.
+# print: the least spare the flex keeps over its worst path. Under
+# HINGE_FLEX_SLACK, itself a placeholder, since the hinge rose to 0.6
+# (Albert, 2026-11-07). With the axis back at 0.3 the 25 mm flex has 1.16.
+# frame: 27 mm leaves 1.35.
 PRINT_HINGE_FLEX_SLACK = 0.6
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
@@ -442,19 +443,14 @@ BEZEL_ARC_GAP = 0.3 if MJF else 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
 # closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
 # from the axis, so a bezel riding high there props the fore-edge open 14
-# times as far: at 0.3 the reprint stood 11.5 mm open (Albert, 2026-11-07).
-# 0.6 takes all but 0.1 of the bench rise below and leaves the 25 mm flex
-# on order 0.62 spare; 0.8 would take it all but leave the flex 0.26
-# (Albert chose 0.6).
-PRINT_HINGE_RAISE = 0.6
-# print: both bezels' rise at the spine together, the worst at any one y on
-# Albert's bench (2026-11-07: Half A +0.8 and B +0.5 at y 103.5). AS1, Half
-# A +1.6 at y 20 by the USB-C end, is left out: one corner, followed up on
-# its own.
-PRINT_BENCH_SPINE_RISE = 1.3
-# print: the most that rise may prop the closed fore-edge open, past the
-# rims' own gap.
-PRINT_FORE_PROP_MAX = 1.5
+# times as far: at 0.3 the reprint stood 11.5 mm open (Albert, 2026-11-07),
+# its bezels up to 1.3 mm proud at the spine together (Half A +0.8 and B
+# +0.5 at y 103.5), and the axis went to 0.6 to take that. That print had
+# crush ribs gripping the boards, which pushed them off position and are
+# gone since 2026-11-13, so the gap comes back to 0.6 mm (Albert,
+# 2026-11-19). The rise without the ribs is not measured yet: measure it on
+# the next print. The 25 mm flex has 1.16 mm spare at 0.3.
+PRINT_HINGE_RAISE = 0.3
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
 # mjf: the same hole, for the same inserts, set by Albert. 3DPeople's own M2
@@ -837,11 +833,11 @@ HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
 HALL_TRIP_FIELD = 4.8e-3
 TRIGGER_MAGNET_BR = 1.43
 PRINT_HALL_MARGIN = 1.4
-# print (dip-3jm.23): the raised hinge opens the closed gap to 10.8 mm, where
-# one 5 x 2 disc gives 1.07 times the trip field. Two of the same discs,
-# stacked, give 1.76.
-# frame: the inner frames open it 2.0 further, to 12.8 mm, where the pair
-# gives 1.14 times; two 6 x 2 N52 discs give 1.61 (dip-3jm.36).
+# print (dip-3jm.23): the raised hinge opens the closed gap to 10.2 mm, where
+# one 5 x 2 disc gives 1.25 times the trip field. Two of the same discs,
+# stacked, give 2.03.
+# frame: the inner frames open it 2.0 further, to 12.2 mm, where the pair
+# gives 1.29 times; two 6 x 2 N52 discs give 1.82 (dip-3jm.36).
 PRINT_TRIGGER_MAGNET = (6.0, 4.0) if FRAMED else (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
