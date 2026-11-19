@@ -91,9 +91,11 @@ Z_PCB_F = Z_PCB_B - p.STACK_HALF_A_MODULE["pcb"]
 Z_PANEL_BACK = Z_PCB_B + p.PRINT_BEZEL_FLOOR
 Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
 LIFT = Z_PANEL_BACK - model.panel_back_z("A")
-# The bezel's top, and the rim, where the closed halves meet: on the bezel,
-# or with FRAMED on the inner frame lying on it (dip-3jm.36).
-Z_BEZEL_TOP = model.half_body_thickness() + LIFT
+# The bezel's top, PRINT_BEZEL_RAISE above the stack's rim so the deeper
+# cover pocket leaves its ledge where it was, and the rim, where the closed
+# halves meet: on the bezel, or with FRAMED on the inner frame lying on it
+# (dip-3jm.36).
+Z_BEZEL_TOP = model.half_body_thickness() + LIFT + p.PRINT_BEZEL_RAISE
 Z_RIM = Z_BEZEL_TOP + (p.FRAME_THICKNESS if p.FRAMED else 0.0)
 
 BARREL_R = p.HINGE_BARREL_DIAMETER / 2
@@ -296,17 +298,27 @@ def panel_pocket():
     return bb.min.X - gx, bb.max.X + gx, bb.min.Y - gy, bb.max.Y + gy
 
 
-def square_round(face):
-    """(x0, x1, y0, y1): PRINT_GLASS_GAP round a glass outline's box. Square
-    cornered, whatever the glass's own corners are."""
+def cover_gap():
+    """Each side, between a panel cover and its pocket: the process's fit
+    and half the tolerance on the glass's width and length."""
+    return p.PRINT_GLASS_GAP + p.TEMPERED_COVER_TOL / 2
+
+
+def window_gap():
+    """Each side, between the cover window and its pocket."""
+    return p.PRINT_GLASS_GAP + p.TEMPERED_WINDOW_TOL / 2
+
+
+def square_round(face, g):
+    """(x0, x1, y0, y1): g round a glass outline's box. Square cornered,
+    whatever the glass's own corners are."""
     bb = face.bounding_box()
-    g = p.PRINT_GLASS_GAP
     return bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g
 
 
 def cover_ledge_z():
-    """Where the print's inner cover rests: its sheet and tape below the
-    bezel's top in whole layers, so flush or up to a layer below
+    """Where the print's inner cover rests: its sheet, tape and
+    PRINT_SHEET_TOL below the bezel's top in whole layers, so never proud
     (dip-3jm.31), under the frame if there is one. Above the thickest panel,
     so the cover always rests here and the panel's pocket opens up to it."""
     return Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - p.PRINT_COVER_POCKET
@@ -314,7 +326,7 @@ def cover_ledge_z():
 
 def cover_pocket():
     """The panel cover's seat, on the ledge round the panel pocket (MEC-05)."""
-    return square_round(cover_outline())
+    return square_round(cover_outline(), cover_gap())
 
 
 def cover_outline():
@@ -337,15 +349,15 @@ def window_outline():
 
 
 def window_seat_z():
-    """The cover window's seat: the print's sheet and tape in from the
-    face in whole layers, so it sits flush or up to a layer in (dip-3jm.11,
+    """The cover window's seat: its glass, tape and PRINT_SHEET_TOL in from
+    the face in whole layers, so it never stands proud (dip-3jm.11,
     dip-3jm.31)."""
-    return Z_FACE + p.PRINT_COVER_POCKET
+    return Z_FACE + p.PRINT_WINDOW_POCKET
 
 
 def window_pocket():
     """Where the window sits flush in Half A's face (dip-3jm.11)."""
-    return rect(*square_round(window_outline()))
+    return rect(*square_round(window_outline(), window_gap()))
 
 
 # --------------------------------------------------------------------------

@@ -69,11 +69,13 @@ def test_frame_lies_on_the_bezel(half):
     assert case.frame(half).is_valid
 
 
-def test_glass_lies_flush_with_the_bezel_under_the_frame():
-    # So the frame holds it: never proud, which would lift the frame, and
-    # under a layer below, since the pocket is whole layers (2026-11-14).
+def test_glass_never_stands_proud_of_the_bezel_under_the_frame():
+    # Never proud, which would lift the frame, even PRINT_SHEET_TOL over its
+    # thickness (Albert, 2026-11-19); at its thickness it lies that far
+    # below, and under a layer more, since the pocket is whole layers.
     top = case.cover_ledge_z() + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
-    assert 0.0 - 1e-6 <= case.Z_BEZEL_TOP - top < p.PRINT_LAYER - 1e-6
+    assert case.Z_BEZEL_TOP - top - p.PRINT_SHEET_TOL >= -1e-6
+    assert case.Z_BEZEL_TOP - top < p.PRINT_SHEET_TOL + p.PRINT_LAYER - 1e-6
 
 
 def test_frame_laps_the_cover_glass_all_round():
@@ -208,9 +210,10 @@ def test_front_frame_stands_proud_of_the_face():
     assert p.FRONT_FRAME_THICKNESS >= 1.0
 
 
-def test_window_glass_lies_flush_with_the_face_under_the_front_frame():
-    under = case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_COVER_SHEET - case.Z_FACE
-    assert 0.0 - 1e-6 <= under < p.PRINT_LAYER - 1e-6
+def test_window_glass_never_stands_proud_of_the_face_under_the_front_frame():
+    under = case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_WINDOW_SHEET - case.Z_FACE
+    assert under - p.PRINT_SHEET_TOL >= -1e-6
+    assert under < p.PRINT_SHEET_TOL + p.PRINT_LAYER - 1e-6
 
 
 def test_front_frame_laps_the_window_glass_all_round():
