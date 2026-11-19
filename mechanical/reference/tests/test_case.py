@@ -245,9 +245,7 @@ def test_bezel_has_a_full_floor_under_the_panel(half):
 
 def test_rim_and_hinge_rise_with_the_floor():
     lift = p.PRINT_BEZEL_FLOOR - p.STACK_HALF_A_MODULE["clearance"]
-    # 2026-11-19: and PRINT_BEZEL_RAISE more, the thickness added so the
-    # deeper cover pocket leaves its ledge where it printed (test_cover_glass).
-    assert case.Z_BEZEL_TOP == pytest.approx(model.half_body_thickness() + lift + p.PRINT_BEZEL_RAISE)
+    assert case.Z_BEZEL_TOP == pytest.approx(model.half_body_thickness() + lift)
     # frame: the halves meet on the inner frames, on the bezels' tops.
     frame = p.FRAME_THICKNESS if p.FRAMED else 0.0
     assert case.Z_RIM == pytest.approx(case.Z_BEZEL_TOP + frame)
@@ -260,23 +258,20 @@ def test_rim_and_hinge_rise_with_the_floor():
 
 @pytest.mark.skipif(p.FRAMED, reason="frame: the covers lie under the inner frames, FRAME_THICKNESS deeper (dip-3jm.36)")
 def test_spec_cover_sits_below_the_rim():
-    # MEC-19: about 0.2 mm below the rim, with the panel at nominal, on the
-    # stack's rim; the print's stands PRINT_BEZEL_RAISE above that.
+    # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
     top = case.Z_PANEL_FRONT + p.STACK_HALF_A_MODULE["inner cover"]
-    assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM + p.PRINT_BEZEL_RAISE)
+    assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM)
 
 
 def test_closed_covers_never_meet():
     # MEC-19, on the thickest panel: each cover sits on its ledge or the
     # panel, whichever stands higher, and the two stay apart inside the
-    # rims' closed gap (0.6 mm; Albert brought it down from 1.2, 2026-11-19):
-    # by the whole gap and more for the glass the ledges are set for, a
-    # piece PRINT_SHEET_TOL thick included, by the gap for the 0.6 mm acrylic
-    # that stands in for it, which lies flush, and still by 0.4 for 0.7 mm
-    # glass, 0.1 proud. MJF's ledges, with no PRINT_BEZEL_RAISE under them,
-    # stand 0.2 above the thickest panel where the FDM ones stand 0.4.
+    # rims' closed gap: by 0.4 mm for the sheet the ledges are set for, and
+    # still apart for the 0.6 mm acrylic that stands in for it. The 0.7 mm
+    # glass no longer fits these ledges: it stands 0.3 mm proud, and two of
+    # them fill the 0.6 mm gap (Albert brought it down from 1.2, 2026-11-19).
     panel = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL
-    for sheet, apart in ((p.PRINT_COVER_SHEET + p.PRINT_SHEET_TOL, 0.6), (0.6, 0.6), (0.7, 0.4)):
+    for sheet, apart in ((p.PRINT_COVER_SHEET, 0.4), (0.6, 0.1)):
         top = max(panel, case.cover_ledge_z()) + p.PRINT_COVER_TAPE + sheet
         assert 2 * (p.PRINT_HINGE_RAISE - (top - case.Z_RIM)) >= apart - 1e-9, sheet
 

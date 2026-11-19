@@ -117,13 +117,14 @@ PRINT_COVER_SHEET = 0.3
 PRINT_WINDOW_SHEET = 0.4
 PRINT_COVER_TAPE = 0.0
 PRINT_COVER_BELOW_RIM = 0.0
-# print (Albert, 2026-11-19): each pocket takes its glass this much over its
-# thickness, so a thick piece never stands proud. A piece at its thickness
-# sits that far below flush, where the mask vinyl steps down on to it.
-PRINT_SHEET_TOL = 0.2
+# print (Albert, 2026-11-19): the window's pocket takes its glass this much
+# over its thickness, so a thick piece never stands proud. The covers over
+# the panels take none: they sit perfectly flat in their 0.4 mm pockets
+# (Albert, the same day, after 0.2 was tried on them too).
+PRINT_WINDOW_SHEET_TOL = 0.2
 # The H2D's layer height. Every pocket a cover sits in is cut to whole layers,
 # rounded up so the cover never stands proud: the slicer would round a
-# 0.3 mm step anyway. The glass sits up to a layer further below flush.
+# 0.3 mm step anyway. The glass sits up to a layer below flush.
 PRINT_LAYER = 0.2
 
 
@@ -131,8 +132,8 @@ def _whole_layers(depth):
     return math.ceil(depth / PRINT_LAYER - 1e-6) * PRINT_LAYER
 
 
-PRINT_COVER_POCKET = _whole_layers(PRINT_COVER_TAPE + PRINT_COVER_SHEET + PRINT_SHEET_TOL)
-PRINT_WINDOW_POCKET = _whole_layers(PRINT_COVER_TAPE + PRINT_WINDOW_SHEET + PRINT_SHEET_TOL)
+PRINT_COVER_POCKET = _whole_layers(PRINT_COVER_TAPE + PRINT_COVER_SHEET)
+PRINT_WINDOW_POCKET = _whole_layers(PRINT_COVER_TAPE + PRINT_WINDOW_SHEET + PRINT_WINDOW_SHEET_TOL)
 
 # --------------------------------------------------------------------------
 # Outline and layout of each half
@@ -322,19 +323,17 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # bore, and 36 mm creased and stood out of the spine. Its shortest path,
 # from wall slot to wall slot round the axis, is 17.5 mm open flat and at
 # most 23.9 mm part open (case.print_flex_path), 24.4 since the hinge rose
-# to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05). Now
-# 24.2: the axis at 0.3 over a rim PRINT_BEZEL_RAISE higher (2026-11-19).
+# to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05).
 # frame: the inner frames raise the hinge axis FRAME_THICKNESS, and the worst
-# path with it to 26.0 mm, so the variant takes its own, longer flex (Albert
+# path with it to 26.2 mm, so the variant takes its own, longer flex (Albert
 # ordering, 2026-11-14, dip-3jm.36). build.py writes both outlines.
 PRINT_VINYL_FLEX_LENGTH = 25.0
 PRINT_FRAME_FLEX_LENGTH = 27.0
 PRINT_HINGE_FLEX_LENGTH = PRINT_FRAME_FLEX_LENGTH if FRAMED else PRINT_VINYL_FLEX_LENGTH
 # print: the least spare the flex keeps over its worst path. Under
 # HINGE_FLEX_SLACK, itself a placeholder, since the hinge rose to 0.6
-# (Albert, 2026-11-07). With the axis back at 0.3 and the rim
-# PRINT_BEZEL_RAISE higher, the 25 mm flex has 0.80 (mjf, no raise: 1.16).
-# frame: 27 mm leaves 0.98 (mjf: 1.35).
+# (Albert, 2026-11-07). With the axis back at 0.3 the 25 mm flex has 1.16.
+# frame: 27 mm leaves 1.35.
 PRINT_HINGE_FLEX_SLACK = 0.6
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
@@ -414,7 +413,7 @@ PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 # Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
 # still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
 # dip-s5l.10). The pocket is now cut for the 0.4 mm window and
-# PRINT_SHEET_TOL in whole layers, 0.6 mm (PRINT_WINDOW_POCKET), which
+# PRINT_WINDOW_SHEET_TOL in whole layers, 0.6 mm (PRINT_WINDOW_POCKET), which
 # leaves 0.5: over FLOOR_MIN, so the face stays where it is.
 # mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
 # is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
@@ -425,16 +424,6 @@ PRINT_FACE_Z = -0.7 if MJF else -0.1
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
 # board stands this much less 0.3 higher, the rim and hinge axis with it.
 PRINT_BEZEL_FLOOR = 1.0
-# print (Albert, 2026-11-19: add thickness where a deeper pocket would leave
-# less than the nozzle prints). The cover's ledge crosses the openings the
-# panel's tails fold through, on a skin from the panel's face up to it: 0.5 mm
-# as first printed, and 0.3, under FLOOR_MIN, once the cover's pocket went 0.2
-# deeper for PRINT_SHEET_TOL. The bezel's top stands this much higher, so the
-# ledge and that skin stay where they printed; the rim and the hinge axis
-# rise with it.
-# mjf: none. No skin stands there: the fold's opening runs up to the ledge
-# (case.bezel).
-PRINT_BEZEL_RAISE = 0.0 if MJF else 0.2
 # dip-3jm.17: the cell's plug, seated in J4, reaches past half-b's cut-out
 # edge into where the cell lay. Albert measured plug and wire bend at 5 mm on
 # the second print (2026-11-04, dip-3jm.22); 3 mm, his first estimate, was too
@@ -475,7 +464,7 @@ BEZEL_ARC_GAP = 0.3 if MJF else 0.4
 # crush ribs gripping the boards, which pushed them off position and are
 # gone since 2026-11-13, so the gap comes back to 0.6 mm (Albert,
 # 2026-11-19). The rise without the ribs is not measured yet: measure it on
-# the next print. The 25 mm flex has 0.80 mm spare at 0.3 (mjf: 1.16).
+# the next print. The 25 mm flex has 1.16 mm spare at 0.3.
 PRINT_HINGE_RAISE = 0.3
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
@@ -866,13 +855,11 @@ HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
 HALL_TRIP_FIELD = 4.8e-3
 TRIGGER_MAGNET_BR = 1.43
 PRINT_HALL_MARGIN = 1.4
-# print (dip-3jm.23): the raised hinge opens the closed gap to 10.2 mm, and
-# PRINT_BEZEL_RAISE on each rim to 10.6 (2026-11-19), where one 5 x 2 disc
-# gives 1.13 times the trip field. Two of the same discs, stacked, give 1.84
-# (mjf, at 10.2: 1.25 and 2.03).
-# frame: the inner frames open it 2.0 further, to 12.6 mm, where the pair
-# gives 1.19 times; two 6 x 2 N52 discs give 1.68 (dip-3jm.36; mjf, at 12.2:
-# 1.29 and 1.82).
+# print (dip-3jm.23): the raised hinge opens the closed gap to 10.2 mm, where
+# one 5 x 2 disc gives 1.25 times the trip field. Two of the same discs,
+# stacked, give 2.03.
+# frame: the inner frames open it 2.0 further, to 12.2 mm, where the pair
+# gives 1.29 times; two 6 x 2 N52 discs give 1.82 (dip-3jm.36).
 PRINT_TRIGGER_MAGNET = (6.0, 4.0) if FRAMED else (5.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
