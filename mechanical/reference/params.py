@@ -789,6 +789,15 @@ UFL_PLUG_REACH = 4.0
 ANTENNA_CABLE_OD = 1.13
 ANTENNA_CABLE_LENGTH = (150.0, 4.0)
 CABLE_CHANNEL_GAP = 0.3  # print: each side of the cable, in its channel
+# print (dip-3jm.38): the floor left under the cable's groove along the spine
+# and in the corner bay. The whole channel was let in to FLOOR_MIN, 0.4 mm,
+# and Half A's floor snapped along it with the hinges in (Albert,
+# 2026-11-19): every load the spine wall carries crossed two layers there.
+# Nothing hangs low over those runs (the board's underside is 3.2 mm above
+# the floor, J6's 2.2), so the groove is 0.7 deep, over half the cable, and
+# leaves five layers. Only the plug's pocket and the stub under U1's can go
+# down to FLOOR_MIN. mjf: FLOOR_MIN is already 1.0, so nothing changes.
+CABLE_GROOVE_FLOOR = 1.0
 # print: the top wall left outside the antenna cable's gutter.
 ANTENNA_GUTTER_WALL = 2.0
 

@@ -918,9 +918,16 @@ def cable_half_width():
 
 
 def cable_floor():
-    """The antenna cable's channels are let into the floor down to here, so
-    the cable lies below everything that hangs from the board."""
+    """The plug's pocket and the cable's stub out from under U1 are let into
+    the floor down to here, so the cable lies below U1's can."""
     return Z_FACE + p.FLOOR_MIN
+
+
+def cable_groove_floor():
+    """The floor of the cable's groove along the spine and of the corner
+    bay: nothing hangs low over them, so they keep CABLE_GROOVE_FLOOR of
+    floor under the cable (dip-3jm.38)."""
+    return Z_FACE + max(p.FLOOR_MIN, p.CABLE_GROOVE_FLOOR)
 
 
 def ufl_mount_z():
@@ -1004,10 +1011,11 @@ def antenna_cable_faces():
 
 
 def antenna_cable_cuts():
-    """The channel and bays let into Half A's floor, and the gutter cut
-    through the top wall above the floor."""
-    *channel, gutter = antenna_cable_faces()
-    out = [slab(face, cable_floor(), Z_FLOOR + 0.1) for face in channel]
+    """The plug's pocket and the stub, deep; the groove and the corner bay,
+    shallow; and the gutter cut through the top wall above the floor."""
+    pocket, stub, *groove, gutter = antenna_cable_faces()
+    out = [slab(face, cable_floor(), Z_FLOOR + 0.1) for face in (pocket, stub)]
+    out += [slab(face, cable_groove_floor(), Z_FLOOR + 0.1) for face in groove]
     out.append(slab(gutter, Z_FLOOR, Z_PCB_B + 0.01))
     return out
 
