@@ -2,14 +2,16 @@
 
 Run with `mise run cnc`. Build output, not committed: regenerate after a
 change. Each tray is written as it lies in the open book, outer face down,
-as STEP for Fusion (dip-s5l.8) and STL for a look, with the two aluminium
-caps: four of the page cap and two of the round one. Not yet orderable: the frame is still to
-come (dip-s5l.3).
+with the two aluminium caps, standing on their outer ends: four of the page
+cap and two of the round one. Each piece comes as STEP for Fusion
+(dip-s5l.8), as STL for a look, and as 3MF for the FDM trial on the H2D,
+which stands in for the MJF rehearsal (Albert, 2026-11-19, dip-org). Not
+yet orderable: the frame is still to come (dip-s5l.3).
 """
 
 from pathlib import Path
 
-from build123d import export_step, export_stl
+from build123d import Mesher, export_step, export_stl
 
 import build_case
 import case
@@ -27,17 +29,21 @@ def piece(half):
     return build_case.on_bed(shape)
 
 
+def pieces():
+    """(stem, piece) of everything written, each on the bed."""
+    out = [(f"tray-{half.lower()}", piece(half)) for half in ("A", "B")]
+    out += [(stem, build_case.on_bed(cnc_case.cap_local("A", name))) for stem, name in (("cap-page", "L-NEXT"), ("cap-round", "MENU"))]
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for half in ("A", "B"):
-        shape = piece(half)
-        stem = f"tray-{half.lower()}"
+    for stem, shape in pieces():
         export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
         export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
-    for stem, name in (("cap-page", "L-NEXT"), ("cap-round", "MENU")):
-        shape = cnc_case.cap_local("A", name)
-        export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
-        export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
+        mesher = Mesher()
+        mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
+        mesher.write(OUT / f"{stem}.3mf")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

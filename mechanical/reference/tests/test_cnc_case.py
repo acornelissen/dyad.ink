@@ -1056,3 +1056,26 @@ def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
         assert overlap(cnc_case.place_a(tray("A"), 180), above) < 1e-3
     else:
         assert overlap(tray("B"), cnc_case.place_a(above, 180)) < 1e-3
+
+
+# --------------------------------------------------------------------------
+# FDM trial (dip-org): the CNC geometry printed on the H2D before the order
+# --------------------------------------------------------------------------
+
+
+def test_build_writes_both_trays_and_both_caps():
+    import build_cnc
+
+    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "cap-page", "cap-round"]
+
+
+@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "cap-page", "cap-round"])
+def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
+    # The slicer gets the mesh, not the solid: a face OCCT can't triangulate
+    # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
+    import build_cnc
+    from build123d import Mesher
+
+    piece = dict(build_cnc.pieces())[stem]
+    assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    Mesher().add_shape(piece, linear_deflection=0.01, angular_deflection=0.1)

@@ -130,7 +130,7 @@ Printed black frames screwed down over the glass in place of the vinyl (Albert, 
 Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 tray and a 6061 inner frame (2026-11-08: the case has no plastic parts), screwed into tapped M2 along the fore wall with no snap groove, its spine end held by the knuckles if the bench test agrees (2026-11-08), built here in `cnc_case.py` round the Rev A boards and printed first in black MJF PA12 as the MEC-09 fit check. Fusion only brushes the trays and draws them for JLCCNC. Epic dip-s5l.
 
 ```sh
-mise run cnc   # tray-a and tray-b as STEP and STL into mechanical/exports/cnc (not committed)
+mise run cnc   # tray-a, tray-b and the two caps as STEP, STL and 3MF into mechanical/exports/cnc (not committed)
 ```
 
 The trays so far (dip-s5l.2). Still to come: the frame (.3).
