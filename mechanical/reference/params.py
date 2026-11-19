@@ -639,7 +639,14 @@ KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
 # deeper and a printed plug closes the lug's outer end, keyed, pressed in
 # flush: body and key the cartridge's own (5.5, 2.3), so it fits as the
 # cartridge does. mjf: no plug; PA12 is tougher, and that case is unchanged.
-PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 9.0, "root_relief": 1.3,
+# knuckle (dip-3jm.37; Albert, 2026-11-19): Half B's key slot points down
+# into the 3.3 mm neck where its barrel leaves the tray, the only place an
+# 11 mm barrel has plastic for it, and splits that neck for the pocket's
+# 7.45 mm. At 9 long the knuckle had 1.55 mm of whole neck, and both snapped
+# off there on the FDM print's first open and close. 16 leaves 8.55 mm whole,
+# taken from Half A's middle knuckles. mjf: the same slot in the same neck,
+# so the same length.
+PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 16.0, "root_relief": 1.3,
               "plug": 0.0 if MJF else 3.0, "plug_body": 5.5, "plug_key": 2.3}
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends

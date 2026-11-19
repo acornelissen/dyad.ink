@@ -9,7 +9,7 @@ import functools
 import math
 
 import pytest
-from build123d import Axis, Vector
+from build123d import Axis, Edge, Vector
 
 import build_case
 import case
@@ -217,6 +217,31 @@ def test_pocket_key_points_into_the_web():
     x, z = along(case.st5a_key_angle("pocket"), C["axis_offset"] + Q["pocket_reach"] + 0.8)
     _, y0, y1, _ = pockets()[0]
     assert inside(tray("B"), x, y0 + 3.0, z)
+
+
+def neck_is_whole(y):
+    """Whether the layer where Half B's barrel leaves its tray, 0.5 mm above
+    the key slot's tip, is solid from the stop foot's face to the spine edge
+    at y, with no key slot through it."""
+    z = along(case.st5a_key_angle("pocket"), C["axis_offset"] + Q["pocket_reach"])[1] + 0.5
+    cut = tray("B") & Edge.make_line((AX, y, z), (0.0, y, z))
+    return sum(e.length for e in cut.edges()) == pytest.approx(-AX, abs=0.01)
+
+
+def test_pocket_knuckle_stands_on_more_whole_neck_than_slotted():
+    # dip-3jm.37: the key slot points down into the 3.3 mm neck between the
+    # barrel and the tray, and splits it for the pocket's whole depth. At 9
+    # mm long the knuckle had 1.55 mm of whole neck, and both snapped off
+    # there the first time the book was opened and closed (Albert,
+    # 2026-11-19). The knuckle runs on past the pocket's blind end, so more
+    # of it stands on a whole neck than on a split one.
+    step = 0.25
+    for _, y0, y1, _ in pockets():
+        ys = [y0 + step * (i + 0.5) for i in range(round((y1 - y0) / step))]
+        whole = step * sum(neck_is_whole(y) for y in ys)
+        assert whole >= C["housing_depth_max"], (y0, whole)
+        # The slot does split the neck, so this test is looking at it.
+        assert not neck_is_whole(y0 + 2.0 if y0 < 60 else y1 - 2.0)
 
 
 def test_keys_line_up_with_the_book_closed():
