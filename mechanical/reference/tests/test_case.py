@@ -264,16 +264,13 @@ def test_spec_cover_sits_below_the_rim():
 
 
 def test_closed_covers_never_meet():
-    # MEC-19, on the thickest panel: each cover sits on its ledge or the
-    # panel, whichever stands higher, and the two stay apart inside the
-    # rims' closed gap: by 0.4 mm for the sheet the ledges are set for, and
-    # still apart for the 0.6 mm acrylic that stands in for it. The 0.7 mm
-    # glass no longer fits these ledges: it stands 0.3 mm proud, and two of
-    # them fill the 0.6 mm gap (Albert brought it down from 1.2, 2026-11-19).
+    # MEC-19, even with the 0.7 mm glass on the thickest panel: each cover
+    # sits on its ledge or the panel, whichever stands higher, and the two
+    # stay apart inside the rims' closed gap.
     panel = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL
-    for sheet, apart in ((p.PRINT_COVER_SHEET, 0.4), (0.6, 0.1)):
+    for sheet in (p.PRINT_COVER_SHEET, p.COVER_GLASS_THICKNESS):
         top = max(panel, case.cover_ledge_z()) + p.PRINT_COVER_TAPE + sheet
-        assert 2 * (p.PRINT_HINGE_RAISE - (top - case.Z_RIM)) >= apart - 1e-9, sheet
+        assert top - case.Z_RIM < p.PRINT_HINGE_RAISE - 0.2, sheet
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -465,16 +462,10 @@ def test_board_sits_in_a_lip(half):
     g = p.BOARD_LIP_GAP
     # Points clear of the keep-outs and Half B's cell cut-out.
     # Half A's spine lip gives way to the antenna cable's channel along U1
-    # (dip-3jm.19), so the spine point is below it. Beside the other half's
-    # knuckles the spine lip stops short of the board's back face, where the
-    # sweep leaves wall and lip two lines wide together (spine_crest_cuts):
-    # with the axis 0.3 above the rim (2026-11-19) that is 0.33 mm up the
-    # board's edge on the print and 0.18 in MJF, so the spine point is just
-    # above the ledge.
-    low = case.Z_PCB_F + 0.1
-    for x, y, sx, sy, at in ((bb.max.X, 85.0, 1, 0, z), (bb.min.X, 5.0, -1, 0, low), (68.0, bb.max.Y, 0, 1, z), (3.0, bb.min.Y, 0, -1, z)):
-        assert not inside(tray(half), x + sx * (g - 0.05), y + sy * (g - 0.05), at), (x, y)
-        assert inside(tray(half), x + sx * (g + 0.05), y + sy * (g + 0.05), at), (x, y)
+    # (dip-3jm.19), so the spine point is below it.
+    for x, y, sx, sy in ((bb.max.X, 85.0, 1, 0), (bb.min.X, 5.0, -1, 0), (68.0, bb.max.Y, 0, 1), (3.0, bb.min.Y, 0, -1)):
+        assert not inside(tray(half), x + sx * (g - 0.05), y + sy * (g - 0.05), z), (x, y)
+        assert inside(tray(half), x + sx * (g + 0.05), y + sy * (g + 0.05), z), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -777,10 +768,9 @@ def test_hinge_turns_without_collision(angle):
 def test_hinge_turns_with_each_bezel_riding_high(angle):
     # dip-3jm.23: on the bench a bezel rides a little above its walls (print
     # error, tape), and the closed rims met by the hinge first, holding the
-    # fore-edge open. The raised axis takes a whole bezel lifted by nearly
-    # the raise itself, 0.3 since 2026-11-19, which is now less than its arc
-    # lets it lift.
-    lift = min(p.BEZEL_ARC_GAP, p.PRINT_HINGE_RAISE) - 0.05
+    # fore-edge open. The raised axis takes a whole bezel lifted as far as
+    # its arc lets it.
+    lift = p.BEZEL_ARC_GAP - 0.05
     assert lift < p.PRINT_HINGE_RAISE
     a_tray = case.place_a(tray("A"), angle)
     a_bezel = case.place_a(bezel("A").moved(Location((0, 0, lift))), angle)
@@ -794,6 +784,20 @@ def test_closed_rims_part_by_twice_the_raise():
     gap = a_bezel.bounding_box().min.Z - rim_piece("B").bounding_box().max.Z
     assert gap == pytest.approx(2 * p.PRINT_HINGE_RAISE, abs=0.01)
     assert p.PRINT_HINGE_RAISE <= 0.6  # the closure magnets still pull
+
+
+def test_bench_rise_at_the_spine_barely_props_the_fore_edge():
+    # dip-3jm.23: closed, the bezels' spine corners meet first, on the arc
+    # round the barrels. Albert's bench (2026-11-07): they stood up to 1.3
+    # mm proud together, which held the fore-edge 11.5 mm open with the
+    # axis 0.3 above the rim. The rims' gap now takes all but a little.
+    ax, az = case.hinge_axis()
+    corner = case.BARREL_R + p.BEZEL_ARC_GAP
+    x = ax + math.sqrt(corner**2 - (az - case.Z_RIM) ** 2)
+    assert inside(rim_piece("B"), x + 0.05, 20.0, case.Z_RIM - 0.05)
+    assert not inside(rim_piece("B"), x - 0.05, 20.0, case.Z_RIM - 0.05)
+    angle = max(0.0, (p.PRINT_BENCH_SPINE_RISE - 2 * p.PRINT_HINGE_RAISE) / corner)
+    assert (case.fore_face() - ax) * angle <= p.PRINT_FORE_PROP_MAX
 
 
 def test_stop_feet_meet_past_flat():

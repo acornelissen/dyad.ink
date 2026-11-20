@@ -531,10 +531,9 @@ def spine_crest_cuts(half, sweeps):
     lips = [(f.bounding_box().min.Y, f.bounding_box().max.Y) for f in backed.faces()]
     # A stub of lip shorter than the wall is thick backs nothing.
     lips = [(lo, hi) for lo, hi in lips if hi - lo >= W]
-    # Where a lip does stand behind it, wall and lip together still taper at
-    # the top: to 0.6 mm in MJF, and to 0.3 on the print since the axis came
-    # down to 0.3 above the rim (2026-11-19). Both stop where they are
-    # PRINT_MIN_FEATURE wide together, as 3DPeople ask of a tapered edge.
+    # mjf: where a lip does stand behind it, wall and lip together still
+    # taper to 0.6 mm at the top. Both stop where they are PRINT_MIN_FEATURE
+    # wide together, as 3DPeople ask of a tapered edge.
     inner = board_local(half).bounding_box().min.X - p.BOARD_LIP_GAP
     z_backed = az - math.sqrt(reach**2 - (inner - p.PRINT_MIN_FEATURE - ax) ** 2)
     out = []
@@ -543,7 +542,8 @@ def spine_crest_cuts(half, sweeps):
         span = (max(y0, W), min(y1, CAVITY_TOP))
         if span[1] > span[0]:
             out += [box(ax, W, lo, hi, z, Z_PCB_B + 1.0) for lo, hi in uncovered(span, lips)]
-            out.append(box(ax, inner, *span, z_backed, Z_PCB_B + 1.0))
+            if p.MJF:
+                out.append(box(ax, inner, *span, z_backed, Z_PCB_B + 1.0))
     return out
 
 
