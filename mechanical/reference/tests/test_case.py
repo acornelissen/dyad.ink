@@ -807,6 +807,20 @@ def test_stop_feet_meet_past_flat():
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_stop_feet_stay_off_the_flex_span(half):
+    # dip-3jm.39: open flat the flex's spare length loops down between the
+    # spine walls, and feet meeting under it pinched the loop (Albert,
+    # 2026-11-20). Across the flex span nothing stands outside the spine wall.
+    ax, _ = case.hinge_axis()
+    f0, f1 = case.flex_span()
+    gap = case.box(ax - 1.0, 0.0, f0, f1, case.Z_OUTER - 1.0, case.Z_RIM + 1.0)
+    assert overlap(tray(half), gap) < 1e-3
+    # Either side of it the feet still stand on the axis plane.
+    for y in (f0 - 0.5, f1 + 0.5):
+        assert inside(tray(half), ax + 0.05, y, p.STOP_FOOT_TOP / 2), y
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_stop_feet_reach_the_barrel(half):
     # dip-3jm.9: no crevice between the stop foot and the barrel to dig
     # support out of. Between the axis and the spine the foot runs up to its
@@ -1506,14 +1520,13 @@ def test_outer_faces_spine_edge_is_rounded(half):
     # hinge. A round, not a chamfer: the point 0.4 in and up stays solid.
     r = p.SPINE_FILLET
     ax, _ = case.hinge_axis()
-    for y in (case.BOTTOM + 3.0, 20.0, 42.0, 60.0, case.TOP - 3.0):
+    # Off the flex span, where the feet stand (dip-3jm.39).
+    f0, f1 = case.flex_span()
+    for y in (case.BOTTOM + 3.0, 20.0, f0 - 1.0, f1 + 1.0, 60.0, case.TOP - 3.0):
         assert not inside(tray(half), ax + 0.1 * r, y, case.Z_OUTER + 0.1 * r), y
         assert inside(tray(half), ax + 0.4 * r, y, case.Z_OUTER + 0.4 * r), y
         # Above it the stop foot still stands on the axis plane.
         assert inside(tray(half), ax + 0.02, y, case.Z_OUTER + r + 0.1), y
-    # Across the flex span, where the feet are lowest, they still meet on
-    # 1.5 mm; elsewhere they run up to the rim.
-    assert p.STOP_FOOT_TOP - case.Z_FACE - r >= 1.5
 
 
 @pytest.mark.parametrize("half", HALVES)

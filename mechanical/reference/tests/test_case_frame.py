@@ -274,6 +274,22 @@ def test_raised_border_runs_round_each_face(half, st5a):
         assert inside(tray, x + dx * off, y + dy * off, case.Z_FACE + 0.05), (x, y)
 
 
+@pytest.mark.parametrize("half", HALVES)
+def test_raised_border_follows_the_gap_in_the_feet(half):
+    # dip-3jm.39: the feet stop short across the flex span, so the face's
+    # spine edge steps in to the spine wall there. The border steps in with
+    # it, and the leatherette is cut round it, not left hanging in the gap.
+    tray = case.tray(half)
+    f0, f1 = case.flex_span()
+    y = (f0 + f1) / 2
+    z = case.Z_OUTER + 0.05
+    assert inside(tray, p.FACE_BORDER - 0.3, y, z)
+    assert not inside(tray, p.FACE_BORDER + 0.3, y, z)
+    assert inside(tray, p.FACE_BORDER + 0.3, y, case.Z_FACE + 0.05)
+    gap = shapely.box(case.hinge_axis()[0] - 1.0, f0, p.VINYL_REGISTRATION, f1)
+    assert plan(case.outer_vinyl_face(half)).intersection(gap).area == pytest.approx(0.0, abs=1e-3)
+
+
 @pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
 def test_tray_reaches_the_border(half, st5a):

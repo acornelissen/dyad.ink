@@ -70,7 +70,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 1. Cut two pins 16.5 mm long and file the ends square.
 2. Lay the trays open flat, inner faces up, and mesh the knuckles: at each end, Half A's outer knuckle, Half B's knuckle, then Half A's middle knuckle.
 3. Push a pin in from each end face until it is flush. It runs through Half B's knuckle into a blind hole in Half A's middle knuckle.
-4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180. Nothing should bind on the way. The pins give the hinge no friction: the closure magnets hold the book shut, and nothing holds it part open.
+4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180, either side of the gap the flex loops into. Nothing should bind on the way. The pins give the hinge no friction: the closure magnets hold the book shut, and nothing holds it part open.
 
 ![The knuckles along the spine, and one end cut along the axis showing the pin through Half A's end knuckle and Half B's knuckle into a blind hole in Half A's middle knuckle](figures/hinge-pins.svg)
 

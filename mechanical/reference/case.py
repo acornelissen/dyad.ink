@@ -557,12 +557,13 @@ def hinge(half, st5a=False):
     spans = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o == half] if st5a else knuckle_spans(half)
     others = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o != half] if st5a else knuckle_spans(other(half))
     added = [knuckle(y0, y1) for y0, y1 in spans]
-    # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). Off
-    # the flex span they run up to the rim, so the barrel and the other
-    # half's sweep meet solid and leave no crevice to support (dip-3jm.9).
-    # Opening turns them through air outside the spine, so they clear.
+    # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). They
+    # run up to the rim, so the barrel and the other half's sweep meet solid
+    # and leave no crevice to support (dip-3jm.9). Opening turns them through
+    # air outside the spine, so they clear. They stay off the flex span, as
+    # the CNC case's do: feet meeting there pinched the flex's spare length,
+    # which loops down between the spine walls open flat (dip-3jm.39).
     f0, f1 = flex_span()
-    added.append(box(ax, 0.0, BOTTOM, TOP, Z_FACE, p.STOP_FOOT_TOP))
     added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
@@ -1607,9 +1608,10 @@ def opening_chamfer(window, face_z, outward):
 
 def face_plan():
     """In plan: each outer face out to its edges, the stop feet's strip at
-    the spine included."""
+    the spine included, open across the flex span (dip-3jm.39)."""
     ax, _ = hinge_axis()
-    return outer_outline() + rect(ax, 1.0, BOTTOM, TOP)
+    f0, f1 = flex_span()
+    return outer_outline() + rect(ax, 1.0, BOTTOM, f0) + rect(ax, 1.0, f1, TOP)
 
 
 def leatherette_recess():
