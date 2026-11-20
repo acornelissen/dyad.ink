@@ -676,8 +676,9 @@ PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
-# print: stop feet below the barrel. They meet on the axis plane at 180
-# degrees, so the case sets the stop (dip-ctw); the rims meet at 0.
+# Stop feet below the barrel. They meet on the axis plane at 180 degrees, so
+# the case sets the stop (dip-ctw); the rims meet at 0. The CNC case's stand
+# this high; the print case's run up to the rim, off the flex span.
 STOP_FOOT_TOP = 2.6
 
 # Buttons: a printed plunger per switch in a bore through the wall, solid
