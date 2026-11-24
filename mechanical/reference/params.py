@@ -629,12 +629,17 @@ FRONT_FRAME_MARGIN = 3.0
 FRONT_FRAME_CORNER = 2.0
 FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
 # frame: both outer faces take Albert's leatherette, 0.5 mm thick
-# (2026-11-14), in a recess: a raised border FACE_BORDER wide and as tall as
-# the leatherette runs round each face's edge, so it lies flush (Albert).
-# The border is FACE_CHAMFER and a 1.0 mm flat, as MEC-21's on the CNC case.
-# The front frame and the mark stand in the recess; the leatherette is cut
+# (2026-11-14). On MJF it lies in a recess: a raised border FACE_BORDER wide
+# and as tall as the leatherette runs round each face's edge, so it lies
+# flush (Albert). The border is FACE_CHAMFER and a 1.0 mm flat, as MEC-21's
+# on the CNC case. On FDM the face is flat and the leatherette lies on it as
+# the vinyl does, 0.5 mm proud (Albert, 2026-11-24): face down, only the
+# border's flat stood on the bed, the PETG face did not bond to the PLA fill
+# in the recess, and the trays curled off it.
+# The front frame and the mark stand on the face; the leatherette is cut
 # round them, laid by hand (VINYL_REGISTRATION).
 LEATHERETTE_THICKNESS = 0.5
+LEATHERETTE_RECESS = FRAMED and MJF
 FACE_BORDER = 2.0
 # print: round each frame's opening at its face, where it steps down on to
 # the glass, so the edge reads softly (Albert, 2026-11-14). The outer edges

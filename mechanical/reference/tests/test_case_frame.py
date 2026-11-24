@@ -8,7 +8,7 @@ every variant).
 
 import pytest
 import shapely
-from build123d import Location, Mesher, Plane, Vector
+from build123d import Mesher, Plane, Vector
 
 import build_case
 import case
@@ -18,6 +18,9 @@ import params as p
 pytestmark = pytest.mark.skipif(not p.FRAMED, reason="DYADINK_COVERS=frame only")
 
 HALVES = ["A", "B"]
+# The frames variant is written on both hinges: pins, which the print turns
+# on (Albert, 2026-11-19), and the ST-5A trays beside them.
+HINGES = [False, True]
 # Each frame holds its glass by at least as much as the window glass laps
 # the display's aperture under it.
 LAP_MIN = 2.0
@@ -241,6 +244,18 @@ def test_front_frame_stands_proud_of_the_leatherette():
 # --------------------------------------------------------------------------
 
 
+# On FDM the face is flat and the leatherette lies on it, as the vinyl does
+# (Albert, 2026-11-24): face down, only the border's flat stood on the bed,
+# the PETG face did not bond to the PLA fill in the recess, and the trays
+# curled off it. MJF keeps the recess.
+needs_recess = pytest.mark.skipif(not p.MJF, reason="FDM faces are flat")
+
+
+def test_only_mjf_has_the_recess():
+    assert p.LEATHERETTE_RECESS == p.MJF
+
+
+@needs_recess
 def test_border_is_as_tall_as_the_leatherette():
     # Albert's leatherette lies flush with the border (2026-11-14).
     assert case.Z_FACE - case.Z_OUTER == pytest.approx(p.LEATHERETTE_THICKNESS)
@@ -252,11 +267,26 @@ def test_border_is_the_chamfer_and_a_flat():
     assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + 1.0)
 
 
-# The frames variant is written on both hinges: pins, which the print turns
-# on (Albert, 2026-11-19), and the ST-5A trays beside them.
-HINGES = [False, True]
+@pytest.mark.skipif(p.MJF, reason="MJF has the recess")
+@pytest.mark.parametrize("st5a", HINGES)
+@pytest.mark.parametrize("half", HALVES)
+def test_fdm_face_lies_whole_on_the_bed(half, st5a):
+    # Inside the chamfer the face is solid on the bed, right across, apart
+    # from Half A's window pocket and Half B's mark.
+    tray = case.tray(half, st5a=st5a)
+    assert case.Z_OUTER == case.Z_FACE
+    z = case.Z_FACE + 0.05
+    flat = plan(case.face_plan()).buffer(-p.FACE_CHAMFER - 0.2)
+    holes = plan(case.window_pocket()) if half == "A" else plan(case.mark_window())
+    x0, y0, x1, y1 = flat.bounds
+    for i in range(9):
+        for j in range(13):
+            pt = shapely.Point(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 12)
+            if flat.contains(pt) and not holes.buffer(0.5).contains(pt):
+                assert inside(tray, pt.x, pt.y, z), (pt.x, pt.y)
 
 
+@needs_recess
 @pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
 def test_raised_border_runs_round_each_face(half, st5a):
@@ -284,9 +314,10 @@ def test_raised_border_follows_the_gap_in_the_feet(half):
     f0, f1 = case.flex_span()
     y = (f0 + f1) / 2
     z = case.Z_OUTER + 0.05
-    assert inside(tray, p.FACE_BORDER - 0.3, y, z)
-    assert not inside(tray, p.FACE_BORDER + 0.3, y, z)
-    assert inside(tray, p.FACE_BORDER + 0.3, y, case.Z_FACE + 0.05)
+    if p.LEATHERETTE_RECESS:
+        assert inside(tray, p.FACE_BORDER - 0.3, y, z)
+        assert not inside(tray, p.FACE_BORDER + 0.3, y, z)
+        assert inside(tray, p.FACE_BORDER + 0.3, y, case.Z_FACE + 0.05)
     gap = shapely.box(case.hinge_axis()[0] - 1.0, f0, p.VINYL_REGISTRATION, f1)
     assert plan(case.outer_vinyl_face(half)).intersection(gap).area == pytest.approx(0.0, abs=1e-3)
 
@@ -297,11 +328,21 @@ def test_tray_reaches_the_border(half, st5a):
     assert case.tray(half, st5a=st5a).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
 
 
+def leatherette_bed(half):
+    """In plan, what the leatherette lies on, its registration in from the
+    edges: the recess on MJF, the face's flat inside its chamfer on FDM."""
+    if p.LEATHERETTE_RECESS:
+        return plan(case.leatherette_recess()).buffer(-p.VINYL_REGISTRATION, join_style="round")
+    return plan(case.face_outline(half)).buffer(-p.VINYL_EDGE_INSET, join_style="round")
+
+
 def test_leatherette_cuts_lie_in_the_recess():
-    recess = plan(case.leatherette_recess())
     for half in HALVES:
         cut = plan(case.outer_vinyl_face(half))
-        assert recess.buffer(-p.VINYL_REGISTRATION + 0.01).contains(cut), half
+        assert leatherette_bed(half).buffer(0.01).contains(cut), half
+        assert cut.area == pytest.approx(leatherette_bed(half).difference(
+            plan(case.front_frame_outline()).buffer(p.VINYL_REGISTRATION, join_style="round")
+            if half == "A" else plan(case.mark_window())).area, rel=0.01), half
     # The front opens round the frame, the back round the mark.
     front = plan(case.outer_vinyl_face("A"))
     assert front.intersection(plan(case.front_frame_outline())).area == pytest.approx(0.0, abs=1e-3)
@@ -312,7 +353,7 @@ def test_leatherette_cuts_lie_in_the_recess():
 def test_front_leatherette_follows_the_frames_rounded_corners():
     # Its opening is the frame's outline grown by the registration, rounded
     # as the frame is, so no corner shows a gap.
-    inset = plan(case.leatherette_recess()).buffer(-p.VINYL_REGISTRATION, join_style="round")
+    inset = leatherette_bed("A")
     opening = plan(case.front_frame_outline()).buffer(p.VINYL_REGISTRATION, join_style="round")
     front = plan(case.outer_vinyl_face("A"))
     assert front.area == pytest.approx(inset.area - opening.area, abs=0.2)
@@ -426,77 +467,3 @@ def test_variant_takes_its_own_flex():
     worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
     assert p.PRINT_FRAME_FLEX_LENGTH > p.PRINT_VINYL_FLEX_LENGTH
     assert p.PRINT_FRAME_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
-
-
-# The raised border leaves only 2 mm round each face on the bed, and the
-# supports under the recess pulled away and let the trays lift (Albert,
-# 2026-11-24). A solid PLA body fills the recess, and Half A's window pocket
-# above it, printed with the tray in the same job; PLA and PETG do not bond,
-# so it comes away whole.
-
-
-def overlap(a, b):
-    return sum(s.volume for s in (a & b).solids())
-
-
-@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
-@pytest.mark.parametrize("half", HALVES)
-def test_pla_fill_leaves_the_whole_face_on_the_bed(half):
-    tray = case.tray(half)
-    fill = case.recess_fill(half)
-    assert overlap(tray, fill) < 1e-3
-    assert fill.bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-6)
-    # Inside the recess the fill runs from the bed to the face.
-    recess = plan(case.leatherette_recess())
-    x0, y0, x1, y1 = recess.bounds
-    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
-        for y in (y0 + 0.5, 60.0, y1 - 0.5):
-            if not recess.buffer(-0.3).contains(shapely.Point(x, y)):
-                continue  # a rounded corner
-            if half == "A" and plan(case.window_pocket()).buffer(0.5).contains(shapely.Point(x, y)):
-                continue
-            for z in (case.Z_OUTER + 0.05, case.Z_FACE - 0.05):
-                assert inside(fill, x, y, z), (x, y, z)
-            assert inside(tray, x, y, case.Z_FACE + 0.05), (x, y)
-
-
-@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
-def test_pla_fill_carries_half_as_window_pocket():
-    bb = plan(case.window_pocket()).centroid
-    seat = case.window_seat_z()
-    assert inside(case.recess_fill("A"), bb.x, bb.y, seat - 0.05)
-    assert not inside(case.recess_fill("A"), bb.x, bb.y, seat + 0.05)
-
-
-@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
-@pytest.mark.parametrize("half", HALVES)
-def test_tray_is_written_with_its_pla_fill_in_place(half):
-    tray, fill = build_case.tray_with_fill(half)
-    assert tray.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
-    assert fill.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
-    assert overlap(tray, fill) < 1e-3
-    # Touching: the face prints straight on to it.
-    assert overlap(tray, fill.moved(Location((0, 0, 0.05)))) > 1.0
-
-
-@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
-def test_tray_and_fill_load_as_one_object_with_two_parts(tmp_path):
-    # Bambu Studio refuses two objects on one footprint (gcode path
-    # conflict at layer 1, Albert, 2026-11-24): the 3MF has one build item,
-    # an object whose components are the tray and the fill, each named.
-    import xml.etree.ElementTree as ET
-    import zipfile
-
-    path = tmp_path / "t.3mf"
-    build_case.write_parts(path, [("tray A", build_case.tray_with_fill("A")[0]), ("PLA fill A", build_case.tray_with_fill("A")[1])])
-    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
-    root = ET.fromstring(zipfile.ZipFile(path).read("3D/3dmodel.model"))
-    items = root.findall("m:build/m:item", ns)
-    assert len(items) == 1
-    objects = {o.get("id"): o for o in root.findall("m:resources/m:object", ns)}
-    parts = objects[items[0].get("objectid")].findall("m:components/m:component", ns)
-    assert len(parts) == 2
-    names = [objects[c.get("objectid")].get("name") for c in parts]
-    assert names == ["tray A", "PLA fill A"]
-    for c in parts:
-        assert objects[c.get("objectid")].find("m:mesh", ns) is not None
