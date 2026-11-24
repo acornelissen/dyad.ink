@@ -343,7 +343,7 @@ def cover_glass():
 
 def cover_glass_shift():
     """(x, y) worst-case shift, each way, between the glass's print and the
-    panel's viewing area: glass in its pocket, panel in its pocket, the
+    panel's active area: glass in its pocket, panel in its pocket, the
     viewing area on the panel (drawing note 7), and the print on the glass."""
     common = p.COVER_GAP + p.COVER_GLASS_TOL + p.PANEL_DRAWING_TOLERANCE + p.COVER_PRINT_REGISTRATION
     return (
@@ -354,16 +354,17 @@ def cover_glass_shift():
 
 def cover_glass_opening():
     """The clear opening in a panel cover's printed frame (SUN-01): the
-    viewing area grown by cover_glass_shift. Centred across the panel, so
-    the one cover fits either half."""
-    w, h = p.PANEL_VIEWING_AREA
-    vx, vy = p.PANEL_VIEWING_FROM
+    active area shrunk by cover_glass_shift, so the grey band between it
+    and the edge of the viewing area never shows (Albert, 2026-11-24).
+    Centred across the panel, so the one cover fits either half."""
+    w, h = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
     centre = p.PANEL_WIDTH / 2
-    reach = max(centre - vx, vx + w - centre)
+    reach = min(centre - ax, ax + w - centre)
     sx, sy = cover_glass_shift()
     cx = p.PANEL_HINGE_MARGIN + centre
-    y0 = p.PANEL_BOTTOM_MARGIN + vy
-    return rect_between(cx - reach - sx, cx + reach + sx, y0 - sy, y0 + h + sy)
+    y0 = p.PANEL_BOTTOM_MARGIN + ay
+    return rect_between(cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy)
 
 
 def window_glass():

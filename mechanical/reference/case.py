@@ -1570,20 +1570,8 @@ def frame_pilots(half):
 
 
 def frame_window():
-    """(x0, x1, y0, y1): an inner frame's opening, inside the panel's active
-    area at every tolerance, so the grey band round it never shows (Albert,
-    2026-11-24): the panel in its pocket, the area on the panel, and
-    VINYL_REGISTRATION for the frame's play on its screws. Centred across
-    the panel, so it fits either half."""
-    w, h = p.PANEL_ACTIVE_AREA
-    ax, ay = p.PANEL_ACTIVE_FROM
-    centre = p.PANEL_WIDTH / 2
-    reach = min(centre - ax, ax + w - centre)
-    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
-    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
-    cx = p.PANEL_HINGE_MARGIN + centre
-    y0 = p.PANEL_BOTTOM_MARGIN + ay
-    return cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy
+    """(x0, x1, y0, y1): an inner frame's opening, the vinyl's."""
+    return vinyl_window()
 
 
 @functools.cache
@@ -1730,18 +1718,21 @@ def rim_face(half):
 
 
 def vinyl_window():
-    """(x0, x1, y0, y1): the vinyl's opening, the panel's viewing area grown
-    by the panel in its pocket, the viewing area on the panel and the
-    vinyl's placement. Centred across the panel, so it fits either half."""
-    w, h = p.PANEL_VIEWING_AREA
-    vx, vy = p.PANEL_VIEWING_FROM
+    """(x0, x1, y0, y1): the vinyl's opening, and the inner frames': inside
+    the panel's active area at every tolerance, so the grey band round it
+    never shows (Albert, 2026-11-24): the panel in its pocket, the area on
+    the panel, and VINYL_REGISTRATION for the vinyl laid by hand or the
+    frame's play on its screws. Centred across the panel, so it fits either
+    half."""
+    w, h = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
     centre = p.PANEL_WIDTH / 2
-    reach = max(centre - vx, vx + w - centre)
+    reach = min(centre - ax, ax + w - centre)
     common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
     sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
     cx = p.PANEL_HINGE_MARGIN + centre
-    y0 = p.PANEL_BOTTOM_MARGIN + vy
-    return cx - reach - sx, cx + reach + sx, y0 - sy, y0 + h + sy
+    y0 = p.PANEL_BOTTOM_MARGIN + ay
+    return cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy
 
 
 def vinyl_face(half):

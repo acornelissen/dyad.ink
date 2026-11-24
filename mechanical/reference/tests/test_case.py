@@ -293,19 +293,23 @@ def test_cover_rests_on_its_ledge_clear_of_the_panel(half):
 # --------------------------------------------------------------------------
 
 
-def test_vinyl_window_shows_the_viewing_area_at_every_tolerance():
-    # Panel in its pocket, viewing area on the panel, and the vinyl placed
-    # by hand to the bezel's edges: the viewing area always shows.
+def test_vinyl_window_hides_everything_outside_the_active_area():
+    # Albert, 2026-11-24, from a photo of a bare panel: a grey band runs
+    # inside the DWG's viewing area up to the active area. The vinyl opens
+    # inside the active area at every tolerance (panel in its pocket, the
+    # area on the panel, the vinyl placed by hand to the bezel's edges), and
+    # no further in than that. Until then it opened over the viewing area.
     x0, x1, y0, y1 = case.vinyl_window()
-    vw, vh = p.PANEL_VIEWING_AREA
-    vx, vy = p.PANEL_VIEWING_FROM
-    sx = p.PANEL_WIDTH_TOL + p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
-    sy = p.PANEL_LENGTH_TOL + p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
-    px = p.PANEL_HINGE_MARGIN
-    py = p.PANEL_BOTTOM_MARGIN
-    for left in (vx, p.PANEL_WIDTH - vx - vw):  # either half's frame
-        assert x0 <= px + left - sx and x1 >= px + left + vw + sx, left
-    assert y0 <= py + vy - sy and y1 >= py + vy + vh + sy
+    aw, ah = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
+    px, py = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN
+    for left in (ax, p.PANEL_WIDTH - ax - aw):  # either half's frame
+        assert x0 >= px + left + sx - 1e-9 and x1 <= px + left + aw - sx + 1e-9, left
+    assert y0 >= py + ay + sy - 1e-9 and y1 <= py + ay + ah - sy + 1e-9
+    assert x1 - x0 >= aw - 2 * sx - 0.02
+    assert y1 - y0 == pytest.approx(ah - 2 * sy)
 
 
 @pytest.mark.parametrize("half", HALVES)

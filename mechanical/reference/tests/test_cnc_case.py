@@ -1079,3 +1079,61 @@ def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
     piece = dict(build_cnc.pieces())[stem]
     assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
     Mesher().add_shape(piece, linear_deflection=0.01, angular_deflection=0.1)
+
+
+# The FDM trial prints each tray outer face down, where only the 2 mm border
+# round the 0.6 mm leather recess would touch the bed; on the print case the
+# supports under such a recess pulled away and the trays lifted (Albert,
+# 2026-11-24). A solid PLA fill fills the recess, and Half A's window
+# pocket, for the trial only: the CNC geometry is unchanged.
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_pla_fill_leaves_the_whole_face_on_the_bed(half):
+    tray, fill = cnc_case.tray(half), cnc_case.recess_fill(half)
+    assert overlap(tray, fill) < 1e-3
+    assert fill.bounding_box().min.Z == pytest.approx(tray.bounding_box().min.Z, abs=1e-6)
+    recess = plan([cnc_case.recess()])
+    x0, y0, x1, y1 = recess.bounds
+    window = plan([cnc_case.window_pocket()]).buffer(0.5)
+    tested = 0
+    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
+        for y in (y0 + 0.5, 60.0, y1 - 0.5):
+            pt = shapely.Point(x, y)
+            if not recess.buffer(-0.3).contains(pt) or (half == "A" and window.contains(pt)):
+                continue
+            tested += 1
+            for z in (0.05, cnc_case.Z_RECESS - 0.05):
+                assert inside(fill, x, y, z), (x, y, z)
+            assert inside(tray, x, y, cnc_case.Z_RECESS + 0.05), (x, y)
+    assert tested >= 4
+
+
+def test_pla_fill_carries_half_as_window_pocket():
+    c = plan([cnc_case.window_pocket()]).centroid
+    a = plan([cnc_case.aperture()])
+    # Beside the aperture, under the ledge.
+    x, y = c.x, a.bounds[3] + 0.5
+    assert inside(cnc_case.recess_fill("A"), x, y, p.WINDOW_THICKNESS - 0.05)
+    assert not inside(cnc_case.recess_fill("A"), x, y, p.WINDOW_THICKNESS + 0.05)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_trial_tray_is_written_with_its_pla_fill_as_one_object(half, tmp_path):
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    import build_cnc
+
+    tray, fill = build_cnc.tray_with_fill(half)
+    assert tray.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    assert fill.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    assert overlap(tray, fill) < 1e-3
+    assert overlap(tray, fill.moved(Location((0, 0, 0.05)))) > 1.0
+    path = tmp_path / "t.3mf"
+    build_cnc.write_trial_tray(half, path)
+    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+    root = ET.fromstring(zipfile.ZipFile(path).read("3D/3dmodel.model"))
+    assert len(root.findall("m:build/m:item", ns)) == 1
+    names = sorted(o.get("name") for o in root.findall("m:resources/m:object", ns) if o.find("m:mesh", ns) is not None)
+    assert names == sorted([f"tray {half}", f"PLA fill {half}"])

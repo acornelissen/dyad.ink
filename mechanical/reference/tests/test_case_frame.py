@@ -81,24 +81,9 @@ def test_frame_laps_the_cover_glass_all_round():
         assert lap >= LAP_MIN, lap
 
 
-def test_frame_hides_everything_outside_the_active_area():
-    # Albert, 2026-11-24, from a photo of a bare panel: the grey band round
-    # the pixels, the frontlight's strip and the bonding along the bottom
-    # are to be hidden. The band runs inside the DWG's viewing area, up to
-    # the active area, so the frame opens inside the active area at every
-    # tolerance (panel in its pocket, the area on the panel, the frame's
-    # play on its screws), and no further in than that.
-    x0, x1, y0, y1 = case.frame_window()
-    aw, ah = p.PANEL_ACTIVE_AREA
-    ax, ay = p.PANEL_ACTIVE_FROM
-    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
-    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
-    px, py = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN
-    for left in (ax, p.PANEL_WIDTH - ax - aw):  # either half's frame
-        assert x0 >= px + left + sx - 1e-9 and x1 <= px + left + aw - sx + 1e-9, left
-    assert y0 >= py + ay + sy - 1e-9 and y1 <= py + ay + ah - sy + 1e-9
-    assert x1 - x0 >= aw - 2 * sx - 0.02
-    assert y1 - y0 == pytest.approx(ah - 2 * sy)
+def test_frame_opens_as_the_vinyl_does():
+    # Inside the active area at every tolerance (test_case.py).
+    assert case.frame_window() == case.vinyl_window()
 
 
 def window_edge_points(window):

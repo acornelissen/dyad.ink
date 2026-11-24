@@ -266,18 +266,25 @@ def panel_feature(half, gx0, gx1, gy0, gy1):
     return shapely.box(x0, y + gy0, x1, y + gy1)
 
 
-def viewing_area(half):
-    w, h = p.PANEL_VIEWING_AREA
-    x, y = p.PANEL_VIEWING_FROM
+def active_area(half):
+    w, h = p.PANEL_ACTIVE_AREA
+    x, y = p.PANEL_ACTIVE_FROM
     return panel_feature(half, x, x + w, y, y + h)
 
 
 @pytest.mark.parametrize("half", ["A", "B"])
-def test_frame_never_enters_the_viewing_area(half):
+def test_frame_hides_everything_outside_the_active_area(half):
+    # SUN-01 since 2026-11-24 (Albert, from a photo of a bare panel): a grey
+    # band runs inside the viewing area up to the active area, so the
+    # opening lies inside the active area at every shift, and no further in.
     sx, sy = panel_shift()
-    opening = plan([model.cover_glass_opening()]).buffer(1e-6)
-    x0, y0, x1, y1 = viewing_area(half).bounds
-    assert opening.contains(shapely.box(x0 - sx, y0 - sy, x1 + sx, y1 + sy))
+    opening = plan([model.cover_glass_opening()])
+    x0, y0, x1, y1 = active_area(half).bounds
+    inner = shapely.box(x0 + sx, y0 + sy, x1 - sx, y1 - sy).buffer(1e-6)
+    assert inner.contains(opening)
+    ox0, oy0, ox1, oy1 = opening.bounds
+    assert ox1 - ox0 >= (x1 - x0) - 2 * sx - 0.02
+    assert oy1 - oy0 == pytest.approx((y1 - y0) - 2 * sy)
 
 
 @pytest.mark.parametrize("half", ["A", "B"])
