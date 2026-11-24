@@ -79,9 +79,10 @@ BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
 Z_FACE = p.PRINT_FACE_Z
-# The outermost face: Z_FACE, or with FRAMED the top of the raised border
-# round it, the leatherette's thickness further out (leatherette_recess).
-Z_OUTER = Z_FACE - (p.LEATHERETTE_THICKNESS if p.FRAMED else 0.0)
+# The outermost face: Z_FACE, or with LEATHERETTE_RECESS the top of the
+# raised border round it, the leatherette's thickness further out
+# (leatherette_recess).
+Z_OUTER = Z_FACE - (p.LEATHERETTE_THICKNESS if p.LEATHERETTE_RECESS else 0.0)
 Z_FLOOR = p.STACK_HALF_A_MODULE["leather recess"] + p.STACK_HALF_A_MODULE["floor"]
 # The board and everything under it keep the stack's heights. The bezel's
 # floor is PRINT_BEZEL_FLOOR in place of the stack's 0.3 mm clearance, so the
@@ -1403,7 +1404,7 @@ def tray(half, st5a=False):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
     knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
-    if p.FRAMED:
+    if p.LEATHERETTE_RECESS:
         # The raised border round the leatherette's recess.
         shape += slab(face_plan() - leatherette_recess(), Z_OUTER, Z_FACE + 0.01)
     for solid in ledges(half):
@@ -1613,23 +1614,9 @@ def face_plan():
 
 
 def leatherette_recess():
-    """FRAMED: in plan, the recess the raised border leaves in each outer
-    face, FACE_BORDER in from its edges, for the leatherette."""
+    """LEATHERETTE_RECESS: in plan, the recess the raised border leaves in
+    each outer face, FACE_BORDER in from its edges, for the leatherette."""
     return offset(face_plan(), -p.FACE_BORDER)
-
-
-def recess_fill(half):
-    """FRAMED, FDM: a solid PLA body filling the leatherette recess from the
-    bed to the face, and on Half A the window pocket above it, so the whole
-    face prints on something solid. Supports there pulled away and let the
-    trays lift (Albert, 2026-11-24). Printed with the tray; PLA and PETG do
-    not bond, so it comes away whole."""
-    fill = slab(leatherette_recess(), Z_OUTER, Z_FACE)
-    if half == "A":
-        fill += slab(window_pocket(), Z_OUTER, window_seat_z())
-    fill -= tray(half)
-    fill.label = f"PLA fill {half}"
-    return fill
 
 
 def front_frame_window():
@@ -1805,14 +1792,18 @@ def outer_vinyl_face(half):
     """In plan: the vinyl on a half's outer face, VINYL_EDGE_INSET in from
     its edges. On Half A it laps over the cover window and holds it, open
     over the display."""
-    if p.FRAMED:
-        # The leatherette, in the recess with its registration all round,
-        # open round the front frame as it is, its corners rounded.
+    if p.LEATHERETTE_RECESS:
+        # The leatherette, in the recess with its registration all round.
         face = offset(leatherette_recess(), -p.VINYL_REGISTRATION)
-        opening = offset(front_frame_outline(), p.VINYL_REGISTRATION)
-        return face - opening if half == "A" else face - mark_window()
-    face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
-    return face - rect(*outer_vinyl_window()) if half == "A" else face - mark_window()
+    else:
+        face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
+    if half == "B":
+        return face - mark_window()
+    if p.FRAMED:
+        # The leatherette opens round the front frame as it is, its corners
+        # rounded.
+        return face - offset(front_frame_outline(), p.VINYL_REGISTRATION)
+    return face - rect(*outer_vinyl_window())
 
 
 def outer_vinyl_pieces(half):
