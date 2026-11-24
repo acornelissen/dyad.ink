@@ -31,6 +31,8 @@ bezel vinyl is cut. 0.5 mm leatherette covers each outer face, on MJF in a
 recess inside a raised border, on FDM on the flat face as the vinyl does:
 leatherette-front.dxf (one piece, open round the front frame) and
 leatherette-back.dxf (open round the mark) take the vinyl's place.
+DYADINK_COVERS=frame-recess (`mise run case:frame-recess`) keeps the recess
+on FDM inside a 5.0 mm border, into case-frame-recess: a variant to try.
 
 case-closed.step is the closed book on the pin trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
@@ -56,7 +58,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-frame" if p.FRAMED else ""))
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-" + p.COVERS if p.FRAMED else ""))
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 

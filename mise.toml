@@ -100,6 +100,11 @@ description = "Write the print case's frames variant (dip-3jm.36) into mechanica
 env = { DYADINK_COVERS = "frame" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks."case:frame-recess"]
+description = "Write the frames variant with the leatherette recess on FDM, in a 5 mm border, into mechanical/exports/case-frame-recess"
+env = { DYADINK_COVERS = "frame-recess" }
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
+
 [tasks."case:mjf-frame"]
 description = "Write the frames variant for MJF PA12 (3DPeople) into mechanical/exports/case-mjf-frame"
 env = { DYADINK_PROCESS = "mjf", DYADINK_COVERS = "frame" }
