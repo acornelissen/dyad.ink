@@ -492,5 +492,26 @@ def test_tray_is_written_with_its_pla_fill_in_place(half):
     assert overlap(tray, fill) < 1e-3
     # Touching: the face prints straight on to it.
     assert overlap(tray, fill.moved(Location((0, 0, 0.05)))) > 1.0
-    mesher = Mesher()
-    mesher.add_shape([tray, fill], linear_deflection=0.01, angular_deflection=0.1)
+
+
+@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
+def test_tray_and_fill_load_as_one_object_with_two_parts(tmp_path):
+    # Bambu Studio refuses two objects on one footprint (gcode path
+    # conflict at layer 1, Albert, 2026-11-24): the 3MF has one build item,
+    # an object whose components are the tray and the fill, each named.
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    path = tmp_path / "t.3mf"
+    build_case.write_parts(path, [("tray A", build_case.tray_with_fill("A")[0]), ("PLA fill A", build_case.tray_with_fill("A")[1])])
+    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+    root = ET.fromstring(zipfile.ZipFile(path).read("3D/3dmodel.model"))
+    items = root.findall("m:build/m:item", ns)
+    assert len(items) == 1
+    objects = {o.get("id"): o for o in root.findall("m:resources/m:object", ns)}
+    parts = objects[items[0].get("objectid")].findall("m:components/m:component", ns)
+    assert len(parts) == 2
+    names = [objects[c.get("objectid")].get("name") for c in parts]
+    assert names == ["tray A", "PLA fill A"]
+    for c in parts:
+        assert objects[c.get("objectid")].find("m:mesh", ns) is not None

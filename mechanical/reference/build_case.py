@@ -46,6 +46,9 @@ vinyl-b-strips.dxf and vinyl-front-strips.dxf cut the same frames as four
 strips, butted when laid, should one piece prove hard to lay.
 """
 
+import re
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 from build123d import Axis, Compound, ExportDXF, Location, Mesher, export_step, export_stl
@@ -147,6 +150,47 @@ def write_print(shape, stem):
     mesher.write(OUT / f"{stem}.3mf")
 
 
+def write_parts(path, named):
+    """[(name, shape), ...] as one 3MF object whose components are the
+    shapes, so the slicer loads one object with a part each (Bambu Studio
+    refuses two objects on one footprint) and each part takes its own
+    filament."""
+    core = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+    m = f"{{{core}}}"
+    mesher = Mesher()
+    for _, shape in named:
+        mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
+    mesher.write(path)
+    with zipfile.ZipFile(path) as z:
+        files = {n: z.read(n) for n in z.namelist()}
+    text = files["3D/3dmodel.model"].decode()
+    for prefix, uri in re.findall(r'xmlns:(\w+)="([^"]+)"', text):
+        ET.register_namespace(prefix, uri)
+    ET.register_namespace("", core)
+    root = ET.fromstring(text)
+    resources, build = root.find(f"{m}resources"), root.find(f"{m}build")
+    meshes = [item.get("objectid") for item in build.findall(f"{m}item")]
+    if len(meshes) != len(named):
+        raise ValueError(f"{path.name}: {len(meshes)} build items for {len(named)} shapes")
+    by_id = {o.get("id"): o for o in resources.findall(f"{m}object")}
+    for o in list(by_id.values()):
+        if o.get("id") not in meshes:
+            resources.remove(o)
+    for (name, _), oid in zip(named, meshes):
+        by_id[oid].set("name", name)
+    whole = ET.SubElement(resources, f"{m}object", id=str(max(int(i) for i in by_id) + 1), type="model", name=path.stem)
+    parts = ET.SubElement(whole, f"{m}components")
+    for oid in meshes:
+        ET.SubElement(parts, f"{m}component", objectid=oid)
+    for item in build.findall(f"{m}item"):
+        build.remove(item)
+    ET.SubElement(build, f"{m}item", objectid=whole.get("id"))
+    files["3D/3dmodel.model"] = ET.tostring(root, xml_declaration=True, encoding="UTF-8")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for n, data in files.items():
+            z.writestr(n, data)
+
+
 def write_dxf(face, path):
     dxf = ExportDXF()
     dxf.add_layer("OUTLINE")
@@ -161,14 +205,12 @@ def main():
         for stem, piece in tray_pieces(half):
             write_print(piece, stem)
         if p.FRAMED and not p.MJF:
-            # The pin tray again with its PLA fill as a second object, the
-            # one to slice: fill in PLA, tray in PETG.
+            # The pin tray again with its PLA fill, one object of two parts,
+            # the one to slice: fill in PLA, tray in PETG.
             tray, fill = tray_with_fill(half)
             stem = f"tray-{half.lower()}"
             export_stl(fill, OUT / f"{stem}-pla-fill.stl", tolerance=0.01, angular_tolerance=0.1)
-            mesher = Mesher()
-            mesher.add_shape([tray, fill], linear_deflection=0.01, angular_deflection=0.1)
-            mesher.write(OUT / f"{stem}-with-pla-fill.3mf")
+            write_parts(OUT / f"{stem}-with-pla-fill.3mf", [(f"tray {half}", tray), (f"PLA fill {half}", fill)])
         for name in names:
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     if p.FRAMED:
