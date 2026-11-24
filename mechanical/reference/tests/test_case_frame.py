@@ -15,7 +15,7 @@ import case
 import model
 import params as p
 
-pytestmark = pytest.mark.skipif(not p.FRAMED, reason="DYADINK_COVERS=frame only")
+pytestmark = pytest.mark.skipif(not p.FRAMED, reason="DYADINK_COVERS=frame or frame-recess only")
 
 HALVES = ["A", "B"]
 # The frames variant is written on both hinges: pins, which the print turns
@@ -248,11 +248,13 @@ def test_front_frame_stands_proud_of_the_leatherette():
 # (Albert, 2026-11-24): face down, only the border's flat stood on the bed,
 # the PETG face did not bond to the PLA fill in the recess, and the trays
 # curled off it. MJF keeps the recess.
-needs_recess = pytest.mark.skipif(not p.MJF, reason="FDM faces are flat")
+# DYADINK_COVERS=frame-recess keeps it on FDM too, inside a 5.0 mm border,
+# as a variant to try.
+needs_recess = pytest.mark.skipif(not p.LEATHERETTE_RECESS, reason="flat face")
 
 
-def test_only_mjf_has_the_recess():
-    assert p.LEATHERETTE_RECESS == p.MJF
+def test_only_mjf_and_the_recess_variant_have_the_recess():
+    assert p.LEATHERETTE_RECESS == (p.MJF or p.COVERS == "frame-recess")
 
 
 @needs_recess
@@ -263,11 +265,12 @@ def test_border_is_as_tall_as_the_leatherette():
 
 
 def test_border_is_the_chamfer_and_a_flat():
-    # As MEC-21's on the CNC case: the 1.0 mm chamfer and a 1.0 mm flat.
-    assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + 1.0)
+    # As MEC-21's on the CNC case: the 1.0 mm chamfer and a 1.0 mm flat. The
+    # FDM recess variant's flat is 4.0 mm, all of the face on the bed.
+    assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + (4.0 if p.FDM_RECESS else 1.0))
 
 
-@pytest.mark.skipif(p.MJF, reason="MJF has the recess")
+@pytest.mark.skipif(p.LEATHERETTE_RECESS, reason="the recess variants")
 @pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
 def test_fdm_face_lies_whole_on_the_bed(half, st5a):
