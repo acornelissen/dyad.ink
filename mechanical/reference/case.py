@@ -1570,10 +1570,20 @@ def frame_pilots(half):
 
 
 def frame_window():
-    """(x0, x1, y0, y1): an inner frame's opening, the vinyl's: the panel's
-    viewing area at every tolerance, with VINYL_REGISTRATION for the
-    frame's play on its screws (0.4 across the clearance holes)."""
-    return vinyl_window()
+    """(x0, x1, y0, y1): an inner frame's opening, inside the panel's active
+    area at every tolerance, so the grey band round it never shows (Albert,
+    2026-11-24): the panel in its pocket, the area on the panel, and
+    VINYL_REGISTRATION for the frame's play on its screws. Centred across
+    the panel, so it fits either half."""
+    w, h = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
+    centre = p.PANEL_WIDTH / 2
+    reach = min(centre - ax, ax + w - centre)
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
+    cx = p.PANEL_HINGE_MARGIN + centre
+    y0 = p.PANEL_BOTTOM_MARGIN + ay
+    return cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy
 
 
 @functools.cache
@@ -1618,6 +1628,20 @@ def leatherette_recess():
     """FRAMED: in plan, the recess the raised border leaves in each outer
     face, FACE_BORDER in from its edges, for the leatherette."""
     return offset(face_plan(), -p.FACE_BORDER)
+
+
+def recess_fill(half):
+    """FRAMED, FDM: a solid PLA body filling the leatherette recess from the
+    bed to the face, and on Half A the window pocket above it, so the whole
+    face prints on something solid. Supports there pulled away and let the
+    trays lift (Albert, 2026-11-24). Printed with the tray; PLA and PETG do
+    not bond, so it comes away whole."""
+    fill = slab(leatherette_recess(), Z_OUTER, Z_FACE)
+    if half == "A":
+        fill += slab(window_pocket(), Z_OUTER, window_seat_z())
+    fill -= tray(half)
+    fill.label = f"PLA fill {half}"
+    return fill
 
 
 def front_frame_window():

@@ -176,6 +176,11 @@ PANEL_DRAWING_TOLERANCE = 0.2
 # left edge (front view) and its bottom edge (README panel table).
 PANEL_VIEWING_AREA = (56.88, 94.00)
 PANEL_VIEWING_FROM = (2.74, 9.19)
+# DWG: the active area, the same way (README panel table). A grey band runs
+# from about 2.0 mm in from the glass edge up to it, inside the viewing area
+# (Albert's photo of a bare panel, 2026-11-24).
+PANEL_ACTIVE_AREA = (55.68, 92.80)
+PANEL_ACTIVE_FROM = (3.34, 9.79)
 # Where the wide part of the tail keep-out ends. Kept at the value the boards
 # were laid out with, which was measured off the JPG; it clears the DWG's
 # taper end by 0.55, more than the tolerance (test_fpc.py).
