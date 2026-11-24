@@ -8,7 +8,7 @@ every variant).
 
 import pytest
 import shapely
-from build123d import Mesher, Plane, Vector
+from build123d import Location, Mesher, Plane, Vector
 
 import build_case
 import case
@@ -81,8 +81,24 @@ def test_frame_laps_the_cover_glass_all_round():
         assert lap >= LAP_MIN, lap
 
 
-def test_frame_opens_over_the_whole_viewing_area():
-    assert case.frame_window() == case.vinyl_window()
+def test_frame_hides_everything_outside_the_active_area():
+    # Albert, 2026-11-24, from a photo of a bare panel: the grey band round
+    # the pixels, the frontlight's strip and the bonding along the bottom
+    # are to be hidden. The band runs inside the DWG's viewing area, up to
+    # the active area, so the frame opens inside the active area at every
+    # tolerance (panel in its pocket, the area on the panel, the frame's
+    # play on its screws), and no further in than that.
+    x0, x1, y0, y1 = case.frame_window()
+    aw, ah = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
+    px, py = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN
+    for left in (ax, p.PANEL_WIDTH - ax - aw):  # either half's frame
+        assert x0 >= px + left + sx - 1e-9 and x1 <= px + left + aw - sx + 1e-9, left
+    assert y0 >= py + ay + sy - 1e-9 and y1 <= py + ay + ah - sy + 1e-9
+    assert x1 - x0 >= aw - 2 * sx - 0.02
+    assert y1 - y0 == pytest.approx(ah - 2 * sy)
 
 
 def window_edge_points(window):
@@ -425,3 +441,56 @@ def test_variant_takes_its_own_flex():
     worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
     assert p.PRINT_FRAME_FLEX_LENGTH > p.PRINT_VINYL_FLEX_LENGTH
     assert p.PRINT_FRAME_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
+
+
+# The raised border leaves only 2 mm round each face on the bed, and the
+# supports under the recess pulled away and let the trays lift (Albert,
+# 2026-11-24). A solid PLA body fills the recess, and Half A's window pocket
+# above it, printed with the tray in the same job; PLA and PETG do not bond,
+# so it comes away whole.
+
+
+def overlap(a, b):
+    return sum(s.volume for s in (a & b).solids())
+
+
+@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
+@pytest.mark.parametrize("half", HALVES)
+def test_pla_fill_leaves_the_whole_face_on_the_bed(half):
+    tray = case.tray(half)
+    fill = case.recess_fill(half)
+    assert overlap(tray, fill) < 1e-3
+    assert fill.bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-6)
+    # Inside the recess the fill runs from the bed to the face.
+    recess = plan(case.leatherette_recess())
+    x0, y0, x1, y1 = recess.bounds
+    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
+        for y in (y0 + 0.5, 60.0, y1 - 0.5):
+            if not recess.buffer(-0.3).contains(shapely.Point(x, y)):
+                continue  # a rounded corner
+            if half == "A" and plan(case.window_pocket()).buffer(0.5).contains(shapely.Point(x, y)):
+                continue
+            for z in (case.Z_OUTER + 0.05, case.Z_FACE - 0.05):
+                assert inside(fill, x, y, z), (x, y, z)
+            assert inside(tray, x, y, case.Z_FACE + 0.05), (x, y)
+
+
+@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
+def test_pla_fill_carries_half_as_window_pocket():
+    bb = plan(case.window_pocket()).centroid
+    seat = case.window_seat_z()
+    assert inside(case.recess_fill("A"), bb.x, bb.y, seat - 0.05)
+    assert not inside(case.recess_fill("A"), bb.x, bb.y, seat + 0.05)
+
+
+@pytest.mark.skipif(p.MJF, reason="MJF prints in powder, with no supports")
+@pytest.mark.parametrize("half", HALVES)
+def test_tray_is_written_with_its_pla_fill_in_place(half):
+    tray, fill = build_case.tray_with_fill(half)
+    assert tray.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    assert fill.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    assert overlap(tray, fill) < 1e-3
+    # Touching: the face prints straight on to it.
+    assert overlap(tray, fill.moved(Location((0, 0, 0.05)))) > 1.0
+    mesher = Mesher()
+    mesher.add_shape([tray, fill], linear_deflection=0.01, angular_deflection=0.1)

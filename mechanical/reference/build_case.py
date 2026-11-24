@@ -28,7 +28,9 @@ has printed frames screwed over the glass in place of the vinyl
 (dip-3jm.36), into case-frame and case-mjf-frame: frame-a and frame-b, the
 inner frames, and frame-front, round the cover window, each face down. No
 bezel vinyl is cut. Each outer face has a raised border round a recess for
-0.5 mm leatherette: leatherette-front.dxf (one piece, open round the front
+0.5 mm leatherette. On FDM, tray-a-with-pla-fill.3mf and tray-b-with-pla-fill.3mf
+add a solid PLA fill for that recess (tray-<half>-pla-fill.stl alone), so
+the face prints on it: leatherette-front.dxf (one piece, open round the front
 frame) and leatherette-back.dxf (open round the mark) take the vinyl's place.
 
 case-closed.step is the closed book on the pin trays, with both boards and
@@ -84,6 +86,16 @@ def tray_pieces(half):
     print (Albert, 2026-11-19), and for ST-5A hinges."""
     stem = f"tray-{half.lower()}"
     return [(stem, print_piece(half, "tray")), (f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
+
+
+def tray_with_fill(half):
+    """(tray, PLA fill): the pin tray and its recess fill as they go on the
+    bed together, the tray's face on the fill."""
+    tray, fill = case.tray(half), case.recess_fill(half)
+    if half == "A":
+        tray, fill = case.place_a(tray, 180), case.place_a(fill, 180)
+    drop = Location((0, 0, -tray.bounding_box().min.Z))
+    return tray.moved(drop), fill.moved(drop)
 
 
 def front_frame_piece():
@@ -148,6 +160,15 @@ def main():
     for half in ("A", "B"):
         for stem, piece in tray_pieces(half):
             write_print(piece, stem)
+        if p.FRAMED and not p.MJF:
+            # The pin tray again with its PLA fill as a second object, the
+            # one to slice: fill in PLA, tray in PETG.
+            tray, fill = tray_with_fill(half)
+            stem = f"tray-{half.lower()}"
+            export_stl(fill, OUT / f"{stem}-pla-fill.stl", tolerance=0.01, angular_tolerance=0.1)
+            mesher = Mesher()
+            mesher.add_shape([tray, fill], linear_deflection=0.01, angular_deflection=0.1)
+            mesher.write(OUT / f"{stem}-with-pla-fill.3mf")
         for name in names:
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     if p.FRAMED:
