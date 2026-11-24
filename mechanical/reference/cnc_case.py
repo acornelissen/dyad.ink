@@ -855,6 +855,19 @@ def face_cuts(half):
     return cuts
 
 
+def recess_fill(half):
+    """For the FDM trial only: a solid PLA body filling the leather recess
+    from the bed to its floor, and on Half A the window pocket above it, so
+    the face prints on something solid (case.recess_fill, Albert,
+    2026-11-24)."""
+    fill = case.slab(recess(), 0.0, Z_RECESS)
+    if half == "A":
+        fill += case.slab(window_pocket(), 0.0, p.WINDOW_THICKNESS)
+    fill -= tray(half)
+    fill.label = f"PLA fill {half}"
+    return fill
+
+
 @functools.cache
 def from_face(half):
     """The blank with every cut from the outer face."""
