@@ -8,7 +8,7 @@ every variant).
 
 import pytest
 import shapely
-from build123d import Mesher, Plane, Vector
+from build123d import Axis, Mesher, Plane, Vector
 
 import build_case
 import case
@@ -248,13 +248,22 @@ def test_front_frame_stands_proud_of_the_leatherette():
 # (Albert, 2026-11-24): face down, only the border's flat stood on the bed,
 # the PETG face did not bond to the PLA fill in the recess, and the trays
 # curled off it. MJF keeps the recess.
-# DYADINK_COVERS=frame-recess keeps it on FDM too, inside a 5.0 mm border,
-# as a variant to try.
+# DYADINK_COVERS=frame-recess keeps it on FDM too, as a variant to try: the
+# tray prints with a flat face and the border prints apart, a ring glued on
+# (Albert, 2026-11-25), since a 4.0 mm flat curled off its supports as well.
 needs_recess = pytest.mark.skipif(not p.LEATHERETTE_RECESS, reason="flat face")
+needs_ring = pytest.mark.skipif(not p.FDM_RECESS, reason="DYADINK_COVERS=frame-recess only")
+
+
+def assembled(half, st5a=False):
+    """The tray as it goes on the book: with its border ring glued on."""
+    tray = case.tray(half, st5a=st5a)
+    return tray + case.border_ring(half) if p.FDM_RECESS else tray
 
 
 def test_only_mjf_and_the_recess_variant_have_the_recess():
     assert p.LEATHERETTE_RECESS == (p.MJF or p.COVERS == "frame-recess")
+    assert p.FDM_RECESS == (p.COVERS == "frame-recess" and not p.MJF)
 
 
 @needs_recess
@@ -265,19 +274,18 @@ def test_border_is_as_tall_as_the_leatherette():
 
 
 def test_border_is_the_chamfer_and_a_flat():
-    # As MEC-21's on the CNC case: the 1.0 mm chamfer and a 1.0 mm flat. The
-    # FDM recess variant's flat is 4.0 mm, all of the face on the bed.
-    assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + (4.0 if p.FDM_RECESS else 1.0))
+    # As MEC-21's on the CNC case: the 1.0 mm chamfer and a 1.0 mm flat.
+    assert p.FACE_BORDER == pytest.approx(p.FACE_CHAMFER + 1.0)
 
 
-@pytest.mark.skipif(p.LEATHERETTE_RECESS, reason="the recess variants")
+@pytest.mark.skipif(p.MJF, reason="MJF prints the recess")
 @pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
 def test_fdm_face_lies_whole_on_the_bed(half, st5a):
     # Inside the chamfer the face is solid on the bed, right across, apart
     # from Half A's window pocket and Half B's mark.
     tray = case.tray(half, st5a=st5a)
-    assert case.Z_OUTER == case.Z_FACE
+    assert tray.bounding_box().min.Z == pytest.approx(case.Z_FACE, abs=1e-6)
     z = case.Z_FACE + 0.05
     flat = plan(case.face_plan()).buffer(-p.FACE_CHAMFER - 0.2)
     holes = plan(case.window_pocket()) if half == "A" else plan(case.mark_window())
@@ -295,7 +303,7 @@ def test_fdm_face_lies_whole_on_the_bed(half, st5a):
 def test_raised_border_runs_round_each_face(half, st5a):
     # On the flat inside the chamfer the border stands to Z_OUTER; past it
     # the face is the recess floor, LEATHERETTE_THICKNESS back.
-    tray = case.tray(half, st5a=st5a)
+    tray = assembled(half, st5a)
     ax, _ = case.hinge_axis()
     f = case.fore_face()
     z = case.Z_OUTER + 0.05
@@ -313,7 +321,7 @@ def test_raised_border_follows_the_gap_in_the_feet(half):
     # dip-3jm.39: the feet stop short across the flex span, so the face's
     # spine edge steps in to the spine wall there. The border steps in with
     # it, and the leatherette is cut round it, not left hanging in the gap.
-    tray = case.tray(half)
+    tray = assembled(half)
     f0, f1 = case.flex_span()
     y = (f0 + f1) / 2
     z = case.Z_OUTER + 0.05
@@ -328,7 +336,49 @@ def test_raised_border_follows_the_gap_in_the_feet(half):
 @pytest.mark.parametrize("st5a", HINGES)
 @pytest.mark.parametrize("half", HALVES)
 def test_tray_reaches_the_border(half, st5a):
-    assert case.tray(half, st5a=st5a).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
+    assert assembled(half, st5a).bounding_box().min.Z == pytest.approx(case.Z_OUTER, abs=1e-3)
+
+
+@needs_ring
+@pytest.mark.parametrize("half", HALVES)
+def test_border_ring_is_the_border_alone(half):
+    # As thick as the leatherette, wholly below the tray's face, and none of
+    # it inside the tray: glued on, the two are the one-piece tray.
+    ring, tray = case.border_ring(half), case.tray(half)
+    bb = ring.bounding_box()
+    assert bb.min.Z == pytest.approx(case.Z_OUTER, abs=1e-6)
+    assert bb.max.Z == pytest.approx(case.Z_FACE, abs=1e-6)
+    assert sum(s.volume for s in (ring & tray).solids()) < 1e-3
+    assert len(ring.solids()) == 1
+
+
+@needs_ring
+@pytest.mark.parametrize("half", HALVES)
+def test_border_ring_lies_flat_on_a_1mm_flat_and_meets_the_trays_chamfer(half):
+    # Outer face down on the bed: its flat, past the chamfer, is 1.0 mm wide.
+    # At the glue line its outer edge is the tray's, so it lines up by feel.
+    ring, tray = case.border_ring(half), case.tray(half)
+    f = case.fore_face()
+    for d in (p.FACE_CHAMFER + 0.1, p.FACE_BORDER - 0.1):
+        assert inside(ring, f - d, 60.0, case.Z_OUTER + 0.02), d
+    assert not inside(ring, f - p.FACE_CHAMFER + 0.1, 60.0, case.Z_OUTER + 0.02)
+    edge = p.FACE_CHAMFER - p.LEATHERETTE_THICKNESS
+    assert inside(ring, f - edge - 0.05, 60.0, case.Z_FACE - 0.02)
+    assert not inside(ring, f - edge + 0.05, 60.0, case.Z_FACE - 0.02)
+    assert inside(tray, f - edge - 0.05, 60.0, case.Z_FACE + 0.02)
+    assert not inside(tray, f - edge + 0.05, 60.0, case.Z_FACE + 0.02)
+
+
+@needs_ring
+@pytest.mark.parametrize("half", HALVES)
+def test_border_ring_prints_outer_face_down(half):
+    piece = build_case.print_piece(half, "ring")
+    bb = piece.bounding_box()
+    assert bb.min.Z == pytest.approx(0.0, abs=1e-6)
+    assert bb.max.Z == pytest.approx(p.LEATHERETTE_THICKNESS, abs=1e-6)
+    # The narrower face, the outer one, is on the bed.
+    faces = piece.faces().filter_by(Axis.Z).group_by(Axis.Z)
+    assert sum(f.area for f in faces[0]) < sum(f.area for f in faces[-1])
 
 
 def leatherette_bed(half):

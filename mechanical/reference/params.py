@@ -16,8 +16,9 @@ import os
 # DYADINK_COVERS chooses, read once here like DYADINK_PROCESS, and `mise run
 # case:frame` sets it. A value that differs is written `<frame> if FRAMED
 # else <vinyl>` beside its reason. "frame-recess" is the frames with the
-# leatherette recess on FDM too, inside a wider border (see LEATHERETTE_RECESS),
-# a variant to try (Albert, 2026-11-24); `mise run case:frame-recess`.
+# leatherette recess on FDM too, its border printed apart and glued on (see
+# LEATHERETTE_RECESS), a variant to try (Albert, 2026-11-25); `mise run
+# case:frame-recess`.
 COVERS = os.environ.get("DYADINK_COVERS", "vinyl")
 if COVERS not in ("vinyl", "frame", "frame-recess"):
     raise ValueError(f"DYADINK_COVERS is {COVERS!r}: vinyl, frame or frame-recess")
@@ -638,15 +639,16 @@ FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
 # the vinyl does, 0.5 mm proud (Albert, 2026-11-24): face down, only the
 # border's flat stood on the bed, the PETG face did not bond to the PLA fill
 # in the recess, and the trays curled off it.
-# frame-recess keeps the recess on FDM with a 4.0 mm flat, 5.0 mm in all,
-# four times the bed contact, and slicer support in the recess, no PLA fill
-# (Albert, 2026-11-24): a variant to try beside the flat face.
+# frame-recess keeps the recess on FDM by printing the border apart, a ring
+# lying flat on the bed, glued on to the tray's flat face (Albert,
+# 2026-11-25): a 4.0 mm flat and slicer support in the recess curled just
+# as the 1.0 mm flat had, since the PETG face never bonds to PLA under it.
 # The front frame and the mark stand on the face; the leatherette is cut
 # round them, laid by hand (VINYL_REGISTRATION).
 LEATHERETTE_THICKNESS = 0.5
 FDM_RECESS = COVERS == "frame-recess" and not MJF
 LEATHERETTE_RECESS = FRAMED and (MJF or FDM_RECESS)
-FACE_BORDER = 5.0 if FDM_RECESS else 2.0
+FACE_BORDER = 2.0
 # print: round each frame's opening at its face, where it steps down on to
 # the glass, so the edge reads softly (Albert, 2026-11-14). The outer edges
 # carry RIM_CHAMFER and FRONT_FRAME_CHAMFER.

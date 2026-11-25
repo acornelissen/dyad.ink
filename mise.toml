@@ -101,7 +101,7 @@ env = { DYADINK_COVERS = "frame" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
 [tasks."case:frame-recess"]
-description = "Write the frames variant with the leatherette recess on FDM, in a 5 mm border, into mechanical/exports/case-frame-recess"
+description = "Write the frames variant with the leatherette recess on FDM, its border a glued-on ring, into mechanical/exports/case-frame-recess"
 env = { DYADINK_COVERS = "frame-recess" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
