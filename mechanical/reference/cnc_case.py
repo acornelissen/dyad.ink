@@ -455,7 +455,7 @@ def antenna_cable_route():
     hw = case.cable_half_width()
     x, y = p.UFL_CENTRE
     beside_u1 = W + hw
-    jog = sum(case.flex_span()) / 2
+    jog = sum(flex_span()) / 2
     inboard = W + p.BOARD_TO_WALL + p.LEDGE_REACH + 0.3 + hw
     run_y = p.CNC_ANTENNA_Y0 - hw
     exit_x = p.CNC_ANTENNA_X0 + p.ANTENNA_SIZE[0] / 2
@@ -657,7 +657,7 @@ def place_a(shape, angle):
 def stop_foot_spans():
     """(y0, y1) of the two feet along the spine, off the flex span, which
     needs room to bow down when open flat, with room for each foot's cove."""
-    f0, f1 = case.flex_span()
+    f0, f1 = flex_span()
     return (BOTTOM_Y, f0 - R_DEEP), (f1 + R_DEEP, TOP_Y)
 
 
@@ -699,6 +699,14 @@ def stop_feet():
 # --------------------------------------------------------------------------
 
 
+def flex_span():
+    """y span where the hinge flex crosses the spine: both connectors, with
+    CNC_FLEX_GAP, tighter than the print's (case.flex_span)."""
+    ys = p.HINGE_CONN_Y.values()
+    w = p.HINGE_FLEX_WIDTH / 2
+    return min(ys) - w - p.CNC_FLEX_GAP, max(ys) + w + p.CNC_FLEX_GAP
+
+
 def knuckle_layout():
     """(owner, y0, y1, kind) along the spine. One split per end, so each
     hinge goes in from the outer end, housing first, through the lug into
@@ -706,7 +714,7 @@ def knuckle_layout():
     owns one barrel and one lug, so each half's frame has a barrel over it."""
     lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
     g = p.CNC_KNUCKLE_GAP
-    f0, f1 = case.flex_span()
+    f0, f1 = flex_span()
     y0, y1 = BOTTOM_Y, TOP_Y
     return [("A", y0, y0 + lug, "lug"), ("B", y0 + lug + g, f0, "barrel"), ("A", f1, y1 - lug - g, "barrel"), ("B", y1 - lug, y1, "lug")]
 
@@ -801,9 +809,10 @@ def sweeps(half):
 
 
 def flex_slot():
-    """Across the spine wall, down from the rim to below the flex (MCU 4.7)."""
-    f0, f1 = case.flex_span()
-    return case.box(-1.0, W + 0.1, f0, f1, model.hinge_flex_z() - p.FLEX_SLOT_HEIGHT / 2, Z_RIM + 1.0)
+    """Across the spine wall, down from the rim to CNC_FLEX_SLOT_BELOW under
+    the flex (MCU 4.7), which drops in from the rim."""
+    f0, f1 = flex_span()
+    return case.box(-1.0, W + 0.1, f0, f1, model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW, Z_RIM + 1.0)
 
 
 @functools.cache

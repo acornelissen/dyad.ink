@@ -705,6 +705,10 @@ PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6
 SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
+# cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
+# 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
+CNC_FLEX_GAP = 0.25
+CNC_FLEX_SLOT_BELOW = 0.3
 # Stop feet below the barrel. They meet on the axis plane at 180 degrees, so
 # the case sets the stop (dip-ctw); the rims meet at 0. The CNC case's stand
 # this high; the print case's run up to the rim, off the flex span.

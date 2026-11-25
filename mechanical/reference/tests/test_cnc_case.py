@@ -37,7 +37,7 @@ NEAR = shapely.box(-9, -9, FORE + 5, TOP + 5)  # away from EVERYWHERE's own corn
 # Along the top edge, clear of Half A's antenna window.
 TOP_EDGE_X = 66.0
 # Along the spine, across the flex span, clear of the stop feet.
-FLEX_Y = sum(case.flex_span()) / 2
+FLEX_Y = sum(cnc_case.flex_span()) / 2
 # The hinge's outside is cut along the spine, not straight in from the rim or
 # the face, so the plan-view cutter rules leave out this band, which stops just
 # past the spine wall's inside face. Its own tests pin it down.
@@ -735,7 +735,7 @@ def test_barrel_stands_out_past_the_axis_plane(half):
 
 def test_feet_stay_off_the_flex_span():
     """The flex bows down past the outer face when open flat (dip-s5l.4)."""
-    f0, f1 = case.flex_span()
+    f0, f1 = cnc_case.flex_span()
     assert plan([cnc_case.stop_foot_plan()]).intersection(shapely.box(AX - 1, f0, 0.0, f1)).area < 1e-3
 
 
@@ -793,7 +793,7 @@ def test_lugs_are_no_longer_than_the_adapters_pocket():
 
 
 def test_barrels_stop_at_the_flex_span():
-    f0, f1 = case.flex_span()
+    f0, f1 = cnc_case.flex_span()
     (_, _, b0, _), (_, a1, _, _) = cnc_case.knuckle_layout()[1:3]
     assert (b0, a1) == pytest.approx((f0, f1))
 
@@ -866,6 +866,25 @@ def test_barrel_key_points_into_the_web():
 def test_flex_slot_opens_the_spine_wall(half, sign):
     z = model.hinge_flex_z()
     assert not inside(tray(half), 0.6, FLEX_Y, z)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_flex_cutout_is_tight_round_the_thin_flex(half):
+    """Albert, 2026-11-25: smaller than the print's, along the spine and
+    below the flex."""
+    f0, f1 = cnc_case.flex_span()
+    ys = p.HINGE_CONN_Y.values()
+    w = p.HINGE_FLEX_WIDTH / 2
+    assert min(ys) - w - f0 == pytest.approx(0.25)
+    assert f1 - max(ys) - w == pytest.approx(0.25)
+    z = model.hinge_flex_z()
+    assert not inside(tray(half), 0.6, FLEX_Y, z - 0.25)
+    assert inside(tray(half), 0.6, FLEX_Y, z - 0.35)
+    # Each half's own barrel bounds the slot on one side; the other half's
+    # barrel sweeps through on the other.
+    edge, out = (f1, 1) if half == "A" else (f0, -1)
+    assert not inside(tray(half), 0.6, edge - out * 0.05, z)
+    assert inside(tray(half), 0.6, edge + out * 0.05, z)
 
 
 @pytest.mark.parametrize("half", HALVES)
