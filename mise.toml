@@ -115,7 +115,7 @@ description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
 
 [tasks.cnc]
-description = "Write the M2 CNC case's trays and caps as STEP, STL and 3MF into mechanical/exports/cnc"
+description = "Write the M2 CNC case's trays, frames and caps as STEP, STL and 3MF into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
 
 [tasks."case:parts"]

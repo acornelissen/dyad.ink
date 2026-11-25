@@ -1053,7 +1053,35 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # side (M2 thread 2.0), so the frame's spine end can be screwed down (Albert,
 # 2026-11-08). The cavity keeps its place; the halves grow outwards.
 CNC_END_WALL = 4.4
-CNC_SCREW_TAP = (1.6, 5.0)  # cnc: M2 tap drill, depth from the rim (MEC-08)
+# cnc: the frame's screws are countersunk M1.6 into tapped holes (MEC-08,
+# Albert, 2026-11-25). An M2's 3.8 mm head, at the middle of the 4.4 mm end
+# walls where MEC-07 puts its thread, broke into the rim's chamfer. ISO 7046
+# M1.6: head 3.0 across, 0.96 high. Each hole stands as far inboard as
+# MEC-07's wall round its thread allows. Verify the head against the screws
+# bought.
+CNC_SCREW_THREAD = 1.6
+CNC_SCREW_HEAD = 3.0
+CNC_SCREW_HEAD_HEIGHT = 0.96
+CNC_COUNTERSINK = CNC_SCREW_HEAD + 0.2  # as the print's, so the head sits flush
+CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit, through the frame's band
+CNC_SCREW_LENGTH = 5.0  # head included, as countersunk screws are measured
+CNC_SCREW_TAP = (1.25, 5.0)  # cnc: M1.6 tap drill, depth from the frame's seat on the wall
+# cnc: the inner frame (dip-s5l.3), 6061 like the tray. It covers the fore
+# and end walls' tops out to the outer faces, since a countersunk M2 head
+# on those walls left only 0.2 to 0.5 mm of wall outside it; the walls stop
+# CNC_FRAME_BAND below the rim, a V shadow line at the joint as on the print
+# (Albert, 2026-11-25). 1.5 seats an M2's head, 1.2 high, with 0.3 under it,
+# and the M1.6 used with more. The spine wall stays full height for the
+# knuckles, the frame CNC_FRAME_GAP inside it.
+CNC_FRAME_BAND = 1.5
+CNC_FRAME_GAP = 0.1
+# cnc: no floor under the panel, which aluminium can't make 0.3 mm thick.
+# The panel's back is taped to the board's back face in the stack's 0.3 mm
+# clearance layer, and its front border rests under the frame's ledge
+# (Albert, 2026-11-25). 0.2 of tape drops the panel 0.1, so the ledge
+# between it and the 0.3 mm cover, 0.2 below the rim, is JLCCNC's 0.5.
+CNC_PANEL_TAPE = 0.2
+CNC_MAGNET_SKIN = 0.4  # MEC-17: 0.3 to 0.5 mm of the frame over each closure magnet
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 112.9
 CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
