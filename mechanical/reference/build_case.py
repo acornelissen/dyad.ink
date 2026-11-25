@@ -32,7 +32,9 @@ recess inside a raised border, on FDM on the flat face as the vinyl does:
 leatherette-front.dxf (one piece, open round the front frame) and
 leatherette-back.dxf (open round the mark) take the vinyl's place.
 DYADINK_COVERS=frame-recess (`mise run case:frame-recess`) keeps the recess
-on FDM inside a 5.0 mm border, into case-frame-recess: a variant to try.
+on FDM, into case-frame-recess, a variant to try: the trays print with flat
+faces and border-ring-a and border-ring-b, the raised borders, print apart,
+outer face down, to be glued on.
 
 case-closed.step is the closed book on the pin trays, with both boards and
 panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
@@ -47,9 +49,6 @@ vinyl-b-strips.dxf and vinyl-front-strips.dxf cut the same frames as four
 strips, butted when laid, should one piece prove hard to lay.
 """
 
-import re
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 from build123d import Axis, Compound, ExportDXF, Location, Mesher, export_step, export_stl
@@ -74,7 +73,12 @@ def print_piece(half, name, st5a=False):
     are turned about the hinge first; printed in the local frame they would
     come out as their mirror image.
     """
-    pieces = {"tray": lambda: case.tray(half, st5a=st5a), "bezel": lambda: case.bezel(half), "frame": lambda: case.frame(half)}
+    pieces = {
+        "tray": lambda: case.tray(half, st5a=st5a),
+        "bezel": lambda: case.bezel(half),
+        "frame": lambda: case.frame(half),
+        "ring": lambda: case.border_ring(half),
+    }
     shape = pieces[name]()
     if half == "A":
         shape = case.place_a(shape, 180)
@@ -121,6 +125,8 @@ def closed_book():
     solids = []
     for half in ("A", "B"):
         pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
+        if p.FDM_RECESS:
+            pieces.append(case.border_ring(half))
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if p.FRAMED:
             pieces.append(case.frame(half))
@@ -141,47 +147,6 @@ def write_print(shape, stem):
     mesher.write(OUT / f"{stem}.3mf")
 
 
-def write_parts(path, named):
-    """[(name, shape), ...] as one 3MF object whose components are the
-    shapes, so the slicer loads one object with a part each (Bambu Studio
-    refuses two objects on one footprint) and each part takes its own
-    filament."""
-    core = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    m = f"{{{core}}}"
-    mesher = Mesher()
-    for _, shape in named:
-        mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
-    mesher.write(path)
-    with zipfile.ZipFile(path) as z:
-        files = {n: z.read(n) for n in z.namelist()}
-    text = files["3D/3dmodel.model"].decode()
-    for prefix, uri in re.findall(r'xmlns:(\w+)="([^"]+)"', text):
-        ET.register_namespace(prefix, uri)
-    ET.register_namespace("", core)
-    root = ET.fromstring(text)
-    resources, build = root.find(f"{m}resources"), root.find(f"{m}build")
-    meshes = [item.get("objectid") for item in build.findall(f"{m}item")]
-    if len(meshes) != len(named):
-        raise ValueError(f"{path.name}: {len(meshes)} build items for {len(named)} shapes")
-    by_id = {o.get("id"): o for o in resources.findall(f"{m}object")}
-    for o in list(by_id.values()):
-        if o.get("id") not in meshes:
-            resources.remove(o)
-    for (name, _), oid in zip(named, meshes):
-        by_id[oid].set("name", name)
-    whole = ET.SubElement(resources, f"{m}object", id=str(max(int(i) for i in by_id) + 1), type="model", name=path.stem)
-    parts = ET.SubElement(whole, f"{m}components")
-    for oid in meshes:
-        ET.SubElement(parts, f"{m}component", objectid=oid)
-    for item in build.findall(f"{m}item"):
-        build.remove(item)
-    ET.SubElement(build, f"{m}item", objectid=whole.get("id"))
-    files["3D/3dmodel.model"] = ET.tostring(root, xml_declaration=True, encoding="UTF-8")
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for n, data in files.items():
-            z.writestr(n, data)
-
-
 def write_dxf(face, path):
     dxf = ExportDXF()
     dxf.add_layer("OUTLINE")
@@ -197,6 +162,8 @@ def main():
             write_print(piece, stem)
         for name in names:
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
+        if p.FDM_RECESS:
+            write_print(print_piece(half, "ring"), f"border-ring-{half.lower()}")
     if p.FRAMED:
         write_print(front_frame_piece(), "frame-front")
     for kind in PLUNGER_KINDS:

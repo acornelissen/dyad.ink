@@ -1402,7 +1402,31 @@ def mark_window():
 
 def tray(half, st5a=False):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
-    knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins."""
+    knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins.
+    With FDM_RECESS, without the raised border (border_ring)."""
+    shape = whole_tray(half, st5a)
+    if p.FDM_RECESS:
+        shape -= border_slab()
+        shape.label = f"tray {half}"
+    return shape
+
+
+def border_slab():
+    """FDM_RECESS: what holds the raised border, below the face."""
+    return slab(face_plan() - leatherette_recess(), Z_OUTER - 1.0, Z_FACE)
+
+
+def border_ring(half):
+    """FDM_RECESS: the raised border round the leatherette's recess, printed
+    apart, outer face down, and glued on to the tray's flat face. Its outer
+    edge carries the face's chamfer on to the tray's."""
+    ring = whole_tray(half) & border_slab()
+    ring.label = f"border ring {half}"
+    return ring
+
+
+def whole_tray(half, st5a=False):
+    """The tray in one piece, with the raised border where it has one."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
     if p.LEATHERETTE_RECESS:
         # The raised border round the leatherette's recess.
