@@ -11,17 +11,17 @@ The closure magnets go in the frame's fore corners, as in the first
 print's bezel (dip-3jm.15). The halves are wide enough for them, but only
 the outside moves: the fore wall thickens, so it still locates the board,
 and its corners are cut back from the rim above the board for the frame's
-magnet corners. The fore and end walls stop CNC_FRAME_BAND below the rim
-and the frame's band lies over them out to the outer faces.
+magnet corners. The fore and end walls stop CNC_RING below the rim and the
+inner frame's lip ring lies over them out to the outer faces.
 
 Every cut goes straight in from one side, as a cutter would:
 
 - from the rim: the cavity, the board pads, the floor pockets, the
   display pocket and the frame's corner pockets;
 - from the outer face: the leather recess, the window pocket, the aperture,
-  the microSD finger notch, the U.FL plug's opening and the antenna
-  window;
-- through a wall from outside: USB-C, microSD and reset.
+  the U.FL plug's opening and the antenna window;
+- through a wall from outside: USB-C, microSD (with its tweezer notch) and
+  reset.
 
 Each cut's plan is a union of shapes a cutter of the right radius sweeps
 (corner_radius), so no inside corner is sharper than the cutter.
@@ -414,25 +414,23 @@ def aperture():
     return rounded_rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, R_SHALLOW)
 
 
-def sd_notch_plan():
-    """The microSD finger notch, cut from the outer face up to the slot."""
-    nw, reach = p.SD_FINGER_NOTCH
-    x = p.SD_CENTRE_X
-    r = corner_radius(case.sd_slot_z()[0])
-    return rounded_rect(x - nw / 2, x + nw / 2, BOTTOM_Y - 1.0 - r, reach, r)
-
-
 # --------------------------------------------------------------------------
 # Through the walls (Half A)
 # --------------------------------------------------------------------------
 
 
 def sd_slot():
+    """The card slot through the bottom wall, and under its middle a notch
+    for a tweezer tip: a T in the end face, as on the print (dip-3jm.31;
+    Albert, 2026-11-25, in place of a finger notch from the outer face)."""
     z0, z1 = case.sd_slot_z()
     w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
     x = p.SD_CENTRE_X
-    slot = case.box(x - w, x + w, BOTTOM_Y - 1.0, W + p.BOARD_TO_WALL + 0.1, z0, z1)
-    return fillet(slot.edges().filter_by(Axis.Y), R_SHALLOW)
+    y0, y1 = BOTTOM_Y - 1.0, W + p.BOARD_TO_WALL + 0.1
+    slot = fillet(case.box(x - w, x + w, y0, y1, z0, z1).edges().filter_by(Axis.Y), R_SHALLOW)
+    nw, depth = p.SD_TWEEZER_NOTCH
+    notch = case.box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 2 * R_SHALLOW)
+    return slot + fillet(notch.edges().filter_by(Axis.Y), R_SHALLOW)
 
 
 def usb_plan():
@@ -636,50 +634,54 @@ def screw_points(half):
     return [(HW - W + inset, y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, L - W + inset), (bottom_x, W - inset)]
 
 
-def countersink(x, y):
-    """A countersunk M1.6's hole through the frame's band: the clearance
-    hole, and a 90 degree cone CNC_COUNTERSINK across at the face."""
+def countersink(x, y, length):
+    """A countersunk M1.6's hole from the ring's face, length deep: the
+    clearance hole, and a 90 degree cone CNC_COUNTERSINK across at the face."""
     r0, r1 = p.CNC_SCREW_CLEARANCE / 2, p.CNC_COUNTERSINK / 2
     cone = Cone(r0, r1, r1 - r0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, Z_RIM - (r1 - r0))))
     above = case.magnet_solid(x, y, Z_RIM, 2 * r1, 1.0)
-    hole = case.magnet_solid(x, y, Z_FRAME_SEAT - 1.0, p.CNC_SCREW_CLEARANCE, p.CNC_FRAME_BAND + 2.0)
+    hole = case.magnet_solid(x, y, Z_RIM - length, p.CNC_SCREW_CLEARANCE, length + 0.01)
     return cone + above + hole
 
 
+def ring_screw_points():
+    """(x, y) of the ring's own screws into the lower frame."""
+    return [(p.CNC_RING_SCREW_X, y) for y in p.CNC_RING_SCREWS_Y]
+
+
 # --------------------------------------------------------------------------
-# Inner frame (dip-s5l.3)
+# Inner frame (dip-s5l.3): the lower frame and the lip ring
 # --------------------------------------------------------------------------
 
 G = p.CNC_FRAME_GAP
-# The frame's seat on the fore and end walls, CNC_FRAME_BAND below the rim.
-Z_FRAME_SEAT = Z_RIM - p.CNC_FRAME_BAND
-PANEL_DROP = p.STACK_HALF_A_MODULE["clearance"] - p.CNC_PANEL_TAPE
-# The panel's front at its nominal thickness, under the frame's ledge.
-Z_PANEL_FRONT = model.panel_back_z("A") - PANEL_DROP + p.PANEL_THICKNESS
-# The cover's seat: MEC-23's tempered glass, MEC-19's step below the rim.
-Z_COVER_SEAT = Z_RIM - p.COVER_BELOW_RIM - p.PRINT_COVER_SHEET
+# Where the ring sits, on the walls and on the lower frame, CNC_RING below the rim.
+Z_FRAME_SEAT = Z_RIM - p.CNC_RING
+# The panel as taped to the board, nominal.
+Z_PANEL_BACK = case.Z_PCB_B + p.CNC_PANEL_TAPE
+Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
+# The cover under the ring, on shoulders level with the thickest panel's front.
+Z_COVER_SEAT = Z_PANEL_FRONT + p.PANEL_THICKNESS_TOL
 
 
 def panel(half):
-    """The panel as the CNC case holds it: taped to the board, PANEL_DROP
-    lower than the stack's."""
-    return model.panel(half).moved(Location((0, 0, -PANEL_DROP)))
+    """The panel as the CNC case holds it: taped to the board."""
+    return model.panel(half).moved(Location((0, 0, Z_PANEL_BACK - model.panel_back_z(half))))
 
 
 def frame_rebate():
     """Plan of the cut from the rim that lowers the fore and end walls to
-    the frame's seat: everything fore of the spine wall's inside face."""
+    the ring's seat: everything fore of the spine wall's inside face."""
     return case.rect(W, FORE + 1.0, BOTTOM_Y - 1.0, TOP_Y + 1.0)
 
 
 def frame_outline():
-    """The frame's band over the walls, out to the outer faces, its spine
-    edge CNC_FRAME_GAP inside the spine wall."""
+    """The ring, over the walls out to the outer faces, its spine edge
+    CNC_FRAME_GAP inside the spine wall."""
     return case.fore_corners(case.rect(W + G, FORE, BOTTOM_Y, TOP_Y), p.CASE_CORNER_RADIUS)
 
 
 def frame_body_plan():
-    """Below the band: the cavity and the fore corners cut back for the
+    """The lower frame: the cavity and the fore corners cut back for the
     magnets, CNC_FRAME_GAP inside the tray, clear of the page pair's flange
     pocket."""
     face = cavity_outline()
@@ -690,7 +692,7 @@ def frame_body_plan():
 
 def cover_outline():
     """MEC-23's tempered panel cover: centred across the panel and along
-    the half, clear of the end screws' heads."""
+    the half."""
     w, length = p.TEMPERED_COVER
     x0, x1, _, _ = case.panel_pocket()
     cx, cy = (x0 + x1) / 2, (BOTTOM_Y + TOP_Y) / 2
@@ -698,8 +700,8 @@ def cover_outline():
 
 
 def cover_seat():
-    """The cover's pocket in the frame's face: the fit and half the glass's
-    tolerance each side."""
+    """The cover's pocket in the lower frame's face: the fit and half the
+    glass's tolerance each side."""
     bb = cover_outline().bounding_box()
     g = p.COVER_GAP + p.TEMPERED_COVER_TOL / 2
     return rounded_rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g, p.TEMPERED_CORNER + g)
@@ -712,9 +714,9 @@ def frame_panel_pocket():
 
 
 def frame_opening():
-    """SUN-01: the active area shrunk by every way the frame can sit off
-    it: the panel in its pocket and the active area on the panel (drawing
-    note 7). Centred across the panel, so the halves' frames match."""
+    """SUN-01: the ring's opening, the active area shrunk by every way it
+    can sit off it: the panel in its pocket and the active area on the panel
+    (drawing note 7). Centred across the panel, so the halves match."""
     w, h = p.PANEL_ACTIVE_AREA
     ax, ay = p.PANEL_ACTIVE_FROM
     centre = p.PANEL_WIDTH / 2
@@ -728,23 +730,13 @@ def frame_opening():
 
 def fold_openings(half):
     """Room round each panel FPC fold below the panel's bottom edge, up to
-    the ledge, which covers them (SUN-01)."""
+    the cover, which the ring covers (SUN-01)."""
     out = []
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
-        out.append(case.box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, case.Z_PCB_B - 1.0, Z_PANEL_FRONT))
+        out.append(case.box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, case.Z_PCB_B - 1.0, Z_COVER_SEAT + 0.01))
     return out
-
-
-def band():
-    """The frame's band, its top perimeter chamfered as the rim was
-    (MEC-24) and its underside's the V of the joint, except along the spine
-    wall."""
-    shape = case.slab(frame_outline(), Z_FRAME_SEAT, Z_RIM)
-    for z, c in ((Z_RIM, p.EDGE_CHAMFER), (Z_FRAME_SEAT, p.SEAM_CHAMFER)):
-        shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - z) < 1e-6 and e.center().X > W + G + 1e-3), c)
-    return shape
 
 
 def top_flange_room(half):
@@ -759,33 +751,58 @@ def top_flange_room(half):
     return rounded_rect(pos - w, pos + w, y0 - p.PLUNGER_FLANGE[1] - travel - G, y0 + 1.0, R_SHALLOW)
 
 
+def magnet_pockets():
+    """Blind from inside (MEC-17): through the lower frame's corner and up
+    into the ring's underside, leaving CNC_MAGNET_SKIN of ring over each."""
+    d, _ = p.CLOSURE_MAGNET
+    top = Z_RIM - p.CNC_MAGNET_SKIN
+    return [case.magnet_solid(x, y, case.Z_PCB_B - 1.0, d + 2 * p.MAGNET_POCKET_GAP, top - case.Z_PCB_B + 1.0) for x, y in closure_magnet_centres()]
+
+
 @functools.cache
 def frame(half):
-    """Clamps the board on the tray's pads, holds the panel's front under a
-    ledge round the opening, and seats the cover on that ledge, 0.2 below
-    the rim (MEC-19). Its bare metal covers the panel's border and FPC folds
-    (SUN-01, SUN-02). Five countersunk M2 into the walls (MEC-08) and the
-    closure magnets in its fore corners under a skin (MEC-17)."""
-    shape = band() + case.slab(frame_body_plan(), case.Z_PCB_B, Z_FRAME_SEAT + 0.01)
-    shape -= case.slab(frame_panel_pocket(), case.Z_PCB_B - 1.0, Z_PANEL_FRONT)
+    """The lower frame: clamps the board's edges on the tray's pads,
+    locates the panel in its pocket from below, and carries the cover on
+    shoulders beside it, flush with its face, where the ring laps it. The
+    closure magnets go through its fore corners."""
+    shape = case.slab(frame_body_plan(), case.Z_PCB_B, Z_FRAME_SEAT)
+    shape -= case.slab(frame_panel_pocket(), case.Z_PCB_B - 1.0, Z_COVER_SEAT)
     for cut in fold_openings(half):
         shape -= cut
-    shape -= case.slab(cover_seat(), Z_COVER_SEAT, Z_RIM + 1.0)
-    shape -= case.slab(frame_opening(), case.Z_PCB_B - 1.0, Z_RIM + 1.0)
+    shape -= case.slab(cover_seat(), Z_COVER_SEAT, Z_RIM)
     for face in top_boss_faces(half):
         shape -= case.slab(offset(face, G), case.Z_PCB_B - 1.0, TOP_BOSS_Z + G)
     shape -= case.slab(top_flange_room(half), case.Z_PCB_B - 1.0, CAP_Z + p.TOP_CAP[1] / 2 + p.PLUNGER_FLANGE[0] + G)
-    # The other half's barrels sweep past the frame's spine edge as the book
-    # opens, as they do past the tray's spine wall.
-    for solid in sweeps(half):
+    # The other half's barrels sweep past the spine edge as the book opens,
+    # as they do past the tray's spine wall.
+    for solid in sweeps(half) + magnet_pockets():
         shape -= solid
-    d, _ = p.CLOSURE_MAGNET
-    top = Z_RIM - p.CNC_MAGNET_SKIN
-    for x, y in closure_magnet_centres():
-        shape -= case.magnet_solid(x, y, case.Z_PCB_B - 1.0, d + 2 * p.MAGNET_POCKET_GAP, top - case.Z_PCB_B + 1.0)
+    d, depth = p.CNC_RING_TAP
+    for x, y in ring_screw_points():
+        shape -= case.magnet_solid(x, y, Z_FRAME_SEAT - depth, d, depth + 0.01)
+    shape.label = f"cnc lower frame {half}"
+    return shape
+
+
+@functools.cache
+def ring(half):
+    """The lip ring: over the walls and the lower frame out to the outer
+    faces, lapping the cover's edges round the opening, so its bare metal
+    covers the panel's border and FPC folds (SUN-01, SUN-02). Its top
+    perimeter takes the rim's chamfer (MEC-24). Five countersunk M1.6 through it into the walls (MEC-08), two
+    into the lower frame."""
+    shape = case.slab(frame_outline(), Z_FRAME_SEAT, Z_RIM)
+    # 0.7 thick, it takes the rim's chamfer and leaves 0.2 of flat side; the
+    # tray's walls carry the joint's V below it.
+    shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - Z_RIM) < 1e-6 and e.center().X > W + G + 1e-3), p.EDGE_CHAMFER)
+    shape -= case.slab(frame_opening(), Z_FRAME_SEAT - 1.0, Z_RIM + 1.0)
+    for solid in sweeps(half) + magnet_pockets():
+        shape -= solid
     for x, y in screw_points(half):
-        shape -= countersink(x, y)
-    shape.label = f"cnc frame {half}"
+        shape -= countersink(x, y, p.CNC_RING + 1.0)
+    for x, y in ring_screw_points():
+        shape -= countersink(x, y, p.CNC_RING + 1.0)
+    shape.label = f"cnc lip ring {half}"
     return shape
 
 
@@ -795,10 +812,10 @@ def frame(half):
 
 
 def body():
-    """The outline's slab, the fore and end walls lowered to the frame's
+    """The outline's slab, the fore and end walls lowered to the ring's
     seat, its outer-face and rim perimeters chamfered (MEC-24): FACE_CHAMFER
     all round the face, the fore-edge too (MEC-20), EDGE_CHAMFER along the
-    spine wall's rim, and the V of the frame's joint round the walls' tops."""
+    spine wall's rim, and the V of the ring's joint round the walls' tops."""
     slab = case.slab(outer_outline(), 0.0, Z_RIM) - case.slab(frame_rebate(), Z_FRAME_SEAT, Z_RIM + 1.0)
     outer = lambda e: e.center().X < W - 1e-3 or e.center().X > W + 1e-3
     for z, c in ((0.0, p.FACE_CHAMFER), (Z_RIM, p.EDGE_CHAMFER), (Z_FRAME_SEAT, p.SEAM_CHAMFER)):
@@ -1012,6 +1029,8 @@ def from_rim(half):
     for face in tall_pockets(half):
         shape -= case.slab(face, floor, case.Z_FLOOR + 0.1)
     if half == "A":
+        for boss in front_bosses():
+            shape += boss
         shape -= case.slab(display_pocket(), Z_DISPLAY, case.Z_FLOOR + 0.1)
         shape -= case.slab(fpc_pocket(), p.CNC_FPC_FLOOR_Z, case.Z_FLOOR + 0.1)
     else:
@@ -1028,9 +1047,77 @@ def from_rim(half):
 
 def recess_floor(half):
     """Where the recess is cut to its full depth: Half A's leaves an island
-    under the window, its top CNC_WINDOW_POCKET down, so the bare 0.3 mm
-    glass on its tape lies flush with the covering (2026-11-25)."""
-    return recess() - window_pocket() if half == "A" else recess()
+    under the front frame, flush with the face, with the window's pocket in
+    it CNC_WINDOW_POCKET deep, so the bare 0.3 mm glass on its tape lies
+    flush and the frame laps it (2026-11-25)."""
+    return recess() - front_frame_outline() if half == "A" else recess()
+
+
+# --------------------------------------------------------------------------
+# Front frame (Half A, 2026-11-25)
+# --------------------------------------------------------------------------
+
+
+def front_frame_window():
+    """The front frame's opening: the aperture grown by the frame's play on
+    its screws, so it never shades the active area."""
+    bb = aperture().bounding_box()
+    r = (p.CNC_SCREW_CLEARANCE - p.CNC_SCREW_THREAD) / 2
+    return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
+
+
+def front_frame_outline():
+    """FRONT_FRAME_MARGIN past the window glass, and out far enough to keep
+    MEC-07's wall round each countersink inside the edge's chamfer."""
+    bb = window_outline().bounding_box()
+    m = p.FRONT_FRAME_MARGIN
+    reach = p.CNC_COUNTERSINK / 2 + W + p.FRONT_FRAME_CHAMFER
+    xs = [x for x, _ in p.FRONT_FRAME_SCREWS]
+    ys = [y for _, y in p.FRONT_FRAME_SCREWS]
+    x0, x1 = min(bb.min.X - m, min(xs) - reach), max(bb.max.X + m, max(xs) + reach)
+    y0, y1 = min(bb.min.Y - m, min(ys) - reach), max(bb.max.Y + m, max(ys) + reach)
+    return rounded_rect(x0, x1, y0, y1, p.FRONT_FRAME_CORNER)
+
+
+FRONT_FACE_Z = -p.FRONT_FRAME_THICKNESS
+
+
+@functools.cache
+def front_frame():
+    """On Half A's face round the cover window, standing proud so it guards
+    the glass's face, lapping the glass all round and holding it. In Half
+    A's local frame."""
+    z0, c = FRONT_FACE_Z, p.FRONT_FRAME_CHAMFER
+    outline = front_frame_outline()
+    shape = case.slab(outline, z0, 0.0)
+    shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - z0) < 1e-6), c)
+    shape -= case.slab(case.rect(*front_frame_window()), z0 - 1.0, 1.0)
+    shape -= case.opening_chamfer(front_frame_window(), z0, -1)
+    r0, r1 = p.CNC_SCREW_CLEARANCE / 2, p.CNC_COUNTERSINK / 2
+    for x, y in p.FRONT_FRAME_SCREWS:
+        cone = Cone(r1, r0, r1 - r0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, z0)))
+        shape -= cone + case.magnet_solid(x, y, z0 - 1.0, 2 * r1, 1.0) + case.magnet_solid(x, y, z0 - 0.01, p.CNC_SCREW_CLEARANCE, -z0 + 0.02)
+    shape.label = "cnc front frame"
+    return shape
+
+
+def front_boss_top():
+    return case.Z_PCB_F - p.FRONT_BOSS_BOARD_GAP
+
+
+def front_bosses():
+    """Bosses for the front frame's screws, from the floor to
+    FRONT_BOSS_BOARD_GAP under the board, where it has no part; MEC-07 round
+    the thread."""
+    r = p.CNC_SCREW_THREAD / 2 + W
+    return [case.magnet_solid(x, y, case.Z_FLOOR - 0.01, 2 * r, front_boss_top() - case.Z_FLOOR + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
+
+
+def front_taps():
+    """Tapped from the outer face, blind under each boss's top."""
+    d, _ = p.CNC_SCREW_TAP
+    top = front_boss_top() - p.CNC_FRONT_TAP_TOP_GAP
+    return [case.magnet_solid(x, y, -1.0, d, top + 1.0) for x, y in p.FRONT_FRAME_SCREWS]
 
 
 def face_cuts(half):
@@ -1039,7 +1126,6 @@ def face_cuts(half):
     if half == "A":
         cuts.append(case.slab(window_pocket(), -1.0, p.CNC_WINDOW_POCKET))
         cuts.append(case.slab(aperture(), -1.0, Z_DISPLAY + 0.01))
-        cuts.append(case.slab(sd_notch_plan(), -1.0, case.sd_slot_z()[0] + 0.01))
         cuts.append(case.slab(ufl_opening(), -1.0, case.Z_FLOOR + 0.01))
         cuts.append(case.slab(antenna_opening(), -1.0, case.Z_FLOOR + 0.01))
     return cuts
@@ -1078,7 +1164,9 @@ def tray(half):
     for name in p.SWITCHES[half]:
         shape -= bore_cut(half, name)
     if half == "A":
-        shape -= case.usb_opening(p.CNC_USB_OPENING, p.CNC_USB_OPENING[1] / 2)
+        shape -= case.usb_opening(p.CNC_USB_OPENING, p.CNC_USB_OPENING[1] / 2, BOTTOM_Y)
+        for tap in front_taps():
+            shape -= tap
         shape -= sd_slot()
         shape -= case.reset_hole()
     shape.label = f"cnc tray {half}"

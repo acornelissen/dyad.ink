@@ -848,15 +848,16 @@ def usb_centre_z():
     return Z_PCB_B - p.USB_SHELL_CENTRE_DROP
 
 
-def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS):
-    """The plug's way in to J1: through the full bottom wall, which runs
-    straight (dip-3jm.27), its mouth flared at 45 degrees. Corners of
-    radius, or round ends when it is half the height."""
+def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS, bottom=BOTTOM):
+    """The plug's way in to J1: through the full bottom wall, whose outer
+    face is at bottom and which runs straight (dip-3jm.27), its mouth flared
+    at 45 degrees. Corners of radius, or round ends when it is half the
+    height."""
     w, h = size
     x, z = p.USB_NOTCH_CENTRE_X, usb_centre_z()
-    y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
+    y0, y1 = bottom - 1.0, W + p.BOARD_TO_WALL + 0.1
     f = p.USB_MOUTH_FLARE
-    plane = Plane(origin=(x, BOTTOM + f, z), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    plane = Plane(origin=(x, bottom + f, z), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
     if radius >= h / 2:
         r = h / 2
         body = box(x - w / 2 + r, x + w / 2 - r, y0, y1, z - r, z + r)

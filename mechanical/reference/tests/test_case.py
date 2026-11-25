@@ -1103,17 +1103,22 @@ def test_usb_opening_lines_up_with_the_receptacle():
         assert not inside(tray("A"), p.USB_NOTCH_CENTRE_X, y, z)
 
 
-def test_usb_opening_takes_any_compliant_overmould():
+def test_usb_opening_takes_any_compliant_round_ended_overmould():
     # Albert, 2026-11-09: cables didn't fit the 11 x 5 opening. USB-IF's
     # largest overmould passes the whole wall, tray and bezel, 0.2 mm off
-    # each flat and clear even at a square corner.
+    # each flat. Since 2026-11-25 the opening's ends are full round, so the
+    # board shows less: intent changed from clearing a square corner to
+    # clearing an overmould whose ends are round too.
     ow, oh = p.USB_OVERMOULD_MAX
     assert (ow, oh) == (12.35, 6.5)
+    assert p.USB_OPENING_RADIUS == pytest.approx(p.USB_OPENING[1] / 2)
     x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
+    r = oh / 2
     for y in (case.BOTTOM + 0.1, case.BOTTOM / 2, 0.0, p.MIN_WALL + 0.2):
         for sx in (-1, 1):
-            for sz in (-1, 1):
-                pt = (x + sx * ow / 2, y, z + sz * oh / 2)
+            for a in range(0, 181, 30):
+                t = math.radians(a)
+                pt = (x + sx * (ow / 2 - r + r * math.sin(t)), y, z + r * math.cos(t))
                 assert not inside(tray("A"), *pt), pt
                 assert not inside(bezel("A"), *pt), pt
 

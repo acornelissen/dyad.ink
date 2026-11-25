@@ -8,9 +8,9 @@ cap and two of the square top one. Each piece comes as STEP for Fusion
 which stands in for the MJF rehearsal (Albert, 2026-11-19, dip-org).
 tray-a-fdm-trial.3mf and tray-b-fdm-trial.3mf are the ones to slice for it:
 each tray with its leather recess printed solid, so the whole face lies on
-the bed (cnc_case.trial_tray). The inner frames (dip-s5l.3) are written as
-they lie in the open book too, and as frame-a-fdm-trial.3mf and
-frame-b-fdm-trial.3mf face down, the way to print them.
+the bed (cnc_case.trial_tray). The inner frames (dip-s5l.3), each a lower
+frame and a lip ring, are written as they lie in the open book too, and
+face down for the FDM trial (frame-a-fdm-trial.3mf and the rest).
 """
 
 from pathlib import Path
@@ -41,23 +41,26 @@ def trial_piece(half):
     return build_case.on_bed(shape)
 
 
-def frame_piece(half):
-    """An inner frame as it lies in the open book, on its tray."""
-    shape = cnc_case.frame(half)
+def book_piece(shape, half):
+    """A part as it lies in the open book, on its tray."""
     if half == "A":
         shape = cnc_case.place_a(shape, 180)
     return build_case.on_bed(shape)
 
 
-def frame_trial_piece(half):
-    """An inner frame face down, for the FDM trial: its face is one flat."""
-    return build_case.on_bed(cnc_case.frame(half).rotate(Axis.X, 180))
+def face_down(shape):
+    """A frame part face down, for the FDM trial: its face is one flat."""
+    return build_case.on_bed(shape.rotate(Axis.X, 180))
+
+
+INNER = {"frame": cnc_case.frame, "ring": cnc_case.ring}
 
 
 def pieces():
     """(stem, piece) of everything written, each on the bed."""
     out = [(f"tray-{half.lower()}", piece(half)) for half in ("A", "B")]
-    out += [(f"frame-{half.lower()}", frame_piece(half)) for half in ("A", "B")]
+    out += [(f"{name}-{half.lower()}", book_piece(make(half), half)) for name, make in INNER.items() for half in ("A", "B")]
+    out.append(("front-frame", build_case.on_bed(cnc_case.front_frame())))
     out += [(stem, build_case.on_bed(cnc_case.cap_local("A", name))) for stem, name in (("cap-page", "L-NEXT"), ("cap-top", "MENU"))]
     return out
 
@@ -77,7 +80,8 @@ def main():
         write_mesh(shape, stem)
     for half in ("A", "B"):
         write_mesh(trial_piece(half), f"tray-{half.lower()}-fdm-trial")
-        write_mesh(frame_trial_piece(half), f"frame-{half.lower()}-fdm-trial")
+        for name, make in INNER.items():
+            write_mesh(face_down(make(half)), f"{name}-{half.lower()}-fdm-trial")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 
