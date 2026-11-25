@@ -16,7 +16,7 @@ import math
 import pytest
 import shapely
 import shapely.affinity
-from build123d import Axis, Location, Plane, Vector
+from build123d import Axis, Circle, Location, Plane, Pos, Vector, offset
 from shapely.geometry import Polygon
 
 import case
@@ -164,10 +164,17 @@ def test_cuts_from_the_face_take_the_shallow_cutter(half, z):
     assert unreachable(cavity(from_face(half), z), p.CNC_RADIUS_SHALLOW, chamfer_band().union(HINGE_BAND)) < SLIVER
 
 
-def test_finger_notch_takes_a_cutter_for_its_depth():
-    z = case.sd_slot_z()[0]
-    radius = cnc_case.corner_radius(z)
-    assert unreachable(cavity(from_face("A"), z - 0.1), radius, HINGE_BAND) < SLIVER
+def test_microsd_slot_is_a_t_with_a_tweezer_notch_as_on_the_print():
+    """Albert, 2026-11-25: match the FDM's slot. A notch under the card's
+    middle, through the wall only, for a tweezer tip; no finger notch in
+    the outer face."""
+    z0, _ = case.sd_slot_z()
+    nw, depth = p.SD_TWEEZER_NOTCH
+    x, y = p.SD_CENTRE_X, BOTTOM + 1.0
+    assert not inside(tray("A"), x, y, z0 - depth + 0.05)
+    assert inside(tray("A"), x, y, z0 - depth - 0.05)
+    assert inside(tray("A"), x + nw / 2 + 0.05, y, z0 - depth / 2)
+    assert inside(tray("A"), x, BOTTOM + 0.5, 0.5)  # the face is whole under it
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -287,15 +294,23 @@ def test_walls_are_full_thickness_above_the_openings(half):
     walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)]))
     # The other half's knuckles need their sweep through the end walls by the spine.
     # Up to the inner frame's seat on the walls (dip-s5l.3); the frame's band covers them above.
-    gaps = walls.difference(section(tray(half), cnc_case.Z_FRAME_SEAT - 0.5)).difference(shapely.box(-20, -20, 2.9, TOP + 20)).difference(screw_holes(half))
+    # Under the joint's V; the USB-C opening reaches 0.4 under the seat (2026-11-25).
+    gaps = walls.difference(section(tray(half), cnc_case.Z_FRAME_SEAT - p.SEAM_CHAMFER - 0.2)).difference(shapely.box(-20, -20, 2.9, TOP + 20)).difference(screw_holes(half))
+    if half == "A":
+        gaps = gaps.difference(plan([offset(cnc_case.usb_plan(), p.USB_MOUTH_FLARE)]))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
     assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
 
 
 def test_wall_openings_leave_a_full_wall_to_the_rim():
-    tops = [case.usb_centre_z() + p.CNC_USB_OPENING[1] / 2, case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
+    tops = [case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
     assert max(tops) <= cnc_case.Z_RIM - p.MIN_WALL
+    # USB-C takes the print's round-ended 6.9 (2026-11-25): 0.4 of tray over
+    # it and the 0.7 lip ring, 1.1 in all, under MEC-07's 1.2 (accepted).
+    usb = case.usb_centre_z() + p.CNC_USB_OPENING[1] / 2
+    assert cnc_case.Z_FRAME_SEAT - usb >= 0.4 - 1e-6
+    assert cnc_case.Z_RIM - usb >= 1.1 - 1e-6
 
 
 # --------------------------------------------------------------------------
@@ -315,11 +330,12 @@ def allowed(faces):
 @pytest.mark.parametrize("half", HALVES)
 def test_floor_is_at_least_mec11_tall_part_floor(half):
     """Nothing reaches below 0.8 mm of floor except the cover display's
-    column on Half A (3.3: window, ledge, display) and the microSD finger
-    notch. The display FPC's pocket leaves 0.55 mm over the recess: it is
+    column on Half A (3.3: window, ledge, display). The display FPC's pocket leaves 0.55 mm over the recess: it is
     in the display's column, not under the leather's 1.0 mm floor rule."""
     z = cnc_case.Z_RECESS + p.MEC11_TALL_PART_FLOOR - 0.01
-    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.ufl_opening(), cnc_case.antenna_opening()] if half == "A" else [cnc_case.cell_lead_recess()]
+    usb = offset(cnc_case.usb_plan(), p.USB_MOUTH_FLARE)  # round-ended, its bottom at 0.6 (2026-11-25)
+    taps = [Pos(x, y) * Circle(p.CNC_SCREW_TAP[0] / 2 + 0.01) for x, y in p.FRONT_FRAME_SCREWS]  # the front frame's, into its bosses
+    ok = [cnc_case.display_pocket(), cnc_case.fpc_pocket(), usb, cnc_case.ufl_opening(), cnc_case.antenna_opening(), *taps] if half == "A" else [cnc_case.cell_lead_recess()]
     assert floor_holes(half, z).difference(allowed(ok)).difference(chamfer_band()).area < SLIVER
 
 
@@ -329,7 +345,8 @@ def test_floor_is_mec11_floor_except_under_tall_parts(half):
     assert case.Z_FLOOR - cnc_case.Z_RECESS == pytest.approx(p.STACK_HALF_A_MODULE["floor"])
     ok = list(cnc_case.tall_pockets(half))
     if half == "A":
-        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), cnc_case.sd_notch_plan(), cnc_case.usb_plan(), cnc_case.ufl_opening(), cnc_case.antenna_opening()]
+        ok += [cnc_case.display_pocket(), cnc_case.fpc_pocket(), offset(cnc_case.usb_plan(), p.USB_MOUTH_FLARE), cnc_case.ufl_opening(), cnc_case.antenna_opening()]
+        ok += [Pos(x, y) * Circle(p.CNC_SCREW_TAP[0] / 2 + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
     else:
         ok += [cnc_case.cell_lead_recess()]
     assert floor_holes(half, z).difference(allowed(ok)).area < SLIVER
@@ -442,8 +459,8 @@ def test_no_lip_stands_on_the_outer_face(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_rim_edges_are_chamfered(half):
     """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside, which
-    the inner frame's band carries on the fore and end walls (dip-s5l.3)."""
-    frame = cnc_case.frame(half)
+    the inner frame's lip ring carries on the fore and end walls (dip-s5l.3)."""
+    frame = cnc_case.ring(half)
     c, d, z = p.EDGE_CHAMFER, 0.1, cnc_case.Z_RIM - 0.1
     for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):  # the spine's edge is the hinge's
         cut, kept = c - d - 0.05, c - d + 0.05
@@ -453,16 +470,17 @@ def test_rim_edges_are_chamfered(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_frame_joint_reads_as_a_v(half):
-    """The band meets the walls 1.5 mm below the rim in a V, SEAM_CHAMFER
-    each side, as the print's frame meets its bezel."""
+def test_frame_joint_reads_as_a_shadow_line(half):
+    """The lip ring meets the walls 0.7 mm below the rim over the walls'
+    SEAM_CHAMFER, a shadow line as where the print's frame meets its bezel."""
     c, z = p.SEAM_CHAMFER, cnc_case.Z_FRAME_SEAT
     for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):
-        for part, side in ((tray(half), -1), (cnc_case.frame(half), 1)):
-            probe = z + side * 0.05
-            cut, kept = c - 0.1, c + 0.05
-            assert not inside(part, x + inward[0] * cut, y + inward[1] * cut, probe), (x, y, side)
-            assert inside(part, x + inward[0] * kept, y + inward[1] * kept, probe), (x, y, side)
+        part, probe = tray(half), z - 0.05
+        cut, kept = c - 0.1, c + 0.05
+        assert not inside(part, x + inward[0] * cut, y + inward[1] * cut, probe), (x, y)
+        assert inside(part, x + inward[0] * kept, y + inward[1] * kept, probe), (x, y)
+        # The ring, 0.7 thick, takes only the rim's chamfer: a flat side below it.
+        assert inside(cnc_case.ring(half), x + inward[0] * 0.05, y + inward[1] * 0.05, z + 0.05), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -531,16 +549,17 @@ def test_recess_surrounds_the_window():
     assert plan([cnc_case.recess()]).contains(plan([cnc_case.window_pocket()]))
 
 
-def test_window_seats_on_an_island_in_the_recess():
-    """The glass is thinner than the recess is deep, so the recess leaves
-    an island under it: the covering butts the glass's edge, both flush."""
+def test_window_seats_in_the_front_frames_island():
+    """The glass is thinner than the recess is deep, so the recess leaves an
+    island under it and the front frame (2026-11-25), flush with the face;
+    the window's pocket is cut into it."""
     bb = cnc_case.window_pocket().bounding_box()
     y = (bb.min.Y + bb.max.Y) / 2
     for x, out in ((bb.min.X, -1), (bb.max.X, 1)):
         assert inside(tray("A"), x - out * 0.05, y, p.CNC_WINDOW_POCKET + 0.05)
-        assert not inside(tray("A"), x + out * 0.05, y, cnc_case.Z_RECESS - 0.05)
-        assert inside(tray("A"), x + out * 0.05, y, cnc_case.Z_RECESS + 0.05)
-    assert p.CNC_WINDOW_POCKET <= cnc_case.Z_RECESS
+        assert not inside(tray("A"), x - out * 0.05, y, p.CNC_WINDOW_POCKET - 0.05)
+        assert inside(tray("A"), x + out * 0.05, y, 0.05)
+    assert plan([cnc_case.front_frame_outline()]).contains(plan([cnc_case.window_pocket()]))
 
 
 # --------------------------------------------------------------------------
@@ -629,10 +648,15 @@ def test_antenna_cable_ends_at_the_middle_of_the_antennas_lower_edge():
 
 def test_spare_cable_has_floor_to_lie_on():
     """The longest cable's spare lies in S-bends across the free floor beside
-    the display pocket: two there-and-back runs across the strip take it."""
+    the display pocket: two there-and-back runs across the strip take it.
+    Since 2026-11-25 the front frame's bosses stand in the strip at y 53
+    and 100, so the runs lie between them."""
     x0 = cnc_case.antenna_cable_route()[3][0]
     x1 = cnc_case.display_pocket().bounding_box().min.X
-    y0, y1 = 50.0, 112.0
+    r = p.CNC_SCREW_THREAD / 2 + p.MIN_WALL + 0.2
+    ys = sorted(y for x, y in p.FRONT_FRAME_SCREWS if x < x1)
+    y0, y1 = ys[0] + r, ys[-1] - r
+    assert y1 - y0 > 40.0
     z0 = case.Z_FLOOR + 0.02
     strip = case.box(x0, x1, y0, y1, z0, z0 + p.ANTENNA_CABLE_OD)
     assert overlap(tray("A"), strip) < 1e-3
@@ -757,8 +781,8 @@ def test_halves_clear_each_other_through_the_opening(angle):
 
 
 def test_rims_stop_the_book_closed():
-    # The frames' faces carry the rim now (dip-s5l.3).
-    assert overlap(cnc_case.place_a(cnc_case.frame("A"), -1), cnc_case.frame("B")) > 0.01
+    # The lip rings carry the rim now (dip-s5l.3).
+    assert overlap(cnc_case.place_a(cnc_case.ring("A"), -1), cnc_case.ring("B")) > 0.01
 
 
 def test_feet_stop_the_book_flat():
@@ -1145,6 +1169,21 @@ def test_tapped_holes_keep_mec07_round_them(half):
         assert solid.contains(shapely.Point(x, y).buffer(M16 / 2 + p.MIN_WALL - 0.01)), (x, y)
 
 
+def test_usb_opening_is_the_prints_round_ended_one():
+    """Albert, 2026-11-25: the print's 12.75 x 6.9, ends full round, so the
+    board shows less; its mouth flared at the CNC case's own end face."""
+    w, h = p.CNC_USB_OPENING
+    assert (w, h) == pytest.approx(p.USB_OPENING)
+    x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
+    y = BOTTOM + 2.0
+    assert not inside(tray("A"), x + w / 2 - 0.1, y, z)
+    assert not inside(tray("A"), x, y, z + h / 2 - 0.1)
+    assert inside(tray("A"), x + w / 2 - 0.3, y, z + h / 2 - 0.3)  # round, not square
+    f = p.USB_MOUTH_FLARE
+    assert not inside(tray("A"), x + w / 2 + f / 2, BOTTOM + 0.1, z)
+    assert cnc_case.Z_FRAME_SEAT - (z + h / 2) >= 0.4 - 1e-6
+
+
 def test_half_a_bottom_screw_clears_the_usb_opening():
     x = [q for q in cnc_case.screw_points("A") if q[1] < 0][0][0]
     assert x - M16 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.CNC_USB_OPENING[0] / 2
@@ -1176,10 +1215,10 @@ def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
 def test_build_writes_both_trays_and_both_caps():
     import build_cnc
 
-    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "frame-a", "frame-b", "cap-page", "cap-top"]
+    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top"]
 
 
-@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "frame-a", "frame-b", "cap-page", "cap-top"])
+@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top"])
 def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
     # The slicer gets the mesh, not the solid: a face OCCT can't triangulate
     # leaves a hole and lib3mf refuses the piece (dip-3jm.15).

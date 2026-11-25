@@ -793,21 +793,21 @@ USB_LEG_RELIEF = 0.5
 # full-featured plug: overmold/insulator width (dimension 1) 12.35 max and
 # height (dimension 14) 6.5 max.
 USB_OVERMOULD_MAX = (12.35, 6.5)
-# Room for any compliant overmould, square-cornered, with 0.2 mm round it
-# (Albert, 2026-11-09: cables didn't fit the 11 x 5 opening). Under the plug
-# it reaches into the face's bevel, accepted. Corner radius: the largest that
-# still clears a square corner at the limit.
+# Room for any compliant overmould with 0.2 mm round it (Albert,
+# 2026-11-09: cables didn't fit the 11 x 5 opening). Under the plug it
+# reaches into the face's bevel, accepted. Its ends are full round (Albert,
+# 2026-11-25): the square-cornered opening showed too much of the board, and
+# overmoulds round their ends. One at the limit with square corners no
+# longer passes; the next FDM build tries his cables.
 USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.4, USB_OVERMOULD_MAX[1] + 0.4)
-USB_OPENING_RADIUS = 0.6
-# cnc: unchanged until the bench settles it (dip-ul1). The CNC body is
-# thinner: MEC-07's wall above the opening leaves room for 6.5 mm with no
-# clearance at all, so the full overmould height needs J1 moved (dip-lly.8).
-CNC_USB_OPENING = (11.0, 5.0)
+USB_OPENING_RADIUS = USB_OPENING[1] / 2
+# cnc: the print's opening (2026-11-25). The CNC body is thinner, so the
+# tray keeps 0.4 mm over it under the lip ring, under JLCCNC's 0.5.
+CNC_USB_OPENING = USB_OPENING
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
 SD_CENTRE_X = 66.3
 SD_CARD_WIDTH = 11.0  # microSD
 SD_SLOT_GAP = 0.3  # print
-SD_FINGER_NOTCH = (7.0, 3.0)  # CNC: width along the wall, reach in under the card
 # print (dip-3jm.31): a notch under the middle of the card slot, through the
 # wall only, for a tweezer tip under the card's tail (Albert, 2026-11-07:
 # tweezers are fine). Width along the wall, depth below the slot.
@@ -1064,24 +1064,41 @@ CNC_SCREW_HEAD = 3.0
 CNC_SCREW_HEAD_HEIGHT = 0.96
 CNC_COUNTERSINK = CNC_SCREW_HEAD + 0.2  # as the print's, so the head sits flush
 CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit, through the frame's band
-CNC_SCREW_LENGTH = 5.0  # head included, as countersunk screws are measured
-CNC_SCREW_TAP = (1.25, 5.0)  # cnc: M1.6 tap drill, depth from the frame's seat on the wall
-# cnc: the inner frame (dip-s5l.3), 6061 like the tray. It covers the fore
-# and end walls' tops out to the outer faces, since a countersunk M2 head
-# on those walls left only 0.2 to 0.5 mm of wall outside it; the walls stop
-# CNC_FRAME_BAND below the rim, a V shadow line at the joint as on the print
-# (Albert, 2026-11-25). 1.5 seats an M2's head, 1.2 high, with 0.3 under it,
-# and the M1.6 used with more. The spine wall stays full height for the
-# knuckles, the frame CNC_FRAME_GAP inside it.
-CNC_FRAME_BAND = 1.5
+CNC_SCREW_LENGTH = 4.0  # head included, as countersunk screws are measured
+CNC_SCREW_TAP = (1.25, 5.0)  # cnc: M1.6 tap drill, depth from the ring's seat on the wall
+# cnc: the inner frame (dip-s5l.3), two 6061 parts as the print's bezel and
+# frame are (Albert, 2026-11-25). The lower frame sits in the cavity: it
+# clamps the board, locates the panel in its pocket and carries the cover on
+# shoulders beside it. The lip ring, CNC_RING thick, lies over it and over
+# the fore and end walls out to the outer faces, and laps the cover's edges,
+# so only metal and the opening show (SUN-01). The walls stop CNC_RING below
+# the rim, a V shadow line at the joint as on the print; the spine wall
+# stays full height for the knuckles, both parts CNC_FRAME_GAP inside it.
+# 0.7: thin enough that the rim stays where it was, thick enough to machine.
+CNC_RING = 0.7
 CNC_FRAME_GAP = 0.1
-# cnc: no floor under the panel, which aluminium can't make 0.3 mm thick.
-# The panel's back is taped to the board's back face in the stack's 0.3 mm
-# clearance layer, and its front border rests under the frame's ledge
-# (Albert, 2026-11-25). 0.2 of tape drops the panel 0.1, so the ledge
-# between it and the 0.3 mm cover, 0.2 below the rim, is JLCCNC's 0.5.
-CNC_PANEL_TAPE = 0.2
-CNC_MAGNET_SKIN = 0.4  # MEC-17: 0.3 to 0.5 mm of the frame over each closure magnet
+# cnc: the lower frame has no floor under the panel, which aluminium can't
+# make 0.3 mm thick. The panel's back is taped to the board's back face, its
+# front 0.1 under the cover at nominal thickness, touching it at +0.1.
+CNC_PANEL_TAPE = 0.1
+# cnc: the ring's own screws into the lower frame, along its fore strip
+# between the walls' screws (y), countersunk M1.6 x 2.5: a 2.0 deep tapped
+# hole leaves 0.3 above the board. Its spine strip has no room for one
+# beside the other half's barrel sweep, so it is held at its ends (Albert,
+# 2026-11-25: screws only).
+CNC_RING_SCREWS_Y = (30.0, 91.0)
+CNC_RING_SCREW_X = 71.9
+CNC_RING_SCREW_LENGTH = 2.5
+CNC_RING_TAP = (1.25, 2.0)
+# cnc: the front frame round the cover window, as the print's frames variant
+# has (Albert, 2026-11-25): aluminium, FRONT_FRAME_THICKNESS proud of Half
+# A's face, lapping the window glass. Four countersunk M1.6 x 5 from outside
+# at FRONT_FRAME_SCREWS, tapped into bosses from the tray's floor, blind
+# CNC_FRONT_TAP_TOP_GAP under each boss's top. The leather recess leaves a
+# flat island under it, so the covering butts its edge.
+CNC_FRONT_SCREW_LENGTH = 5.0
+CNC_FRONT_TAP_TOP_GAP = 0.5
+CNC_MAGNET_SKIN = 0.4  # MEC-17: 0.3 to 0.5 mm of the ring over each closure magnet
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 112.9
 CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
