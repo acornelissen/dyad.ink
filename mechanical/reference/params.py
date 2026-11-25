@@ -824,6 +824,27 @@ DISPLAY_GUIDE_TOP_FROM = 21.5
 DISPLAY_GUIDE_FORE_FROM = 47.0
 DISPLAY_GUIDE_SPINE_FROM = 32.0
 DISPLAY_GUIDE_BOTTOM = ((23.5, 31.0), (44.5, 57.0))
+# print: a jig that places the cover display on its pads, on the sandwich
+# before it goes in (Albert, 2026-11-25: two displays lost to torn ribbons
+# while the loose display rode on the ribbon). It lies on the board's
+# component side, registered on its fore, top and spine edges, with the
+# display's window DISPLAY_GAP off the glass, as the floor's guides, so the
+# display lands where they expect it and they never push it. It is lifted
+# off once the display is stuck down. Its plate stands over every part 2.0
+# mm or lower with PART_CLEARANCE, so its underside is this far off the
+# board, and its face this far, deep enough that its window's straight wall
+# spans the display's edge on its pads (case.display_jig).
+DISPLAY_JIG_UNDER = 2.3
+DISPLAY_JIG_HEIGHT = 4.6
+DISPLAY_JIG_LEAD = 0.6  # 45 degree lead-in round the window at its face
+DISPLAY_JIG_BORDER = 2.0  # plate below the glass's FPC edge, for its bottom wall
+DISPLAY_JIG_EDGE_GAP = 0.15  # each leg's face to the board's edge
+DISPLAY_JIG_LEG = (4.0, 2.5)  # along the edge, thickness
+# Where the legs stand: along the fore and spine edges (y), along the top edge
+# (x). Clear of the bezel's screws and closure magnets, the switches that
+# overhang the fore and top edges, and on the spine edge
+# of the hinge flex's span (case.flex_span).
+DISPLAY_JIG_LEGS = {"fore": (62.0, 95.0), "top": (25.0, 50.0), "spine": (70.0, 100.0)}
 # print: the display rests face down on a ledge in the floor, the first
 # layers on the bed, which also shades its border (SUN-06). The aperture
 # through the face is the active area plus its position tolerance and
