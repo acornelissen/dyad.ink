@@ -1092,6 +1092,44 @@ def display_fpc_pocket():
     return rect(zone.min.X, zone.max.X, zone.min.Y, display.min.Y)
 
 
+def display_jig():
+    """The cover display's placing jig, in Half A's local frame as it lies on
+    the sandwich (params DISPLAY_JIG_*): a plate over the board's component
+    side with the display's window through it, open below the glass edge for
+    the ribbon's fold and round every part too tall to pass under, on legs
+    against the board's fore, top and spine edges. The fore and top legs
+    stand on the bezel floor's underside."""
+    d = model.cover_display().bounding_box()
+    g, e, c = p.DISPLAY_GAP, p.DISPLAY_JIG_EDGE_GAP, p.PART_CLEARANCE
+    length, thick = p.DISPLAY_JIG_LEG
+    bb = board_local("A").bounding_box()
+    face, under = Z_PCB_F - p.DISPLAY_JIG_HEIGHT, Z_PCB_F - p.DISPLAY_JIG_UNDER
+    window = rect(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g)
+    plan = rect(bb.min.X - e - thick, bb.max.X + e + thick, d.min.Y - g - p.DISPLAY_JIG_BORDER, bb.max.Y + e + thick)
+    plan -= window
+    fold = model.cover_display_fpc_zone().bounding_box()
+    plan -= rect(fold.min.X, fold.max.X, d.min.Y - 10.0, d.min.Y)
+    for x0, x1, y0, y1, h in part_boxes("A"):
+        if Z_PCB_F - h < under + c - 1e-9:
+            plan -= rect(x0 - c, x1 + c, y0 - c, y1 + c)
+    # A piece cut off by those is no use: keep the frame round the window.
+    plan = max(plan.faces(), key=lambda f: f.area)
+    shape = slab(plan, face, under)
+    lead = p.DISPLAY_JIG_LEAD
+    shape -= extrude(offset(window, lead).moved(Location((0, 0, face))), lead, dir=(0, 0, 1), taper=45)
+    legs = p.DISPLAY_JIG_LEGS
+    for y in legs["fore"]:
+        shape += box(bb.max.X + e, bb.max.X + e + thick, y - length / 2, y + length / 2, under - 0.01, Z_PCB_B)
+    for x in legs["top"]:
+        shape += box(x - length / 2, x + length / 2, bb.max.Y + e, bb.max.Y + e + thick, under - 0.01, Z_PCB_B)
+    # The bezel's spine edge falls away beside the board, so these hang free.
+    for y in legs["spine"]:
+        shape += box(bb.min.X - e - thick, bb.min.X - e, y - length / 2, y + length / 2, under - 0.01, Z_PCB_B - 0.3)
+    shape = shape.clean()
+    shape.label = "display jig"
+    return shape
+
+
 # --------------------------------------------------------------------------
 # Magnets
 # --------------------------------------------------------------------------

@@ -53,6 +53,7 @@ The boards have no holes, so they are clamped: each sits in a lip 0.2 mm off its
 | `bezel-a.stl`, `bezel-b.stl` | Floor down | 1.0 mm floor; 0.2 mm layers are fine |
 | `button-page.stl` (four), `button-top.stl` (two) | Standing on the cap | The button plungers. No support |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | Hook up | Scoring bars, one per cut of the clear sheet: the hook catches the sheet's edge and the piece is the bar's width (dip-3wu) |
+| `jig-5-display.stl` | Face down, legs up | Places the cover display on its double-sided pads, on the sandwich: registered on the board's fore, top and spine edges, its window `DISPLAY_GAP` off the glass as the floor's guides are, so the display is stuck down where they expect it. Its plate stands 2.3 mm off the board, over every part 2.0 mm or lower, and opens round the ESP32 module and the FPC's fold (Albert, 2026-11-25: two displays lost to torn ribbons while the loose display rode on them) |
 | `inner-cover.dxf` | Cut two | MEC-23's tempered glass, 65 x 117, or 0.6 mm picture-frame acrylic scored and snapped to it |
 | `cover-window.dxf` | Cut one | The same glass or sheet, 50 x 75, in a pocket in Half A's face |
 

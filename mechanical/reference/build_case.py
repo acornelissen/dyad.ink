@@ -18,6 +18,8 @@ on the bed:
   outer face. No support.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
+- jig-5-display: places the cover display on its pads, face down, legs up.
+  No support.
 
 With DYADINK_PROCESS=mjf (`mise run case:mjf`) the same pieces are written
 for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
@@ -94,6 +96,12 @@ def tray_pieces(half):
     print (Albert, 2026-11-19), and for ST-5A hinges."""
     stem = f"tray-{half.lower()}"
     return [(stem, print_piece(half, "tray")), (f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
+
+
+def display_jig_piece():
+    """The cover display's jig, face down: turned as tray-a is, so it is not
+    printed as its mirror image, its legs up."""
+    return on_bed(case.place_a(case.display_jig(), 180))
 
 
 def front_frame_piece():
@@ -176,6 +184,7 @@ def main():
         return
     for name, width, line in case.scoring_bars():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
+    write_print(display_jig_piece(), "jig-5-display")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     if not p.FRAMED:
