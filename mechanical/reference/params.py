@@ -746,13 +746,16 @@ CNC_CAP_PROUD = 0.6
 # MEC-07's wall between them, and each cap sits below its switch, midway
 # between the face's bevel and the seam's line (case.cap_centre_z).
 PAGE_CAP = (6.0, 2.6)
-ROUND_CAP = 3.2  # cnc: MENU and SELECT's round caps
 # print: MENU and SELECT's caps, width along the top wall x height, and their
-# corners' radius. Square, not ROUND_CAP's circle (Albert, 2026-11-25): the
+# corners' radius. Square, not round (Albert, 2026-11-25): the
 # round plunger turned in its bore and its nose, 1.3 mm off its axis, swung
 # off the knob, so those buttons pressed worse than the page pair.
 TOP_CAP = (4.0, 3.2)
 TOP_CAP_CORNER = 0.3
+# cnc: the same square cap in aluminium. Its bore runs about 8.5 mm through
+# the top wall and its boss, so JLCCNC's corner rule (depth / 10 + 0.5) gives
+# the bore R1.4 corners, and the cap's corners are that less the bore's gap.
+CNC_TOP_CAP_CORNER = 1.2
 CAP_CHAMFER = 0.3  # round each cap's face, on the bed
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:

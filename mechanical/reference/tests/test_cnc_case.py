@@ -15,6 +15,7 @@ import math
 
 import pytest
 import shapely
+import shapely.affinity
 from build123d import Axis, Location, Plane, Vector
 from shapely.geometry import Polygon
 
@@ -955,9 +956,9 @@ def test_page_bores_leave_a_full_wall_between_them():
 
 
 def test_bores_clear_the_face_chamfer_and_rim():
-    """MEC-22. The round caps on the top edge too, now that edge carries the
+    """MEC-22. The square caps on the top edge too, now that edge carries the
     same 1.0 mm."""
-    for size in (p.PAGE_CAP[1], p.ROUND_CAP):
+    for size in (p.PAGE_CAP[1], p.TOP_CAP[1]):
         r = size / 2 + p.PLUNGER_BORE_GAP
         assert cnc_case.CAP_Z - r - p.BORE_MOUTH_CHAMFER >= p.FACE_CHAMFER, size
         assert cnc_case.Z_RIM - (cnc_case.CAP_Z + r) >= p.MIN_WALL, size
@@ -978,10 +979,40 @@ def test_each_button_kind_is_one_part(names):
 def test_top_boss_keeps_mec07_round_the_bore(half):
     _, pos = [v for v in p.SWITCHES[half].values() if v[0] == "top"][0]
     b = cnc_case.top_boss_faces(half)[0].bounding_box()
-    r = p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP
+    r = p.TOP_CAP[0] / 2 + p.PLUNGER_BORE_GAP
     assert pos - r - b.min.X >= p.MIN_WALL - 1e-6
     assert b.max.X - (pos + r) >= p.MIN_WALL - 1e-6
-    assert cnc_case.TOP_BOSS_Z - (cnc_case.CAP_Z + r) >= p.MIN_WALL - 1e-6
+    assert cnc_case.TOP_BOSS_Z - (cnc_case.CAP_Z + p.TOP_CAP[1] / 2 + p.PLUNGER_BORE_GAP) >= p.MIN_WALL - 1e-6
+
+
+@pytest.mark.parametrize("half, name", [("A", "MENU"), ("B", "SELECT")])
+def test_top_caps_are_square_and_keep_their_nose_on_the_knob(half, name):
+    """Albert, 2026-11-25: the print's round MENU and SELECT plungers turned
+    in their bores and their noses, off the bore's axis, swung off the knob.
+    The CNC caps take the print's square section. Their corners are rounder
+    for the cutter, so a cap still turns a little; its nose, nearly on the
+    bore's axis here, moves under 0.1 mm across the knob when it does."""
+    width, height = p.TOP_CAP
+    section = plan([cnc_case.cap_section(name)])
+    minx, miny, maxx, maxy = section.bounds
+    assert (maxx - minx, maxy - miny) == pytest.approx((width, height), abs=1e-3)
+    bore = plan([cnc_case.cap_section(name, p.PLUNGER_BORE_GAP)])
+    turn = 0.0
+    while bore.contains(shapely.affinity.rotate(section, turn + 0.5, origin=(0, 0))):
+        turn += 0.5
+        assert turn < 20.0
+    nose = abs(case.switch_z() - cnc_case.CAP_Z)
+    assert nose * math.sin(math.radians(turn)) < 0.1
+
+
+@pytest.mark.parametrize("name", ["MENU", "SELECT"])
+def test_top_bores_corners_take_jlccncs_cutter(name):
+    """Cut through the top wall and its boss from outside: JLCCNC's corner
+    radius for that depth."""
+    half = "A" if name in p.SWITCHES["A"] else "B"
+    flange_z, _ = cnc_case.cap_depths(half, name)
+    depth = flange_z - p.CNC_CAP_PROUD
+    assert p.CNC_TOP_CAP_CORNER + p.PLUNGER_BORE_GAP >= cnc_case.corner_radius(depth) - 1e-6
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1066,10 +1097,10 @@ def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
 def test_build_writes_both_trays_and_both_caps():
     import build_cnc
 
-    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "cap-page", "cap-round"]
+    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "cap-page", "cap-top"]
 
 
-@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "cap-page", "cap-round"])
+@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "cap-page", "cap-top"])
 def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
     # The slicer gets the mesh, not the solid: a face OCCT can't triangulate
     # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
