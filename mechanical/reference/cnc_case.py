@@ -390,14 +390,21 @@ def recess():
 
 
 def window_outline():
-    """The cover window: the shared glass (MEC-13, MEC-23)."""
-    return model.window_glass()
+    """The cover window (MEC-13): MEC-23's tempered rectangle, placed as on
+    the print (case.window_outline), its corners TEMPERED_CORNER."""
+    bb = case.window_outline().bounding_box()
+    return rounded_rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, p.TEMPERED_CORNER)
+
+
+def window_gap():
+    """Each side, glass to pocket: the fit and half the glass's tolerance."""
+    return p.COVER_GAP + p.TEMPERED_WINDOW_TOL / 2
 
 
 def window_pocket():
-    d = model.cover_display().bounding_box()
-    g = p.COVER_GAP
-    return rounded_rect(d.min.X - g, d.max.X + g, d.min.Y - g, d.max.Y + g, p.COVER_GLASS_CORNER + g)
+    bb = window_outline().bounding_box()
+    g = window_gap()
+    return rounded_rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g, p.TEMPERED_CORNER + g)
 
 
 def aperture():
@@ -862,11 +869,18 @@ def from_rim(half):
     return shape
 
 
+def recess_floor(half):
+    """Where the recess is cut to its full depth: Half A's leaves an island
+    under the window, its top CNC_WINDOW_POCKET down, so the bare 0.3 mm
+    glass on its tape lies flush with the covering (2026-11-25)."""
+    return recess() - window_pocket() if half == "A" else recess()
+
+
 def face_cuts(half):
     """Solids cut from the outer face."""
-    cuts = [case.slab(recess(), -1.0, Z_RECESS)]
+    cuts = [case.slab(recess_floor(half), -1.0, Z_RECESS)]
     if half == "A":
-        cuts.append(case.slab(window_pocket(), -1.0, p.WINDOW_THICKNESS))
+        cuts.append(case.slab(window_pocket(), -1.0, p.CNC_WINDOW_POCKET))
         cuts.append(case.slab(aperture(), -1.0, Z_DISPLAY + 0.01))
         cuts.append(case.slab(sd_notch_plan(), -1.0, case.sd_slot_z()[0] + 0.01))
         cuts.append(case.slab(ufl_opening(), -1.0, case.Z_FLOOR + 0.01))
@@ -882,7 +896,7 @@ def trial_tray(half):
     The bores, dishes and Half A's window pocket stay open; above the
     recess floor the CNC geometry is unchanged."""
     shape = tray(half)
-    floor = shape & case.slab(recess(), Z_RECESS, Z_RECESS + 0.05)
+    floor = shape & case.slab(recess_floor(half), Z_RECESS, Z_RECESS + 0.05)
     for face in floor.faces().filter_by(Axis.Z).group_by(Axis.Z)[0]:
         shape += extrude(face, Z_RECESS, dir=(0, 0, -1))
     shape.label = f"cnc trial tray {half}"

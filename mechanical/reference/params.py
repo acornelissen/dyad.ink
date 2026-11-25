@@ -567,6 +567,9 @@ COVER_PRINT_REGISTRATION = 0.1
 # CNC case keeps the custom outlines above until dip-s5l.15.
 TEMPERED_COVER = (65.0, 117.0)
 TEMPERED_WINDOW = (50.0, 75.0)
+# cnc: the covers' corners are about R1 (Albert, 2026-11-25), so a cutter
+# can seat them with no dog-bones. The window is taken as the same.
+TEMPERED_CORNER = 1.0
 # print (Albert, 2026-11-19): what each pocket takes on its glass's width and
 # on its length, shared between the two sides, on top of PRINT_GLASS_GAP. The
 # cover pockets printed at 65.3 x 117.3 fitted; 0.1 more for tolerance.
@@ -1070,6 +1073,11 @@ CNC_CELL_RECESS_Z = 1.1
 # The print takes the same window (dip-s5l.10).
 WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
 DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
+# cnc: the window is MEC-23's tempered rectangle, bare, 0.3 mm (Albert,
+# 2026-11-25), bonded flush on thin double-sided tape (MEC-13), so its
+# pocket is 0.4 deep and the ledge over the display 0.6, past JLCCNC's 0.5.
+CNC_WINDOW_TAPE = 0.1
+CNC_WINDOW_POCKET = PRINT_WINDOW_SHEET + CNC_WINDOW_TAPE
 # MEC-24: a 45 degree chamfer round the rim's perimeter. The outer face's is
 # FACE_CHAMFER, which with LEATHER_BORDER leaves MEC-21's 1.0 mm brushed
 # flat on every side of the recess.

@@ -480,12 +480,16 @@ def test_face_edges_are_chamfered(half):
 def test_window_sits_flush_and_the_display_rests_on_the_ledge():
     d = model.cover_display().bounding_box()
     x, y = d.min.X + 0.6, (d.min.Y + d.max.Y) / 2
-    assert not inside(tray("A"), x, y, p.WINDOW_THICKNESS - 0.05)
-    assert inside(tray("A"), x, y, p.WINDOW_THICKNESS + 0.05)
+    # The bare 0.3 mm tempered window on 0.1 of tape, flush (Albert,
+    # 2026-11-25); the ledge left over the display keeps JLCCNC's minimum.
+    depth = p.CNC_WINDOW_POCKET
+    assert depth == pytest.approx(p.PRINT_WINDOW_SHEET + p.CNC_WINDOW_TAPE)
+    assert not inside(tray("A"), x, y, depth - 0.05)
+    assert inside(tray("A"), x, y, depth + 0.05)
     assert inside(tray("A"), x, y, cnc_case.Z_DISPLAY - 0.05)
     assert not inside(tray("A"), x, y, cnc_case.Z_DISPLAY + 0.05)
     assert cnc_case.Z_DISPLAY == pytest.approx(d.min.Z)
-    assert cnc_case.Z_DISPLAY - p.WINDOW_THICKNESS == pytest.approx(p.DISPLAY_LEDGE)
+    assert cnc_case.Z_DISPLAY - depth >= p.CNC_MIN_WEB
 
 
 def test_aperture_shows_the_active_area_at_every_tolerance():
@@ -495,16 +499,32 @@ def test_aperture_shows_the_active_area_at_every_tolerance():
     assert cavity(tray("A"), cnc_case.Z_DISPLAY - 0.1).contains(active)
 
 
-def test_window_covers_the_display():
-    d = model.cover_display().bounding_box()
+def test_window_is_the_tempered_glass_and_laps_the_aperture():
+    """MEC-23: the 75 x 50 tempered window, not the display's outline. It
+    need only cover the aperture, with a band of tape on the ledge round it
+    (intent changed 2026-11-25 from covering the whole display)."""
     w = plan([cnc_case.window_outline()])
-    assert w.bounds == pytest.approx((d.min.X, d.min.Y, d.max.X, d.max.Y))
-    assert plan([cnc_case.window_pocket()]).contains(w)
+    minx, miny, maxx, maxy = w.bounds
+    assert (maxx - minx, maxy - miny) == pytest.approx(p.TEMPERED_WINDOW, abs=1e-3)
+    assert plan([cnc_case.window_pocket()]).contains(w.buffer(p.TEMPERED_WINDOW_TOL / 2))
+    assert w.buffer(-1.0).contains(plan([cnc_case.aperture()]))
 
 
 def test_recess_surrounds_the_window():
     """MEC-10: Half A's recess runs all round the window."""
     assert plan([cnc_case.recess()]).contains(plan([cnc_case.window_pocket()]))
+
+
+def test_window_seats_on_an_island_in_the_recess():
+    """The glass is thinner than the recess is deep, so the recess leaves
+    an island under it: the covering butts the glass's edge, both flush."""
+    bb = cnc_case.window_pocket().bounding_box()
+    y = (bb.min.Y + bb.max.Y) / 2
+    for x, out in ((bb.min.X, -1), (bb.max.X, 1)):
+        assert inside(tray("A"), x - out * 0.05, y, p.CNC_WINDOW_POCKET + 0.05)
+        assert not inside(tray("A"), x + out * 0.05, y, cnc_case.Z_RECESS - 0.05)
+        assert inside(tray("A"), x + out * 0.05, y, cnc_case.Z_RECESS + 0.05)
+    assert p.CNC_WINDOW_POCKET <= cnc_case.Z_RECESS
 
 
 # --------------------------------------------------------------------------
@@ -1197,7 +1217,7 @@ def test_fdm_trial_keeps_half_as_window_pocket_open():
     x, y = c.x, a.bounds[3] + 0.5
     trial = cnc_case.trial_tray("A")
     assert not inside(trial, x, y, 0.05)
-    assert inside(trial, x, y, p.WINDOW_THICKNESS + 0.05)
+    assert inside(trial, x, y, p.CNC_WINDOW_POCKET + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)

@@ -160,8 +160,14 @@ def test_cnc_fore_face_keeps_its_own_cover_seat():
     assert cnc_case.FORE == pytest.approx(seat + case.magnet_pocket_reach() + p.BEZEL_GAP + p.MIN_WALL)
 
 
-def test_cnc_window_pocket_takes_the_largest_glass():
-    assert plan([cnc_case.window_pocket()]).contains(grown(model.window_glass(), p.COVER_GLASS_TOL))
+def test_cnc_window_pocket_takes_the_largest_tempered_window():
+    # MEC-23: the CNC case takes the consumer window too (2026-11-25).
+    w, length = p.TEMPERED_WINDOW
+    t = p.TEMPERED_WINDOW_TOL
+    bb = cnc_case.window_outline().bounding_box()
+    cx, cy = (bb.min.X + bb.max.X) / 2, (bb.min.Y + bb.max.Y) / 2
+    largest = shapely.box(cx - (w + t) / 2, cy - (length + t) / 2, cx + (w + t) / 2, cy + (length + t) / 2)
+    assert plan([cnc_case.window_pocket()]).contains(largest.buffer(-p.TEMPERED_CORNER).buffer(p.TEMPERED_CORNER))
 
 
 def test_print_window_seat_is_the_sheet_thickness_down():
