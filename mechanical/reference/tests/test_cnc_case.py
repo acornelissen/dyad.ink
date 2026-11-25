@@ -286,7 +286,8 @@ def test_walls_are_full_thickness_above_the_openings(half):
     longer so the measured cell needs no pocket in the top wall."""
     walls = plan([cnc_case.outer_outline()]).difference(plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)]))
     # The other half's knuckles need their sweep through the end walls by the spine.
-    gaps = walls.difference(section(tray(half), cnc_case.Z_RIM - 0.5)).difference(shapely.box(-20, -20, 2.9, TOP + 20)).difference(screw_holes(half))
+    # Up to the inner frame's seat on the walls (dip-s5l.3); the frame's band covers them above.
+    gaps = walls.difference(section(tray(half), cnc_case.Z_FRAME_SEAT - 0.5)).difference(shapely.box(-20, -20, 2.9, TOP + 20)).difference(screw_holes(half))
     assert gaps.area < SLIVER
     assert cnc_case.cavity_outline().bounding_box().min.X == pytest.approx(p.MIN_WALL)
     assert L - cnc_case.cavity_outline().bounding_box().max.Y == pytest.approx(p.MIN_WALL)
@@ -440,13 +441,28 @@ def test_no_lip_stands_on_the_outer_face(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_rim_edges_are_chamfered(half):
-    """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside."""
+    """MEC-24: 45 degrees, EDGE_CHAMFER, all round the rim's outside, which
+    the inner frame's band carries on the fore and end walls (dip-s5l.3)."""
+    frame = cnc_case.frame(half)
     c, d, z = p.EDGE_CHAMFER, 0.1, cnc_case.Z_RIM - 0.1
     for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):  # the spine's edge is the hinge's
         cut, kept = c - d - 0.05, c - d + 0.05
-        assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
-        assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
-    assert inside(tray(half), FORE - 0.02, 60.0, cnc_case.Z_RIM - c - 0.05)  # no deeper than the chamfer
+        assert not inside(frame, x + inward[0] * cut, y + inward[1] * cut, z), (x, y)
+        assert inside(frame, x + inward[0] * kept, y + inward[1] * kept, z), (x, y)
+    assert inside(frame, FORE - 0.02, 60.0, cnc_case.Z_RIM - c - 0.05)  # no deeper than the chamfer
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_joint_reads_as_a_v(half):
+    """The band meets the walls 1.5 mm below the rim in a V, SEAM_CHAMFER
+    each side, as the print's frame meets its bezel."""
+    c, z = p.SEAM_CHAMFER, cnc_case.Z_FRAME_SEAT
+    for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, BOTTOM, (0, 1)), (TOP_EDGE_X, TOP, (0, -1))):
+        for part, side in ((tray(half), -1), (cnc_case.frame(half), 1)):
+            probe = z + side * 0.05
+            cut, kept = c - 0.1, c + 0.05
+            assert not inside(part, x + inward[0] * cut, y + inward[1] * cut, probe), (x, y, side)
+            assert inside(part, x + inward[0] * kept, y + inward[1] * kept, probe), (x, y, side)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -741,7 +757,8 @@ def test_halves_clear_each_other_through_the_opening(angle):
 
 
 def test_rims_stop_the_book_closed():
-    assert overlap(blank_a_at(-1), cnc_case.blank("B")) > 0.01
+    # The frames' faces carry the rim now (dip-s5l.3).
+    assert overlap(cnc_case.place_a(cnc_case.frame("A"), -1), cnc_case.frame("B")) > 0.01
 
 
 def test_feet_stop_the_book_flat():
@@ -1097,11 +1114,11 @@ def test_barrels_stop_at_the_spine_walls_inside_face(half, y):
 # Frame screws (MEC-08, dip-s5l.3)
 # --------------------------------------------------------------------------
 
-M2 = 2.0
+M16 = p.CNC_SCREW_THREAD  # M1.6 (Albert, 2026-11-25)
 
 
-def test_end_walls_take_a_tapped_m2_with_mec07_either_side():
-    assert p.CNC_END_WALL >= M2 + 2 * p.MIN_WALL - 1e-6
+def test_end_walls_take_a_tapped_m16_with_mec07_either_side():
+    assert p.CNC_END_WALL >= M16 + 2 * p.MIN_WALL - 1e-6
     assert TOP - (L - p.MIN_WALL) == pytest.approx(p.CNC_END_WALL)
     assert p.MIN_WALL - BOTTOM == pytest.approx(p.CNC_END_WALL)
 
@@ -1112,11 +1129,11 @@ def test_five_screws_per_half(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_tapped_holes_are_blind_from_the_rim(half):
+def test_tapped_holes_are_blind_from_the_frames_seat(half):
     d, depth = p.CNC_SCREW_TAP
     for x, y in cnc_case.screw_points(half):
-        assert not inside(tray(half), x, y, cnc_case.Z_RIM - depth + 0.2), (x, y)
-        assert inside(tray(half), x, y, cnc_case.Z_RIM - depth - 0.2), (x, y)
+        assert not inside(tray(half), x, y, cnc_case.Z_FRAME_SEAT - depth + 0.2), (x, y)
+        assert inside(tray(half), x, y, cnc_case.Z_FRAME_SEAT - depth - 0.2), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1125,12 +1142,12 @@ def test_tapped_holes_keep_mec07_round_them(half):
     cuts = plan([cnc_case.cavity_outline(), *cnc_case.frame_corner_pockets(), cnc_case.flange_pockets(half)])
     solid = outline.difference(cuts)
     for x, y in cnc_case.screw_points(half):
-        assert solid.contains(shapely.Point(x, y).buffer(M2 / 2 + p.MIN_WALL - 0.01)), (x, y)
+        assert solid.contains(shapely.Point(x, y).buffer(M16 / 2 + p.MIN_WALL - 0.01)), (x, y)
 
 
 def test_half_a_bottom_screw_clears_the_usb_opening():
     x = [q for q in cnc_case.screw_points("A") if q[1] < 0][0][0]
-    assert x - M2 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.CNC_USB_OPENING[0] / 2
+    assert x - M16 / 2 - p.MIN_WALL >= p.USB_NOTCH_CENTRE_X + p.CNC_USB_OPENING[0] / 2
 
 
 @pytest.mark.parametrize("half, y", [("A", 80.0), ("B", 20.0)])
@@ -1159,10 +1176,10 @@ def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
 def test_build_writes_both_trays_and_both_caps():
     import build_cnc
 
-    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "cap-page", "cap-top"]
+    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "frame-a", "frame-b", "cap-page", "cap-top"]
 
 
-@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "cap-page", "cap-top"])
+@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "frame-a", "frame-b", "cap-page", "cap-top"])
 def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
     # The slicer gets the mesh, not the solid: a face OCCT can't triangulate
     # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
