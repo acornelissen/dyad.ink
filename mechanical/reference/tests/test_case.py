@@ -998,10 +998,10 @@ def test_caps_are_as_big_as_the_walls_allow():
     # inside the band.
     length, height = p.PAGE_CAP
     assert (length, height) == (6.0, 2.6)
-    assert p.ROUND_CAP == 3.2
+    assert p.TOP_CAP == (4.0, 3.2)
     pitch = abs(p.SWITCHES["A"]["L-PREV"][1] - p.SWITCHES["A"]["L-NEXT"][1])
     assert pitch - length - 2 * p.PLUNGER_BORE_GAP >= p.MIN_WALL - 1e-9
-    for wall, size in (("fore", height), ("top", p.ROUND_CAP)):
+    for wall, size in (("fore", height), ("top", p.TOP_CAP[1])):
         z0, z1 = cap_band(wall)
         zc = case.cap_centre_z()
         reach = size / 2 + p.PLUNGER_BORE_GAP + p.BORE_MOUTH_CHAMFER
@@ -1009,11 +1009,30 @@ def test_caps_are_as_big_as_the_walls_allow():
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_top_plungers_are_square_and_cannot_turn(half):
+    # Albert, 2026-11-25: square caps for MENU and SELECT. The round plunger
+    # could turn in its bore and swing its nose, off its axis, off the knob.
+    width, height = p.TOP_CAP
+    for name, (wall, _) in p.SWITCHES[half].items():
+        if wall != "top":
+            continue
+        section = case.plunger_section(name)
+        bb = section.bounding_box()
+        assert (bb.size.X, bb.size.Y) == pytest.approx((width, height), abs=1e-6)
+        assert section.area == pytest.approx(width * height - (4 - math.pi) * p.TOP_CAP_CORNER**2, abs=1e-4)
+        # Turned 10 degrees about its axis, the body no longer fits its bore.
+        bore = case.plunger_section(name, p.PLUNGER_BORE_GAP)
+        centre = section.center()
+        turned = section.rotate(Axis((centre.X, centre.Y, 0), (0, 0, 1)), 10)
+        assert (turned - bore).area > 0.01, name
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_bore_mouths_are_chamfered(half):
     c = p.BORE_MOUTH_CHAMFER
     for name, (wall, pos) in p.SWITCHES[half].items():
         zc = case.cap_centre_z()
-        size = p.PAGE_CAP[1] if wall == "fore" else p.ROUND_CAP
+        size = p.PAGE_CAP[1] if wall == "fore" else p.TOP_CAP[1]
         _, _, outer, sign = case.wall_frame(wall)
         depth = p.SCALLOP[2] if wall == "fore" else 0.0
         n = outer - sign * (depth + 0.05)
@@ -1026,7 +1045,7 @@ def test_bore_mouths_are_chamfered(half):
 
 
 def test_cap_faces_are_chamfered():
-    for name in ("button-page", "button-round"):
+    for name in ("button-page", "button-top"):
         piece = build_case.plunger_piece(name)
         bb = piece.bounding_box()
         c = p.CAP_CHAMFER
@@ -1065,7 +1084,7 @@ def test_flange_pockets_keep_a_floor(half):
 def test_plungers_print_standing_on_their_caps():
     # On the bed cap down: nothing overhangs past 45 degrees, so each layer's
     # outline stays inside the one below by no more than the step up.
-    for name in ("button-page", "button-round"):
+    for name in ("button-page", "button-top"):
         piece = build_case.plunger_piece(name)
         bb = piece.bounding_box()
         assert bb.min.Z == pytest.approx(0.0, abs=1e-6)

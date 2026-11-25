@@ -114,17 +114,21 @@ COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 # is set for its sheet, flush with the rim, so the mask vinyl lies flat
 # across the joint instead of lifting at a step. Now the tempered glass
 # protectors (dip-3jm.32): the covers over the panels are taken as 0.3 mm,
-# silicone included (Albert, 2026-11-16), and the window measures 0.4
-# (Albert, 2026-11-19).
+# silicone included (Albert, 2026-11-16), and the window measured 0.4
+# (Albert, 2026-11-19). Albert peeled the window's silicone off, as it
+# picked up dust, and it is 0.3 without (2026-11-25).
 PRINT_COVER_SHEET = 0.3
-PRINT_WINDOW_SHEET = 0.4
+PRINT_WINDOW_SHEET = 0.3
 PRINT_COVER_TAPE = 0.0
 PRINT_COVER_BELOW_RIM = 0.0
-# print (Albert, 2026-11-19): the window's pocket takes its glass this much
-# over its thickness, so a thick piece never stands proud. The covers over
-# the panels take none: they sit perfectly flat in their 0.4 mm pockets
-# (Albert, the same day, after 0.2 was tried on them too).
-PRINT_WINDOW_SHEET_TOL = 0.2
+# print: the window's pocket takes its glass this much over its thickness.
+# 0.2 from 2026-11-19, so a thick piece never stood proud; the bare glass
+# then lay loose in its 0.6 mm pocket under the front frame (Albert,
+# 2026-11-25), so it takes none: whole layers leave 0.1, which a shim of
+# thin double-sided tape on the pocket's floor takes up. The covers over the
+# panels take none either: they sit perfectly flat in their 0.4 mm pockets
+# (Albert, 2026-11-19, after 0.2 was tried on them too).
+PRINT_WINDOW_SHEET_TOL = 0.0
 # The H2D's layer height. Every pocket a cover sits in is cut to whole layers,
 # rounded up so the cover never stands proud: the slicer would round a
 # 0.3 mm step anyway. The glass sits up to a layer below flush.
@@ -419,9 +423,9 @@ PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 # open flat. The cover window sits flush in a pocket in Half A's face.
 # Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
 # still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
-# dip-s5l.10). The pocket is now cut for the 0.4 mm window and
-# PRINT_WINDOW_SHEET_TOL in whole layers, 0.6 mm (PRINT_WINDOW_POCKET), which
-# leaves 0.5: over FLOOR_MIN, so the face stays where it is.
+# dip-s5l.10). The pocket is now cut for the 0.3 mm window and
+# PRINT_WINDOW_SHEET_TOL in whole layers, 0.4 mm (PRINT_WINDOW_POCKET), which
+# leaves 0.7: over FLOOR_MIN, so the face stays where it is.
 # mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
 # is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
 # thicker (Albert, 2026-11-14: the case may grow to meet their rules).
@@ -608,10 +612,11 @@ FRAME_SCREW_TIP = 0.3  # print: pilot past the screw's tip
 # frame and the floor into a boss.
 FRAME_SCREW_LENGTH = 4.0
 FRONT_SCREW_LENGTH = 5.0
-# Each inner frame's six screws stand on the middle line of the bezel's
+# Each inner frame's eight screws stand on the middle line of the bezel's
 # strip round the cover pocket (case.frame_screw_points): two in the top
 # strip, two in the bottom, two along the fore-edge between the bezel
-# screws. The spine side has 2 mm of bezel between the hinge arc and the
+# screws, and one in each fore corner, where the six-screw frames lifted
+# (Albert, 2026-11-25). The spine side has 2 mm of bezel between the hinge arc and the
 # cover pocket, too little for a pilot, so the spine bar is held at its
 # ends, as near them as the bezel screws' counterbores allow: on Half A's
 # bottom strip that is fore of its bezel screw, which stands fore of the
@@ -619,6 +624,12 @@ FRONT_SCREW_LENGTH = 5.0
 FRAME_SCREW_TOP_X = (13.0, 45.0)
 FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
 FRAME_SCREW_FORE_Y = (42.0, 91.0)
+# (x, y) of the fore corners' screws, top then bottom, as near each corner
+# as MEC-07's wall allows round the countersink, to the frame's rounded
+# corner and to the closure magnet's hole, on either process (searched,
+# 2026-11-25): about 7 mm from the corner. Their own strips' middle lines
+# put the countersink 0.3 from the edge.
+FRAME_SCREW_CORNERS = ((74.4, 123.72), (74.0, -0.72))
 # (x, y) of the front frame's screws, in Half A's local frame: where Half
 # A's board has no part to clear a boss under it (dip-3jm.36). The spine
 # side's corners are taken by a tall part at the bottom and the antenna
@@ -735,7 +746,13 @@ CNC_CAP_PROUD = 0.6
 # MEC-07's wall between them, and each cap sits below its switch, midway
 # between the face's bevel and the seam's line (case.cap_centre_z).
 PAGE_CAP = (6.0, 2.6)
-ROUND_CAP = 3.2
+ROUND_CAP = 3.2  # cnc: MENU and SELECT's round caps
+# print: MENU and SELECT's caps, width along the top wall x height, and their
+# corners' radius. Square, not ROUND_CAP's circle (Albert, 2026-11-25): the
+# round plunger turned in its bore and its nose, 1.3 mm off its axis, swung
+# off the knob, so those buttons pressed worse than the page pair.
+TOP_CAP = (4.0, 3.2)
+TOP_CAP_CORNER = 0.3
 CAP_CHAMFER = 0.3  # round each cap's face, on the bed
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:

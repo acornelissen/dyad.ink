@@ -81,10 +81,10 @@ def test_print_covers_are_the_tempered_rectangles():
     # MEC-23, decided 2026-11-08: 117 x 65 over each panel and a window, each
     # lying with its length along the half's. Albert measured the set on
     # 2026-11-19: the covers as listed, the window 75 x 50, not 75 x 49, and
-    # 0.4 mm thick.
+    # 0.4 mm thick with its silicone; 0.3 with it peeled off (2026-11-25).
     assert p.TEMPERED_COVER == (65.0, 117.0)
     assert p.TEMPERED_WINDOW == (50.0, 75.0)
-    assert p.PRINT_WINDOW_SHEET == 0.4
+    assert p.PRINT_WINDOW_SHEET == 0.3
     assert size(case.cover_outline()) == pytest.approx(p.TEMPERED_COVER)
     assert size(case.window_outline()) == pytest.approx(p.TEMPERED_WINDOW)
 
@@ -209,12 +209,13 @@ def test_print_cover_sits_flush_with_the_rim():
 
 
 def test_print_window_pocket_is_whole_layers_and_never_leaves_the_glass_proud():
-    # Albert, 2026-11-19: the window's pocket takes its 0.4 mm glass 0.2 over
-    # its thickness, so it sits that far in from the face, never proud.
-    assert p.PRINT_WINDOW_SHEET_TOL == 0.2
+    # Albert, 2026-11-25: the bare 0.3 mm glass lay loose in the 0.6 mm
+    # pocket cut for 0.4 and 0.2 over it, so the pocket takes it to the next
+    # whole layer only, 0.1 over, for a thin tape shim to take up.
+    assert p.PRINT_WINDOW_SHEET_TOL == 0.0
     depth = case.window_seat_z() - case.Z_FACE
     assert depth == pytest.approx(p.PRINT_WINDOW_POCKET)
-    assert depth == pytest.approx(0.6)
+    assert depth == pytest.approx(0.4)
     assert depth / 0.2 == pytest.approx(round(depth / 0.2), abs=1e-6)
     spare = depth - p.PRINT_COVER_TAPE - p.PRINT_WINDOW_SHEET
     assert p.PRINT_WINDOW_SHEET_TOL - 1e-6 <= spare < p.PRINT_WINDOW_SHEET_TOL + p.PRINT_LAYER - 1e-6
