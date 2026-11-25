@@ -6,6 +6,8 @@ outer face round the cover window. These run only in that mode
 every variant).
 """
 
+import math
+
 import pytest
 import shapely
 from build123d import Axis, Mesher, Plane, Vector
@@ -169,6 +171,37 @@ def test_frame_screws_sit_flush(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_frame_fore_corners_are_screwed_down(half):
+    # Albert, 2026-11-25: with the nearest screws 35 mm off, the frames'
+    # corners lifted once screwed on. A screw within 8 mm of each fore corner.
+    bb = case.frame(half).bounding_box()
+    for y in (bb.min.Y, bb.max.Y):
+        nearest = min(math.dist((bb.max.X, y), q) for q in case.frame_screw_points(half))
+        assert nearest <= 8.0, (y, nearest)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_countersinks_keep_a_wall_to_the_frames_edge(half):
+    # Every way round, at the face, where the edge's chamfer has taken most.
+    frame = case.frame(half)
+    top = [f for f in frame.faces().filter_by(Axis.Z) if abs(f.center().Z - case.Z_RIM) < 1e-6]
+    face = shapely.union_all([plan(f) for f in top])
+    outline = shapely.Polygon(max(getattr(face, "geoms", [face]), key=lambda g: g.area).exterior)
+    for x, y in case.frame_screw_points(half):
+        edge = outline.exterior.distance(shapely.Point(x, y))
+        assert edge - p.FRAME_COUNTERSINK / 2 >= p.MIN_WALL - 0.01, ((x, y), edge)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_countersinks_keep_a_wall_to_the_magnet_holes(half):
+    r_sink = p.FRAME_COUNTERSINK / 2
+    r_hole = p.CLOSURE_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
+    for x, y in case.frame_screw_points(half):
+        for m in case.closure_magnet_centres():
+            assert math.dist((x, y), m) - r_sink - r_hole >= p.MIN_WALL - 1e-9, ((x, y), m)
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_frame_screw_pilots_keep_a_wall_in_the_bezel(half):
     # MEC-07's wall of bezel all round each pilot where the screw bites, its
     # tip up, clear of the counterbores, magnets, pockets and openings.
@@ -213,7 +246,8 @@ def test_front_frame_stands_proud_of_the_face():
 
 
 def test_window_glass_never_stands_proud_of_the_face_under_the_front_frame():
-    # 0.2 over its thickness (Albert, 2026-11-19), so it lies that far in.
+    # Up to a layer in from the face, never proud: the front frame bears on
+    # the face round it, and a shim takes up the rest (Albert, 2026-11-25).
     under = case.window_seat_z() - p.PRINT_COVER_TAPE - p.PRINT_WINDOW_SHEET - case.Z_FACE
     assert under - p.PRINT_WINDOW_SHEET_TOL >= -1e-6
     assert under < p.PRINT_WINDOW_SHEET_TOL + p.PRINT_LAYER - 1e-6

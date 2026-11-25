@@ -11,7 +11,7 @@ on the bed:
 - tray-a-st5a, tray-b-st5a: the same, for Southco ST-5A-10S-33 hinges, not
   pins. Still written, not the ones to print.
 - bezel-a, bezel-b: floor down, rim up. No support.
-- button-page (print four), button-round (print two): the plungers, standing
+- button-page (print four), button-top (print two): the plungers, standing
   on their caps. No support.
 - hinge-plug (print two, with the ST-5A trays only): closes each ST-5A lug's
   outer end, keyed, pressed in flush once the hinge is in, standing on its
@@ -107,7 +107,7 @@ def plug_piece():
     return on_bed(case.st5a_plug().rotate(Axis.X, 90))
 
 
-PLUNGER_KINDS = {"button-page": "fore", "button-round": "top"}
+PLUNGER_KINDS = {"button-page": "fore", "button-top": "top"}
 
 
 def plunger_piece(kind):

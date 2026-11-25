@@ -50,6 +50,7 @@ from build123d import (
     chamfer,
     extrude,
     fillet,
+    loft,
     offset,
 )
 
@@ -729,13 +730,15 @@ def cap_centre_z():
 
 def plunger_section(name, grow=0.0):
     """The plunger's body in its own xy plane: elongated for the page
-    buttons, round for MENU and SELECT (ERG-03), centred on cap_centre_z."""
+    buttons, square for MENU and SELECT (ERG-03), centred on cap_centre_z.
+    Neither can turn in its bore, so the nose stays on the knob."""
     wall, _ = p.SWITCHES["A" if name in p.SWITCHES["A"] else "B"][name]
     if wall == "fore":
         length, height = p.PAGE_CAP
         face = SlotOverall(length + 2 * grow, height + 2 * grow)
     else:
-        face = Circle(p.ROUND_CAP / 2 + grow)
+        width, height = p.TOP_CAP
+        face = RectangleRounded(width + 2 * grow, height + 2 * grow, p.TOP_CAP_CORNER + grow)
     return face.moved(Location((0, cap_centre_z() - switch_z())))
 
 
@@ -794,8 +797,11 @@ def plunger_cuts(half, name):
     wall, _ = p.SWITCHES[half][name]
     surface = p.CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
     run = 1.0 + surface + p.BORE_MOUTH_CHAMFER
+    # Lofted, not a tapered extrude: OCCT can't taper the top caps' rounded
+    # squares.
     mouth = plunger_section(name, p.PLUNGER_BORE_GAP + run).moved(Location((0, 0, -1.0)))
-    bore += extrude(mouth, run, taper=45)
+    throat = plunger_section(name, p.PLUNGER_BORE_GAP).moved(Location((0, 0, run - 1.0)))
+    bore += loft([mouth, throat], ruled=True)
     pocket_face = plunger_flange_rect(name, 0.3)
     bb = pocket_face.bounding_box()
     # No deeper than leaves FLOOR_MIN under it.
@@ -1571,13 +1577,15 @@ def countersink(x, y, z, depth, outward):
 
 def frame_screw_points(half):
     """(x, y) of an inner frame's screws (FRAME_SCREW_TOP_X and the rest),
-    each on the middle line of its strip of bezel round the cover pocket."""
+    each on the middle line of its strip of bezel round the cover pocket,
+    and FRAME_SCREW_CORNERS, so the fore corners can't lift."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
     return (
         [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
         + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]
         + [(fore_x, y) for y in p.FRAME_SCREW_FORE_Y]
+        + list(p.FRAME_SCREW_CORNERS)
     )
 
 
