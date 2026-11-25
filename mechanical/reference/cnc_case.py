@@ -34,7 +34,7 @@ its place. The heights are the stack's (model.py), not the print's.
 import functools
 import math
 
-from build123d import Axis, Circle, GeomType, Location, Plane, Pos, SlotOverall, Sphere, Vector, chamfer, extrude, fillet, offset
+from build123d import Axis, Circle, GeomType, Location, Plane, Pos, RectangleRounded, SlotOverall, Sphere, Vector, chamfer, extrude, fillet, loft, offset
 
 import case
 import model
@@ -511,12 +511,15 @@ def cap_frame(half, name):
 
 
 def cap_section(name, grow=0.0):
-    """Elongated for the page buttons, round for MENU and SELECT (ERG-03)."""
+    """Elongated for the page buttons (ERG-03). Square for MENU and SELECT,
+    as on the print, so the cap can't turn in its bore and swing its nose,
+    which stands off the bore's axis, off the knob (Albert, 2026-11-25)."""
     half = "A" if name in p.SWITCHES["A"] else "B"
     if p.SWITCHES[half][name][0] == "fore":
         length, height = p.PAGE_CAP
         return SlotOverall(length + 2 * grow, height + 2 * grow)
-    return Circle(p.ROUND_CAP / 2 + grow)
+    width, height = p.TOP_CAP
+    return RectangleRounded(width + 2 * grow, height + 2 * grow, p.CNC_TOP_CAP_CORNER + grow)
 
 
 def cap_depths(half, name):
@@ -558,7 +561,10 @@ def bore_cut(half, name):
     wall, _ = p.SWITCHES[half][name]
     surface = p.CNC_CAP_PROUD + (p.SCALLOP[2] if wall == "fore" else 0.0)
     run = 1.0 + surface + p.BORE_MOUTH_CHAMFER
-    bore += extrude(cap_section(name, g + run).moved(Location((0, 0, -1.0))), run, taper=45)
+    # A ruled loft, not a tapered extrude: OCCT can't taper a rounded rectangle.
+    mouth = cap_section(name, g + run).moved(Location((0, 0, -1.0)))
+    throat = cap_section(name, g).moved(Location((0, 0, run - 1.0)))
+    bore += loft([mouth, throat], ruled=True)
     return bore.moved(Location(plane))
 
 
@@ -586,7 +592,7 @@ def top_boss_faces(half):
     _, pos = p.SWITCHES[half][name]
     flange_z, _ = cap_depths(half, name)
     y0 = TOP_Y + p.CNC_CAP_PROUD - flange_z
-    x0 = pos - (p.ROUND_CAP / 2 + p.PLUNGER_BORE_GAP + W)
+    x0 = pos - (p.TOP_CAP[0] / 2 + p.PLUNGER_BORE_GAP + W)
     pad = max(b for wall, _, b in notches(half) if wall == "top") + R_DEEP
     boss = case.rect(x0, pad + 0.01, y0, L - W + 0.01)
     boss += case.rect(pad - R_DEEP, pad + 0.01, y0 - R_DEEP, y0 + 0.01) - Pos(pad - R_DEEP, y0 - R_DEEP) * Circle(R_DEEP)

@@ -3,7 +3,7 @@
 Run with `mise run cnc`. Build output, not committed: regenerate after a
 change. Each tray is written as it lies in the open book, outer face down,
 with the two aluminium caps, standing on their outer ends: four of the page
-cap and two of the round one. Each piece comes as STEP for Fusion
+cap and two of the square top one. Each piece comes as STEP for Fusion
 (dip-s5l.8), as STL for a look, and as 3MF for the FDM trial on the H2D,
 which stands in for the MJF rehearsal (Albert, 2026-11-19, dip-org).
 tray-a-fdm-trial.3mf and tray-b-fdm-trial.3mf are the ones to slice for it:
@@ -43,7 +43,7 @@ def trial_piece(half):
 def pieces():
     """(stem, piece) of everything written, each on the bed."""
     out = [(f"tray-{half.lower()}", piece(half)) for half in ("A", "B")]
-    out += [(stem, build_case.on_bed(cnc_case.cap_local("A", name))) for stem, name in (("cap-page", "L-NEXT"), ("cap-round", "MENU"))]
+    out += [(stem, build_case.on_bed(cnc_case.cap_local("A", name))) for stem, name in (("cap-page", "L-NEXT"), ("cap-top", "MENU"))]
     return out
 
 
