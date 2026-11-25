@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.58 (draft)
+**Spec version:** 0.59 (draft)
 **Date:** 9 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -62,7 +62,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | 78.8 × 129.9 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18), the top for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03), and each end wall is 4.4 mm thick so the inner frame's spine end takes a tapped M2 (decided 2026-11-08). Closed, the spine (MEC-04, MEC-15) stands 7.2 mm proud of the spine edge: about 86.0 × 129.9 mm overall |
+| PHY-01 | Size per half | 78.8 × 129.9 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18), the top for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03), and each end wall is 4.4 mm thick so the inner frame's spine end takes a tapped screw (decided 2026-11-08; M1.6 since 2026-11-25, MEC-08). Closed, the spine (MEC-04, MEC-15) stands 7.2 mm proud of the spine edge: about 86.0 × 129.9 mm overall |
 | PHY-02 | Closed thickness | ≤17.5 mm. The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted |
 | PHY-03 | Mass | ≤250 g (goal) |
 | PHY-04 | Hinge | 180° range, holds any angle with either half unsupported |
@@ -94,7 +94,7 @@ Page buttons and function buttons are on different edges, so reaching for a page
 |---|---|
 | ERG-01 | The page pairs (PREV above NEXT) sit on the two outer edges. MENU is on Half A's top edge and SELECT on Half B's top edge, following back-left, forward-right. |
 | ERG-02 | Each page pair is centred about 60% of the way down its edge, where the fingers rest in a normal grip. MENU and SELECT sit 10 to 15 mm in from their outer top corners, reached by the index finger and clear of the spine and the antenna window. |
-| ERG-03 | Round caps for MENU and SELECT, elongated caps for the page buttons, so they can be told apart by touch. |
+| ERG-03 | Square caps for MENU and SELECT, elongated caps for the page buttons, so they can be told apart by touch. Square since 2026-11-25: a round plunger turned in its bore, and its off-axis nose slid off the switch. |
 | ERG-04 | Both page pairs behave identically, so either hand can turn pages. |
 | ERG-05 | Validate positions and actuation force on the printed prototype before CNC. |
 
@@ -108,6 +108,8 @@ Page buttons and function buttons are on different edges, so reaching for a page
 | Electronics | 0.8 mm PCB + 3.2 mm module | 0.8 mm PCB + ≤1.0 mm parts | ~4 mm cell |
 | Outer | 1.0 mm floor + 0.6 mm leather recess | 0.7 mm LCD + 0.3 mm tape + 0.7 mm cover | 1.0 mm floor + 0.6 mm recess |
 | **Total** | **≈8.5 mm** | **≈6.3 mm** | **≈8.5 mm** |
+
+On the M2 CNC case the clearance layer holds 0.2 mm of tape, the panel's back to the board, which drops the panel 0.1 mm, so the aluminium frame's ledge between it and the 0.3 mm cover is JLCCNC's 0.5 mm minimum (decided 2026-11-25, MEC-05).
 
 Layout rule: the ESP32-S3 module and any other tall parts sit outside the cover display's footprint. Under the display (47.0 × 76.0 mm, cable tail folded behind), only parts 1 mm or lower are allowed. Before schematic capture is finished, a rough KiCad placement confirms that the module, USB-C, microSD socket and inductors fit in the roughly 30 mm strip below the display.
 
@@ -307,7 +309,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
 | MEC-03 | Antenna window: an opening through Half A's floor, inside the leather recess, with the antenna in it stuck to the covering's adhesive (decided 2026-11-08; the antenna worked stuck directly to a PETG-CF print, picking up weak networks). The covering is the only thing over it, so the case has no plastic parts. Position set in CAD. |
 | MEC-04 | One off-the-shelf constant-torque embedded hinge at each end of the spine, pressed into the machined knuckles (MEC-15), with the flex passing between the ends: Southco ST-5A-10S-33, 0.113 ± 0.023 N·m each both ways (J-ST-5A rev G, TD-ST-5-J), so 0.226 ± 0.046 N·m in total (decided 2026-11-08, accepting more than the earlier 0.1 to 0.2 N·m target; about 2.8 N to open at the fore-edge). That is over four times the roughly 0.05 N·m that holds a 125 g half flat with its centre of mass 40 mm from the axis, with no binning needed. The barrel is 11 mm across, its axis on the closed book's mid-plane (so the halves lie level when open) and 3 mm outside the spine edge, so the swept knuckles reach only 2.5 mm into each half and clear both boards and both panels (decided 2026-09-27; the reference model asserts it). Each end has one split, between a 4.15 mm lug of one half and the long barrel of the other, so each hinge goes in from the outer end, housing first, through the lug into a blind 7.45 mm pocket in the barrel, with the book closed (J-ST-5A notes E and F). The ST-4A-3S-33 chosen on 2026-10-07 needed three knuckles per end, which rigid halves can't assemble or a cutter reach, and is not in Southco's UK shop (checked 2026-11-08). The case sets the 0 and 180° stops (dip-ctw). TD-ST-5-J gives 223 N radial once and 20,000 cycles of 0 to 180° and back at ambient. Pockets are plain bores and key slots at JLCCNC's standard tolerance, the hinge bonded in with retaining compound kept off its split (decided 2026-11-08). J-ST-5A's press-fit metal prep needs ±0.03 mm and R0.3 ribs, so this is outside Southco's method: bench test one before the CNC order. |
-| MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. Covers bonded into recessed steps, flush with the face. |
+| MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. On the CNC case, whose aluminium frame has no floor under the panel, the panel's back is taped to the board and its front border rests under the frame's ledge (decided 2026-11-25). Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. |
 | MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. |
@@ -325,7 +327,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-21 | The leather recess on each outer face stops 2 mm in from the fore-edge, the border of its other sides (MEC-11): the 1.0 mm chamfer and a 1.0 mm brushed flat (decided 2026-11-14). |
 | MEC-22 | The fore-edge chamfer must not reach the page buttons' bores, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both outer faces, the chamfer leaving room to get a finger under the outer edges to lift it; the 11 mm barrel (MEC-04) stays clear of the table. |
 | MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). The aluminium ledge round the aperture hides and shields the display's inactive margin (SUN-06). |
-| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 50 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Measured on arrival, 2026-11-19: the panel covers are as listed; the window is 75 × 50 mm and 0.4 mm thick, where its listing gave 75 × 49. The panel covers' thickness is taken as 0.3 mm, not yet measured. `mechanical/reference/model.py` still holds the 0.7 mm custom outlines for the CNC case (dip-s5l.15). No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
+| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM print, the MJF rehearsal and the CNC case, 117 × 65 mm over each panel and 75 × 50 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Measured on arrival, 2026-11-19: the panel covers are as listed; the window is 75 × 50 mm, where its listing gave 75 × 49, and 0.4 mm thick with its silicone layer, 0.3 mm with it peeled off (2026-11-25). The panel covers' thickness is taken as 0.3 mm, not yet measured, and their corners are about R1. The CNC case seats the same glass (2026-11-25, dip-s5l.15); `mechanical/reference/model.py` still holds the 0.7 mm custom outlines only for the cover-glass exports. No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
 | MEC-24 | Edges: a 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and its MJF rehearsal: 1.0 mm round the whole outer face, the fore-edge and the spine included, and 0.5 mm round the rim (decided 2026-11-14; until then 0.5 mm round both, with 1.5 mm along the fore-edge). The spine's rim edge is the hinge's. |
 
 ---
