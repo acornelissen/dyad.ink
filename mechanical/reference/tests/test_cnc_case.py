@@ -841,6 +841,29 @@ def test_pocket_clears_the_cartridge_at_jlccncs_standard_tolerance(kind):
     assert gap >= 0.0
 
 
+def root_fillet_points(kind, beyond):
+    """(x, z) each side of the key, on the bisector of the fillet where the
+    key meets the body (Southco's STEP model: R1.0), beyond the cartridge's
+    surface by `beyond`."""
+    rb, k, rf = C["body"] / 2, C["key"] / 2, C["key_root_radius"]
+    fu, fv = math.sqrt((rb + rf) ** 2 - (k + rf) ** 2), k + rf
+    au, av = math.sqrt(rb**2 - k**2), k
+    d = math.hypot(au - fu, av - fv)
+    u, v = fu + (au - fu) / d * (rf - beyond), fv + (av - fv) / d * (rf - beyond)
+    a = math.radians(cnc_case.key_angle(kind))
+    x0, z0 = cnc_case.bore_axis(kind)
+    return [(x0 + u * math.cos(a) - s * v * math.sin(a), z0 + u * math.sin(a) + s * v * math.cos(a)) for s in (-1, 1)]
+
+
+@pytest.mark.parametrize("half, kind, y", [("A", "lug", BOTTOM + 2.0), ("B", "barrel", 4.0), ("A", "barrel", TOP - 7.0), ("B", "lug", TOP - 2.0)])
+def test_pocket_clears_the_keys_root_fillets(half, kind, y):
+    """dip-s5l.17: a plain bore and slot meeting in a sharp corner fouled the
+    key's R1.0 root fillets, by 0.05 at nominal size. Rounded off, the
+    corners clear them with the pocket 0.1 mm small (0.05 a side)."""
+    for x, z in root_fillet_points(kind, 0.05):
+        assert not inside(tray(half), x, y, z), (half, kind)
+
+
 def test_pockets_are_cut_to_the_bonded_size():
     y = BOTTOM + 2.0
     x, z = cnc_case.bore_centre("A", y)
