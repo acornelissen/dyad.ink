@@ -1082,58 +1082,57 @@ def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
 
 
 # The FDM trial prints each tray outer face down, where only the 2 mm border
-# round the 0.6 mm leather recess would touch the bed; on the print case the
-# supports under such a recess pulled away and the trays lifted (Albert,
-# 2026-11-24). A solid PLA fill fills the recess, and Half A's window
-# pocket, for the trial only: the CNC geometry is unchanged.
+# round the 0.6 mm leather recess would touch the bed. PETG printed over the
+# recess on PLA support or a PLA fill did not bond and curled up (Albert,
+# 2026-11-25), so for the trial only the recess prints solid: the CNC
+# geometry above its floor is unchanged.
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_pla_fill_leaves_the_whole_face_on_the_bed(half):
-    tray, fill = cnc_case.tray(half), cnc_case.recess_fill(half)
-    assert overlap(tray, fill) < 1e-3
-    assert fill.bounding_box().min.Z == pytest.approx(tray.bounding_box().min.Z, abs=1e-6)
-    recess = plan([cnc_case.recess()])
+def test_fdm_trial_face_lies_whole_on_the_bed(half):
+    tray, trial = cnc_case.tray(half), cnc_case.trial_tray(half)
+    assert trial.bounding_box().min.Z == pytest.approx(tray.bounding_box().min.Z, abs=1e-6)
+    recess = plan([cnc_case.recess()]).buffer(-0.3)
     x0, y0, x1, y1 = recess.bounds
-    window = plan([cnc_case.window_pocket()]).buffer(0.5)
     tested = 0
-    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
-        for y in (y0 + 0.5, 60.0, y1 - 0.5):
-            pt = shapely.Point(x, y)
-            if not recess.buffer(-0.3).contains(pt) or (half == "A" and window.contains(pt)):
+    for i in range(9):
+        for j in range(13):
+            x, y = x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 12
+            if not recess.contains(shapely.Point(x, y)):
                 continue
-            tested += 1
-            for z in (0.05, cnc_case.Z_RECESS - 0.05):
-                assert inside(fill, x, y, z), (x, y, z)
-            assert inside(tray, x, y, cnc_case.Z_RECESS + 0.05), (x, y)
-    assert tested >= 4
+            # Solid just above the recess floor: solid down to the bed.
+            if inside(tray, x, y, cnc_case.Z_RECESS + 0.05):
+                tested += 1
+                assert inside(trial, x, y, 0.05), (x, y)
+            else:
+                assert not inside(trial, x, y, 0.05), (x, y)
+    assert tested >= 25
 
 
-def test_pla_fill_carries_half_as_window_pocket():
+@pytest.mark.parametrize("half", HALVES)
+def test_fdm_trial_adds_only_below_the_recess_floor(half):
+    tray, trial = cnc_case.tray(half), cnc_case.trial_tray(half)
+    added = trial - tray
+    assert added.bounding_box().max.Z == pytest.approx(cnc_case.Z_RECESS, abs=1e-3)
+    assert overlap(trial, tray) == pytest.approx(tray.volume, rel=1e-6)
+
+
+def test_fdm_trial_keeps_half_as_window_pocket_open():
     c = plan([cnc_case.window_pocket()]).centroid
     a = plan([cnc_case.aperture()])
     # Beside the aperture, under the ledge.
     x, y = c.x, a.bounds[3] + 0.5
-    assert inside(cnc_case.recess_fill("A"), x, y, p.WINDOW_THICKNESS - 0.05)
-    assert not inside(cnc_case.recess_fill("A"), x, y, p.WINDOW_THICKNESS + 0.05)
+    trial = cnc_case.trial_tray("A")
+    assert not inside(trial, x, y, 0.05)
+    assert inside(trial, x, y, p.WINDOW_THICKNESS + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_trial_tray_is_written_with_its_pla_fill_as_one_object(half, tmp_path):
-    import xml.etree.ElementTree as ET
-    import zipfile
+def test_fdm_trial_piece_lies_on_the_bed(half):
+    from build123d import Mesher
 
     import build_cnc
 
-    tray, fill = build_cnc.tray_with_fill(half)
-    assert tray.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
-    assert fill.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
-    assert overlap(tray, fill) < 1e-3
-    assert overlap(tray, fill.moved(Location((0, 0, 0.05)))) > 1.0
-    path = tmp_path / "t.3mf"
-    build_cnc.write_trial_tray(half, path)
-    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
-    root = ET.fromstring(zipfile.ZipFile(path).read("3D/3dmodel.model"))
-    assert len(root.findall("m:build/m:item", ns)) == 1
-    names = sorted(o.get("name") for o in root.findall("m:resources/m:object", ns) if o.find("m:mesh", ns) is not None)
-    assert names == sorted([f"tray {half}", f"PLA fill {half}"])
+    piece = build_cnc.trial_piece(half)
+    assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    Mesher().add_shape(piece, linear_deflection=0.01, angular_deflection=0.1)

@@ -133,7 +133,7 @@ Decided with Albert 2026-10-30 (dip-kh4, dip-ydb, dip-wvq): each half is a 6061 
 mise run cnc   # tray-a, tray-b and the two caps as STEP, STL and 3MF into mechanical/exports/cnc (not committed)
 ```
 
-For the FDM trial on the H2D, slice `tray-a-with-pla-fill.3mf` and `tray-b-with-pla-fill.3mf`: each tray with a solid PLA fill for its 0.6 mm leather recess and Half A's window pocket (`cnc_case.recess_fill`), one object of two parts, so the face prints on solid rather than on supports that pull away (2026-11-24). The fill is for the trial only.
+For the FDM trial on the H2D, slice `tray-a-fdm-trial.3mf` and `tray-b-fdm-trial.3mf`: each tray with its 0.6 mm leather recess printed solid (`cnc_case.trial_tray`), so the whole face lies on the bed, with painted support only in Half A's window pocket. Face down, PETG over the recess on PLA support or a PLA fill did not bond and curled up (2026-11-25). Above the recess floor the geometry is the CNC case's.
 
 The trays so far (dip-s5l.2). Still to come: the frame (.3).
 

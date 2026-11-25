@@ -855,17 +855,19 @@ def face_cuts(half):
     return cuts
 
 
-def recess_fill(half):
-    """For the FDM trial only: a solid PLA body filling the leather recess
-    from the bed to its floor, and on Half A the window pocket above it, so
-    the face prints on something solid (case.recess_fill, Albert,
-    2026-11-24)."""
-    fill = case.slab(recess(), 0.0, Z_RECESS)
-    if half == "A":
-        fill += case.slab(window_pocket(), 0.0, p.WINDOW_THICKNESS)
-    fill -= tray(half)
-    fill.label = f"PLA fill {half}"
-    return fill
+def trial_tray(half):
+    """For the FDM trial only: the tray with its leather recess filled solid
+    wherever the tray is solid just above the recess floor, so the whole
+    face prints on the bed. Face down, PETG printed over the recess on PLA
+    support or a PLA fill did not bond and curled up (Albert, 2026-11-25).
+    The bores, dishes and Half A's window pocket stay open; above the
+    recess floor the CNC geometry is unchanged."""
+    shape = tray(half)
+    floor = shape & case.slab(recess(), Z_RECESS, Z_RECESS + 0.05)
+    for face in floor.faces().filter_by(Axis.Z).group_by(Axis.Z)[0]:
+        shape += extrude(face, Z_RECESS, dir=(0, 0, -1))
+    shape.label = f"cnc trial tray {half}"
+    return shape
 
 
 @functools.cache
