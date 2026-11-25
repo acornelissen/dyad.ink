@@ -753,19 +753,23 @@ def slot_radius(kind):
 
 
 def pocket(kind, y0, y1):
-    """A plain bore and key slot from y0 to y1, for a bonded cartridge."""
+    """A plain bore and key slot from y0 to y1, for a bonded cartridge. Where
+    they meet, the corners are rounded off past the key's root fillets."""
     q = p.CNC_HINGE_POCKET
     x, z = bore_axis(kind)
-    w, reach, r = q["key_width"] / 2, q["reach"][kind], slot_radius(kind)
-    key = case.box(0.0, reach - r, y0, y1, -w, w)
+    rb, w, reach, r = q["bore"] / 2, q["key_width"] / 2, q["reach"][kind], slot_radius(kind)
+    # In the bore's own frame: the key along +x.
+    profile = Circle(rb) + case.rect(0.0, reach - r, -w, w)
     inset = w - r
     if inset > 1e-6:
-        key += case.box(reach - r - 0.01, reach, y0, y1, -inset, inset)
-        key += case.along_y(r, y0, y1, reach - r, inset) + case.along_y(r, y0, y1, reach - r, -inset)
+        profile += case.rect(reach - r - 0.01, reach, -inset, inset)
+        profile += Pos(reach - r, inset) * Circle(r) + Pos(reach - r, -inset) * Circle(r)
     else:
-        key += case.along_y(r, y0, y1, reach - r, 0.0)
-    key = key.rotate(Axis.Y, -key_angle(kind)).moved(Location((x, 0, z)))
-    return case.along_y(q["bore"] / 2, y0, y1, x, z) + key
+        profile += Pos(reach - r, 0.0) * Circle(r)
+    roots = [v for v in profile.vertices() if abs(math.hypot(v.X, v.Y) - rb) < 1e-4]
+    profile = fillet(roots, q["root_relief"])
+    solid = extrude(Plane.XZ.offset(-y1) * profile, y1 - y0)
+    return solid.rotate(Axis.Y, -key_angle(kind)).moved(Location((x, 0, z)))
 
 
 def pockets(half):

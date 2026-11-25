@@ -1041,7 +1041,10 @@ CNC_KNUCKLE_GAP = 0.2  # cnc: the cartridge stands 0.15 proud of its two pockets
 # test one (dip-s5l). Sized to clear the cartridge with the pocket 0.1 small.
 # The barrel's slot end is full round, R1.25 for its 7.45 mm depth, so it
 # reaches further to clear the key's corners.
-CNC_HINGE_POCKET = {"bore": 5.7, "key_width": 2.5, "reach": {"lug": 4.4, "barrel": 4.65}}
+# root_relief rounds the two corners where bore meets slot, past the key's
+# R1.0 root fillets, as the print's pockets do (dip-s5l.17). Cut along the
+# bore with the slot's cutter, it costs no more than a sharp corner.
+CNC_HINGE_POCKET = {"bore": 5.7, "key_width": 2.5, "reach": {"lug": 4.4, "barrel": 4.65}, "root_relief": 1.3}
 CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # cnc: both end walls, thick enough for a tapped M2 with MEC-07's 1.2 either
 # side (M2 thread 2.0), so the frame's spine end can be screwed down (Albert,
