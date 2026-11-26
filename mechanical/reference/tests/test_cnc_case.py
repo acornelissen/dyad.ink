@@ -875,10 +875,40 @@ def test_each_end_has_one_split():
     assert [k[3] for k in cnc_case.knuckle_layout()] == ["lug", "barrel", "barrel", "lug"]
 
 
-def test_lugs_are_no_longer_than_the_adapters_pocket():
+def test_lugs_fill_the_end_walls():
+    """Each lug is its end wall's thickness, so its joint lies in the
+    cavity's end face (Albert, 2026-11-26). It replaces a lug of the
+    adapter's 4.15 pocket depth, which left the other half's sweep 0.25
+    into the end wall's inside face."""
     for _, y0, y1, kind in cnc_case.knuckle_layout():
         if kind == "lug":
-            assert y1 - y0 == pytest.approx(C["adapter_depth_max"])
+            assert y1 - y0 == pytest.approx(p.CNC_END_WALL)
+            assert y1 - y0 >= C["adapter_depth_max"]
+            inner = y1 if y0 < L / 2 else y0
+            assert inner == pytest.approx(p.MIN_WALL if y0 < L / 2 else L - p.MIN_WALL)
+
+
+@pytest.mark.parametrize("half, y", [("A", p.MIN_WALL - 0.1), ("B", L - p.MIN_WALL + 0.1)])
+def test_end_walls_inside_face_runs_flat_past_the_sweep(half, y):
+    """The other half's barrel sweep starts at the cavity's end face, so the
+    end wall stands whole right up to it, with no step."""
+    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    for x, z in ((2.0, 6.0), (1.5, 7.0), (2.5, 7.5)):
+        assert math.hypot(x - AX, z - AZ) < r  # inside the sweep's radius
+        assert inside(tray(half), x, y, z), (x, z)
+
+
+def test_cartridge_split_lies_in_the_joint():
+    """Bottomed in the barrel's blind pocket, the cartridge's split lies in
+    the joint and its outer end inside the lug's end face."""
+    for i, j in ((0, 1), (3, 2)):
+        (_, l0, l1, _), (_, b0, b1, _) = cnc_case.knuckle_layout()[i], cnc_case.knuckle_layout()[j]
+        lug_inner, barrel_start, lug_outer = (l1, b0, l0) if i == 0 else (l0, b1, l1)
+        sign = 1 if i == 0 else -1
+        split = barrel_start - sign * (C["housing"] - C["housing_depth_max"])
+        end = split - sign * C["adapter"]
+        assert sign * (split - lug_inner) > 0 and sign * (barrel_start - split) >= 0
+        assert sign * (end - lug_outer) > 0
 
 
 def test_barrels_stop_at_the_flex_span():
@@ -909,7 +939,7 @@ def test_lug_key_keeps_jlccncs_minimum_wall():
     assert R - (math.hypot(end, q["key_width"] / 2 - r) + r) >= p.CNC_MIN_WEB
 
 
-@pytest.mark.parametrize("kind, depth", [("lug", C["adapter_depth_max"]), ("barrel", C["housing_depth_max"])])
+@pytest.mark.parametrize("kind, depth", [("lug", p.CNC_END_WALL), ("barrel", C["housing_depth_max"])])
 def test_slot_corners_take_jlccncs_cutter(kind, depth):
     assert cnc_case.slot_radius(kind) >= cnc_case.corner_radius(depth) - 1e-6
 

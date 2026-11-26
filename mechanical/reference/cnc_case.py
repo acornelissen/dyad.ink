@@ -908,8 +908,12 @@ def knuckle_layout():
     """(owner, y0, y1, kind) along the spine. One split per end, so each
     hinge goes in from the outer end, housing first, through the lug into
     the blind pocket in the other half's barrel, and is bonded. Each half
-    owns one barrel and one lug, so each half's frame has a barrel over it."""
-    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"]
+    owns one barrel and one lug, so each half's frame has a barrel over it.
+    Each lug is its end wall's thickness, so the joint lies in the cavity's
+    end face and the other half's sweep leaves the end wall whole (Albert,
+    2026-11-26). The cartridge bottoms in the barrel's blind pocket, so its
+    outer end sits 0.3 inside the lug's end face."""
+    lug = p.CNC_END_WALL
     g = p.CNC_KNUCKLE_GAP
     f0, f1 = flex_span()
     y0, y1 = BOTTOM_Y, TOP_Y
@@ -943,7 +947,7 @@ def slot_radius(kind):
     """The key slot's end corners: JLCCNC's radius for the pocket's depth,
     a full round where that takes the slot's whole width."""
     c = p.CNC_HINGE_CARTRIDGE
-    depth = c["adapter_depth_max"] if kind == "lug" else c["housing_depth_max"]
+    depth = p.CNC_END_WALL if kind == "lug" else c["housing_depth_max"]
     half = p.CNC_HINGE_POCKET["key_width"] / 2
     r = corner_radius(depth)
     return half if r > half - 0.05 else r
