@@ -793,16 +793,17 @@ USB_LEG_RELIEF = 0.5
 # full-featured plug: overmold/insulator width (dimension 1) 12.35 max and
 # height (dimension 14) 6.5 max.
 USB_OVERMOULD_MAX = (12.35, 6.5)
-# Room for any compliant overmould with 0.2 mm round it (Albert,
-# 2026-11-09: cables didn't fit the 11 x 5 opening). Under the plug it
+# Room for any compliant overmould with 0.1 mm round it (Albert,
+# 2026-11-09: cables didn't fit the 11 x 5 opening; 2026-11-25: 0.2 round
+# it, round-ended, was just too big). Under the plug it
 # reaches into the face's bevel, accepted. Its ends are full round (Albert,
 # 2026-11-25): the square-cornered opening showed too much of the board, and
 # overmoulds round their ends. One at the limit with square corners no
 # longer passes; the next FDM build tries his cables.
-USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.4, USB_OVERMOULD_MAX[1] + 0.4)
+USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.2, USB_OVERMOULD_MAX[1] + 0.2)
 USB_OPENING_RADIUS = USB_OPENING[1] / 2
-# cnc: the print's opening (2026-11-25). The CNC body is thinner, so the
-# tray keeps 0.4 mm over it under the lip ring, under JLCCNC's 0.5.
+# cnc: the print's opening (2026-11-25). The CNC body is thinner: the tray
+# keeps 0.5 mm over it under the 0.7 lip ring, MEC-07's 1.2 in all.
 CNC_USB_OPENING = USB_OPENING
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
 SD_CENTRE_X = 66.3

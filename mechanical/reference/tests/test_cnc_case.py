@@ -306,11 +306,11 @@ def test_walls_are_full_thickness_above_the_openings(half):
 def test_wall_openings_leave_a_full_wall_to_the_rim():
     tops = [case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
     assert max(tops) <= cnc_case.Z_RIM - p.MIN_WALL
-    # USB-C takes the print's round-ended 6.9 (2026-11-25): 0.4 of tray over
-    # it and the 0.7 lip ring, 1.1 in all, under MEC-07's 1.2 (accepted).
+    # USB-C takes the print's round-ended 6.7 (2026-11-25): JLCCNC's 0.5 of
+    # tray over it under the 0.7 lip ring, MEC-07's 1.2 in all.
     usb = case.usb_centre_z() + p.CNC_USB_OPENING[1] / 2
-    assert cnc_case.Z_FRAME_SEAT - usb >= 0.4 - 1e-6
-    assert cnc_case.Z_RIM - usb >= 1.1 - 1e-6
+    assert cnc_case.Z_FRAME_SEAT - usb >= p.CNC_MIN_WEB - 1e-6
+    assert cnc_case.Z_RIM - usb >= p.MIN_WALL - 1e-6
 
 
 # --------------------------------------------------------------------------
@@ -794,10 +794,38 @@ def test_barrel_stands_out_past_the_axis_plane(half):
     assert tray(half).bounding_box().min.X == pytest.approx(2 * AX - p.MIN_WALL)
 
 
-def test_feet_stay_off_the_flex_span():
+@pytest.mark.parametrize("half", HALVES)
+def test_feet_stay_off_the_flex_span(half):
     """The flex bows down past the outer face when open flat (dip-s5l.4)."""
     f0, f1 = cnc_case.flex_span()
-    assert plan([cnc_case.stop_foot_plan()]).intersection(shapely.box(AX - 1, f0, 0.0, f1)).area < 1e-3
+    assert plan([cnc_case.stop_foot_plan(half)]).intersection(shapely.box(AX - 1, f0, 0.0, f1)).area < 1e-3
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_lug_cutout_runs_cleanly_into_the_spine_face(half):
+    """Albert, 2026-11-25: where the other half's lug sweeps the end wall,
+    the foot stopped short of the arc and left a 1 mm strip of spine face
+    and a ledge. The foot now stops short of the lug, so the spine face runs
+    straight down from the arc to the face's chamfer."""
+    l0, l1 = cnc_case.other_lug_span(half)
+    y = (l0 + l1) / 2
+    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    z_exit = AZ - math.sqrt(r**2 - AX**2)  # where the sweep meets the spine face
+    for z in (z_exit - 0.3, 2.0, 1.5):
+        assert inside(tray(half), 0.05, y, z), z
+        assert not inside(tray(half), -0.05, y, z), z
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_lugs_are_round_where_they_stand_in_the_end_walls(half):
+    """Closed, each lug sits in the other half's sweep with an even gap."""
+    for owner, y0, y1, kind in cnc_case.knuckle_layout():
+        if owner == half and kind == "lug":
+            y = (y0 + y1) / 2
+            r = p.HINGE_BARREL_DIAMETER / 2
+            for a in (-60, -30, 0, 30, 60):
+                t = math.radians(a)
+                assert inside(tray(half), AX + (r - 0.1) * math.cos(t), y, AZ + (r - 0.1) * math.sin(t)), a
 
 
 def test_feet_clear_the_barrels_sweep():
@@ -807,8 +835,8 @@ def test_feet_clear_the_barrels_sweep():
 @pytest.mark.parametrize("half", HALVES)
 def test_feet_stay_off_the_table(half):
     """MEC-22: open flat the device rests on its outer faces."""
-    assert cnc_case.stop_foot_plan().bounding_box().min.X == pytest.approx(AX)
-    assert sum(b - a for a, b in cnc_case.stop_foot_spans()) > 80.0
+    assert cnc_case.stop_foot_plan(half).bounding_box().min.X == pytest.approx(AX)
+    assert sum(b - a for a, b in cnc_case.stop_foot_spans(half)) > 80.0
     assert not inside(tray(half), AX + 1.0, 20.0, -0.05)
     assert inside(tray(half), AX + 1.0, 20.0, 0.05)
 
@@ -1170,7 +1198,7 @@ def test_tapped_holes_keep_mec07_round_them(half):
 
 
 def test_usb_opening_is_the_prints_round_ended_one():
-    """Albert, 2026-11-25: the print's 12.75 x 6.9, ends full round, so the
+    """Albert, 2026-11-25: the print's 12.55 x 6.7, ends full round, so the
     board shows less; its mouth flared at the CNC case's own end face."""
     w, h = p.CNC_USB_OPENING
     assert (w, h) == pytest.approx(p.USB_OPENING)
@@ -1181,7 +1209,7 @@ def test_usb_opening_is_the_prints_round_ended_one():
     assert inside(tray("A"), x + w / 2 - 0.3, y, z + h / 2 - 0.3)  # round, not square
     f = p.USB_MOUTH_FLARE
     assert not inside(tray("A"), x + w / 2 + f / 2, BOTTOM + 0.1, z)
-    assert cnc_case.Z_FRAME_SEAT - (z + h / 2) >= 0.4 - 1e-6
+    assert cnc_case.Z_FRAME_SEAT - (z + h / 2) >= p.CNC_MIN_WEB - 1e-6
 
 
 def test_half_a_bottom_screw_clears_the_usb_opening():

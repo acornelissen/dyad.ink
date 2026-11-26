@@ -775,7 +775,7 @@ def frame(half):
     shape -= case.slab(top_flange_room(half), case.Z_PCB_B - 1.0, CAP_Z + p.TOP_CAP[1] / 2 + p.PLUNGER_FLANGE[0] + G)
     # The other half's barrels sweep past the spine edge as the book opens,
     # as they do past the tray's spine wall.
-    for solid in sweeps(half) + magnet_pockets():
+    for solid in sweeps(half) + own_lug_room(half) + magnet_pockets():
         shape -= solid
     d, depth = p.CNC_RING_TAP
     for x, y in ring_screw_points():
@@ -796,7 +796,7 @@ def ring(half):
     # tray's walls carry the joint's V below it.
     shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - Z_RIM) < 1e-6 and e.center().X > W + G + 1e-3), p.EDGE_CHAMFER)
     shape -= case.slab(frame_opening(), Z_FRAME_SEAT - 1.0, Z_RIM + 1.0)
-    for solid in sweeps(half) + magnet_pockets():
+    for solid in sweeps(half) + own_lug_room(half) + magnet_pockets():
         shape -= solid
     for x, y in screw_points(half):
         shape -= countersink(x, y, p.CNC_RING + 1.0)
@@ -835,39 +835,55 @@ def place_a(shape, angle):
     return shape.mirror(Plane.XY.offset(az)).rotate(Axis((ax, 0, az), (0, 1, 0)), -angle)
 
 
-def stop_foot_spans():
+def other_lug_span(half):
+    """(y0, y1) the other half's lug sweeps through this half's end wall."""
+    g = p.CNC_KNUCKLE_GAP
+    for owner, y0, y1, kind in knuckle_layout():
+        if owner != half and kind == "lug":
+            return y0 - g, y1 + g
+    raise ValueError(half)
+
+
+def stop_foot_spans(half):
     """(y0, y1) of the two feet along the spine, off the flex span, which
-    needs room to bow down when open flat, with room for each foot's cove."""
+    needs room to bow down when open flat, and short of the other half's
+    lug, so the arc its sweep cuts runs cleanly into the spine face
+    (Albert, 2026-11-25); room for each foot's coves."""
     f0, f1 = flex_span()
-    return (BOTTOM_Y, f0 - R_DEEP), (f1 + R_DEEP, TOP_Y)
+    l0, l1 = other_lug_span(half)
+    if l1 < L / 2:
+        return (l1 + R_DEEP, f0 - R_DEEP), (f1 + R_DEEP, TOP_Y)
+    return (BOTTOM_Y, f0 - R_DEEP), (f1 + R_DEEP, l0 - R_DEEP)
 
 
-def stop_foot_faces():
+def stop_foot_faces(half):
     """Each foot's plan: from the axis plane into the spine wall, far enough
-    to fill the outer face's chamfer, with a cove at the wall on its end
-    facing the flex span."""
+    to fill the outer face's chamfer, with a cove at the wall on each end
+    that stops short of the case's end."""
     ax, r = -p.HINGE_AXIS_OFFSET, R_DEEP
     x1 = p.FACE_CHAMFER + 0.1
-    (a0, b0), (a1, b1) = stop_foot_spans()
     faces = []
-    for y0, y1, y, side in ((a0, b0, b0, 1), (a1, b1, a1, -1)):
-        cove = case.rect(-r, 0.01, min(y, y + side * r), max(y, y + side * r)) - Pos(-r, y + side * r) * Circle(r)
-        faces.append(case.rect(ax, x1, y0, y1) + cove)
+    for y0, y1 in stop_foot_spans(half):
+        face = case.rect(ax, x1, y0, y1)
+        for y, side in ((y0, -1), (y1, 1)):
+            if BOTTOM_Y + 1e-6 < y < TOP_Y - 1e-6:
+                face += case.rect(-r, 0.01, min(y, y + side * r), max(y, y + side * r)) - Pos(-r, y + side * r) * Circle(r)
+        faces.append(face)
     return faces
 
 
-def stop_foot_plan():
-    faces = stop_foot_faces()
+def stop_foot_plan(half):
+    faces = stop_foot_faces(half)
     return faces[0] + faces[1]
 
 
-def stop_feet():
+def stop_feet(half):
     """They meet on the plane through the axis at 180 degrees, as on the
     print; the rims stop the book closed. Their outer edge takes the outer
     face's chamfer (MEC-24)."""
     ax = -p.HINGE_AXIS_OFFSET
     feet = None
-    for face in stop_foot_faces():
+    for face in stop_foot_faces(half):
         foot = case.slab(face, 0.0, p.STOP_FOOT_TOP)
         edge = foot.edges().filter_by(lambda e: abs(e.center().X - ax) < 1e-6 and abs(e.center().Z) < 1e-6)
         foot = chamfer(edge, p.FACE_CHAMFER)
@@ -972,17 +988,27 @@ def knuckles(half):
     """Each of this half's barrels, and the web joining it to the spine."""
     ax, az = model.hinge_axis()
     out = []
-    for owner, y0, y1, _ in knuckle_layout():
+    for owner, y0, y1, kind in knuckle_layout():
         if owner == half:
             barrel = case.along_y(p.HINGE_BARREL_DIAMETER / 2, y0, y1, ax, az)
             barrel = chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
             # Flat both sides (MEC-15). At the spine wall's inside face nothing of
             # the tray stands over the board and a cutter from the rim reaches it
             # (dip-s5l.4); mirrored, nothing stands over the other half's board
-            # when the book lies open.
-            barrel &= case.box(2 * ax - W, W, y0 - 1.0, y1 + 1.0, az - 6.0, az + 6.0)
+            # when the book lies open. The lugs stand in the end walls, over no
+            # board, so they stay round on the inside: closed, each sits in the
+            # other half's sweep with an even gap (Albert, 2026-11-25).
+            x1 = 2 * W - ax if kind == "lug" else W
+            barrel &= case.box(2 * ax - W, x1, y0 - 1.0, y1 + 1.0, az - 6.0, az + 6.0)
             out += [barrel, case.box(ax, 0.01, y0, y1, 0.0, Z_RIM)]
     return out
+
+
+def own_lug_room(half):
+    """Room round this half's own round lug, for its frame and ring."""
+    ax, az = model.hinge_axis()
+    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    return [case.along_y(r, y0 - 1.0, y1, ax, az) if y0 < L / 2 else case.along_y(r, y0, y1 + 1.0, ax, az) for owner, y0, y1, kind in knuckle_layout() if owner == half and kind == "lug"]
 
 
 def sweeps(half):
@@ -1004,7 +1030,7 @@ def flex_slot():
 def blank(half):
     """The stock once its outside is shaped: body, the hinge's stop feet and
     its knuckles, with their pockets and sweeps."""
-    shape = body() + stop_feet()
+    shape = body() + stop_feet(half)
     for solid in knuckles(half):
         shape += solid
     for solid in sweeps(half) + pockets(half) + [flex_slot()]:

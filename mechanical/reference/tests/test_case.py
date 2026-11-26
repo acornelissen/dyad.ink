@@ -1105,7 +1105,7 @@ def test_usb_opening_lines_up_with_the_receptacle():
 
 def test_usb_opening_takes_any_compliant_round_ended_overmould():
     # Albert, 2026-11-09: cables didn't fit the 11 x 5 opening. USB-IF's
-    # largest overmould passes the whole wall, tray and bezel, 0.2 mm off
+    # largest overmould passes the whole wall, tray and bezel, 0.1 mm off
     # each flat. Since 2026-11-25 the opening's ends are full round, so the
     # board shows less: intent changed from clearing a square corner to
     # clearing an overmould whose ends are round too.
