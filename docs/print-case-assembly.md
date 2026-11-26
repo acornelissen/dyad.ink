@@ -208,7 +208,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat and a whole ledge under the display, now 0.5 mm thick; the window sits just below the face.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
-- **USB-C** (dip-ul1): that your cables seat in the 12.75 × 6.9 mm opening, sized for USB-IF's largest overmould; 11 × 5 was too small. Its ends are full round since 2026-11-25, to show less of the board: note any cable whose overmould has squarer corners and won't go in.
+- **USB-C** (dip-ul1): that your cables seat in the 12.55 × 6.7 mm opening, sized for USB-IF's largest overmould; 11 × 5 was too small. Its ends are full round since 2026-11-25, to show less of the board: note any cable whose overmould has squarer corners and won't go in.
 - **microSD** (dip-3jm.31): that tweezers pull a card out through the T-slot, one tip in the notch under the card and one over it.
 - **J4** (dip-3jm.22): that the battery plug and its tails fit the 5 mm between the cut-out edge and the cell, and the leads lie in the recess and along the cut edge without lifting the board.
 - **Antenna** (MCU-02): RSSI against the dev kit.
