@@ -65,6 +65,8 @@ def pieces():
     out += [(f"{name}-{half.lower()}", book_piece(make(half), half)) for name, make in INNER.items() for half in ("A", "B")]
     out.append(("front-frame", build_case.on_bed(cnc_case.front_frame())))
     out += [(stem, build_case.on_bed(cnc_case.cap_local("A", name))) for stem, name in (("cap-page", "L-NEXT"), ("cap-top", "MENU"))]
+    # All six caps on one runner, for resin at JLC3DP (cnc_case.cap_sprue).
+    out.append(("cap-sprue", build_case.on_bed(cnc_case.cap_sprue())))
     return out
 
 

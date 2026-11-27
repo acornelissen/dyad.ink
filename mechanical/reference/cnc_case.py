@@ -557,6 +557,40 @@ def cap(half, name):
     return cap_local(half, name).moved(Location(plane))
 
 
+# The six caps on one runner, for resin at JLC3DP, whose smallest part is
+# 5 x 5 x 5 mm (9600 resin, read 2026-11-27): a page cap is 3.8 thick
+# (Albert, 2026-11-27). Each hangs on a gate at the middle of its flange's
+# edge, which stands hidden in the wall, so the nub left when it is cut
+# off and sanded flush never shows. Gates 1.0 across, JLC's thinnest post.
+SPRUE_GATE = (1.0, 1.5)  # across, long
+SPRUE_RAIL = 1.6  # square
+SPRUE_PITCH = 10.0  # along the rail
+
+
+def cap_sprue():
+    """Four page caps and two top caps either side of a straight rail,
+    their flanges' middles level with it, each on one gate."""
+    names = ["L-NEXT", "L-NEXT", "MENU"]
+    flange_mid = {n: cap_depths("A", n)[0] + p.PLUNGER_FLANGE[1] / 2 for n in set(names)}
+    level = max(flange_mid.values())
+    d, run = SPRUE_GATE
+    r = SPRUE_RAIL / 2
+    shape = None
+    for side in (1, -1):
+        for i, name in enumerate(names):
+            c = cap_local("A", name)
+            reach = c.bounding_box().max.Y  # the flange's edge from the axis
+            x, y = i * SPRUE_PITCH, side * (r + run + reach)
+            placed = c.moved(Location((x, y, level - flange_mid[name])))
+            gate = case.along_y(d / 2, min(side * (r - 0.1), side * (r + run + 0.1)), max(side * (r - 0.1), side * (r + run + 0.1)), x, level)
+            part = placed + gate
+            shape = part if shape is None else shape + part
+    rail = case.box(-SPRUE_PITCH / 2, (len(names) - 0.5) * SPRUE_PITCH, -r, r, level - r, level + r)
+    shape = shape + rail
+    shape.label = "cap sprue"
+    return shape
+
+
 def bore_cut(half, name):
     """Through the wall from outside, with BORE_MOUTH_CHAMFER at its mouth,
     on the dish's floor round the page caps."""
