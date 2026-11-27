@@ -182,6 +182,20 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 
 ---
 
+## 11. AliExpress (tempered glass covers)
+
+The plain tempered glass rectangles of MEC-23, both sizes as options on [one listing](https://www.aliexpress.com/item/1005012988087817.html) (Albert, 2026-11-27).
+
+| Item | Option | Per device | Cost |
+|---|---|---|---|
+| Panel cover | 117 × 65 mm | 2 | £8.51 each |
+| Cover display window | 75 × 50 mm | 1 | £7.23 each |
+
+- **Stock, 2026-11-27:** 2 windows and 6 panel covers on the way, against the four remaining PCB sets, which need 4 windows and 8 panel covers. Short 2 of each; with a spare each, buy 3 of each: £47.22.
+- The thickness isn't measured: the model takes 0.3 mm (`PRINT_COVER_SHEET`, `PRINT_WINDOW_SHEET`). Measure one with calipers when it arrives. The window measured 75 × 50 mm, not the listing's 75 × 49 (Albert, 2026-11-19).
+
+---
+
 ## Totals
 
 With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in dollars.
