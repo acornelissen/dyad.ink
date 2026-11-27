@@ -22,7 +22,7 @@ pytestmark = pytest.mark.skipif(not p.FRAMED, reason="DYADINK_COVERS=frame or fr
 HALVES = ["A", "B"]
 # The frames variant is written on both hinges: pins, which the print turns
 # on (Albert, 2026-11-19), and the ST-5A trays beside them.
-HINGES = [False, True]
+HINGES = [False] if p.SMALL_HINGE else [False, True]  # small hinge: pins only
 # Each frame holds its glass by at least as much as the window glass laps
 # the display's aperture under it.
 LAP_MIN = 2.0
@@ -139,6 +139,7 @@ def test_frame_covers_the_fpc_folds_and_the_bezel_screws(half):
             assert inside(frame, x + dx, y + dy, z), (x, y)
 
 
+@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: no spine arc, the frame runs to the spine face (test_case_small_hinge)")
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_keeps_outside_the_spine_arc(half):
     # It swings in with the bezel, so it stays clear of the barrels too.
@@ -208,8 +209,16 @@ def test_frame_screw_pilots_keep_a_wall_in_the_bezel(half):
     bezel = case.bezel(half)
     tip = case.Z_RIM - p.FRAME_SCREW_LENGTH
     r = p.FRAME_SCREW_PILOT / 2
+    # Small hinge (Albert, 2026-11-27): the spine screws' strip is too narrow
+    # for 1.2 both ways, so beside the glass's ledge at the bezel's top their
+    # pilots keep two lines (0.8) towards the glass.
+    ledge = case.cover_ledge_z()
     for x, y in case.frame_screw_points(half):
-        ring = case.magnet_solid(x, y, tip, 2 * (r + p.MIN_WALL), case.Z_BEZEL_TOP - tip)
+        spine = p.SMALL_HINGE and x < case.cover_pocket()[0]
+        top = ledge if spine else case.Z_BEZEL_TOP
+        ring = case.magnet_solid(x, y, tip, 2 * (r + p.MIN_WALL), top - tip)
+        if spine:
+            ring += case.magnet_solid(x, y, ledge, 2 * (r + 0.8), case.Z_BEZEL_TOP - ledge)
         ring -= case.magnet_solid(x, y, case.Z_PCB_B - 1.0, 2 * r, 20.0)
         assert (ring - bezel).volume == pytest.approx(0.0, abs=1e-3), (x, y)
         assert not inside(bezel, x, y, case.Z_BEZEL_TOP - 0.5)

@@ -59,7 +59,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-" + p.COVERS if p.FRAMED else ""))
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-" + p.COVERS if p.FRAMED else "") + ("-small" if p.SMALL_HINGE else ""))
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -95,7 +95,10 @@ def tray_pieces(half):
     """(stem, piece) of each tray written for a half: on pins, the ones to
     print (Albert, 2026-11-19), and for ST-5A hinges."""
     stem = f"tray-{half.lower()}"
-    return [(stem, print_piece(half, "tray")), (f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
+    pins = [(stem, print_piece(half, "tray"))]
+    if p.SMALL_HINGE:  # an ST-5A is wider than the small barrel
+        return pins
+    return pins + [(f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
 
 
 def display_jig_piece():
@@ -176,7 +179,7 @@ def main():
         write_print(front_frame_piece(), "frame-front")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
-    if p.PRINT_ST5A["plug"] > 0:
+    if p.PRINT_ST5A["plug"] > 0 and not p.SMALL_HINGE:
         write_print(plug_piece(), "hinge-plug")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     if p.MJF:

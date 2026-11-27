@@ -397,6 +397,19 @@ PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
 if PROCESS not in ("fdm", "mjf"):
     raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or mjf")
 MJF = PROCESS == "mjf"
+# The print's hinge (Albert, 2026-11-27): "standard", the 11 mm barrel on
+# the model's axis, or "small", a barrel as small as the 1.5 mm pins allow
+# (PRINT_BARREL_DIAMETER), its axis as near the spine as the other half's
+# knuckles allow (case.hinge_axis). With "small" nothing of the hinge turns
+# inside the spine face, so the frames run out to it and take screws along
+# the spine (FRAME_SCREW_SPINE_Y). DYADINK_HINGE chooses; `mise run
+# case:frame-small` and `case:frame-recess-small` set it. Frames on FDM only.
+HINGE = os.environ.get("DYADINK_HINGE", "standard")
+if HINGE not in ("standard", "small"):
+    raise ValueError(f"DYADINK_HINGE is {HINGE!r}: standard or small")
+SMALL_HINGE = HINGE == "small"
+if SMALL_HINGE and (MJF or not FRAMED):
+    raise ValueError("DYADINK_HINGE=small is for the frames variants on FDM")
 MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if greater
 #
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
@@ -627,6 +640,14 @@ FRONT_SCREW_LENGTH = 5.0
 FRAME_SCREW_TOP_X = (13.0, 45.0)
 FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
 FRAME_SCREW_FORE_Y = (42.0, 91.0)
+# small: two more on the spine strip, where the frames bulged and kept the
+# book from closing (Albert, 2026-11-27), MEC-07's wall in from the spine
+# face round the countersink (case.frame_screw_points). The strip is too
+# narrow for MEC-07 both ways, so beside the glass's 0.4 mm ledge each pilot
+# keeps two lines (0.8) towards the glass (Albert). Along it, as even as the
+# end screws allow with each countersink 2 mm off the flex span; Albert to
+# confirm.
+FRAME_SCREW_SPINE_Y = (30.0, 85.0) if SMALL_HINGE else ()
 # (x, y) of the fore corners' screws, top then bottom, as near each corner
 # as MEC-07's wall allows round the countersink, to the frame's rounded
 # corner and to the closure magnet's hole, on either process (searched,
@@ -679,6 +700,9 @@ PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if ti
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
 KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+# small: 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines
+# (Albert, 2026-11-27).
+PRINT_BARREL_DIAMETER = 5.0 if SMALL_HINGE else HINGE_BARREL_DIAMETER
 # print, ST-5A variant: pockets for CNC_HINGE_CARTRIDGE, pressed in (Albert,
 # 2026-11-13; bonded with epoxy in 6.0 mm bores before that). The bore is the
 # body's own diameter: FDM holes print undersize, so it comes out tight, and a
