@@ -196,6 +196,29 @@ The plain tempered glass rectangles of MEC-23, both sizes as options on [one lis
 
 ---
 
+## 12. JLCCNC and JLC3DP (M2 metal case, one book)
+
+Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings come from `mise run cnc` (`*-threads.pdf`, `cnc_drawing.py`).
+
+| Part | Finish | $ | £ (at 0.75) |
+|---|---|---|---|
+| tray-a | Brushing + clear anodise, matte; threads | 65.45 | 49.09 |
+| tray-b | Brushing + clear anodise, matte; threads | 62.78 | 47.09 |
+| frame-a | None (hidden); threads | 21.23 | 15.92 |
+| frame-b | None (hidden); threads | 21.23 | 15.92 |
+| ring-a | Bead blasting + anodise | 25.21 | 18.91 |
+| ring-b | Bead blasting + anodise | 24.97 | 18.73 |
+| front-frame | Brushing + clear anodise | 16.41 | 12.31 |
+| **Metal, one book** | | **237.28** | **≈ 177.97** |
+| Caps: `cap-sprue`, JLC3DP Imagine Black resin, 5 off (30 caps) | None | | 4.82 |
+
+- **Rate:** no dated rate for 2026-11-27 was found; recent quotes run 0.74 to 0.76 £ per $, so the metal is £176 to £180. JLC bills in dollars, so a card's foreign exchange fee applies.
+- **Import VAT:** over £135, so it isn't charged at checkout. The courier collects 20% on goods plus shipping, and a fee of about £11 to £13: budget about £220 to £230 landed for the metal, plus JLC's shipping.
+- **Caps in resin, not metal:** milled separately they quoted $118 for six, and $48 as one aluminium sprue. JLC3DP won't print a resin part under 5 × 5 × 5 mm, so the caps come on one sprue (`cap-sprue`); snip and sand each gate flush.
+- **Before ordering:** threads set to Yes on both trays and both lower frames, with their thread PDFs attached; the rings' finish includes anodise, with "both faces, fine media" in the remarks so the 0.7 mm rings don't curl; the trays on Matte.
+
+---
+
 ## Totals
 
 With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in dollars.
@@ -217,6 +240,8 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | Cover test pieces | £48.50 (LION) plus the film quote |
 | **Everything except the boards, case and covers** | **about £500**, plus the unread charges above |
 | Plus leatherette | £23.09 |
+| M2 metal case, one book (JLCCNC, quoted) | about £178 at 0.75 £/$, plus shipping, import VAT and fee (section 12) |
+| M2 caps, resin (JLC3DP, quoted) | £4.82 for 30 |
 
 ---
 
@@ -227,6 +252,8 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
 - [ ] NextPCB courier's VAT and clearance fee paid (about £135)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
+- [ ] JLCCNC metal case ordered, one book (section 12)
+- [ ] JLC3DP resin cap sprues ordered (section 12)
 - [x] Good Display order placed
 - [ ] Good Display courier's VAT and clearance fee paid
 - [x] DigiKey order placed (and the Jauch cells from the Marketplace)
