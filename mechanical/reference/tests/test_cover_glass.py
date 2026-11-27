@@ -133,6 +133,13 @@ def test_print_cover_pocket_keeps_a_wall_all_round(half):
     x0, x1, y0, y1 = case.cover_pocket()
     pocket = shapely.box(x0, y0, x1, y1)
     wall = pocket.buffer(p.MIN_WALL - 0.02, join_style="mitre").difference(pocket)
+    # Small hinge (Albert, 2026-11-27): the spine screws' pilots keep two
+    # lines (0.8) to the pocket, the strip being too narrow for 1.2 both ways.
+    for x, y in case.frame_screw_points(half) if p.SMALL_HINGE else []:
+        if x < x0:
+            hole = shapely.Point(x, y).buffer(p.FRAME_SCREW_PILOT / 2 + 0.01)
+            assert hole.distance(pocket) >= 0.8 - 0.02
+            wall = wall.difference(hole)
     rim = section(case.bezel(half), case.Z_BEZEL_TOP - 0.02)
     assert wall.difference(rim).area < 1e-3
 

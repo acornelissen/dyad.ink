@@ -98,7 +98,7 @@ LIFT = Z_PANEL_BACK - model.panel_back_z("A")
 Z_BEZEL_TOP = model.half_body_thickness() + LIFT
 Z_RIM = Z_BEZEL_TOP + (p.FRAME_THICKNESS if p.FRAMED else 0.0)
 
-BARREL_R = p.HINGE_BARREL_DIAMETER / 2
+BARREL_R = p.PRINT_BARREL_DIAMETER / 2
 
 
 # --------------------------------------------------------------------------
@@ -131,8 +131,12 @@ def along_x(radius, x0, x1, y, z):
 
 
 def hinge_axis():
-    """(x, z) of the print's hinge axis: the model's x, PRINT_HINGE_RAISE
-    above the print's rim (dip-3jm.23)."""
+    """(x, z) of the print's hinge axis: PRINT_HINGE_RAISE above the print's
+    rim (dip-3jm.23), at the model's x. With SMALL_HINGE as near the spine
+    as the other half's knuckles allow: their sweep passes through each
+    rim's spine corner, so nothing of the hinge turns inside the spine face."""
+    if p.SMALL_HINGE:
+        return (-math.sqrt((BARREL_R + p.SWEEP_GAP) ** 2 - p.PRINT_HINGE_RAISE**2), Z_RIM + p.PRINT_HINGE_RAISE)
     return (model.hinge_axis()[0], Z_RIM + p.PRINT_HINGE_RAISE)
 
 
@@ -526,6 +530,8 @@ def spine_crest_cuts(half, sweeps):
     """Where the other half's knuckles sweep past (sweeps, in y) and no lip
     stands behind it, the sweep leaves the spine wall's top a feather edge
     0.3 mm wide. There the wall stops where it is still two lines wide."""
+    if p.SMALL_HINGE:
+        return []  # the sweep stays outside the spine face
     ax, az = hinge_axis()
     reach = BARREL_R + p.SWEEP_GAP
     z = az - math.sqrt(reach**2 - (W - p.PRINT_MIN_FEATURE - ax) ** 2)
@@ -1546,7 +1552,8 @@ def bezel(half):
             shape -= box(bb.min.X - f, bb.max.X + f, max(cover_y0, bb.min.Y - f), bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
     ax, az = hinge_axis()
     reach = BARREL_R + p.BEZEL_ARC_GAP
-    shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
+    if not p.SMALL_HINGE:  # a small barrel turns outside the spine face
+        shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
     if p.MJF:
         # The arc leaves the floor's spine edge a feather. Blunted to
         # PRINT_MIN_FEATURE thick, as 3DPeople ask of a tapered edge.
@@ -1620,11 +1627,15 @@ def frame_screw_points(half):
     and FRAME_SCREW_CORNERS, so the fore corners can't lift."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
+    # With SMALL_HINGE the bezel's spine strip runs out to the spine face;
+    # each screw there stands MEC-07's wall in from it round its countersink.
+    spine_x = W + p.FRAME_COUNTERSINK / 2
     return (
         [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
         + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]
         + [(fore_x, y) for y in p.FRAME_SCREW_FORE_Y]
         + list(p.FRAME_SCREW_CORNERS)
+        + [(spine_x, y) for y in p.FRAME_SCREW_SPINE_Y]
     )
 
 
@@ -1655,7 +1666,8 @@ def frame(half):
     bezel's arc; the closure magnets show through it, flush."""
     shape = slab(outer_outline(), Z_BEZEL_TOP, Z_RIM) - slab(rect(*frame_window()), Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
     ax, az = hinge_axis()
-    shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
+    if not p.SMALL_HINGE:
+        shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
     for x, y in closure_magnet_centres():
         shape -= closure_magnet_pocket(x, y)
     for x, y in frame_screw_points(half):

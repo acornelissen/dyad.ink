@@ -79,6 +79,17 @@ check_mechanical() {
   DYADINK_PROCESS=mjf DYADINK_COVERS=frame uv run --quiet --only-group mechanical python -m pytest -q \
     mechanical/reference/tests/test_case_mjf.py \
     mechanical/reference/tests/test_case_frame.py || fail=1
+  # And on the small pin hinge (params.HINGE), for both frames variants.
+  echo "tests: print case, frames variant, small hinge"
+  DYADINK_COVERS=frame DYADINK_HINGE=small uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_cover_glass.py \
+    mechanical/reference/tests/test_case_frame.py \
+    mechanical/reference/tests/test_case_small_hinge.py || fail=1
+  echo "tests: print case, frames variant, FDM recess, small hinge"
+  DYADINK_COVERS=frame-recess DYADINK_HINGE=small uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case_frame.py \
+    mechanical/reference/tests/test_case_small_hinge.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware

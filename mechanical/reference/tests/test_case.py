@@ -250,8 +250,11 @@ def test_rim_and_hinge_rise_with_the_floor():
     frame = p.FRAME_THICKNESS if p.FRAMED else 0.0
     assert case.Z_RIM == pytest.approx(case.Z_BEZEL_TOP + frame)
     # dip-3jm.23: the axis stands PRINT_HINGE_RAISE above the rim, so the
-    # closed rims part by twice that.
-    assert case.hinge_axis() == pytest.approx((model.hinge_axis()[0], case.Z_RIM + p.PRINT_HINGE_RAISE))
+    # closed rims part by twice that. The small hinge moves it nearer the
+    # spine (test_case_small_hinge).
+    assert case.hinge_axis()[1] == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
+    if not p.SMALL_HINGE:
+        assert case.hinge_axis()[0] == pytest.approx(model.hinge_axis()[0])
     # The board and everything under it keep the stack's heights.
     assert case.Z_PCB_B == pytest.approx(model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"])
 
@@ -636,6 +639,7 @@ def test_sandwich_swings_in_past_both_trays(half, angle):
     assert max(hits.values()) < 1e-3, hits
 
 
+@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: the barrels turn outside the spine face; frame screws along the spine hold it")
 @pytest.mark.parametrize("half", HALVES)
 def test_knuckles_hold_the_bezels_spine_edge_down(half):
     # dip-3jm.17: the bezels lifted out. Raised 1 mm, each bezel's spine
@@ -790,6 +794,7 @@ def test_closed_rims_part_by_twice_the_raise():
     assert p.PRINT_HINGE_RAISE <= 0.6  # the closure magnets still pull
 
 
+@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: no spine arc, the rims meet flat to the spine face")
 def test_bench_rise_at_the_spine_barely_props_the_fore_edge():
     # dip-3jm.23: closed, the bezels' spine corners meet first, on the arc
     # round the barrels. Albert's bench (2026-11-07): they stood up to 1.3
@@ -843,7 +848,7 @@ def test_stop_feet_reach_the_barrel(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_pin_runs_through_every_knuckle(half):
     x, z = case.hinge_axis()
-    r = p.HINGE_BARREL_DIAMETER / 2
+    r = case.BARREL_R
     for y0, y1 in case.pinned_spans(half):
         y = (y0 + y1) / 2
         assert not inside(tray(half), x, y, z), f"no bore at y {y}"
@@ -1492,6 +1497,7 @@ def test_closed_book_stands_on_the_pin_trays():
         assert book[f"tray {half}"].volume == pytest.approx(tray(half).volume, rel=1e-6)
 
 
+@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: an ST-5A is wider than the barrel (test_case_small_hinge)")
 @pytest.mark.parametrize("half", HALVES)
 def test_st5a_trays_are_still_written_beside_the_pin_trays(half):
     names = dict(build_case.tray_pieces(half))

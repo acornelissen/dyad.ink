@@ -105,6 +105,16 @@ description = "Write the frames variant with the leatherette recess on FDM, its 
 env = { DYADINK_COVERS = "frame-recess" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks."case:frame-small"]
+description = "Write the frames variant on the small pin hinge, with screws along the spine, into mechanical/exports/case-frame-small"
+env = { DYADINK_COVERS = "frame", DYADINK_HINGE = "small" }
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
+
+[tasks."case:frame-recess-small"]
+description = "Write the FDM recess frames variant on the small pin hinge, with screws along the spine, into mechanical/exports/case-frame-recess-small"
+env = { DYADINK_COVERS = "frame-recess", DYADINK_HINGE = "small" }
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
+
 [tasks."case:mjf-frame"]
 description = "Write the frames variant for MJF PA12 (3DPeople) into mechanical/exports/case-mjf-frame"
 env = { DYADINK_PROCESS = "mjf", DYADINK_COVERS = "frame" }
