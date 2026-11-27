@@ -1273,10 +1273,10 @@ def test_a_board_lifts_straight_out_of_the_hinged_open_book(half):
 def test_build_writes_both_trays_and_both_caps():
     import build_cnc
 
-    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top"]
+    assert [stem for stem, _ in build_cnc.pieces()] == ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top", "cap-sprue"]
 
 
-@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top"])
+@pytest.mark.parametrize("stem", ["tray-a", "tray-b", "frame-a", "frame-b", "ring-a", "ring-b", "front-frame", "cap-page", "cap-top", "cap-sprue"])
 def test_each_piece_sits_on_the_bed_and_meshes_to_a_valid_3mf(stem):
     # The slicer gets the mesh, not the solid: a face OCCT can't triangulate
     # leaves a hole and lib3mf refuses the piece (dip-3jm.15).
