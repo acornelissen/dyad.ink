@@ -1343,3 +1343,40 @@ def test_fdm_trial_piece_lies_on_the_bed(half):
     piece = build_cnc.trial_piece(half)
     assert piece.bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
     Mesher().add_shape(piece, linear_deflection=0.01, angular_deflection=0.1)
+
+
+# --------------------------------------------------------------------------
+# The caps' sprue, for resin at JLC3DP (Albert, 2026-11-27)
+# --------------------------------------------------------------------------
+
+
+def test_sprue_is_one_part_over_jlc3dps_smallest():
+    """JLC3DP's 9600 resin: no part under 5 x 5 x 5 mm, no post under 1.0."""
+    sprue = cnc_case.cap_sprue()
+    assert sprue.is_valid and len(sprue.solids()) == 1
+    assert min(sprue.bounding_box().size.to_tuple()) >= 5.0
+    assert cnc_case.SPRUE_GATE[0] >= 1.0 and cnc_case.SPRUE_RAIL >= 1.0
+    # A page cap alone is under it.
+    assert min(cnc_case.cap_local("A", "L-NEXT").bounding_box().size.to_tuple()) < 5.0
+
+
+def test_sprue_carries_four_page_caps_and_two_top_caps_whole():
+    sprue = cnc_case.cap_sprue()
+    page, top = (cnc_case.cap_local("A", n).volume for n in ("L-NEXT", "MENU"))
+    d, run = cnc_case.SPRUE_GATE
+    rail = cnc_case.SPRUE_RAIL**2 * 3 * cnc_case.SPRUE_PITCH
+    gates = 6 * math.pi * (d / 2) ** 2 * run
+    assert sprue.volume == pytest.approx(4 * page + 2 * top + rail + gates, abs=2.0)
+
+
+def test_sprue_gates_meet_the_flanges_hidden_edges():
+    """Each gate lands on the middle of a flange's edge, inside the wall."""
+    sprue = cnc_case.cap_sprue()
+    d, run = cnc_case.SPRUE_GATE
+    r = cnc_case.SPRUE_RAIL / 2
+    level = max(cnc_case.cap_depths("A", n)[0] for n in ("L-NEXT", "MENU")) + p.PLUNGER_FLANGE[1] / 2
+    for side in (1, -1):
+        for i in range(3):
+            x = i * cnc_case.SPRUE_PITCH
+            assert inside(sprue, x, side * (r + run / 2), level)  # the gate
+            assert not inside(sprue, x + d, side * (r + run / 2), level)  # only the gate
