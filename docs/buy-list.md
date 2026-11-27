@@ -55,6 +55,7 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Shipping | Economy Shipping, carrier not named, tracked on 17track | | | included in the USD 77.15 |
 
 - Two panels for the build and one spare. 54 in stock. **Ordered 2026-10-21:** 3 panels, USD 77.15 including shipping, about £57.
+- **EOL, last-time buy (dip-mw5):** Good Display marked the FL01C end of life on 2026-11-27. **Ordered 2026-11-27:** 10 more, USD 248.25 in total: 8 for the four remaining PCB sets, plus spares. The same VAT and courier fee apply on arrival.
 - The store's title and spec table say GDEY0426T82-FL01C, but its URL and files say GDEQ. The drawing's title block reads GDEQ and GDEY is a different series (`docs/datasheets/README.md`), so check the order confirmation names GDEQ0426T82-FL01C.
 - The store shows one price and doesn't confirm it per option, so check that USD 24.38 is the "EPD Only" price in the basket. The sale price is time-limited (about 14 days from 2026-10-16).
 - buyepaper.com and buy-oled.com now redirect to buy-lcd.com.
