@@ -399,6 +399,7 @@ source = { virtual = "." }
 dev = [
     { name = "build123d" },
     { name = "kicad-forge" },
+    { name = "matplotlib" },
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "shapely" },
@@ -412,6 +413,7 @@ hardware = [
 ]
 mechanical = [
     { name = "build123d" },
+    { name = "matplotlib" },
     { name = "pytest" },
     { name = "shapely" },
 ]
@@ -422,6 +424,7 @@ mechanical = [
 dev = [
     { name = "build123d", specifier = ">=0.9" },
     { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=ad7461a" },
+    { name = "matplotlib", specifier = ">=3.9" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "shapely", specifier = ">=2" },
@@ -435,6 +438,7 @@ hardware = [
 ]
 mechanical = [
     { name = "build123d", specifier = ">=0.9" },
+    { name = "matplotlib", specifier = ">=3.9" },
     { name = "pytest", specifier = ">=8" },
     { name = "shapely", specifier = ">=2" },
 ]

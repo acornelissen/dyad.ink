@@ -20,6 +20,7 @@ mechanical = [
     "pytest>=8",
     "build123d>=0.9",
     "shapely>=2",
+    "matplotlib>=3.9",
 ]
 dev = [{ include-group = "hardware" }, { include-group = "mechanical" }]
 

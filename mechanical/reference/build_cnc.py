@@ -6,6 +6,8 @@ with the two aluminium caps, standing on their outer ends: four of the page
 cap and two of the square top one. Each piece comes as STEP for Fusion
 (dip-s5l.8), as STL for a look, and as 3MF for the FDM trial on the H2D,
 which stands in for the MJF rehearsal (Albert, 2026-11-19, dip-org).
+Each threaded part also gets a 1:1 A4 thread drawing for the JLCCNC
+quote, <stem>-threads.pdf (cnc_drawing).
 tray-a-fdm-trial.3mf and tray-b-fdm-trial.3mf are the ones to slice for it:
 each tray with its leather recess printed solid, so the whole face lies on
 the bed (cnc_case.trial_tray). The inner frames (dip-s5l.3), each a lower
@@ -20,6 +22,7 @@ from build123d import Axis, Mesher, export_step, export_stl
 import build_case
 import case
 import cnc_case
+import cnc_drawing
 
 OUT = Path(__file__).resolve().parents[1] / "exports" / "cnc"
 
@@ -75,9 +78,13 @@ def write_mesh(shape, stem):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for stem, shape in pieces():
+    written = pieces()
+    for stem, shape in written:
         export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
         write_mesh(shape, stem)
+    # JLCCNC wants a drawing for every threaded part (MEC-02).
+    for stem, shape in cnc_drawing.threaded(written):
+        cnc_drawing.draw(stem, shape, OUT / f"{stem}-threads.pdf")
     for half in ("A", "B"):
         write_mesh(trial_piece(half), f"tray-{half.lower()}-fdm-trial")
         for name, make in INNER.items():
