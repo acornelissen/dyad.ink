@@ -116,6 +116,18 @@ What differs from the FDM case, each beside its value in `params.py` or under `p
 
 Still under 1.0 mm, for 3DPeople to judge at the quote: the engraved board groove in the bezels' 1.0 mm floor (0.6 left under a 1.0 mm line), 0.7 mm over the reset pinhole, the 0.75 mm outside each blind key slot, the buttons' flange rims (0.5), and the run-outs where chamfers meet the screw counterbores and bore mouths.
 
+### SLA resin variant
+
+The same case in resin at JLC3DP (Albert, 2026-11-28, dip-3jm.41), a rehearsal before buying a Form Studio 1 for Alpha Grey or Black. `DYADINK_PROCESS=sla` chooses it and `mise run case:sla` writes the trays, bezels, buttons and closed book into `case-sla`; vinyl covers only. It follows JLC3DP's resin rules (jlc3dp.com/help/article/3d-printing-design-guideline, read 2026-11-28): ±0.2 mm within 100 mm and ±0.3 % above, holes up to 0.3 mm small, 0.2 mm between parts that fit together and 0.5 between parts that move, over 1.5 mm of wall round fasteners, nothing under 0.8 mm. It takes the MJF variant's geometry, which meets that last rule, wherever `params.py` writes `if SERVICE`, and its own where `if SLA`:
+
+- **Self-tappers, not inserts.** Heat-set inserts crack resin, so the ten screws are M2 x 5 pan-head self-tappers for plastic (to buy), into 1.6 mm pilots as deep as the insert holes. Drill each pilot to 1.6: JLC3DP's holes print small.
+- **2.0 mm of wall round each pilot**, over JLC3DP's 1.5: the screws stay on the inserts' axes, so the outline is the MJF variant's. The counterbores in the bezel keep MEC-07's 1.2.
+- **Clearances.** Bezel to wall 0.2 and magnet pockets 0.2 a side (assembled), knuckles 0.5 apart (moving). The magnets come 0.2 nearer the end fore screws, so those stand 0.1 further out, at y 13.1 and 109.9, to keep 8 mm between.
+- **Two moving fits stay under JLC3DP's 0.5.** The sweep round the barrel is 0.3: at 0.5 it took Half A's spine lip down to 0.2 mm where the other half's knuckles pass. The button bores are 0.2 a side: at 0.5 the page pair's bores stand 0.6 apart, and a square plunger turns in its bore. Sand the sweep if the hinge rubs, a plunger if it sticks.
+- **Pin bores** are the same 1.4 pressed and 1.7 running: expect to drill them 1.5 and 1.6, as on MJF.
+
+Choose an opaque resin (SUN-02): JLC Black, Imagine Black or 9600 matte white, not 8001, which is translucent. None of JLC3DP's pages says the black resins are opaque, so ask before ordering. JLC Black is the one they call tough; Imagine Black (6 to 9 % elongation) and 9600 (5.5 %) are brittle, and Alpha Grey's 34 % means a JLC3DP part that snaps says little about a Form Studio one. JLC3DP's wall rule for parts 100 to 200 mm across is 1.5 to 2.0 mm, against MEC-07's 1.2, so expect the walls to be flagged at the quote, as on MJF.
+
 ### Frames variant
 
 Printed black frames screwed down over the glass in place of the vinyl (Albert, 2026-11-14, dip-3jm.36), for either process. `DYADINK_COVERS=frame` chooses it when `params.py` is read; `mise run case:frame` and `mise run case:mjf-frame` write the trays, bezels, the three frames, buttons and closed book into `case-frame` and `case-mjf-frame`. Each frame prints face down, so its countersinks open downwards.

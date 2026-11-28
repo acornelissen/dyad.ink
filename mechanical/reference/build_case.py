@@ -24,6 +24,9 @@ on the bed:
 With DYADINK_PROCESS=mjf (`mise run case:mjf`) the same pieces are written
 for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
 buttons and closed book only, since the jigs and the cut sheets do not change.
+With DYADINK_PROCESS=sla (`mise run case:sla`) the same pieces are written
+for resin at JLC3DP into mechanical/exports/case-sla, on M2 self-tappers in
+place of the inserts (dip-3jm.41).
 
 With DYADINK_COVERS=frame (`mise run case:frame`, `case:mjf-frame`) the case
 has printed frames screwed over the glass in place of the vinyl
@@ -59,7 +62,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-mjf" if p.MJF else "") + ("-" + p.COVERS if p.FRAMED else "") + ("-small" if p.SMALL_HINGE else ""))
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-" + p.PROCESS if p.SERVICE else "") + ("-" + p.COVERS if p.FRAMED else "") + ("-small" if p.SMALL_HINGE else ""))
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -182,7 +185,7 @@ def main():
     if p.PRINT_ST5A["plug"] > 0 and not p.SMALL_HINGE:
         write_print(plug_piece(), "hinge-plug")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
-    if p.MJF:
+    if p.SERVICE:
         print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
         return
     for name, width, line in case.scoring_bars():

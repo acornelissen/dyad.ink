@@ -658,8 +658,9 @@ def test_knuckles_hold_the_bezels_spine_edge_down(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_each_insert_has_a_full_wall(half):
-    r = p.INSERT_HOLE / 2
+def test_each_screw_hole_has_a_full_wall(half):
+    # The insert's hole, or with sla the self-tapper's pilot, SCREW_WALL round it.
+    r = p.SCREW_HOLE / 2
     bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
     assert bottom - case.Z_FACE >= p.MIN_WALL - 1e-9
     # Every 0.4 mm down the hole, not only at its ends: Half A's bottom insert
@@ -671,7 +672,7 @@ def test_each_insert_has_a_full_wall(half):
             assert not inside(tray(half), x, y, z)
             for k in range(12):
                 a = 2 * math.pi * k / 12
-                for s_ in (0.05, p.MIN_WALL - 0.05):
+                for s_ in (0.05, p.SCREW_WALL - 0.05):
                     assert inside(tray(half), x + (r + s_) * math.cos(a), y + (r + s_) * math.sin(a), z), (x, y, z, k, s_)
         assert inside(tray(half), x, y, bottom - 0.1)
 
@@ -1149,7 +1150,7 @@ def test_bottom_wall_runs_straight():
     # mjf: the 0.65 mm of wall over the card is under 3DPeople's 1.0 mm, so
     # the slot is open to the seam there and the bezel closes it.
     z0, z1 = case.sd_slot_z()
-    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2) == (not p.MJF)
+    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2) == (not p.SERVICE)
 
 
 def test_bezel_clears_the_usb_receptacles_solder_joints():

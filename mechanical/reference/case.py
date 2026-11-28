@@ -69,7 +69,8 @@ L = p.HALF_LENGTH
 CAVITY_TOP = L + p.PLUG_ROOM - W
 # The top and bottom walls stand out far enough to hold an insert at their
 # spine ends, MEC-07's wall from the cavity (behind the cell's pocket in the
-# top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21).
+# top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21). sla:
+# the screws stay on the inserts' axes, so the narrower pilot has more.
 _SCREW_REACH = max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2
 TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.INSERT_HOLE / 2
 TOP = TOP_SCREW_Y + _SCREW_REACH + W
@@ -550,7 +551,7 @@ def spine_crest_cuts(half, sweeps):
         span = (max(y0, W), min(y1, CAVITY_TOP))
         if span[1] > span[0]:
             out += [box(ax, W, lo, hi, z, Z_PCB_B + 1.0) for lo, hi in uncovered(span, lips)]
-            if p.MJF:
+            if p.SERVICE:
                 out.append(box(ax, inner, *span, z_backed, Z_PCB_B + 1.0))
     return out
 
@@ -911,7 +912,7 @@ def sd_openings():
     y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
     # mjf: the wall left over the slot, 0.65 mm, is under 3DPeople's minimum,
     # so the slot is open to the seam and the bezel's floor closes it.
-    top = Z_PCB_B + 0.1 if p.MJF else z1
+    top = Z_PCB_B + 0.1 if p.SERVICE else z1
     return [box(x - w, x + w, y0, y1, z0, top), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
@@ -1358,7 +1359,7 @@ def ledge_face(half):
     clear = keepouts(half) + ledge_slivers(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear())
     face = subtract_all(band, clear)
     # mjf: what the keep-outs leave under PRINT_MIN_FEATURE wide goes.
-    return without_narrow(face, p.PRINT_MIN_FEATURE) if p.MJF else face
+    return without_narrow(face, p.PRINT_MIN_FEATURE) if p.SERVICE else face
 
 
 def ledges(half):
@@ -1372,7 +1373,7 @@ def ledges(half):
 
 def insert_holes(half):
     bottom = Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
-    return [magnet_solid(x, y, bottom, p.INSERT_HOLE, Z_PCB_B + 1.0 - bottom) for x, y in screw_points(half)]
+    return [magnet_solid(x, y, bottom, p.SCREW_HOLE, Z_PCB_B + 1.0 - bottom) for x, y in screw_points(half)]
 
 
 def floor_pockets(half):
@@ -1546,7 +1547,7 @@ def bezel(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
-        if p.MJF:
+        if p.SERVICE:
             # The cover's ledge would stand over the fold as a 0.3 mm skin,
             # so under the cover the fold's opening runs up to it.
             shape -= box(bb.min.X - f, bb.max.X + f, max(cover_y0, bb.min.Y - f), bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
@@ -1554,7 +1555,7 @@ def bezel(half):
     reach = BARREL_R + p.BEZEL_ARC_GAP
     if not p.SMALL_HINGE:  # a small barrel turns outside the spine face
         shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
-    if p.MJF:
+    if p.SERVICE:
         # The arc leaves the floor's spine edge a feather. Blunted to
         # PRINT_MIN_FEATURE thick, as 3DPeople ask of a tapered edge.
         blunt = ax + math.sqrt(reach**2 - (az - Z_PCB_B - p.PRINT_MIN_FEATURE) ** 2)
