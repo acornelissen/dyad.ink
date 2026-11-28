@@ -1,7 +1,9 @@
 """The print case's MJF PA12 variant (dip-3jm.35), built with
 DYADINK_PROCESS=mjf for 3DPeople, whose design guide asks 1.0 mm of every
-wall and edge. These run only in that mode (scripts/check.sh runs it after
-the FDM pass, with test_case.py and test_case_st5a.py, which hold for both).
+wall and edge. These run only in that mode, and in the sla mode, which takes
+the same geometry for JLC3DP's resin (dip-3jm.41; test_case_sla.py has its
+own). scripts/check.sh runs each after the FDM pass, with test_case.py and
+test_case_st5a.py, which hold for every process.
 """
 
 import math
@@ -12,7 +14,7 @@ import case
 import model
 import params as p
 
-pytestmark = pytest.mark.skipif(not p.MJF, reason="DYADINK_PROCESS=mjf only")
+pytestmark = pytest.mark.skipif(not p.SERVICE, reason="DYADINK_PROCESS=mjf or sla only")
 
 HALVES = ["A", "B"]
 

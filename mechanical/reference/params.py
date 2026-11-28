@@ -393,10 +393,23 @@ CELL_LEADS_FROM = 30.0
 # browser the same day): +/-0.3 mm or +/-0.3 %, whichever is greater, with
 # 95 % of parts inside +/-0.2 %. Only the glass pockets are widened for it
 # (PRINT_GLASS_GAP): the README's MJF section sets each fit against it.
+#
+# A third, "sla", is resin at JLC3DP (Albert, 2026-11-28, dip-3jm.41), a
+# rehearsal before a Form Studio 1. It follows JLC3DP's resin rules, read
+# 2026-11-28 (jlc3dp.com/help/article/3d-printing-design-guideline): +/-0.2
+# mm within 100 mm and +/-0.3 % above; holes print up to 0.3 small; 0.2 mm
+# between assembled parts and 0.5 between moving ones; over 1.5 mm of wall
+# round fasteners; nothing thinner than 0.8 (their quote page). MJF's 1.0 mm
+# minimums meet that last rule, so SLA takes MJF's geometry wherever a value
+# is written `<mjf> if SERVICE else <fdm>`, and its own where `if SLA`.
 PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
-if PROCESS not in ("fdm", "mjf"):
-    raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or mjf")
+if PROCESS not in ("fdm", "mjf", "sla"):
+    raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm, mjf or sla")
 MJF = PROCESS == "mjf"
+SLA = PROCESS == "sla"
+SERVICE = MJF or SLA  # printed by a service to its rules, not on the H2D
+if SLA and FRAMED:
+    raise ValueError("DYADINK_PROCESS=sla is for the vinyl covers only")
 # The print's hinge (Albert, 2026-11-27): "standard", the 11 mm barrel on
 # the model's axis, or "small", a barrel as small as the 1.5 mm pins allow
 # (PRINT_BARREL_DIAMETER), its axis as near the spine as the other half's
@@ -408,7 +421,7 @@ HINGE = os.environ.get("DYADINK_HINGE", "standard")
 if HINGE not in ("standard", "small"):
     raise ValueError(f"DYADINK_HINGE is {HINGE!r}: standard or small")
 SMALL_HINGE = HINGE == "small"
-if SMALL_HINGE and (MJF or not FRAMED):
+if SMALL_HINGE and (SERVICE or not FRAMED):
     raise ValueError("DYADINK_HINGE=small is for the frames variants on FDM")
 MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if greater
 #
@@ -428,7 +441,7 @@ MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if 
 PRINT_NOZZLE = 0.4
 # The narrowest a wall, rib or ridge may be: two lines on the H2D, 3DPeople's
 # minimum wall in MJF.
-PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
+PRINT_MIN_FEATURE = 1.0 if SERVICE else 2 * PRINT_NOZZLE
 
 # No covering on the print (Albert, 2026-11-01, dip-3jm.11). The plastic
 # outer face takes the covering's place at the stack's outer plane, so both
@@ -442,7 +455,7 @@ PRINT_MIN_FEATURE = 1.0 if MJF else 2 * PRINT_NOZZLE
 # mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
 # is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
 # thicker (Albert, 2026-11-14: the case may grow to meet their rules).
-PRINT_FACE_Z = -0.7 if MJF else -0.1
+PRINT_FACE_Z = -0.7 if SERVICE else -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
@@ -478,7 +491,7 @@ BOARD_PRELOAD = 0.0
 # mjf: nothing droops, and the bezel's edge is blunted to 1.0 mm thick
 # (case.bezel), which moves where the barrels meet it; 0.3, as SWEEP_GAP,
 # keeps the lift they allow near 0.5 mm.
-BEZEL_ARC_GAP = 0.3 if MJF else 0.4
+BEZEL_ARC_GAP = 0.3 if SERVICE else 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
 # closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
 # from the axis, so a bezel riding high there props the fore-edge open 14
@@ -507,6 +520,14 @@ INSERT_LENGTH = 4.0
 INSERT_OD = 3.5
 INSERT_HOLE = 3.2
 INSERT_HOLE_EXTRA = 0.5  # print: hole past the insert, for melt and the screw tip
+# sla: resin cracks round a heat-set insert, so the screws are M2 x 5
+# self-tappers straight into a pilot hole as deep as the insert's, with
+# JLC3DP's 1.5 mm of wall round it (Albert, 2026-11-28). 1.6, as the inner
+# frames' pilots; their holes print up to 0.3 small, so drill each to 1.6.
+# The screws stay on the inserts' axes, which leaves 2.0 round the pilot.
+SCREW_PILOT = 1.6
+SCREW_HOLE = SCREW_PILOT if SLA else INSERT_HOLE
+SCREW_WALL = 1.5 if SLA else MIN_WALL  # round the screw's hole in the tray
 SCREW_LENGTH = 5.0  # M2 x 5, socket or pan head
 SCREW_CLEARANCE = 2.4  # print: through the bezel
 # print: counterbore for the head, below the rim. ISO 4762 M2 heads are 3.8
@@ -517,7 +538,9 @@ SCREW_HEAD_BORE = (4.4, 2.2)
 # as their 8 mm clearance allows: the magnets pull the bezels' fore corners
 # up and a PETG bezel flexes, so at 20 and 100 the corners stood off their
 # trays (Albert, 2026-11-05, dip-3jm.23).
-FORE_SCREWS_Y = (13.0, 72.0, 110.0)
+# sla: the end ones 0.1 further out, since BEZEL_GAP and MAGNET_POCKET_GAP
+# bring the magnets 0.2 nearer.
+FORE_SCREWS_Y = (13.1, 72.0, 109.9) if SLA else (13.0, 72.0, 110.0)
 # print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
@@ -540,7 +563,7 @@ CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 LEDGE_REACH = 1.0  # print: how far the ledges reach in under the board edge
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
-FLOOR_MIN = 1.0 if MJF else 0.4  # print: thinnest floor left under a pocket
+FLOOR_MIN = 1.0 if SERVICE else 0.4  # print: thinnest floor left under a pocket
 # print (dip-3jm.20): each board is taped to the underside of its bezel's
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
@@ -555,7 +578,7 @@ FLOOR_MIN = 1.0 if MJF else 0.4  # print: thinnest floor left under a pocket
 BOARD_MARK = (1.0, 0.4)
 
 # Bezel
-BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
+BEZEL_GAP = 0.2 if SLA else 0.1  # print: bezel edge to the inside of the wall; sla: JLC3DP assembled
 # Every case (print, MJF and CNC) seats the same cover glass, so these hold
 # for all of them (dip-s5l.10).
 PANEL_POCKET_GAP = 0.1  # beyond the panel's worst-case outline (README panel table)
@@ -598,7 +621,7 @@ TEMPERED_WINDOW_RISE = 1.0
 # (Albert, 2026-11-14), so the pocket takes it when printed as small as
 # MJF_TOLERANCE allows, 0.35 mm on its length, with 0.15 over. The vinyl
 # laps the joint and hides the gap.
-PRINT_GLASS_GAP = 0.25 if MJF else COVER_GAP
+PRINT_GLASS_GAP = 0.25 if SERVICE else COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
 # Frames (FRAMED; Albert, 2026-11-14, dip-3jm.36). In place of the vinyl,
@@ -699,7 +722,7 @@ MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for 
 PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
-KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+KNUCKLE_GAP = 0.5 if SLA else 0.3  # print: axial gap between knuckles; sla: JLC3DP moving
 # small: 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines
 # (Albert, 2026-11-27).
 PRINT_BARREL_DIAMETER = 5.0 if SMALL_HINGE else HINGE_BARREL_DIAMETER
@@ -727,9 +750,13 @@ PRINT_BARREL_DIAMETER = 5.0 if SMALL_HINGE else HINGE_BARREL_DIAMETER
 # off there on the FDM print's first open and close. 16 leaves 8.55 mm whole,
 # taken from Half A's middle knuckles. mjf: the same slot in the same neck,
 # so the same length.
-PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if MJF else 4.6, "knuckle": 16.0, "root_relief": 1.3,
-              "plug": 0.0 if MJF else 3.0, "plug_body": 5.5, "plug_key": 2.3}
-SWEEP_GAP = 0.3  # print: radial gap round the barrel where the other half's knuckles turn
+PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if SERVICE else 4.6, "knuckle": 16.0, "root_relief": 1.3,
+              "plug": 0.0 if SERVICE else 3.0, "plug_body": 5.5, "plug_key": 2.3}
+# print: radial gap round the barrel where the other half's knuckles turn.
+# sla: 0.3, under JLC3DP's 0.5 for moving parts: at 0.5 the sweep took Half
+# A's spine lip down to 0.2 mm where the other half's knuckles pass. Sand the
+# sweep if it rubs (2026-11-28, dip-3jm.41).
+SWEEP_GAP = 0.3
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
@@ -763,7 +790,10 @@ SWITCH_TRAVEL = 0.2  # Panasonic EVQP7A01P datasheet
 # and the knobs caught; 0.5 would meet the 0.4 mm rule but rattle. Halfway,
 # on Albert's call, 2026-11-09.
 PLUNGER_GAP = 0.3
-PLUNGER_BORE_GAP = 0.2  # print: bore round the plunger's body, each side
+# print: bore round the plunger's body, each side. sla: 0.2, under JLC3DP's
+# 0.5 for moving parts: at 0.5 the page pair's bores stand 0.6 apart, under
+# MEC-07, and a square plunger turns in its bore. Sand a plunger that sticks.
+PLUNGER_BORE_GAP = 0.2
 PLUNGER_NOSE = (2.0, 1.2, 0.35)  # print: width along the wall, height, length
 PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
 CAP_PROUD = 0.75  # print: tune on the print (ERG-05)
@@ -797,7 +827,7 @@ SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and 
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6
-RESET_HOLE = 1.5 if MJF else 1.2  # print; mjf: 3DPeople's smallest through hole
+RESET_HOLE = 1.5 if SERVICE else 1.2  # print; mjf: 3DPeople's smallest through hole
 
 # Openings in Half A's bottom wall (main place.toml).
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
@@ -850,7 +880,7 @@ DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # DISPLAY_GAP plus that out still lands on the slope. Wide enough to leave a
 # flat top of two lines above the lead-in: at 1.2 it was one, a ridge that
 # breaks. mjf: wider by 0.2, so the flat top is PRINT_MIN_FEATURE.
-DISPLAY_GUIDE = (1.8 if MJF else 1.6, 1.2, 0.8)
+DISPLAY_GUIDE = (1.8 if SERVICE else 1.6, 1.2, 0.8)
 # They run where the board's parts leave room over them (board_parts.json):
 # the top edge from this x, clear of the antenna cable's channel round the
 # spine corner, the fore edge from this y, the spine edge from this y, and
@@ -939,7 +969,7 @@ TALL_PARTS = {
 # magnets sit in the bezel, not the tray, so nothing in the tray stands over
 # the board and it drops straight in (dip-3jm.15).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
-MAGNET_POCKET_GAP = 0.1  # print: radial
+MAGNET_POCKET_GAP = 0.2 if SLA else 0.1  # print: radial; sla: JLC3DP assembled
 MAGNET_GLUE = 0.1  # print: pocket's depth beyond the disc, for the glue it is pressed flush on
 MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2

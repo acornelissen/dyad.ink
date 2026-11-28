@@ -74,7 +74,7 @@ def test_lugs_are_the_adapters_pocket_and_the_end_plug():
     # mjf: unchanged, the lug is the adapter's pocket alone.
     for _, y0, y1, _ in lug_ends():
         assert y1 - y0 == pytest.approx(C["adapter_depth_max"] + Q["plug"])
-    if not p.MJF:
+    if not p.SERVICE:
         assert Q["plug"] == pytest.approx(3.0)
 
 
@@ -90,7 +90,7 @@ def cartridge_outer_ends():
     return out
 
 
-@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+@pytest.mark.skipif(p.SERVICE, reason="mjf and sla: no end plug")
 def test_adapter_stops_short_of_the_plug():
     # Pressing the plug home never pushes on the hinge, and the adapter
     # stays wholly in the lug, past the plug.
@@ -100,7 +100,7 @@ def test_adapter_stops_short_of_the_plug():
         assert (end - face) * inward > Q["plug"]
 
 
-@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+@pytest.mark.skipif(p.SERVICE, reason="mjf and sla: no end plug")
 def test_plug_closes_each_lug_flush():
     plug = case.st5a_plug()
     assert len(plug.solids()) == 1
@@ -116,7 +116,7 @@ def test_plug_closes_each_lug_flush():
         assert (bb.min.Y, bb.max.Y) == pytest.approx((lo, hi), abs=1e-6)
 
 
-@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+@pytest.mark.skipif(p.SERVICE, reason="mjf and sla: no end plug")
 def test_plug_presses_in_as_the_cartridge_does():
     # The bore is drilled to the cartridge body and the slot prints snug on
     # its key; the plug's body and key are the cartridge's, so it fits alike.
@@ -124,7 +124,7 @@ def test_plug_presses_in_as_the_cartridge_does():
     assert Q["plug_key"] == pytest.approx(C["key"])
 
 
-@pytest.mark.skipif(p.MJF, reason="mjf: no end plug")
+@pytest.mark.skipif(p.SERVICE, reason="mjf and sla: no end plug")
 def test_plug_prints_on_its_outer_face():
     piece = build_case.plug_piece()
     assert len(piece.solids()) == 1

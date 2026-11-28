@@ -64,6 +64,13 @@ check_mechanical() {
     mechanical/reference/tests/test_case.py \
     mechanical/reference/tests/test_case_st5a.py \
     mechanical/reference/tests/test_case_mjf.py || fail=1
+  # And as its resin variant for JLC3DP, which takes MJF's geometry.
+  echo "tests: print case, SLA variant"
+  DYADINK_PROCESS=sla uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_case_st5a.py \
+    mechanical/reference/tests/test_case_mjf.py \
+    mechanical/reference/tests/test_case_sla.py || fail=1
   # And as the frames variant (params.COVERS), for each process: the tests
   # that hold for every variant, and the frames' own.
   echo "tests: print case, frames variant"
