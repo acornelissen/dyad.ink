@@ -382,7 +382,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 - **FW-21 Cover pet** (added 2026-11-07, dip-q1f.23): an optional pet on the cover display, off by default. Three to choose from: Howard the duck (punctual, fussy), Bernard the cat (aloof, sleepy) and Maude the donkey (stubborn, steady), each with its own hours and habits.
   - Each layout gives it a floor and its page is the background: the clock band with the cover behind it; the bottom edge when there is no band; the top of the hours in Clock (large); Book info's progress bar, as far as the reader has got.
   - Fed by reading: today's reading and the goal set its mood, and it sulks after days without. It never dies.
-  - The ULP moves it each minute through deep sleep, drawing over the page's rows above the floor, which the main core keeps in RTC slow memory with the chosen pet's poses. The ULP reserve is the S3's maximum, 8176 bytes, for them.
+  - The ULP moves it each minute through deep sleep, drawing over the page's rows above the floor, which the main core keeps in RTC slow memory with the chosen pet's poses. The ULP reserve is 8160 bytes for them, the most it can have: the setting's own limit, 8176, overflows the RTC slow segment by 16 bytes.
   - Chosen on its own screen in Display settings, with each pet's trading card on panel B; the same card shows the reading done together once it is chosen.
   - While one is chosen, the Open book home shows it on a free ledge of panel A, somewhere new each visit, doing what it does on the cover; and the home's rows on panel B gain one with its name, which opens its card.
 
