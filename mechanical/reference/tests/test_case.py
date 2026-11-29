@@ -660,7 +660,7 @@ def test_stop_feet_reach_the_barrel(half):
     # support out of. Between the axis and the spine the foot runs up to its
     # own knuckle or to the other half's sweep, at every y but the flex span.
     ax, az = case.hinge_axis()
-    r = p.HINGE_BARREL_DIAMETER / 2 + p.SWEEP_GAP
+    r = case.BARREL_R + p.SWEEP_GAP
     f0, f1 = case.flex_span()
     for y in (2.0, 7.0, 20.0, 60.0, 111.0, 116.0):
         assert not f0 <= y <= f1
@@ -1301,8 +1301,6 @@ def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
     # Half A's local frame is mirrored (model.panel_x_to_local): seen from
     # inside, its spine is on the right. Printing the local frame prints its
     # mirror image, which the main board fits only turned end for end.
-    # tray-a and tray-b are the pin trays again: the ST-5A hinges have too
-    # much torque for the plastic (Albert, 2026-11-19).
     local = tray(half) if name == "tray" else bezel(half)
     flat = case.place_a(local, 180) if half == "A" else local
     printed = build_case.print_piece(half, name)
@@ -1311,8 +1309,7 @@ def test_each_piece_prints_as_it_lies_in_the_open_book(half, name):
 
 
 def test_closed_book_stands_on_the_pin_trays():
-    # Albert, 2026-11-19: the print turns on piano wire, so the closed book
-    # shows those trays, and no ST-5A end plug.
+    # Albert, 2026-11-19: the print turns on piano wire, with no end plugs.
     book = {solid.label: solid for solid in build_case.closed_book().children}
     assert not [label for label in book if "plug" in label]
     for half in HALVES:

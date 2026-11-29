@@ -53,8 +53,8 @@ def test_halves_meet_on_the_frames():
     assert case.hinge_axis()[1] == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
 
 
-def test_frames_are_3dpeoples_thinnest_wall():
-    # Both processes print the same frames (Albert, 2026-11-14).
+def test_frames_are_a_millimetre_thick():
+    # Albert, 2026-11-14: 1.0 mm, past two FDM lines.
     assert p.FRAME_THICKNESS >= 1.0
 
 
@@ -112,7 +112,7 @@ def test_opening_chamfers_are_subtle():
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_covers_the_fpc_folds_and_the_bezel_screws(half):
     # Closed over the panel's FPC folds at the bottom and the bezel's screw
-    # heads, as the vinyl was.
+    # heads.
     frame = case.frame(half)
     z = (case.Z_BEZEL_TOP + case.Z_RIM) / 2
     for zone in model.fpc_fold_zones(half):
@@ -214,7 +214,7 @@ def test_frame_screws_bite_and_stop_short_of_the_pilot_end():
 
 def test_closed_frames_stand_apart():
     # The closed halves mirror about the hinge axis, so the frames' faces
-    # part by twice the raise, as the vinyl case's rims do.
+    # part by twice the raise.
     assert 2 * (case.hinge_axis()[1] - case.Z_RIM) == pytest.approx(2 * p.PRINT_HINGE_RAISE)
 
 

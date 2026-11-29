@@ -1,17 +1,16 @@
 """The Rev A print case: FDM, PETG, on the H2D (dip-3jm).
 
-Not the CNC case, which is designed in Fusion. This builds a printable
+Not the CNC case. This builds a printable
 case round the Rev A boards as ordered, from the numbers in params.py and
 the parts in board_parts.json, so it fits what is on the bench.
 
-Each half is two pieces. The tray is the outer face, the walls up to the
+Each half is three pieces. The tray is the outer face, the walls up to the
 board's back face, the lip and ledges the board sits in and the hinge
 knuckles. The bezel covers the whole outline on top of the walls: it holds
 the panel and its cover on a full floor and clamps the board down on to
-the ledges. The bezel, board and panel swing in together about the hinge
-axis, so the bezel's spine edge, an arc round the axis, tucks under the
-knuckle barrels; M2 screws into heat-set inserts hold its fore-edge
-(dip-3jm.17) and the spine end of its top and bottom edges (dip-3jm.21).
+the ledges. The bezel, board and panel drop in together; M2 screws into
+heat-set inserts hold the bezel's fore-edge (dip-3jm.17) and the spine end
+of its top and bottom edges (dip-3jm.21). The inner frame lies on the bezel.
 The hinge turns on 1.5 mm piano wire.
 
 Printed frames screwed over the glass (dip-3jm.36) hold it: one on each
@@ -70,8 +69,7 @@ L = p.HALF_LENGTH
 CAVITY_TOP = L + p.PLUG_ROOM - W
 # The top and bottom walls stand out far enough to hold an insert at their
 # spine ends, MEC-07's wall from the cavity (behind the cell's pocket in the
-# top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21). sla:
-# the screws stay on the inserts' axes, so the narrower pilot has more.
+# top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21).
 _SCREW_REACH = max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2
 TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.INSERT_HOLE / 2
 TOP = TOP_SCREW_Y + _SCREW_REACH + W
@@ -121,11 +119,6 @@ def along_y(radius, y0, y1, x, z):
     """A cylinder on a line parallel to y."""
     rod = Cylinder(radius, y1 - y0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return rod.rotate(Axis.X, -90).moved(Location((x, y0, z)))
-
-
-def along_x(radius, x0, x1, y, z):
-    rod = Cylinder(radius, x1 - x0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    return rod.rotate(Axis.Y, 90).moved(Location((x0, y, z)))
 
 
 def hinge_axis():
@@ -428,14 +421,6 @@ def knuckle(y0, y1):
     shows it."""
     barrel = along_y(BARREL_R, y0, y1, *hinge_axis())
     return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
-
-
-def uncovered(span, covers):
-    """The stretches of span, a (lo, hi), that none of covers reaches."""
-    out = [span]
-    for a, b in covers:
-        out = [(lo, hi) for start, end in out for lo, hi in ((start, min(end, a)), (max(start, b), end)) if hi - lo > 1e-6]
-    return out
 
 
 def hinge(half):
@@ -772,10 +757,6 @@ def sd_slot_z():
     return Z_PCB_F - sd_socket_height() - 0.15, Z_PCB_F + 0.15
 
 
-def sd_slot_centre_z():
-    return sum(sd_slot_z()) / 2
-
-
 def sd_openings():
     """The card slot through the full bottom wall, and under its middle a
     notch for a tweezer tip, through the wall only: a T in the end face
@@ -1067,8 +1048,7 @@ def magnet_solid(x, y, z0, diameter, thickness):
 
 def trigger_boss_radius():
     """MEC-07's wall round the trigger magnet's pocket. Where that would end
-    on the fore ledge's inner edge, as the frames variant's 6 mm magnet's
-    does, the two would touch along a line, which leaves the tray a face
+    on the fore ledge's inner edge, as the 6 mm magnet's does, the two would touch along a line, which leaves the tray a face
     lib3mf refuses; the boss runs 0.3 into the ledge instead."""
     x, _ = p.HALL_SENSOR_XY
     r = p.PRINT_TRIGGER_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + p.TRIGGER_BOSS_WALL
@@ -1277,7 +1257,7 @@ def spine_round():
 
 
 def bevel_x_min():
-    """Rim and seam bevels stop where the bezel's spine arc starts."""
+    """Rim and seam bevels stop where the other half's knuckles sweep past."""
     return hinge_axis()[0] + BARREL_R + p.SWEEP_GAP
 
 
@@ -1350,9 +1330,9 @@ def tray(half):
 @functools.cache
 def bezel(half):
     """On top of the tray's walls, the whole outline: holds the panel and
-    cover on a full floor and clamps the board. Its spine edge is an arc
-    round the hinge axis under the barrels. Printed floor down. Its top is
-    under the inner frame, which carries the rim (frame)."""
+    cover on a full floor and clamps the board, out to the spine face.
+    Printed floor down. Its top is under the inner frame, which carries the
+    rim (frame)."""
     z_top = Z_BEZEL_TOP
     shape = slab(outer_outline(), Z_PCB_B, z_top)
     # The floor, PRINT_BEZEL_FLOOR thick, presses the whole board down on to
@@ -1441,7 +1421,7 @@ def frame_screw_points(half):
 def frame_pilot_bottom():
     """Where an inner frame screw's pilot stops in the bezel: FRAME_SCREW_TIP
     past the screw's tip. Where that would leave the bezel's underside
-    under FLOOR_MIN (mjf), the pilot runs through instead."""
+    under FLOOR_MIN, the pilot runs through instead."""
     bottom = Z_RIM - p.FRAME_SCREW_LENGTH - p.FRAME_SCREW_TIP
     return bottom if bottom - Z_PCB_B >= p.FLOOR_MIN - 1e-9 else Z_PCB_B - 1.0
 
@@ -1473,8 +1453,8 @@ def frame(half):
     """The inner frame, FRAME_THICKNESS on the bezel's top and the
     cover glass, flush with each other, out to the bezel's edges. It laps
     the glass all round and holds it, and covers the bezel's screw heads,
-    the panel's border and the FPC folds. Its spine edge follows the
-    bezel's arc; the closure magnets show through it, flush."""
+    the panel's border and the FPC folds, out to the spine face; the
+    closure magnets show through it, flush."""
     shape = slab(outer_outline(), Z_BEZEL_TOP, Z_RIM) - slab(rect(*frame_window()), Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
     for x, y in closure_magnet_centres():
         shape -= closure_magnet_pocket(x, y)
@@ -1576,7 +1556,7 @@ def front_pilots():
 
 
 # --------------------------------------------------------------------------
-# Vinyl mask (dip-3jm.26)
+# Leatherette
 # --------------------------------------------------------------------------
 
 

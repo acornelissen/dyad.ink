@@ -198,9 +198,9 @@ def test_print_faces_lie_level_open_flat():
 
 def test_print_cover_sits_flush_with_the_rim():
     # Albert, 2026-11-07 (dip-3jm.31): his 0.6 mm acrylic sat 0.3 below the
-    # rim on a ledge sized for 0.7 glass, and the mask vinyl lifted at the
-    # step. The print's ledge is set for his sheet, flush, so the vinyl lies
-    # flat across the joint. MEC-19's 0.2 step stays for the CNC case.
+    # rim on a ledge sized for 0.7 glass, and what lay over it lifted at the
+    # step. The print's ledge is set for his sheet, flush. MEC-19's 0.2 step
+    # stays for the CNC case.
     # 2026-11-14: tempered glass (0.3 mm) isn't whole layers, so it sits up to
     # a layer below flush, never proud. Now under the frame.
     # 2026-11-19: the covers sit perfectly flat in the 0.4 mm pocket
@@ -234,7 +234,7 @@ def test_print_window_pocket_is_whole_layers_and_never_leaves_the_glass_proud():
 def test_print_cover_ledge_leaves_no_thin_skin_over_the_panel_tails(half):
     # Each panel tail folds down through an opening that runs up to the
     # panel's face, and the cover's ledge crosses it: what is left there is
-    # FLOOR_MIN thick at least, or nothing (mjf). A deeper cover pocket has
+    # FLOOR_MIN thick at least, or nothing. A deeper cover pocket has
     # to keep that (Albert, 2026-11-19: add thickness rather than thin it).
     skin = case.cover_ledge_z() - case.Z_PANEL_FRONT
     _, _, cover_y0, _ = case.cover_pocket()

@@ -96,8 +96,7 @@ COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
 # print (Albert, 2026-11-07, dip-3jm.31): the clear sheet he uses is 0.6 mm
 # acrylic, and on the ledge sized for 0.7 glass it sat 0.3 below the rim, so
 # the thin transfer tape under it adds nothing measurable. The print's ledge
-# is set for its sheet, flush with the rim, so the mask vinyl lies flat
-# across the joint instead of lifting at a step. Now the tempered glass
+# is set for its sheet, flush with the rim, so nothing lifts at a step. Now the tempered glass
 # protectors (dip-3jm.32): the covers over the panels are taken as 0.3 mm,
 # silicone included (Albert, 2026-11-16), and the window measured 0.4
 # (Albert, 2026-11-19). Albert peeled the window's silicone off, as it
@@ -377,10 +376,9 @@ CELL_LEADS_FROM = 30.0
 # feel and firmware, so it may be thicker and longer (Albert). The tray's
 # walls now stop at the board's back face and the bezel covers the whole
 # outline on top of them, with a full floor under the panel. The board sits
-# in a lip round its edge. Each half's bezel, board and panel swing in about
-# the hinge axis like a closing page, so the bezel's spine edge, an arc round
-# the axis, tucks under the knuckle barrels; M2 screws into heat-set inserts
-# hold its fore-edge and the spine end of its top and bottom edges.
+# in a lip round its edge. Each half's bezel, board and panel go in
+# together; M2 screws into heat-set inserts hold its fore-edge and the spine
+# end of its top and bottom edges.
 # --------------------------------------------------------------------------
 
 # print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
@@ -443,14 +441,6 @@ BEZEL_ARC_GAP = 0.4
 # them did not close at 0.3 either, so it is back at 0.6 (Albert,
 # 2026-11-20). Its rise was not measured, so the 2026-11-07 figure stands.
 PRINT_HINGE_RAISE = 0.6
-# print: both bezels' rise at the spine together, the worst at any one y on
-# Albert's bench (2026-11-07: Half A +0.8 and B +0.5 at y 103.5). AS1, Half
-# A +1.6 at y 20 by the USB-C end, is left out: one corner, followed up on
-# its own.
-PRINT_BENCH_SPINE_RISE = 1.3
-# print: the most that rise may prop the closed fore-edge open, past the
-# rims' own gap.
-PRINT_FORE_PROP_MAX = 1.5
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
 INSERT_LENGTH = 4.0
@@ -473,8 +463,8 @@ FORE_SCREWS_Y = (13.0, 72.0, 110.0)
 # print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
-# far from the spine: MEC-07's wall round the counterbore inside the bezel's
-# spine arc. Half A's bottom one stands fore of the USB-C opening instead.
+# far from the spine: MEC-07's wall round the counterbore inside the 11 mm
+# barrel's arc the bezel had until the small hinge. Half A's bottom one stands fore of the USB-C opening instead.
 SPINE_SCREW_X = 6.5
 # print: Half A's bottom screw stands this far fore of the USB-C opening,
 # plus MEC-07's wall and the counterbore (dip-3jm.21). On the print the
@@ -550,8 +540,7 @@ TEMPERED_WINDOW_RISE = 1.0
 PRINT_GLASS_GAP = COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
-# Frames (Albert, 2026-11-14, dip-3jm.36). In place of the vinyl,
-# printed black frames lie over the glass, cover its edges, the panel's
+# Frames (Albert, 2026-11-14, dip-3jm.36). Printed black frames lie over the glass, cover its edges, the panel's
 # border and the FPC folds at the bottom, and hold it down, each on its own
 # screws into the plastic. The two halves meet on the inner frames, so the
 # hinge axis, the rims' meeting plane and everything set from them stand
@@ -620,7 +609,6 @@ FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
 # under it. The front frame and the mark stand on the face; the leatherette
 # is cut round them, laid by hand (LEATHERETTE_REGISTRATION).
 LEATHERETTE_THICKNESS = 0.5
-FACE_BORDER = 2.0
 # print: round each frame's opening at its face, where it steps down on to
 # the glass, so the edge reads softly (Albert, 2026-11-14). The outer edges
 # carry RIM_CHAMFER and FRONT_FRAME_CHAMFER.
