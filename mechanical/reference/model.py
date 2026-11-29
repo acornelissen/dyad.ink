@@ -321,7 +321,7 @@ def cover_display_active_area():
 # --------------------------------------------------------------------------
 # Cover glass (MEC-23), in plan in the local frame of a half
 #
-# One set fits every case: print, MJF and CNC (dip-s5l.10). Each case cuts
+# One set fits every case: print and CNC (dip-s5l.10). Each case cuts
 # its own pockets COVER_GAP round these outlines.
 # --------------------------------------------------------------------------
 

@@ -33,9 +33,9 @@ def bezel(half):
 
 @functools.cache
 def rim_piece(half):
-    """What the closed halves meet on: the bezel, or with FRAMED the bezel
-    and the inner frame on it (dip-3jm.36)."""
-    return case.bezel(half) + case.frame(half) if p.FRAMED else case.bezel(half)
+    """What the closed halves meet on: the bezel and the inner frame on it
+    (dip-3jm.36)."""
+    return case.bezel(half) + case.frame(half)
 
 
 def overlap(a, b):
@@ -247,23 +247,13 @@ def test_rim_and_hinge_rise_with_the_floor():
     lift = p.PRINT_BEZEL_FLOOR - p.STACK_HALF_A_MODULE["clearance"]
     assert case.Z_BEZEL_TOP == pytest.approx(model.half_body_thickness() + lift)
     # frame: the halves meet on the inner frames, on the bezels' tops.
-    frame = p.FRAME_THICKNESS if p.FRAMED else 0.0
-    assert case.Z_RIM == pytest.approx(case.Z_BEZEL_TOP + frame)
+    assert case.Z_RIM == pytest.approx(case.Z_BEZEL_TOP + p.FRAME_THICKNESS)
     # dip-3jm.23: the axis stands PRINT_HINGE_RAISE above the rim, so the
-    # closed rims part by twice that. The small hinge moves it nearer the
+    # closed rims part by twice that. The small hinge sets it nearer the
     # spine (test_case_small_hinge).
     assert case.hinge_axis()[1] == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
-    if not p.SMALL_HINGE:
-        assert case.hinge_axis()[0] == pytest.approx(model.hinge_axis()[0])
     # The board and everything under it keep the stack's heights.
     assert case.Z_PCB_B == pytest.approx(model.panel_back_z("A") - p.STACK_HALF_A_MODULE["clearance"])
-
-
-@pytest.mark.skipif(p.FRAMED, reason="frame: the covers lie under the inner frames, FRAME_THICKNESS deeper (dip-3jm.36)")
-def test_spec_cover_sits_below_the_rim():
-    # MEC-19: about 0.2 mm below the rim, with the panel at nominal.
-    top = case.Z_PANEL_FRONT + p.STACK_HALF_A_MODULE["inner cover"]
-    assert case.Z_RIM - top == pytest.approx(p.COVER_BELOW_RIM)
 
 
 def test_closed_covers_never_meet():
@@ -292,20 +282,20 @@ def test_cover_rests_on_its_ledge_clear_of_the_panel(half):
 
 
 # --------------------------------------------------------------------------
-# Vinyl mask (dip-3jm.26)
+# Frame opening and leatherette
 # --------------------------------------------------------------------------
 
 
-def test_vinyl_window_hides_everything_outside_the_active_area():
+def test_frame_window_hides_everything_outside_the_active_area():
     # Albert, 2026-11-24, from a photo of a bare panel: a grey band runs
-    # inside the DWG's viewing area up to the active area. The vinyl opens
-    # inside the active area at every tolerance (panel in its pocket, the
-    # area on the panel, the vinyl placed by hand to the bezel's edges), and
-    # no further in than that. Until then it opened over the viewing area.
-    x0, x1, y0, y1 = case.vinyl_window()
+    # inside the DWG's viewing area up to the active area. The inner frames
+    # open inside the active area at every tolerance (panel in its pocket,
+    # the area on the panel, the frame's play on its screws), and no further
+    # in than that.
+    x0, x1, y0, y1 = case.frame_window()
     aw, ah = p.PANEL_ACTIVE_AREA
     ax, ay = p.PANEL_ACTIVE_FROM
-    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.FRAME_PLAY
     sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
     px, py = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN
     for left in (ax, p.PANEL_WIDTH - ax - aw):  # either half's frame
@@ -315,149 +305,11 @@ def test_vinyl_window_hides_everything_outside_the_active_area():
     assert y1 - y0 == pytest.approx(ah - 2 * sy)
 
 
-@pytest.mark.parametrize("half", HALVES)
-def test_vinyl_hides_the_panel_border_and_holds_the_sheet(half):
-    face = case.vinyl_face(half)
-    bb = model.panel(half).bounding_box()
-    # The FPC and frontlight strip along the panel's bottom edge is covered.
-    strip = case.rect(bb.min.X, bb.max.X, bb.min.Y, bb.min.Y + p.PANEL_VIEWING_FROM[1] - 1.0)
-    assert (strip & face).area == pytest.approx(strip.area, rel=1e-3)
-    # It overlaps the sheet at least 1 mm all round.
-    sheet = case.cover_outline().bounding_box()
-    x0, x1, y0, y1 = case.vinyl_window()
-    assert min(x0 - sheet.min.X, sheet.max.X - x1, y0 - sheet.min.Y, sheet.max.Y - y1) >= 1.0
-    # It covers every screw head.
-    for x, y in case.screw_points(half):
-        head = case.magnet_solid(x, y, 0, p.SCREW_HEAD_BORE[0], 1).faces().sort_by(Axis.Z)[0]
-        assert (head & face).area == pytest.approx(head.area, rel=1e-3), (x, y)
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_vinyl_stays_on_the_rim(half):
-    # Inset from every edge of the bezel's face, so no edge overhangs or lifts.
-    face = case.vinyl_face(half)
-    rim = case.rim_face(half)
-    grown = offset(face, p.VINYL_EDGE_INSET - 0.05)
-    assert (grown - rim).area == pytest.approx(0.0, abs=1e-3)
-
-
-@pytest.mark.skipif(p.FRAMED, reason="frame: the front frame holds the window; the vinyl goes round it (test_case_frame)")
-def test_front_vinyl_shows_the_cover_display_and_holds_its_window():
-    x0, x1, y0, y1 = case.outer_vinyl_window()
-    a = case.display_aperture().bounding_box()
-    r = p.VINYL_REGISTRATION
-    assert (x0, x1, y0, y1) == pytest.approx((a.min.X - r, a.max.X + r, a.min.Y - r, a.max.Y + r))
-    # Laps over the window sheet at least 1 mm all round.
-    w = case.window_outline().bounding_box()
-    assert min(x0 - w.min.X, w.max.X - x1, y0 - w.min.Y, w.max.Y - y1) >= 1.0
-    (face,) = case.outer_vinyl_face("A").faces()
-    assert len(face.inner_wires()) == 1
-
-
 def test_face_outline_holds_the_mark():
     # The mark's letter counters lie in Half B's outer face too, at the same
     # height: the outline is the face itself, whatever the font (CI's Linux
     # substitutes Liberation Sans for Arial).
     assert (case.mark_window() - case.face_outline("B")).area == pytest.approx(0.0, abs=1e-3)
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_outer_vinyl_stays_on_the_face(half):
-    face = case.outer_vinyl_face(half)
-    grown = offset(face, p.VINYL_EDGE_INSET - 0.05)
-    assert (grown - case.face_outline(half)).area == pytest.approx(0.0, abs=1e-3)
-    if half == "B":
-        # The back is one sheet, open only round the mark (dip-3jm.31).
-        (sheet,) = face.faces()
-        assert len(sheet.inner_wires()) == 1
-
-
-# frame: the front's leatherette is one piece, not four strips.
-FRAMES = [("vinyl", "A"), ("vinyl", "B")] + ([] if p.FRAMED else [("outer", "A")])
-
-
-def frame(kind, half):
-    if kind == "vinyl":
-        return case.vinyl_face(half), case.vinyl_pieces(half), case.vinyl_cut(half, strips=True)
-    return case.outer_vinyl_face(half), case.outer_vinyl_pieces(half), case.outer_vinyl_cut(half, strips=True)
-
-
-@pytest.mark.parametrize("kind, half", FRAMES)
-def test_each_vinyl_frame_cuts_as_one_piece_first(kind, half):
-    # Albert, 2026-11-17: try each frame in one piece first, open round its
-    # window; the strips stay as the fallback.
-    face = case.vinyl_face(half) if kind == "vinyl" else case.outer_vinyl_face(half)
-    cut = case.vinyl_cut(half) if kind == "vinyl" else case.outer_vinyl_cut(half)
-    (sheet,) = cut.faces()
-    assert len(sheet.inner_wires()) == 1
-    assert sheet.area == pytest.approx(face.area, rel=1e-6)
-
-
-@pytest.mark.parametrize("kind, half", FRAMES)
-def test_each_vinyl_frame_lays_as_four_plain_strips(kind, half):
-    # Albert, 2026-11-07: a frame round a window is hard to lay in one piece,
-    # so it can be cut as four strips, butted along the window's edges: the
-    # fallback since one piece comes first (2026-11-17).
-    face, pieces, cut = frame(kind, half)
-    assert len(pieces) == 4
-    for piece in pieces:
-        (sheet,) = piece.faces()
-        assert not sheet.inner_wires()
-    assert sum(piece.area for piece in pieces) == pytest.approx(face.area, abs=1e-3)
-    for i, a in enumerate(pieces):
-        for b in pieces[i + 1 :]:
-            assert (a & b).area == pytest.approx(0.0, abs=1e-6)
-    # The cut file holds the four, set apart so each weeds on its own.
-    strips = cut.faces()
-    assert len(strips) == 4
-    assert sum(s.area for s in strips) == pytest.approx(face.area, abs=1e-3)
-    for i, a in enumerate(strips):
-        for b in strips[i + 1 :]:
-            assert a.distance_to(b) >= p.VINYL_CUT_GAP - 1e-6
-
-
-@pytest.mark.parametrize("kind, half", FRAMES)
-def test_vinyl_seams_run_from_the_window_corners(kind, half):
-    # Bottom and top strips run the full width; the two sides sit between
-    # them, so the thin spine-side strip is no longer than the window.
-    _, pieces, _ = frame(kind, half)
-    window = case.vinyl_window() if kind == "vinyl" else case.outer_vinyl_window()
-    x0, x1, y0, y1 = window
-    bottom, top, left, right = (piece.bounding_box() for piece in pieces)
-    assert bottom.max.Y == pytest.approx(y0, abs=1e-6)
-    assert top.min.Y == pytest.approx(y1, abs=1e-6)
-    for side in (left, right):
-        assert (side.min.Y, side.max.Y) == pytest.approx((y0, y1), abs=1e-6)
-    assert left.max.X == pytest.approx(x0, abs=1e-6)
-    assert right.min.X == pytest.approx(x1, abs=1e-6)
-
-
-def test_book_closes_with_vinyl_on_both_rims():
-    # Each bezel's rim carries the vinyl; the raised hinge's closed gap
-    # takes both layers.
-    t = p.VINYL_THICKNESS
-    assert 2 * t < 2 * p.PRINT_HINGE_RAISE
-    vinyl = {h: case.slab(case.vinyl_face(h), case.Z_RIM, case.Z_RIM + t) for h in HALVES}
-    a = case.place_a(vinyl["A"], 0)
-    for b in (vinyl["B"], bezel("B")):
-        assert overlap(a, b) < 1e-3
-    assert overlap(case.place_a(bezel("A"), 0), vinyl["B"]) < 1e-3
-
-
-@pytest.mark.skipif(p.FRAMED, reason="frame: leatherette in a recess round each face (test_case_frame)")
-@pytest.mark.parametrize("half", HALVES)
-def test_outer_face_takes_the_coverings_place(half):
-    # dip-3jm.11: no leatherette on the print. Both faces reach the covering's
-    # plane and 0.1 past it for the glass window's ledge (dip-s5l.10), so the
-    # halves lie level open flat, and the floor's inside stays where the
-    # stack puts it.
-    # abs: the bevels' tapered faces pad OCCT's box by 1e-7.
-    assert tray(half).bounding_box().min.Z == pytest.approx(p.PRINT_FACE_Z, abs=1e-6)
-    assert p.PRINT_FACE_Z <= 0.0
-    x = case.fore_face() - p.FACE_CHAMFER - 1.0  # on the face's flat
-    assert inside(tray(half), x, 60.0, p.PRINT_FACE_Z + 0.05)
-    stack = p.STACK_HALF_A_MODULE
-    assert case.Z_FLOOR == pytest.approx(stack["leather recess"] + stack["floor"])
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -639,19 +491,6 @@ def test_sandwich_swings_in_past_both_trays(half, angle):
     assert max(hits.values()) < 1e-3, hits
 
 
-@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: the barrels turn outside the spine face; frame screws along the spine hold it")
-@pytest.mark.parametrize("half", HALVES)
-def test_knuckles_hold_the_bezels_spine_edge_down(half):
-    # dip-3jm.17: the bezels lifted out. Raised 1 mm, each bezel's spine
-    # edge runs into the barrels over it: its own and the other half's. The
-    # arc's lowest point is 42 degrees under the axis, so the 0.4 mm gap
-    # (dip-3jm.23) closes at about 0.6 mm of lift; the screws at the spine
-    # ends hold it before that (dip-3jm.21).
-    lifted = swung(bezel(half), half, 0).moved(Location((0, 0, 1.0)))
-    for h in HALVES:
-        assert overlap(lifted, open_flat(h)) > 1.0, h
-
-
 # --------------------------------------------------------------------------
 # Screws (dip-3jm.17)
 # --------------------------------------------------------------------------
@@ -659,7 +498,7 @@ def test_knuckles_hold_the_bezels_spine_edge_down(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_each_screw_hole_has_a_full_wall(half):
-    # The insert's hole, or with sla the self-tapper's pilot, SCREW_WALL round it.
+    # The insert's hole, SCREW_WALL round it.
     r = p.SCREW_HOLE / 2
     bottom = case.Z_PCB_B - p.INSERT_LENGTH - p.INSERT_HOLE_EXTRA
     assert bottom - case.Z_FACE >= p.MIN_WALL - 1e-9
@@ -680,7 +519,7 @@ def test_each_screw_hole_has_a_full_wall(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_each_screw_head_sits_below_the_rim(half):
     d, depth = p.SCREW_HEAD_BORE
-    # Below the bezel's top: with FRAMED, under the inner frame.
+    # Below the bezel's top, under the inner frame.
     top = case.Z_BEZEL_TOP
     for x, y in case.screw_points(half):
         assert not inside(bezel(half), x + d / 2 - 0.1, y, top - 0.05)
@@ -795,21 +634,6 @@ def test_closed_rims_part_by_twice_the_raise():
     assert p.PRINT_HINGE_RAISE <= 0.6  # the closure magnets still pull
 
 
-@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: no spine arc, the rims meet flat to the spine face")
-def test_bench_rise_at_the_spine_barely_props_the_fore_edge():
-    # dip-3jm.23: closed, the bezels' spine corners meet first, on the arc
-    # round the barrels. Albert's bench (2026-11-07): they stood up to 1.3
-    # mm proud together, which held the fore-edge 11.5 mm open with the
-    # axis 0.3 above the rim. The rims' gap now takes all but a little.
-    ax, az = case.hinge_axis()
-    corner = case.BARREL_R + p.BEZEL_ARC_GAP
-    x = ax + math.sqrt(corner**2 - (az - case.Z_RIM) ** 2)
-    assert inside(rim_piece("B"), x + 0.05, 20.0, case.Z_RIM - 0.05)
-    assert not inside(rim_piece("B"), x - 0.05, 20.0, case.Z_RIM - 0.05)
-    angle = max(0.0, (p.PRINT_BENCH_SPINE_RISE - 2 * p.PRINT_HINGE_RAISE) / corner)
-    assert (case.fore_face() - ax) * angle <= p.PRINT_FORE_PROP_MAX
-
-
 def test_stop_feet_meet_past_flat():
     # dip-ctw: the case sets the 180 degree stop.
     a_tray, _ = half_a_at(190)
@@ -823,7 +647,7 @@ def test_stop_feet_stay_off_the_flex_span(half):
     # 2026-11-20). Across the flex span nothing stands outside the spine wall.
     ax, _ = case.hinge_axis()
     f0, f1 = case.flex_span()
-    gap = case.box(ax - 1.0, 0.0, f0, f1, case.Z_OUTER - 1.0, case.Z_RIM + 1.0)
+    gap = case.box(ax - 1.0, 0.0, f0, f1, case.Z_FACE - 1.0, case.Z_RIM + 1.0)
     assert overlap(tray(half), gap) < 1e-3
     # Either side of it the feet still stand on the axis plane.
     for y in (f0 - 0.5, f1 + 0.5):
@@ -995,7 +819,7 @@ def test_a_pressed_plunger_clears_the_board(half):
 def cap_band(wall):
     """(z0, z1) the bores and their mouths stay between on the outside: over
     the face's bevel and under the seam's shadow line (dip-3jm.31)."""
-    return case.Z_OUTER + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
+    return case.Z_FACE + p.FACE_CHAMFER, case.Z_PCB_B - p.SEAM_CHAMFER
 
 
 def test_caps_are_as_big_as_the_walls_allow():
@@ -1147,10 +971,8 @@ def test_bottom_wall_runs_straight():
     # Under the plug the opening reaches into the face's bevel (Albert,
     # 2026-11-09), so look past the bevel there.
     assert inside(tray("A"), p.USB_NOTCH_CENTRE_X, case.BOTTOM + p.FACE_CHAMFER + 0.2, case.usb_centre_z() - p.USB_OPENING[1] / 2 - 0.3)
-    # mjf: the 0.65 mm of wall over the card is under 3DPeople's 1.0 mm, so
-    # the slot is open to the seam there and the bezel closes it.
     z0, z1 = case.sd_slot_z()
-    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2) == (not p.SERVICE)
+    assert inside(tray("A"), p.SD_CENTRE_X, y, (z1 + case.Z_PCB_B) / 2)
 
 
 def test_bezel_clears_the_usb_receptacles_solder_joints():
@@ -1159,7 +981,7 @@ def test_bezel_clears_the_usb_receptacles_solder_joints():
     # bezel's flat floor, 4.4 mm from the spine at the corner that stood 1.6
     # mm proud on the bench. The floor is let in over each pad, with room
     # round it, and keeps FLOOR_MIN above. Where FLOOR_MIN is the whole floor
-    # (mjf) the slots go through it instead.
+    # the slots go through it instead.
     depth = p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
     through = depth < p.USB_LEG_RELIEF
     if through:
@@ -1275,7 +1097,7 @@ def test_antenna_cable_has_a_clear_path_to_the_antenna():
 
 def floor_under(x, y):
     """Half A's floor at (x, y): how much plastic stands under the cavity."""
-    cut = tray("A") & Edge.make_line((x, y, case.Z_OUTER - 1.0), (x, y, case.Z_FLOOR + 0.05))
+    cut = tray("A") & Edge.make_line((x, y, case.Z_FACE - 1.0), (x, y, case.Z_FLOOR + 0.05))
     return sum(e.length for e in cut.edges())
 
 
@@ -1461,12 +1283,11 @@ def test_outer_face_is_plain_where_the_lip_was(half):
     assert x > case.fore_face() - 6.0
 
 
-@pytest.mark.skipif(p.FRAMED, reason="frame: the leatherette stops inside the raised border (test_case_frame)")
 @pytest.mark.parametrize("half", HALVES)
-def test_outer_vinyl_reaches_the_fore_chamfer(half):
-    # No lip to stop short of: the vinyl runs to the face's flat.
-    edge = case.fore_face() - p.FACE_CHAMFER - p.VINYL_EDGE_INSET
-    assert case.outer_vinyl_face(half).bounding_box().max.X == pytest.approx(edge, abs=0.01)
+def test_leatherette_reaches_the_fore_chamfer(half):
+    # No lip to stop short of: the leatherette runs to the face's flat.
+    edge = case.fore_face() - p.FACE_CHAMFER - p.LEATHERETTE_EDGE_INSET
+    assert case.leatherette_face(half).bounding_box().max.X == pytest.approx(edge, abs=0.01)
 
 
 # --------------------------------------------------------------------------
@@ -1496,16 +1317,6 @@ def test_closed_book_stands_on_the_pin_trays():
     assert not [label for label in book if "plug" in label]
     for half in HALVES:
         assert book[f"tray {half}"].volume == pytest.approx(tray(half).volume, rel=1e-6)
-
-
-@pytest.mark.skipif(p.SMALL_HINGE, reason="small hinge: an ST-5A is wider than the barrel (test_case_small_hinge)")
-@pytest.mark.parametrize("half", HALVES)
-def test_st5a_trays_are_still_written_beside_the_pin_trays(half):
-    names = dict(build_case.tray_pieces(half))
-    assert set(names) == {f"tray-{half.lower()}", f"tray-{half.lower()}-st5a"}
-    pins, st5a = names[f"tray-{half.lower()}"], names[f"tray-{half.lower()}-st5a"]
-    assert pins.volume == pytest.approx(tray(half).volume, rel=1e-6)
-    assert st5a.volume == pytest.approx(case.tray(half, st5a=True).volume, rel=1e-6)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1545,8 +1356,8 @@ def test_outer_face_edges_are_chamfered(half):
     c = p.FACE_CHAMFER
     for x, y, dx, dy in edge_points(half):
         a, b = 0.4 * c, 0.6 * c
-        assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_OUTER + a), (x, y)
-        assert inside(tray(half), x + dx * b, y + dy * b, case.Z_OUTER + b), (x, y)
+        assert not inside(tray(half), x + dx * a, y + dy * a, case.Z_FACE + a), (x, y)
+        assert inside(tray(half), x + dx * b, y + dy * b, case.Z_FACE + b), (x, y)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1558,10 +1369,10 @@ def test_outer_faces_spine_edge_is_rounded(half):
     # Off the flex span, where the feet stand (dip-3jm.39).
     f0, f1 = case.flex_span()
     for y in (case.BOTTOM + 3.0, 20.0, f0 - 1.0, f1 + 1.0, 60.0, case.TOP - 3.0):
-        assert not inside(tray(half), ax + 0.1 * r, y, case.Z_OUTER + 0.1 * r), y
-        assert inside(tray(half), ax + 0.4 * r, y, case.Z_OUTER + 0.4 * r), y
+        assert not inside(tray(half), ax + 0.1 * r, y, case.Z_FACE + 0.1 * r), y
+        assert inside(tray(half), ax + 0.4 * r, y, case.Z_FACE + 0.4 * r), y
         # Above it the stop foot still stands on the axis plane.
-        assert inside(tray(half), ax + 0.02, y, case.Z_OUTER + r + 0.1), y
+        assert inside(tray(half), ax + 0.02, y, case.Z_FACE + r + 0.1), y
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -1653,11 +1464,11 @@ def test_mark_reads_from_outside():
     assert d and d[0].bounding_box().size.Y > 0.6 * bb.size.Y  # the d's tall stem
 
 
-def test_back_vinyl_leaves_the_mark_bare():
+def test_back_leatherette_leaves_the_mark_bare():
     window = case.mark_window()
-    sheet = case.outer_vinyl_face("B")
+    sheet = case.leatherette_face("B")
     assert (sheet & case.mark_face()).area == pytest.approx(0.0, abs=1e-6)
-    assert min(sheet.distance_to(f) for f in case.mark_face().faces()) >= p.MARK_VINYL_GAP - 0.05
+    assert min(sheet.distance_to(f) for f in case.mark_face().faces()) >= p.MARK_LEATHERETTE_GAP - 0.05
     assert window.area < 0.05 * sheet.area
 
 
