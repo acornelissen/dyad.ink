@@ -1,10 +1,8 @@
-"""The print case's small hinge (Albert, 2026-11-27), built with
-DYADINK_HINGE=small on a frames variant: a barrel as small as the 1.5 mm
-pins allow, its axis as near the spine as the other half's knuckles allow,
-so nothing of the hinge turns inside the spine face. The frames run out to
-it and take two screws along the spine, where they bulged and kept the book
-from closing. These run only in that mode (scripts/check.sh runs it for
-both frames variants, with the tests that hold for every variant).
+"""The print case's small hinge (Albert, 2026-11-27): a barrel as small as
+the 1.5 mm pins allow, its axis as near the spine as the other half's
+knuckles allow, so nothing of the hinge turns inside the spine face. The
+frames run out to it and take two screws along the spine, where they bulged
+and kept the book from closing.
 """
 
 import math
@@ -12,11 +10,8 @@ import math
 import pytest
 from build123d import Vector
 
-import build_case
 import case
 import params as p
-
-pytestmark = pytest.mark.skipif(not p.SMALL_HINGE, reason="DYADINK_HINGE=small only")
 
 HALVES = ["A", "B"]
 LINE = 0.4  # the H2D's 0.4 mm nozzle
@@ -94,10 +89,3 @@ def test_halves_turn_clear_of_each_other(angle):
     for piece in a:
         moved = case.place_a(piece, angle)
         assert sum(s.volume for s in (moved & b).solids()) == pytest.approx(0.0, abs=1e-3), (angle, piece.label)
-
-
-def test_no_st5a_trays_on_a_small_barrel():
-    """An ST-5A's 5.5 mm body is wider than the barrel."""
-    assert p.CNC_HINGE_CARTRIDGE["body"] > p.PRINT_BARREL_DIAMETER
-    stems = [stem for half in HALVES for stem, _ in build_case.tray_pieces(half)]
-    assert not any("st5a" in s for s in stems)

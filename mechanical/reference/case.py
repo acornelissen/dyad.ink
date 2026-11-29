@@ -14,9 +14,10 @@ knuckle barrels; M2 screws into heat-set inserts hold its fore-edge
 (dip-3jm.17) and the spine end of its top and bottom edges (dip-3jm.21).
 The hinge turns on 1.5 mm piano wire.
 
-With params.FRAMED (dip-3jm.36), printed frames screwed over the glass take
-the vinyl's place: one on each bezel, which the halves meet on, and one
-proud of Half A's outer face round the cover window.
+Printed frames screwed over the glass (dip-3jm.36) hold it: one on each
+bezel, which the halves meet on, and one proud of Half A's outer face round
+the cover window. The hinge is the small one (dip-3jm.40): its barrels turn
+outside the spine face, so the frames run out to it.
 
 Every solid is in the local frame of its half (model.py): x from the spine,
 y up from the bottom edge, z from the outer face towards the inner cover.
@@ -81,10 +82,6 @@ BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 # Heights, from the outer face (3.3 stack, model.py). The print fills the
 # leather recess, so its floor is that much thicker (dip-3jm.11).
 Z_FACE = p.PRINT_FACE_Z
-# The outermost face: Z_FACE, or with LEATHERETTE_RECESS the top of the
-# raised border round it, the leatherette's thickness further out
-# (leatherette_recess).
-Z_OUTER = Z_FACE - (p.LEATHERETTE_THICKNESS if p.LEATHERETTE_RECESS else 0.0)
 Z_FLOOR = p.STACK_HALF_A_MODULE["leather recess"] + p.STACK_HALF_A_MODULE["floor"]
 # The board and everything under it keep the stack's heights. The bezel's
 # floor is PRINT_BEZEL_FLOOR in place of the stack's 0.3 mm clearance, so the
@@ -95,9 +92,9 @@ Z_PANEL_BACK = Z_PCB_B + p.PRINT_BEZEL_FLOOR
 Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
 LIFT = Z_PANEL_BACK - model.panel_back_z("A")
 # The bezel's top, and the rim, where the closed halves meet: on the bezel,
-# or with FRAMED on the inner frame lying on it (dip-3jm.36).
+# on the inner frame lying on it (dip-3jm.36).
 Z_BEZEL_TOP = model.half_body_thickness() + LIFT
-Z_RIM = Z_BEZEL_TOP + (p.FRAME_THICKNESS if p.FRAMED else 0.0)
+Z_RIM = Z_BEZEL_TOP + p.FRAME_THICKNESS
 
 BARREL_R = p.PRINT_BARREL_DIAMETER / 2
 
@@ -133,12 +130,10 @@ def along_x(radius, x0, x1, y, z):
 
 def hinge_axis():
     """(x, z) of the print's hinge axis: PRINT_HINGE_RAISE above the print's
-    rim (dip-3jm.23), at the model's x. With SMALL_HINGE as near the spine
-    as the other half's knuckles allow: their sweep passes through each
-    rim's spine corner, so nothing of the hinge turns inside the spine face."""
-    if p.SMALL_HINGE:
-        return (-math.sqrt((BARREL_R + p.SWEEP_GAP) ** 2 - p.PRINT_HINGE_RAISE**2), Z_RIM + p.PRINT_HINGE_RAISE)
-    return (model.hinge_axis()[0], Z_RIM + p.PRINT_HINGE_RAISE)
+    rim (dip-3jm.23), as near the spine as the other half's knuckles allow:
+    their sweep passes through each rim's spine corner, so nothing of the
+    hinge turns inside the spine face."""
+    return (-math.sqrt((BARREL_R + p.SWEEP_GAP) ** 2 - p.PRINT_HINGE_RAISE**2), Z_RIM + p.PRINT_HINGE_RAISE)
 
 
 def to_local(half, bx0, bx1, by0, by1):
@@ -404,90 +399,6 @@ def knuckle_spans(half):
     return [(y0, y1) for owner, y0, y1 in knuckle_layout() if owner == half]
 
 
-def st5a_layout():
-    """(owner, y0, y1, kind) for the ST-5A variant. One split per end: Half
-    A's lug at the outer end, the adapter's pocket and the end plug outside
-    it, Half B's knuckle with the blind pocket, then Half A's middle knuckle
-    as before."""
-    lug = p.CNC_HINGE_CARTRIDGE["adapter_depth_max"] + p.PRINT_ST5A["plug"]
-    k, g = p.PRINT_ST5A["knuckle"], p.KNUCKLE_GAP
-    f0, f1 = flex_span()
-    b, t = BOTTOM, TOP
-    return [
-        ("A", b, b + lug, "lug"),
-        ("B", b + lug + g, b + lug + g + k, "pocket"),
-        ("A", b + lug + 2 * g + k, f0, "middle"),
-        ("A", f1, t - lug - 2 * g - k, "middle"),
-        ("B", t - lug - g - k, t - lug - g, "pocket"),
-        ("A", t - lug, t, "lug"),
-    ]
-
-
-def st5a_key_angle(kind):
-    """The slot's direction from +x towards +z in its own half's frame. The
-    pocket's points down into the web; the lug's mirrors it, so the slots
-    line up with the book closed, when the hinge goes in."""
-    return -60.0 if kind == "pocket" else 60.0
-
-
-def st5a_pocket(kind, y0, y1):
-    """Bore and key slot for a cartridge pressed in. Where they meet, the
-    corners are rounded off past the fillets at the key's root. The lug's
-    slot runs out through the barrel, since the thin wall left at its end
-    would be under two printed lines."""
-    q = p.PRINT_ST5A
-    reach = q["pocket_reach"] if kind == "pocket" else BARREL_R + 2.0
-    return _st5a_prism(kind, y0, y1, q["bore"], q["key_width"], reach)
-
-
-def _st5a_prism(kind, y0, y1, bore, key_width, reach):
-    """A bore and key slot's shape, from y0 to y1, on the cartridge's axis
-    for that kind of knuckle."""
-    q, off = p.PRINT_ST5A, p.CNC_HINGE_CARTRIDGE["axis_offset"]
-    ax, az = hinge_axis()
-    a = math.radians(st5a_key_angle(kind))
-    x, z = ax + off * math.cos(a), az + off * math.sin(a)
-    r, w = bore / 2, key_width / 2
-    # In the bore's own frame: the key along +x.
-    profile = Circle(r) + rect(0.0, reach, -w, w)
-    roots = [v for v in profile.vertices() if abs(math.hypot(v.X, v.Y) - r) < 1e-4]
-    profile = fillet(roots, q["root_relief"])
-    solid = extrude(Plane.XZ.offset(-y1) * profile, y1 - y0)
-    return solid.rotate(Axis.Y, -st5a_key_angle(kind)).moved(Location((x, 0, z)))
-
-
-def st5a_pockets(half):
-    depth = p.CNC_HINGE_CARTRIDGE["housing_depth_max"]
-    out = []
-    for owner, y0, y1, kind in st5a_layout():
-        if owner != half or kind == "middle":
-            continue
-        if kind == "lug":
-            out.append(st5a_pocket(kind, y0 - 1.0, y1 + 1.0))
-        elif y1 < L / 2:
-            out.append(st5a_pocket(kind, y0 - 1.0, y0 + depth))
-        else:
-            out.append(st5a_pocket(kind, y1 - depth, y1 + 1.0))
-    return out
-
-
-def st5a_plug_at(face, inward):
-    """The printed plug closing a lug's outer end, in Half A's frame: from
-    the lug's outer face, at y = face, PRINT_ST5A["plug"] inward (+1 at the
-    bottom end, -1 at the top). The cartridge's body and key in section, out
-    through the slot to the barrel and its end chamfer, flush."""
-    q = p.PRINT_ST5A
-    y0, y1 = sorted((face, face + inward * q["plug"]))
-    lug = sorted((face, face + inward * (p.CNC_HINGE_CARTRIDGE["adapter_depth_max"] + q["plug"])))
-    return _st5a_prism("lug", y0, y1, q["plug_body"], q["plug_key"], BARREL_R + 2.0) & knuckle(*lug)
-
-
-def st5a_plug():
-    """The plug at the bottom end. Both ends' are the same part: the lug's
-    key points the same way at each, and the plug is a prism along y."""
-    return st5a_plug_at(BOTTOM, +1)
-
-
 def pin_reach():
     """Each pin runs in from its end face to this far from it."""
     return 3 * p.HINGE_CARTRIDGE["half_length"] + p.PIN_DEPTH
@@ -527,45 +438,13 @@ def uncovered(span, covers):
     return out
 
 
-def spine_crest_cuts(half, sweeps):
-    """Where the other half's knuckles sweep past (sweeps, in y) and no lip
-    stands behind it, the sweep leaves the spine wall's top a feather edge
-    0.3 mm wide. There the wall stops where it is still two lines wide."""
-    if p.SMALL_HINGE:
-        return []  # the sweep stays outside the spine face
-    ax, az = hinge_axis()
-    reach = BARREL_R + p.SWEEP_GAP
-    z = az - math.sqrt(reach**2 - (W - p.PRINT_MIN_FEATURE - ax) ** 2)
-    backed = lip_face(half) & rect(W, W + 0.1, BOTTOM, TOP)
-    lips = [(f.bounding_box().min.Y, f.bounding_box().max.Y) for f in backed.faces()]
-    # A stub of lip shorter than the wall is thick backs nothing.
-    lips = [(lo, hi) for lo, hi in lips if hi - lo >= W]
-    # mjf: where a lip does stand behind it, wall and lip together still
-    # taper to 0.6 mm at the top. Both stop where they are PRINT_MIN_FEATURE
-    # wide together, as 3DPeople ask of a tapered edge.
-    inner = board_local(half).bounding_box().min.X - p.BOARD_LIP_GAP
-    z_backed = az - math.sqrt(reach**2 - (inner - p.PRINT_MIN_FEATURE - ax) ** 2)
-    out = []
-    for y0, y1 in sweeps:
-        # Past the cavity's ends the top and bottom walls stand behind it.
-        span = (max(y0, W), min(y1, CAVITY_TOP))
-        if span[1] > span[0]:
-            out += [box(ax, W, lo, hi, z, Z_PCB_B + 1.0) for lo, hi in uncovered(span, lips)]
-            if p.SERVICE:
-                out.append(box(ax, inner, *span, z_backed, Z_PCB_B + 1.0))
-    return out
-
-
-def hinge(half, st5a=False):
-    """(added, removed) solids for this half's tray: on pins, or with st5a on
-    ST-5A hinges."""
+def hinge(half):
+    """(added, removed) solids for this half's tray, on pins."""
     ax, az = hinge_axis()
     # Whole barrels: the board, at board height, stands outside their
     # radius, and the sandwich swings in about their axis, so they hang over
     # the bezel's spine edge and hold it down (dip-3jm.17).
-    spans = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o == half] if st5a else knuckle_spans(half)
-    others = [(y0, y1) for o, y0, y1, _ in st5a_layout() if o != half] if st5a else knuckle_spans(other(half))
-    added = [knuckle(y0, y1) for y0, y1 in spans]
+    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). They
     # run up to the rim, so the barrel and the other half's sweep meet solid
     # and leave no crevice to support (dip-3jm.9). Opening turns them through
@@ -576,15 +455,11 @@ def hinge(half, st5a=False):
     added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
-    for y0, y1 in others:
+    for y0, y1 in knuckle_spans(other(half)):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
-    removed += spine_crest_cuts(half, [(y0 - g, y1 + g) for y0, y1 in others])
-    if st5a:
-        removed += st5a_pockets(half)
-    else:
-        bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
-        r = pin_reach()
-        removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
+    r = pin_reach()
+    removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -732,7 +607,7 @@ def cap_centre_z():
     """The caps' centre height: midway between the face's bevel and the
     seam's line, so the biggest cap fits (dip-3jm.31). Below the knob; the
     plunger's nose steps up to it."""
-    return (Z_OUTER + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
+    return (Z_FACE + p.FACE_CHAMFER + Z_PCB_B - p.SEAM_CHAMFER) / 2
 
 
 def plunger_section(name, grow=0.0):
@@ -910,10 +785,7 @@ def sd_openings():
     nw, depth = p.SD_TWEEZER_NOTCH
     x = p.SD_CENTRE_X
     y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
-    # mjf: the wall left over the slot, 0.65 mm, is under 3DPeople's minimum,
-    # so the slot is open to the seam and the bezel's floor closes it.
-    top = Z_PCB_B + 0.1 if p.SERVICE else z1
-    return [box(x - w, x + w, y0, y1, z0, top), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
+    return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
 def reset_hole():
@@ -1312,30 +1184,6 @@ def lip_face(half):
     return subtract_all(face, faces)
 
 
-def without_narrow(face, width):
-    """A plan face less its stretches under width wide: opened with a square
-    of that width, so a narrower stretch drops out. Arcs come back as short
-    chords."""
-    triangles = []
-    for f in face.faces():
-        vertices, tris = f.tessellate(0.005, 0.05)
-        triangles += [shapely.Polygon([(vertices[i].X, vertices[i].Y) for i in t]) for t in tris]
-    plan = shapely.union_all(triangles).buffer(0)
-    r = width / 2 - 0.01
-    kept = plan.buffer(-r, join_style="mitre").buffer(r + 0.02, join_style="mitre").intersection(plan)
-    out = None
-    for part in shapely.get_parts(kept):
-        if part.geom_type != "Polygon" or part.area < 0.01:
-            continue
-        # Anticlockwise outside, so the face looks up, as the model's do.
-        part = shapely.geometry.polygon.orient(part.simplify(0.001), 1.0)
-        rings = [part.exterior, *part.interiors]
-        wires = [Wire.make_polygon([Vector(x, y) for x, y in ring.coords[:-1]], close=True) for ring in rings]
-        piece = Face(wires[0], wires[1:])
-        out = piece if out is None else out + piece
-    return out
-
-
 def ledge_slivers(half):
     """In plan: where the keep-outs would leave the ledge a fin or a peg, 3.2
     mm tall and under two lines wide in places, so none stands there. Under
@@ -1357,9 +1205,7 @@ def ledge_face(half):
     board = board_local(half)
     band = offset(board, p.BOARD_LIP_GAP + 0.05) - offset(board, -p.LEDGE_REACH)
     clear = keepouts(half) + ledge_slivers(half) + (antenna_cable_faces() if half == "A" else cell_leads_clear())
-    face = subtract_all(band, clear)
-    # mjf: what the keep-outs leave under PRINT_MIN_FEATURE wide goes.
-    return without_narrow(face, p.PRINT_MIN_FEATURE) if p.SERVICE else face
+    return subtract_all(band, clear)
 
 
 def ledges(half):
@@ -1426,8 +1272,8 @@ def spine_round():
     where the face meets the stop feet."""
     r = p.SPINE_FILLET
     ax, _ = hinge_axis()
-    corner = box(ax - 1.0, ax + r, BOTTOM - 1.0, TOP + 1.0, Z_OUTER - 1.0, Z_OUTER + r)
-    return corner - along_y(r, BOTTOM - 2.0, TOP + 2.0, ax + r, Z_OUTER + r)
+    corner = box(ax - 1.0, ax + r, BOTTOM - 1.0, TOP + 1.0, Z_FACE - 1.0, Z_FACE + r)
+    return corner - along_y(r, BOTTOM - 2.0, TOP + 2.0, ax + r, Z_FACE + r)
 
 
 def bevel_x_min():
@@ -1445,52 +1291,24 @@ def mark_face():
 
 
 def mark_window():
-    """In plan: the back vinyl's opening round the mark."""
+    """In plan: the back leatherette's opening round the mark."""
     bb = mark_face().bounding_box()
-    g = p.MARK_VINYL_GAP
+    g = p.MARK_LEATHERETTE_GAP
     face = rect(bb.min.X - g, bb.max.X + g, bb.min.Y - g, bb.max.Y + g)
     return fillet(face.vertices(), g)
 
 
-def tray(half, st5a=False):
+def tray(half):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
-    knuckles and feet. With st5a, the knuckles take ST-5A hinges, not pins.
-    With FDM_RECESS, without the raised border (border_ring)."""
-    shape = whole_tray(half, st5a)
-    if p.FDM_RECESS:
-        shape -= border_slab()
-        shape.label = f"tray {half}"
-    return shape
-
-
-def border_slab():
-    """FDM_RECESS: what holds the raised border, below the face."""
-    return slab(face_plan() - leatherette_recess(), Z_OUTER - 1.0, Z_FACE)
-
-
-def border_ring(half):
-    """FDM_RECESS: the raised border round the leatherette's recess, printed
-    apart, outer face down, and glued on to the tray's flat face. Its outer
-    edge carries the face's chamfer on to the tray's."""
-    ring = whole_tray(half) & border_slab()
-    ring.label = f"border ring {half}"
-    return ring
-
-
-def whole_tray(half, st5a=False):
-    """The tray in one piece, with the raised border where it has one."""
+    knuckles and feet."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
-    if p.LEATHERETTE_RECESS:
-        # The raised border round the leatherette's recess.
-        shape += slab(face_plan() - leatherette_recess(), Z_OUTER, Z_FACE + 0.01)
     for solid in ledges(half):
         shape += solid
     if half == "A":
         shape += display_guides()
-        if p.FRAMED:
-            for boss in front_bosses():
-                shape += boss
-    added, removed = hinge(half, st5a)
+        for boss in front_bosses():
+            shape += boss
+    added, removed = hinge(half)
     for solid in added:
         shape += solid
     for solid in removed:
@@ -1506,9 +1324,8 @@ def whole_tray(half, st5a=False):
         for solid in sd_openings() + antenna_cable_cuts():
             shape -= solid
         shape -= reset_hole()
-        if p.FRAMED:
-            for pilot in front_pilots():
-                shape -= pilot
+        for pilot in front_pilots():
+            shape -= pilot
     else:
         x, y = p.HALL_SENSOR_XY
         d, t = p.PRINT_TRIGGER_MAGNET
@@ -1523,7 +1340,7 @@ def whole_tray(half, st5a=False):
         shape -= pocket
     if half == "B":
         shape -= slab(mark_face(), Z_FACE - 1.0, Z_FACE + p.MARK_DEPTH)
-    shape -= bevel(Z_OUTER, p.FACE_CHAMFER, rising=True)
+    shape -= bevel(Z_FACE, p.FACE_CHAMFER, rising=True)
     shape -= spine_round()
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"tray {half}"
@@ -1534,34 +1351,20 @@ def whole_tray(half, st5a=False):
 def bezel(half):
     """On top of the tray's walls, the whole outline: holds the panel and
     cover on a full floor and clamps the board. Its spine edge is an arc
-    round the hinge axis under the barrels. Printed floor down. With FRAMED
-    its top is under the inner frame, which carries the rim (frame)."""
+    round the hinge axis under the barrels. Printed floor down. Its top is
+    under the inner frame, which carries the rim (frame)."""
     z_top = Z_BEZEL_TOP
     shape = slab(outer_outline(), Z_PCB_B, z_top)
     # The floor, PRINT_BEZEL_FLOOR thick, presses the whole board down on to
     # the ledges and carries the panel (taped to it, MEC-05).
     shape -= slab(rect(*panel_pocket()), Z_PANEL_BACK, cover_ledge_z())
     shape -= slab(rect(*cover_pocket()), cover_ledge_z(), z_top + 1.0)
-    _, _, cover_y0, _ = cover_pocket()
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
-        if p.SERVICE:
-            # The cover's ledge would stand over the fold as a 0.3 mm skin,
-            # so under the cover the fold's opening runs up to it.
-            shape -= box(bb.min.X - f, bb.max.X + f, max(cover_y0, bb.min.Y - f), bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
-    ax, az = hinge_axis()
-    reach = BARREL_R + p.BEZEL_ARC_GAP
-    if not p.SMALL_HINGE:  # a small barrel turns outside the spine face
-        shape -= along_y(reach, BOTTOM - 1.0, TOP + 1.0, ax, az)
-    if p.SERVICE:
-        # The arc leaves the floor's spine edge a feather. Blunted to
-        # PRINT_MIN_FEATURE thick, as 3DPeople ask of a tapered edge.
-        blunt = ax + math.sqrt(reach**2 - (az - Z_PCB_B - p.PRINT_MIN_FEATURE) ** 2)
-        shape -= box(ax, blunt, BOTTOM - 1.0, TOP + 1.0, Z_PCB_B - 1.0, Z_PCB_B + p.PRINT_MIN_FEATURE)
-    # The closure magnets, pocketed from the rim: with FRAMED, through the
-    # frame too, so they still close flush (closure_magnet_pocket).
+    # The closure magnets, pocketed from the rim, through the frame too, so
+    # they still close flush (closure_magnet_pocket).
     for x, y in closure_magnet_centres():
         shape -= closure_magnet_pocket(x, y)
     # The fore-edge screws: a clearance hole, the head in a counterbore below
@@ -1573,38 +1376,34 @@ def bezel(half):
     for x, y in screw_points(half):
         shape -= magnet_solid(x, y, Z_PCB_B - 1.0, p.SCREW_CLEARANCE, z_top - Z_PCB_B + 2.0)
         shape -= magnet_solid(x, y, z_top - depth, bore, depth + 1.0)
-    if p.FRAMED:
-        for pilot in frame_pilots(half):
-            shape -= pilot
+    for pilot in frame_pilots(half):
+        shape -= pilot
     if half == "A":
         shape -= usb_opening()
         # J1's shell legs are soldered through the board: the floor is let in
         # over their joints, down to FLOOR_MIN (dip-3jm.30). Where that is
-        # the whole floor (mjf), the slots go through it, under the panel.
+        # the whole floor, the slots go through it, under the panel.
         relief = p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
         top = Z_PCB_B + relief if relief >= p.USB_LEG_RELIEF else Z_PANEL_BACK + 0.01
         for face in usb_leg_reliefs():
             shape -= slab(face, Z_PCB_B - 0.01, top)
     shape -= bevel(Z_PCB_B, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
-    if p.FRAMED:
-        # The frame's joint reads as the tray's does, a V shadow line.
-        shape -= bevel(z_top, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
-    else:
-        shape -= bevel(Z_RIM, p.RIM_CHAMFER, rising=False, x_min=bevel_x_min())
+    # The frame's joint reads as the tray's does, a V shadow line.
+    shape -= bevel(z_top, p.SEAM_CHAMFER, rising=False, x_min=bevel_x_min())
     shape.label = f"bezel {half}"
     return shape
 
 
 def closure_magnet_pocket(x, y):
     """A closure magnet's pocket, its face flush with the rim, MAGNET_GLUE
-    under it; up through the frame with FRAMED."""
+    under it; up through the frame."""
     d, t = p.CLOSURE_MAGNET
     floor = Z_RIM - p.MAGNET_GLUE - t
     return magnet_solid(x, y, floor, d + 2 * p.MAGNET_POCKET_GAP, Z_RIM + 1.0 - floor)
 
 
 # --------------------------------------------------------------------------
-# Frames (FRAMED, dip-3jm.36)
+# Frames (dip-3jm.36)
 # --------------------------------------------------------------------------
 
 
@@ -1628,8 +1427,7 @@ def frame_screw_points(half):
     and FRAME_SCREW_CORNERS, so the fore corners can't lift."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
-    # With SMALL_HINGE the bezel's spine strip runs out to the spine face;
-    # each screw there stands MEC-07's wall in from it round its countersink.
+    # The bezel's spine strip runs out to the spine face; each screw there stands MEC-07's wall in from it round its countersink.
     spine_x = W + p.FRAME_COUNTERSINK / 2
     return (
         [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
@@ -1654,21 +1452,30 @@ def frame_pilots(half):
 
 
 def frame_window():
-    """(x0, x1, y0, y1): an inner frame's opening, the vinyl's."""
-    return vinyl_window()
+    """(x0, x1, y0, y1): an inner frame's opening, inside the panel's active
+    area at every tolerance, so the grey band round it never shows (Albert,
+    2026-11-24): the panel in its pocket, the area on the panel, and the
+    frame's play on its screws. Centred across the panel, so it fits either
+    half."""
+    w, h = p.PANEL_ACTIVE_AREA
+    ax, ay = p.PANEL_ACTIVE_FROM
+    centre = p.PANEL_WIDTH / 2
+    reach = min(centre - ax, ax + w - centre)
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.FRAME_PLAY
+    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
+    cx = p.PANEL_HINGE_MARGIN + centre
+    y0 = p.PANEL_BOTTOM_MARGIN + ay
+    return cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy
 
 
 @functools.cache
 def frame(half):
-    """FRAMED: the inner frame, FRAME_THICKNESS on the bezel's top and the
+    """The inner frame, FRAME_THICKNESS on the bezel's top and the
     cover glass, flush with each other, out to the bezel's edges. It laps
     the glass all round and holds it, and covers the bezel's screw heads,
     the panel's border and the FPC folds. Its spine edge follows the
     bezel's arc; the closure magnets show through it, flush."""
     shape = slab(outer_outline(), Z_BEZEL_TOP, Z_RIM) - slab(rect(*frame_window()), Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
-    ax, az = hinge_axis()
-    if not p.SMALL_HINGE:
-        shape -= along_y(BARREL_R + p.BEZEL_ARC_GAP, BOTTOM - 1.0, TOP + 1.0, ax, az)
     for x, y in closure_magnet_centres():
         shape -= closure_magnet_pocket(x, y)
     for x, y in frame_screw_points(half):
@@ -1697,18 +1504,12 @@ def face_plan():
     return outer_outline() + rect(ax, 1.0, BOTTOM, f0) + rect(ax, 1.0, f1, TOP)
 
 
-def leatherette_recess():
-    """LEATHERETTE_RECESS: in plan, the recess the raised border leaves in
-    each outer face, FACE_BORDER in from its edges, for the leatherette."""
-    return offset(face_plan(), -p.FACE_BORDER)
-
-
 def front_frame_window():
     """(x0, x1, y0, y1): the front frame's opening, the aperture (the
-    display's active area at every tolerance) grown by VINYL_REGISTRATION
-    for its play on its screws."""
+    display's active area at every tolerance) grown by FRAME_PLAY, its play
+    on its screws."""
     bb = display_aperture().bounding_box()
-    r = p.VINYL_REGISTRATION
+    r = p.FRAME_PLAY
     return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
 
 
@@ -1732,7 +1533,7 @@ def front_frame_face_z():
 
 @functools.cache
 def front_frame():
-    """FRAMED: the frame round Half A's cover window, on the outer face and
+    """The frame round Half A's cover window, on the outer face and
     the glass, standing proud of both so it guards the glass's face. It
     laps the glass all round and holds it; its screws come in from outside
     into bosses inside the tray (front_bosses). In Half A's local frame."""
@@ -1758,7 +1559,7 @@ def front_boss_radius():
 
 
 def front_bosses():
-    """FRAMED: Half A's bosses for the front frame's screws, from the floor
+    """Half A's bosses for the front frame's screws, from the floor
     to FRONT_BOSS_BOARD_GAP under the board, where it has no part."""
     r = front_boss_radius()
     return [magnet_solid(x, y, Z_FLOOR - 0.01, 2 * r, front_boss_top() - Z_FLOOR + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
@@ -1779,82 +1580,6 @@ def front_pilots():
 # --------------------------------------------------------------------------
 
 
-def rim_face(half):
-    """In plan: the bezel's inner face out to its edges, holes filled: the
-    outline the vinyl is laid to."""
-    z = Z_BEZEL_TOP
-    thin = bezel(half) & slab(rect(-20.0, fore_face() + 20.0, BOTTOM - 20.0, TOP + 20.0), z - 0.02, z)
-    top = thin.faces().sort_by(Axis.Z)[-1]
-    return Face(top.outer_wire()).moved(Location((0, 0, -z)))
-
-
-def vinyl_window():
-    """(x0, x1, y0, y1): the vinyl's opening, and the inner frames': inside
-    the panel's active area at every tolerance, so the grey band round it
-    never shows (Albert, 2026-11-24): the panel in its pocket, the area on
-    the panel, and VINYL_REGISTRATION for the vinyl laid by hand or the
-    frame's play on its screws. Centred across the panel, so it fits either
-    half."""
-    w, h = p.PANEL_ACTIVE_AREA
-    ax, ay = p.PANEL_ACTIVE_FROM
-    centre = p.PANEL_WIDTH / 2
-    reach = min(centre - ax, ax + w - centre)
-    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.VINYL_REGISTRATION
-    sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
-    cx = p.PANEL_HINGE_MARGIN + centre
-    y0 = p.PANEL_BOTTOM_MARGIN + ay
-    return cx - reach + sx, cx + reach - sx, y0 + sy, y0 + h - sy
-
-
-def vinyl_face(half):
-    """In plan: the vinyl, VINYL_EDGE_INSET in from the bezel's face, less
-    the window. It covers the screw heads and the closure magnets."""
-    return offset(rim_face(half), -p.VINYL_EDGE_INSET) - rect(*vinyl_window())
-
-
-def frame_pieces(face, window):
-    """[bottom, top, left, right]: a vinyl frame cut in four along its
-    window's edges, butted when laid (Albert, 2026-11-07: one piece round a
-    window is hard to lay). The bottom and top strips run the full width and
-    the sides sit between them, so the thin spine-side strip is no longer
-    than the window."""
-    x0, x1, y0, y1 = window
-    bb = face.bounding_box()
-    lo_x, hi_x, lo_y, hi_y = bb.min.X - 1.0, bb.max.X + 1.0, bb.min.Y - 1.0, bb.max.Y + 1.0
-    regions = (
-        rect(lo_x, hi_x, lo_y, y0),
-        rect(lo_x, hi_x, y1, hi_y),
-        rect(lo_x, x0, y0, y1),
-        rect(x1, hi_x, y0, y1),
-    )
-    return [face & region for region in regions]
-
-
-def spread(pieces):
-    """A frame's four pieces moved VINYL_CUT_GAP out from the window, so each
-    weeds on its own and the cut still reads as the frame."""
-    g = p.VINYL_CUT_GAP
-    moves = ((0, -g), (0, g), (-g, 0), (g, 0))
-    return Compound([piece.moved(Location((dx, dy))) for piece, (dx, dy) in zip(pieces, moves)])
-
-
-def vinyl_pieces(half):
-    """In plan: the bezel vinyl as its four strips."""
-    return frame_pieces(vinyl_face(half), vinyl_window())
-
-
-def vinyl_cut(half, strips=False):
-    """The vinyl as it is cut, face up, seen from the inner face, at the
-    origin: one piece open round its window (Albert, 2026-11-17), or with
-    strips its four strips, the fallback. Half A's frame is mirrored
-    (build_case.print_piece), so it is turned about the hinge first."""
-    face = spread(vinyl_pieces(half)) if strips else vinyl_face(half)
-    if half == "A":
-        face = face.mirror(Plane.YZ.offset(hinge_axis()[0]))
-    bb = face.bounding_box()
-    return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
-
-
 def face_outline(half):
     """In plan: the tray's outer face out to its edges, holes filled. The
     largest face at the lowest height: the mark's letter counters lie there
@@ -1863,49 +1588,22 @@ def face_outline(half):
     return Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
 
 
-def outer_vinyl_window():
-    """(x0, x1, y0, y1): the front vinyl's opening over the cover display,
-    the aperture (its active area at every tolerance) grown by the vinyl's
-    placement. With FRAMED, round the front frame instead."""
-    bb = (front_frame_outline() if p.FRAMED else display_aperture()).bounding_box()
-    r = p.VINYL_REGISTRATION
-    return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
-
-
-def outer_vinyl_face(half):
-    """In plan: the vinyl on a half's outer face, VINYL_EDGE_INSET in from
-    its edges. On Half A it laps over the cover window and holds it, open
-    over the display."""
-    if p.LEATHERETTE_RECESS:
-        # The leatherette, in the recess with its registration all round.
-        face = offset(leatherette_recess(), -p.VINYL_REGISTRATION)
-    else:
-        face = offset(face_outline(half), -p.VINYL_EDGE_INSET)
+def leatherette_face(half):
+    """In plan: the leatherette on a half's outer face, LEATHERETTE_EDGE_INSET
+    in from its edges, open round the mark on Half B and round the front
+    frame on Half A, its corners rounded."""
+    face = offset(face_outline(half), -p.LEATHERETTE_EDGE_INSET)
     if half == "B":
         return face - mark_window()
-    if p.FRAMED:
-        # The leatherette opens round the front frame as it is, its corners
-        # rounded.
-        return face - offset(front_frame_outline(), p.VINYL_REGISTRATION)
-    return face - rect(*outer_vinyl_window())
+    return face - offset(front_frame_outline(), p.LEATHERETTE_REGISTRATION)
 
 
-def outer_vinyl_pieces(half):
-    """In plan: the front vinyl as its four strips. Half A only: the back
-    has no window and stays one sheet."""
-    assert half == "A", half
-    return frame_pieces(outer_vinyl_face(half), outer_vinyl_window())
-
-
-def outer_vinyl_cut(half, strips=False):
-    """The outer vinyl as it is cut, face up, seen from outside, at the
-    origin: one piece on each face (Albert, 2026-11-17), or with strips the
-    front's four strips, the fallback; the back is always one sheet. Half
-    A's mirrored frame seen from inside is its outside view; Half B's local
+def leatherette_cut(half):
+    """The leatherette as it is cut, one piece on each face (Albert,
+    2026-11-14), face up, seen from outside, at the origin. Half A's
+    mirrored frame seen from inside is its outside view; Half B's local
     frame is the inside view, so it is mirrored."""
-    # frame: the leatherette is one piece on each face (Albert, 2026-11-14).
-    strips = strips and half == "A" and not p.FRAMED
-    face = spread(outer_vinyl_pieces(half)) if strips else outer_vinyl_face(half)
+    face = leatherette_face(half)
     if half == "B":
         face = face.mirror(Plane.YZ)
     bb = face.bounding_box()

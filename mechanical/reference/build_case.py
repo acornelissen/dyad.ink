@@ -1,57 +1,31 @@
 """Write the Rev A print case into mechanical/exports/case (dip-3jm).
 
 Run with `mise run case`. The files are build output for the printer and
-are not committed: regenerate them after a change. Each printed piece is
-written as an STL and a 3MF, turned the way it prints on the H2D, flat face
-on the bed:
+are not committed: regenerate them after a change. The case is the one
+Albert chose (2026-11-29, dip-3jm.43): printed frames over the glass, no
+leatherette recess, on the small pin hinge. Each printed piece is written
+as an STL and a 3MF, turned the way it prints on the H2D, flat face on the
+bed:
 
 - tray-a, tray-b: outer face down, on 1.5 mm piano wire pins (Albert,
-  2026-11-19: the ST-5A hinges have too much torque for the plastic).
-  Support under the barrel only.
-- tray-a-st5a, tray-b-st5a: the same, for Southco ST-5A-10S-33 hinges, not
-  pins. Still written, not the ones to print.
+  2026-11-19). Support under the barrel only.
 - bezel-a, bezel-b: floor down, rim up. No support.
+- frame-a, frame-b: the inner frames, face down, so each countersink opens
+  downwards and needs no support.
+- frame-front: the frame round the cover window, face down.
 - button-page (print four), button-top (print two): the plungers, standing
   on their caps. No support.
-- hinge-plug (print two, with the ST-5A trays only): closes each ST-5A lug's
-  outer end, keyed, pressed in flush once the hinge is in, standing on its
-  outer face. No support.
 - jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
   the hook prints on top. No support.
 - jig-5-display: places the cover display on its pads, face down, legs up.
   No support.
 
-With DYADINK_PROCESS=mjf (`mise run case:mjf`) the same pieces are written
-for MJF PA12 at 3DPeople into mechanical/exports/case-mjf: the trays, bezels,
-buttons and closed book only, since the jigs and the cut sheets do not change.
-With DYADINK_PROCESS=sla (`mise run case:sla`) the same pieces are written
-for resin at JLC3DP into mechanical/exports/case-sla, on M2 self-tappers in
-place of the inserts (dip-3jm.41).
-
-With DYADINK_COVERS=frame (`mise run case:frame`, `case:mjf-frame`) the case
-has printed frames screwed over the glass in place of the vinyl
-(dip-3jm.36), into case-frame and case-mjf-frame: frame-a and frame-b, the
-inner frames, and frame-front, round the cover window, each face down. No
-bezel vinyl is cut. 0.5 mm leatherette covers each outer face, on MJF in a
-recess inside a raised border, on FDM on the flat face as the vinyl does:
-leatherette-front.dxf (one piece, open round the front frame) and
-leatherette-back.dxf (open round the mark) take the vinyl's place.
-DYADINK_COVERS=frame-recess (`mise run case:frame-recess`) keeps the recess
-on FDM, into case-frame-recess, a variant to try: the trays print with flat
-faces and border-ring-a and border-ring-b, the raised borders, print apart,
-outer face down, to be glued on.
-
-case-closed.step is the closed book on the pin trays, with both boards and
-panels, for a look in Fusion. inner-cover.dxf (two) and cover-window.dxf are
-the covers' outlines: MEC-23's tempered glass, or 0.6 mm picture-frame
-acrylic cut to it. vinyl-a.dxf and
-vinyl-b.dxf are the black vinyl masks for each bezel's inner face, as seen
-from that face: cut them vinyl side up on the H2D's cutting module.
-vinyl-front.dxf (Half A's outer face, open over the cover display, holding
-its window) and vinyl-back.dxf (Half B's) are seen from outside. Each is
-one piece, open round its window (Albert, 2026-11-17); vinyl-a-strips.dxf,
-vinyl-b-strips.dxf and vinyl-front-strips.dxf cut the same frames as four
-strips, butted when laid, should one piece prove hard to lay.
+case-closed.step is the closed book, with both boards and panels, for a
+look in Fusion. inner-cover.dxf (two) and cover-window.dxf are the covers'
+outlines: MEC-23's tempered glass, or 0.6 mm picture-frame acrylic cut to
+it. leatherette-front.dxf (Half A's outer face, open round the front frame)
+and leatherette-back.dxf (Half B's, open round the mark) are the 0.5 mm
+leatherette on each flat outer face, seen from outside.
 """
 
 from pathlib import Path
@@ -62,7 +36,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-" + p.PROCESS if p.SERVICE else "") + ("-" + p.COVERS if p.FRAMED else "") + ("-small" if p.SMALL_HINGE else ""))
+OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -71,7 +45,7 @@ def on_bed(shape):
     return shape.moved(Location((0, 0, -shape.bounding_box().min.Z)))
 
 
-def print_piece(half, name, st5a=False):
+def print_piece(half, name):
     """A tray or bezel as it goes on the bed: as it lies in the open book.
 
     Half A's local frame is mirrored (model.panel_x_to_local), so its pieces
@@ -79,10 +53,9 @@ def print_piece(half, name, st5a=False):
     come out as their mirror image.
     """
     pieces = {
-        "tray": lambda: case.tray(half, st5a=st5a),
+        "tray": lambda: case.tray(half),
         "bezel": lambda: case.bezel(half),
         "frame": lambda: case.frame(half),
-        "ring": lambda: case.border_ring(half),
     }
     shape = pieces[name]()
     if half == "A":
@@ -94,16 +67,6 @@ def print_piece(half, name, st5a=False):
     return on_bed(shape)
 
 
-def tray_pieces(half):
-    """(stem, piece) of each tray written for a half: on pins, the ones to
-    print (Albert, 2026-11-19), and for ST-5A hinges."""
-    stem = f"tray-{half.lower()}"
-    pins = [(stem, print_piece(half, "tray"))]
-    if p.SMALL_HINGE:  # an ST-5A is wider than the small barrel
-        return pins
-    return pins + [(f"{stem}-st5a", print_piece(half, "tray", st5a=True))]
-
-
 def display_jig_piece():
     """The cover display's jig, face down: turned as tray-a is, so it is not
     printed as its mirror image, its legs up."""
@@ -113,12 +76,6 @@ def display_jig_piece():
 def front_frame_piece():
     """The front frame, face down, as it lies on the turned tray-a."""
     return on_bed(case.place_a(case.front_frame(), 180))
-
-
-def plug_piece():
-    """An ST-5A lug's end plug standing on its outer face, which shows. One
-    part for both ends: print two."""
-    return on_bed(case.st5a_plug().rotate(Axis.X, 90))
 
 
 PLUNGER_KINDS = {"button-page": "fore", "button-top": "top"}
@@ -138,14 +95,10 @@ def plunger_piece(kind):
 def closed_book():
     solids = []
     for half in ("A", "B"):
-        pieces = [case.tray(half), case.bezel(half), case.board_slab(half), case.panel(half)]
-        if p.FDM_RECESS:
-            pieces.append(case.border_ring(half))
+        pieces = [case.tray(half), case.bezel(half), case.frame(half), case.board_slab(half), case.panel(half)]
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
-        if p.FRAMED:
-            pieces.append(case.frame(half))
-            if half == "A":
-                pieces.append(case.front_frame())
+        if half == "A":
+            pieces.append(case.front_frame())
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
@@ -170,39 +123,20 @@ def write_dxf(face, path):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    names = ("bezel", "frame") if p.FRAMED else ("bezel",)
     for half in ("A", "B"):
-        for stem, piece in tray_pieces(half):
-            write_print(piece, stem)
-        for name in names:
+        for name in ("tray", "bezel", "frame"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
-        if p.FDM_RECESS:
-            write_print(print_piece(half, "ring"), f"border-ring-{half.lower()}")
-    if p.FRAMED:
-        write_print(front_frame_piece(), "frame-front")
+    write_print(front_frame_piece(), "frame-front")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
-    if p.PRINT_ST5A["plug"] > 0 and not p.SMALL_HINGE:
-        write_print(plug_piece(), "hinge-plug")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
-    if p.SERVICE:
-        print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
-        return
     for name, width, line in case.scoring_bars():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_print(display_jig_piece(), "jig-5-display")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
-    if not p.FRAMED:
-        # One piece first (Albert, 2026-11-17); the strips are the fallback.
-        for half in ("A", "B"):
-            write_dxf(case.vinyl_cut(half), OUT / f"vinyl-{half.lower()}.dxf")
-            write_dxf(case.vinyl_cut(half, strips=True), OUT / f"vinyl-{half.lower()}-strips.dxf")
-        write_dxf(case.outer_vinyl_cut("A", strips=True), OUT / "vinyl-front-strips.dxf")
-    # frame: the outer faces take leatherette in their recesses, one piece each.
-    outer = "leatherette" if p.FRAMED else "vinyl"
-    write_dxf(case.outer_vinyl_cut("A"), OUT / f"{outer}-front.dxf")
-    write_dxf(case.outer_vinyl_cut("B"), OUT / f"{outer}-back.dxf")
+    write_dxf(case.leatherette_cut("A"), OUT / "leatherette-front.dxf")
+    write_dxf(case.leatherette_cut("B"), OUT / "leatherette-back.dxf")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

@@ -74,9 +74,8 @@ def main():
     write_board("B", EXPORTS / "board-half-b.dxf")
     export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
     export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
-    # The print's flex for each cover variant (vinyl, frame) as well as the
-    # CNC case's three.
-    for length in [*model.hinge_flex_lengths(), p.PRINT_VINYL_FLEX_LENGTH, p.PRINT_FRAME_FLEX_LENGTH]:
+    # The print's flex as well as the model's three.
+    for length in [*model.hinge_flex_lengths(), p.PRINT_HINGE_FLEX_LENGTH]:
         dxf = ExportDXF()
         dxf.add_layer("OUTLINE")
         dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")

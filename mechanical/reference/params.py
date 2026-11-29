@@ -8,21 +8,6 @@ update both places.
 """
 
 import math
-import os
-
-# The print case's covers (Albert, 2026-11-14, dip-3jm.36): "vinyl", black
-# vinyl masks over each bezel's face and Half A's outer face, or "frame",
-# printed frames screwed down over the glass in their place (see "Frames").
-# DYADINK_COVERS chooses, read once here like DYADINK_PROCESS, and `mise run
-# case:frame` sets it. A value that differs is written `<frame> if FRAMED
-# else <vinyl>` beside its reason. "frame-recess" is the frames with the
-# leatherette recess on FDM too, its border printed apart and glued on (see
-# LEATHERETTE_RECESS), a variant to try (Albert, 2026-11-25); `mise run
-# case:frame-recess`.
-COVERS = os.environ.get("DYADINK_COVERS", "vinyl")
-if COVERS not in ("vinyl", "frame", "frame-recess"):
-    raise ValueError(f"DYADINK_COVERS is {COVERS!r}: vinyl, frame or frame-recess")
-FRAMED = COVERS in ("frame", "frame-recess")
 
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
@@ -268,8 +253,7 @@ USB_NOTCH_CENTRE_X = 10.0
 # knuckles clear both boards and both panels.
 HINGE_BARREL_DIAMETER = 11.0
 HINGE_AXIS_OFFSET = 3.0
-# Superseded for the CNC case by CNC_HINGE_CARTRIDGE (2026-11-08); the print's
-# pins keep this knuckle layout. Friction cartridge (MEC-04), decided with Albert 2026-10-07: Southco
+# The print's pins keep this cartridge's knuckle layout. Friction cartridge (MEC-04), decided with Albert 2026-10-07: Southco
 # ST-4A-3S-33, two per end, binned. The ST-4A-8S-33 chosen on 2026-10-04 was
 # out of stock; the 3S has the same cross-section and panel prep, and is the
 # part TD-ST-4-J tested (20,000 cycles, 200 N radial). Its +/-67% torque
@@ -337,11 +321,9 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # most 23.9 mm part open (case.print_flex_path), 24.4 since the hinge rose
 # to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05).
 # frame: the inner frames raise the hinge axis FRAME_THICKNESS, and the worst
-# path with it to 26.2 mm, so the variant takes its own, longer flex (Albert
-# ordering, 2026-11-14, dip-3jm.36). build.py writes both outlines.
-PRINT_VINYL_FLEX_LENGTH = 25.0
-PRINT_FRAME_FLEX_LENGTH = 27.0
-PRINT_HINGE_FLEX_LENGTH = PRINT_FRAME_FLEX_LENGTH if FRAMED else PRINT_VINYL_FLEX_LENGTH
+# path with it to 26.2 mm, so the frames case takes a longer flex (Albert
+# ordering, 2026-11-14, dip-3jm.36).
+PRINT_HINGE_FLEX_LENGTH = 27.0
 # print: the flex's spare over its worst path. Under HINGE_FLEX_SLACK,
 # itself a placeholder, since the hinge rose to 0.6 (Albert, 2026-11-07).
 # frame: 27 mm leaves 0.8.
@@ -380,50 +362,15 @@ CELL_LEADS_FROM = 30.0
 # choices for this print, not spec values; the spec still governs the CNC
 # case.
 #
-# The print case is built for one of two processes (Albert, 2026-11-14,
-# dip-3jm.35): "fdm", the H2D, or "mjf", PA12 at 3DPeople, whose design guide
-# asks 1.0 mm of every wall and edge, where the H2D prints two 0.4 mm lines.
-# DYADINK_PROCESS chooses, read once here, so everything derived from these
-# values agrees; `mise run case:mjf` sets it. A value that differs is written
-# `<mjf> if MJF else <fdm>` beside its reason. 3DPeople's rules, read
-# 2026-11-14 (3dpeople.uk/design-guide, /pa12-nylon-mjf): walls and edges 1.0
-# mm; through holes 1.5 mm plus 1 mm per 10 mm deep; parts that fit together
-# 0.2 mm free, 0.1 close; engraving 0.4 mm wide and deep; flat parts up to
-# about A5. Their guaranteed tolerance (/tolerance-accuracy, read in a
-# browser the same day): +/-0.3 mm or +/-0.3 %, whichever is greater, with
-# 95 % of parts inside +/-0.2 %. Only the glass pockets are widened for it
-# (PRINT_GLASS_GAP): the README's MJF section sets each fit against it.
-#
-# A third, "sla", is resin at JLC3DP (Albert, 2026-11-28, dip-3jm.41), a
-# rehearsal before a Form Studio 1. It follows JLC3DP's resin rules, read
-# 2026-11-28 (jlc3dp.com/help/article/3d-printing-design-guideline): +/-0.2
-# mm within 100 mm and +/-0.3 % above; holes print up to 0.3 small; 0.2 mm
-# between assembled parts and 0.5 between moving ones; over 1.5 mm of wall
-# round fasteners; nothing thinner than 0.8 (their quote page). MJF's 1.0 mm
-# minimums meet that last rule, so SLA takes MJF's geometry wherever a value
-# is written `<mjf> if SERVICE else <fdm>`, and its own where `if SLA`.
-PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
-if PROCESS not in ("fdm", "mjf", "sla"):
-    raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm, mjf or sla")
-MJF = PROCESS == "mjf"
-SLA = PROCESS == "sla"
-SERVICE = MJF or SLA  # printed by a service to its rules, not on the H2D
-if SLA and FRAMED:
-    raise ValueError("DYADINK_PROCESS=sla is for the vinyl covers only")
-# The print's hinge (Albert, 2026-11-27): "standard", the 11 mm barrel on
-# the model's axis, or "small", a barrel as small as the 1.5 mm pins allow
-# (PRINT_BARREL_DIAMETER), its axis as near the spine as the other half's
-# knuckles allow (case.hinge_axis). With "small" nothing of the hinge turns
-# inside the spine face, so the frames run out to it and take screws along
-# the spine (FRAME_SCREW_SPINE_Y). DYADINK_HINGE chooses; `mise run
-# case:frame-small` and `case:frame-recess-small` set it. Frames on FDM only.
-HINGE = os.environ.get("DYADINK_HINGE", "standard")
-if HINGE not in ("standard", "small"):
-    raise ValueError(f"DYADINK_HINGE is {HINGE!r}: standard or small")
-SMALL_HINGE = HINGE == "small"
-if SMALL_HINGE and (SERVICE or not FRAMED):
-    raise ValueError("DYADINK_HINGE=small is for the frames variants on FDM")
-MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if greater
+# One print case (Albert, 2026-11-29, dip-3jm.43): printed frames screwed
+# over the glass (dip-3jm.36), no leatherette recess, on the small pin hinge
+# (dip-3jm.40). Every other variant (vinyl covers, the recess, the 11 mm
+# barrel, ST-5A hinges, MJF and the first SLA) went with it; git has them.
+# The barrel is as small as the 1.5 mm pins allow (PRINT_BARREL_DIAMETER),
+# its axis as near the spine as the other half's knuckles allow
+# (case.hinge_axis), so nothing of the hinge turns inside the spine face and
+# the frames run out to it and take screws along the spine
+# (FRAME_SCREW_SPINE_Y).
 #
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
 # barely printed, its snaps let go and the boards rattled. The print is for
@@ -439,9 +386,8 @@ MJF_TOLERANCE = (0.3, 0.003)  # 3DPeople: mm, or this share of the dimension if 
 # print: the H2D's 0.4 mm nozzle. A feature under one line wide, or a wall
 # under two, prints ragged or not at all (dip-3jm.2).
 PRINT_NOZZLE = 0.4
-# The narrowest a wall, rib or ridge may be: two lines on the H2D, 3DPeople's
-# minimum wall in MJF.
-PRINT_MIN_FEATURE = 1.0 if SERVICE else 2 * PRINT_NOZZLE
+# The narrowest a wall, rib or ridge may be: two lines on the H2D.
+PRINT_MIN_FEATURE = 2 * PRINT_NOZZLE
 
 # No covering on the print (Albert, 2026-11-01, dip-3jm.11). The plastic
 # outer face takes the covering's place at the stack's outer plane, so both
@@ -452,10 +398,7 @@ PRINT_MIN_FEATURE = 1.0 if SERVICE else 2 * PRINT_NOZZLE
 # dip-s5l.10). The pocket is now cut for the 0.3 mm window and
 # PRINT_WINDOW_SHEET_TOL in whole layers, 0.4 mm (PRINT_WINDOW_POCKET), which
 # leaves 0.7: over FLOOR_MIN, so the face stays where it is.
-# mjf: 0.6 further out, so every floor skin left under a pocket, FLOOR_MIN,
-# is 3DPeople's 1.0 mm with nothing inside moved; each half is that much
-# thicker (Albert, 2026-11-14: the case may grow to meet their rules).
-PRINT_FACE_Z = -0.7 if SERVICE else -0.1
+PRINT_FACE_Z = -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
@@ -488,10 +431,7 @@ BOARD_PRELOAD = 0.0
 # outside the barrels, so both halves' knuckles hold it down. One line wide:
 # the barrels' undersides print as overhangs and droop, and 0.15 left the
 # bezels sitting on the barrels instead of under them (dip-3jm.23).
-# mjf: nothing droops, and the bezel's edge is blunted to 1.0 mm thick
-# (case.bezel), which moves where the barrels meet it; 0.3, as SWEEP_GAP,
-# keeps the lift they allow near 0.5 mm.
-BEZEL_ARC_GAP = 0.3 if SERVICE else 0.4
+BEZEL_ARC_GAP = 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
 # closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
 # from the axis, so a bezel riding high there props the fore-edge open 14
@@ -513,21 +453,12 @@ PRINT_BENCH_SPINE_RISE = 1.3
 PRINT_FORE_PROP_MAX = 1.5
 # Heat-set inserts and screws (Albert's stock, 2026-11-03): M2 x 4 long,
 # 3.5 OD. print: the hole is the usual 0.3 under the OD; print a test boss.
-# mjf: the same hole, for the same inserts, set by Albert. 3DPeople's own M2
-# inserts, fitted by them, want a 3.1 hole 4.4 deep with 2.0 mm of wall round
-# it (/threaded-inserts-service, read 2026-11-14); these have MEC-07's 1.2.
 INSERT_LENGTH = 4.0
 INSERT_OD = 3.5
 INSERT_HOLE = 3.2
 INSERT_HOLE_EXTRA = 0.5  # print: hole past the insert, for melt and the screw tip
-# sla: resin cracks round a heat-set insert, so the screws are M2 x 5
-# self-tappers straight into a pilot hole as deep as the insert's, with
-# JLC3DP's 1.5 mm of wall round it (Albert, 2026-11-28). 1.6, as the inner
-# frames' pilots; their holes print up to 0.3 small, so drill each to 1.6.
-# The screws stay on the inserts' axes, which leaves 2.0 round the pilot.
-SCREW_PILOT = 1.6
-SCREW_HOLE = SCREW_PILOT if SLA else INSERT_HOLE
-SCREW_WALL = 1.5 if SLA else MIN_WALL  # round the screw's hole in the tray
+SCREW_HOLE = INSERT_HOLE
+SCREW_WALL = MIN_WALL  # round the screw's hole in the tray
 SCREW_LENGTH = 5.0  # M2 x 5, socket or pan head
 SCREW_CLEARANCE = 2.4  # print: through the bezel
 # print: counterbore for the head, below the rim. ISO 4762 M2 heads are 3.8
@@ -538,9 +469,7 @@ SCREW_HEAD_BORE = (4.4, 2.2)
 # as their 8 mm clearance allows: the magnets pull the bezels' fore corners
 # up and a PETG bezel flexes, so at 20 and 100 the corners stood off their
 # trays (Albert, 2026-11-05, dip-3jm.23).
-# sla: the end ones 0.1 further out, since BEZEL_GAP and MAGNET_POCKET_GAP
-# bring the magnets 0.2 nearer.
-FORE_SCREWS_Y = (13.1, 72.0, 109.9) if SLA else (13.0, 72.0, 110.0)
+FORE_SCREWS_Y = (13.0, 72.0, 110.0)
 # print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
@@ -563,7 +492,7 @@ CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 LEDGE_REACH = 1.0  # print: how far the ledges reach in under the board edge
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
-FLOOR_MIN = 1.0 if SERVICE else 0.4  # print: thinnest floor left under a pocket
+FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
 # print (dip-3jm.20): each board is taped to the underside of its bezel's
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
@@ -578,8 +507,8 @@ FLOOR_MIN = 1.0 if SERVICE else 0.4  # print: thinnest floor left under a pocket
 BOARD_MARK = (1.0, 0.4)
 
 # Bezel
-BEZEL_GAP = 0.2 if SLA else 0.1  # print: bezel edge to the inside of the wall; sla: JLC3DP assembled
-# Every case (print, MJF and CNC) seats the same cover glass, so these hold
+BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
+# Every case (print and CNC) seats the same cover glass, so these hold
 # for all of them (dip-s5l.10).
 PANEL_POCKET_GAP = 0.1  # beyond the panel's worst-case outline (README panel table)
 COVER_LEDGE = 1.0  # the inner cover overlaps the panel pocket by this all round (MEC-05)
@@ -617,20 +546,16 @@ TEMPERED_WINDOW_TOL = 0.2
 # pocket opens into the antenna cable's channel in the floor.
 TEMPERED_WINDOW_RISE = 1.0
 # print: glass to its pocket, each side, before the glass's own tolerance
-# (TEMPERED_COVER_TOL, TEMPERED_WINDOW_TOL). mjf: glass can't be trimmed
-# (Albert, 2026-11-14), so the pocket takes it when printed as small as
-# MJF_TOLERANCE allows, 0.35 mm on its length, with 0.15 over. The vinyl
-# laps the joint and hides the gap.
-PRINT_GLASS_GAP = 0.25 if SERVICE else COVER_GAP
+# (TEMPERED_COVER_TOL, TEMPERED_WINDOW_TOL).
+PRINT_GLASS_GAP = COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
-# Frames (FRAMED; Albert, 2026-11-14, dip-3jm.36). In place of the vinyl,
+# Frames (Albert, 2026-11-14, dip-3jm.36). In place of the vinyl,
 # printed black frames lie over the glass, cover its edges, the panel's
 # border and the FPC folds at the bottom, and hold it down, each on its own
 # screws into the plastic. The two halves meet on the inner frames, so the
 # hinge axis, the rims' meeting plane and everything set from them stand
-# FRAME_THICKNESS higher; the bezel under each frame is the vinyl case's.
-# 1.0: 3DPeople's thinnest wall, so both processes print it (Albert).
+# FRAME_THICKNESS higher.
 FRAME_THICKNESS = 1.0
 # The front frame stands proud of Half A's outer face round the cover
 # window, so it guards the glass's face too (Albert). Its screws come in
@@ -643,7 +568,7 @@ FRONT_FRAME_THICKNESS = 1.5
 # 90 degrees; the countersink is cut 0.2 wider so the head sits flush.
 FRAME_SCREW_HEAD = 3.8
 FRAME_COUNTERSINK = FRAME_SCREW_HEAD + 0.2
-# PLACEHOLDER: the pilot for a thread-forming M2 in PETG and PA12; try it in a test piece and open it if the screw binds or the boss splits.
+# PLACEHOLDER: the pilot for a thread-forming M2 in PETG; try it in a test piece and open it if the screw binds or the boss splits.
 FRAME_SCREW_PILOT = 1.6
 FRAME_SCREW_TIP = 0.3  # print: pilot past the screw's tip
 # Lengths, head included as countersunk screws are measured: the inner
@@ -663,14 +588,14 @@ FRONT_SCREW_LENGTH = 5.0
 FRAME_SCREW_TOP_X = (13.0, 45.0)
 FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
 FRAME_SCREW_FORE_Y = (42.0, 91.0)
-# small: two more on the spine strip, where the frames bulged and kept the
+# Two more on the spine strip, where the frames bulged and kept the
 # book from closing (Albert, 2026-11-27), MEC-07's wall in from the spine
 # face round the countersink (case.frame_screw_points). The strip is too
 # narrow for MEC-07 both ways, so beside the glass's 0.4 mm ledge each pilot
 # keeps two lines (0.8) towards the glass (Albert). Along it, as even as the
 # end screws allow with each countersink 2 mm off the flex span; Albert to
 # confirm.
-FRAME_SCREW_SPINE_Y = (30.0, 85.0) if SMALL_HINGE else ()
+FRAME_SCREW_SPINE_Y = (30.0, 85.0)
 # (x, y) of the fore corners' screws, top then bottom, as near each corner
 # as MEC-07's wall allows round the countersink, to the frame's rounded
 # corner and to the closure magnet's hole, on either process (searched,
@@ -689,23 +614,12 @@ FRONT_BOSS_BOARD_GAP = 0.3  # print: a boss's top to the board's component face
 FRONT_FRAME_MARGIN = 3.0
 FRONT_FRAME_CORNER = 2.0
 FRONT_FRAME_CHAMFER = 0.5  # print: round the outer edge of its face
-# frame: both outer faces take Albert's leatherette, 0.5 mm thick
-# (2026-11-14). On MJF it lies in a recess: a raised border FACE_BORDER wide
-# and as tall as the leatherette runs round each face's edge, so it lies
-# flush (Albert). The border is FACE_CHAMFER and a 1.0 mm flat, as MEC-21's
-# on the CNC case. On FDM the face is flat and the leatherette lies on it as
-# the vinyl does, 0.5 mm proud (Albert, 2026-11-24): face down, only the
-# border's flat stood on the bed, the PETG face did not bond to the PLA fill
-# in the recess, and the trays curled off it.
-# frame-recess keeps the recess on FDM by printing the border apart, a ring
-# lying flat on the bed, glued on to the tray's flat face (Albert,
-# 2026-11-25): a 4.0 mm flat and slicer support in the recess curled just
-# as the 1.0 mm flat had, since the PETG face never bonds to PLA under it.
-# The front frame and the mark stand on the face; the leatherette is cut
-# round them, laid by hand (VINYL_REGISTRATION).
+# Both outer faces take Albert's leatherette, 0.5 mm thick (2026-11-14),
+# on the flat face, 0.5 mm proud (Albert, 2026-11-24): a recess curled the
+# FDM trays off the bed, since the PETG face never bonds to the PLA support
+# under it. The front frame and the mark stand on the face; the leatherette
+# is cut round them, laid by hand (LEATHERETTE_REGISTRATION).
 LEATHERETTE_THICKNESS = 0.5
-FDM_RECESS = COVERS == "frame-recess" and not MJF
-LEATHERETTE_RECESS = FRAMED and (MJF or FDM_RECESS)
 FACE_BORDER = 2.0
 # print: round each frame's opening at its face, where it steps down on to
 # the glass, so the edge reads softly (Albert, 2026-11-14). The outer edges
@@ -722,47 +636,14 @@ MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for 
 PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
-KNUCKLE_GAP = 0.5 if SLA else 0.3  # print: axial gap between knuckles; sla: JLC3DP moving
-# small: 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines
-# (Albert, 2026-11-27).
-PRINT_BARREL_DIAMETER = 5.0 if SMALL_HINGE else HINGE_BARREL_DIAMETER
-# print, ST-5A variant: pockets for CNC_HINGE_CARTRIDGE, pressed in (Albert,
-# 2026-11-13; bonded with epoxy in 6.0 mm bores before that). The bore is the
-# body's own diameter: FDM holes print undersize, so it comes out tight, and a
-# 5.5 mm drill opens it to size, as with the pins. The key slot is 0.1 over
-# the key, snug as printed, so the key carries the torque without play.
-# root_relief rounds the corner where bore meets slot, past the R1.0 fillets
-# at the key's root.
-# mjf: the same pocket. MJF holes do not print undersize as FDM's do, and
-# 3DPeople guarantee no better than +/-0.3 mm, so the fit is untested: the
-# drill opens a tight bore, and a loose one wants a drop of CA. The blind slot stops
-# 0.25 past the key's tip, not 0.55: the barrel left outside it is then 0.75
-# mm, the most an 11 mm barrel allows, where 4.6 left 0.45.
-# plug (Albert, 2026-11-17): Half A's 4.15 mm end lug, a ring split by its
-# key slot, broke too easily on the FDM print. The hinge now sits this much
-# deeper and a printed plug closes the lug's outer end, keyed, pressed in
-# flush: body and key the cartridge's own (5.5, 2.3), so it fits as the
-# cartridge does. mjf: no plug; PA12 is tougher, and that case is unchanged.
-# knuckle (dip-3jm.37; Albert, 2026-11-19): Half B's key slot points down
-# into the 3.3 mm neck where its barrel leaves the tray, the only place an
-# 11 mm barrel has plastic for it, and splits that neck for the pocket's
-# 7.45 mm. At 9 long the knuckle had 1.55 mm of whole neck, and both snapped
-# off there on the FDM print's first open and close. 16 leaves 8.55 mm whole,
-# taken from Half A's middle knuckles. mjf: the same slot in the same neck,
-# so the same length.
-PRINT_ST5A = {"bore": 5.5, "key_width": 2.4, "pocket_reach": 4.3 if SERVICE else 4.6, "knuckle": 16.0, "root_relief": 1.3,
-              "plug": 0.0 if SERVICE else 3.0, "plug_body": 5.5, "plug_key": 2.3}
+KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+# 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines (Albert,
+# 2026-11-27).
+PRINT_BARREL_DIAMETER = 5.0
 # print: radial gap round the barrel where the other half's knuckles turn.
-# sla: 0.3, under JLC3DP's 0.5 for moving parts: at 0.5 the sweep took Half
-# A's spine lip down to 0.2 mm where the other half's knuckles pass. Sand the
-# sweep if it rubs (2026-11-28, dip-3jm.41).
 SWEEP_GAP = 0.3
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
-# cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
-# 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
-CNC_FLEX_GAP = 0.25
-CNC_FLEX_SLOT_BELOW = 0.3
 # Stop feet below the barrel. They meet on the axis plane at 180 degrees, so
 # the case sets the stop (dip-ctw); the rims meet at 0. The CNC case's stand
 # this high; the print case's run up to the rim, off the flex span.
@@ -790,17 +671,11 @@ SWITCH_TRAVEL = 0.2  # Panasonic EVQP7A01P datasheet
 # and the knobs caught; 0.5 would meet the 0.4 mm rule but rattle. Halfway,
 # on Albert's call, 2026-11-09.
 PLUNGER_GAP = 0.3
-# print: bore round the plunger's body, each side. sla: 0.2, under JLC3DP's
-# 0.5 for moving parts: at 0.5 the page pair's bores stand 0.6 apart, under
-# MEC-07, and a square plunger turns in its bore. Sand a plunger that sticks.
+# print: bore round the plunger's body, each side. Sand a plunger that sticks.
 PLUNGER_BORE_GAP = 0.2
 PLUNGER_NOSE = (2.0, 1.2, 0.35)  # print: width along the wall, height, length
 PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
 CAP_PROUD = 0.75  # print: tune on the print (ERG-05)
-# cnc: the board drops straight in past metal caps, so no swing to clear.
-CNC_PLUNGER_GAP = 0.15
-CNC_PLUNGER_NOSE = (2.0, 1.2, 0.5)
-CNC_CAP_PROUD = 0.6
 # print: elongated page caps, length x height, and the MENU and SELECT caps'
 # diameter (ERG-03). As big as the walls allow (Albert, 2026-11-07, dip-3jm.31:
 # 5.0 x 1.8 and 2.6 were too small to find): the page pair's bores keep
@@ -813,10 +688,6 @@ PAGE_CAP = (6.0, 2.6)
 # off the knob, so those buttons pressed worse than the page pair.
 TOP_CAP = (4.0, 3.2)
 TOP_CAP_CORNER = 0.3
-# cnc: the same square cap in aluminium. Its bore runs about 8.5 mm through
-# the top wall and its boss, so JLCCNC's corner rule (depth / 10 + 0.5) gives
-# the bore R1.4 corners, and the cap's corners are that less the bore's gap.
-CNC_TOP_CAP_CORNER = 1.2
 CAP_CHAMFER = 0.3  # round each cap's face, on the bed
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:
@@ -827,7 +698,7 @@ SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and 
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6
-RESET_HOLE = 1.5 if SERVICE else 1.2  # print; mjf: 3DPeople's smallest through hole
+RESET_HOLE = 1.2  # print
 
 # Openings in Half A's bottom wall (main place.toml).
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
@@ -856,9 +727,6 @@ USB_OVERMOULD_MAX = (12.35, 6.5)
 # longer passes; the next FDM build tries his cables.
 USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.2, USB_OVERMOULD_MAX[1] + 0.2)
 USB_OPENING_RADIUS = USB_OPENING[1] / 2
-# cnc: the print's opening (2026-11-25). The CNC body is thinner: the tray
-# keeps 0.5 mm over it under the 0.7 lip ring, MEC-07's 1.2 in all.
-CNC_USB_OPENING = USB_OPENING
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
 SD_CENTRE_X = 66.3
 SD_CARD_WIDTH = 11.0  # microSD
@@ -879,8 +747,8 @@ DISPLAY_GAP = 0.2  # print: floor pocket round the cover display
 # and the 45 degree lead-in on the inner top edge: a display placed up to
 # DISPLAY_GAP plus that out still lands on the slope. Wide enough to leave a
 # flat top of two lines above the lead-in: at 1.2 it was one, a ridge that
-# breaks. mjf: wider by 0.2, so the flat top is PRINT_MIN_FEATURE.
-DISPLAY_GUIDE = (1.8 if SERVICE else 1.6, 1.2, 0.8)
+# breaks.
+DISPLAY_GUIDE = (1.6, 1.2, 0.8)
 # They run where the board's parts leave room over them (board_parts.json):
 # the top edge from this x, clear of the antenna cable's channel round the
 # spine corner, the fore edge from this y, the spine edge from this y, and
@@ -943,7 +811,7 @@ CABLE_CHANNEL_GAP = 0.3  # print: each side of the cable, in its channel
 # Nothing hangs low over those runs (the board's underside is 3.2 mm above
 # the floor, J6's 2.2), so the groove is 0.7 deep, over half the cable, and
 # leaves five layers. Only the plug's pocket and the stub under U1's can go
-# down to FLOOR_MIN. mjf: FLOOR_MIN is already 1.0, so nothing changes.
+# down to FLOOR_MIN.
 CABLE_GROOVE_FLOOR = 1.0
 # print: the top wall left outside the antenna cable's gutter.
 ANTENNA_GUTTER_WALL = 2.0
@@ -969,7 +837,7 @@ TALL_PARTS = {
 # magnets sit in the bezel, not the tray, so nothing in the tray stands over
 # the board and it drops straight in (dip-3jm.15).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
-MAGNET_POCKET_GAP = 0.2 if SLA else 0.1  # print: radial; sla: JLC3DP assembled
+MAGNET_POCKET_GAP = 0.1  # print: radial
 MAGNET_GLUE = 0.1  # print: pocket's depth beyond the disc, for the glue it is pressed flush on
 MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2
@@ -989,7 +857,7 @@ PRINT_HALL_MARGIN = 1.4
 # stacked, give 1.76.
 # frame: the inner frames open it 2.0 further, to 12.8 mm, where the pair
 # gives 1.14 times; two 6 x 2 N52 discs give 1.61 (dip-3jm.36).
-PRINT_TRIGGER_MAGNET = (6.0, 4.0) if FRAMED else (5.0, 4.0)
+PRINT_TRIGGER_MAGNET = (6.0, 4.0)
 TRIGGER_BOSS_WALL = MIN_WALL  # print
 
 
@@ -1009,25 +877,21 @@ RIM_CHAMFER = 0.5  # round each rim: closed, the seam reads as a small V
 SEAM_CHAMFER = 0.4  # each side of the tray-bezel joint: a V shadow line
 KNUCKLE_END_CHAMFER = 0.3  # round the top of each knuckle's ends
 RESET_COUNTERSINK = 2.4  # print: across, at the face, 90 degrees
-# The mark, debossed in Half B's back, centred low on it. The back vinyl is
-# cut round it with this much gap.
+# The mark, debossed in Half B's back, centred low on it. The back's
+# leatherette is cut round it with this much gap.
 MARK_TEXT = "dyad.ink"
 MARK_SIZE = 7.0  # font size: the smallest whose strokes all print a line wide
 MARK_DEPTH = 0.4  # two layers
 MARK_CENTRE = (40.0, 14.0)
-MARK_VINYL_GAP = 1.5
+MARK_LEATHERETTE_GAP = 1.5
 
-# print (Albert, 2026-11-06, dip-3jm.26): thin matte black self-adhesive craft
-# vinyl over each bezel's inner face, cut on the H2D's cutting module. It
-# covers the rim and screw heads, laps over the step on to the clear sheet
-# and holds it, and hides the panel's border, frontlight edge and FPC strip.
-# Unlisted. Albert measured 0.15 mm with the backing paper on (2026-11-16),
-# so applied it is thinner; 0.15 is the worst case for every clearance.
-# PLACEHOLDER: the vinyl's applied thickness, adhesive included, backing off; measure it stuck down.
-VINYL_THICKNESS = 0.15
-VINYL_EDGE_INSET = 0.3  # print: in from every edge of the bezel's face, so no edge lifts
-VINYL_REGISTRATION = 0.3  # print: laid by hand to the bezel's edges
-VINYL_CUT_GAP = 3.0  # print: between the four strips of a frame in its cut file (Albert, 2026-11-07)
+# print: the leatherette is laid by hand, so it stands this far in from
+# every edge of the face, so no edge lifts, and its openings this far round
+# what they clear.
+LEATHERETTE_EDGE_INSET = 0.3
+LEATHERETTE_REGISTRATION = 0.3
+# print: an inner frame's play on its screws, which its opening allows for.
+FRAME_PLAY = 0.3
 
 # Scoring jig for the clear sheet (Albert, 2026-10-25, dip-3wu). 0.6 mm
 # acrylic is past the H2D blade's 0.5 mm limit, so it is scored by hand and
@@ -1040,150 +904,3 @@ JIG_THICKNESS = 3.0  # print
 JIG_HOOK_WIDTH = 2.0  # print: hook lip in plan
 JIG_HOOK_DROP = 0.4  # print: under the thinnest sheet (0.5 mm PETG), so the bar sits flat on it
 JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife starts off the sheet
-
-# --------------------------------------------------------------------------
-# M2 CNC case (dip-s5l): a 6061 tray per half and a snap-in black inner
-# frame (dip-kh4), built in cnc_case.py (dip-ydb) and printed first in black
-# MJF PA12 as the MEC-09 fit check (dip-wvq). Values marked "cnc" are choices
-# for the machined case, not spec values.
-# --------------------------------------------------------------------------
-
-# Half B's measured cell leaves 0.7 mm of top wall at 118 long
-# (CELL_WALL_POCKET). The CNC halves are that much longer instead, at the
-# top only, so MEC-07's 1.2 mm wall holds and the boards and panels keep
-# their places (Albert, 2026-11-01). They are PLUG_ROOM longer again so
-# the cell clears its plug in J4 (Albert, 2026-11-03, dip-s5l.11).
-CNC_HALF_LENGTH = HALF_LENGTH + CELL_WALL_POCKET + PLUG_ROOM
-# JLCCNC's CNC machining design guideline (read 2026-11-01): the smallest
-# inside corner radius is depth / 10 + 0.5, and R0.5 is possible down to
-# 3 mm deep. Metal walls: 0.8 mm recommended, 0.5 the absolute minimum.
-CNC_RADIUS_SHALLOW = 0.5  # cnc: cuts up to 3 mm deep, from the outer face or through a wall
-CNC_RADIUS_DEEP = 1.5  # cnc: cuts from the rim, up to 7.6 mm deep (1.26 by the rule)
-# MEC-11 asks 2 to 3 mm. MEC-16 takes the border off the 2.7 mm outer corner
-# radius, which leaves under R0.5 past a 2.2 mm border; 2.0 leaves R0.7.
-LEATHER_BORDER = 2.0
-MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
-# cnc: the antenna's spine end and lower long edge (dip-s5l.6). X keeps it
-# 10 mm clear of MENU's bore (MCU-03); Y keeps it inside the leather recess.
-# cnc: the hinge (MEC-04, decided with Albert 2026-11-08): one per end.
-# Southco drawing J-ST-5A rev G sheets 1 and 2 (metal panel prep) and
-# performance data TD-ST-5-J. The drawing's metal prep (metal_bore, key_width,
-# key_reach, 8 R0.3 crush ribs) is not what is cut: see CNC_HINGE_POCKET.
-CNC_HINGE_CARTRIDGE = {
-    "part": "Southco ST-5A-10S-33",
-    "torque_nm": 0.113,
-    "torque_tol_nm": 0.023,
-    "length": 11.8,
-    "housing": 7.5,
-    "adapter": 4.25,
-    "housing_depth_max": 7.45,  # note E
-    "adapter_depth_max": 4.15,  # note E
-    "metal_bore": 5.445,  # +/-0.03, no draft
-    "key_width": 2.254,  # +/-0.03, no draft
-    "key_reach": 4.35,  # +/-0.1, from the bore's centre
-    "axis_offset": 0.45,  # rotation axis from the bore's centre, away from the key
-    "body": 5.5,  # sheet 1, reference only: measure a sample
-    "key": 2.3,  # sheet 1, reference only
-    "key_tip": 4.05,  # sheet 1: key's end from the bore's centre
-    "key_tip_radius": 0.5,  # sheet 1: 2X R0.5 on the key's end
-    # Southco's STEP model (step/Southco-ST-5A-10S-33.step, 2019-01-23): 2X R1.0
-    # where the key meets the body. It draws the body 5.5 and the key tip at
-    # 4.05, as sheet 1 does, and the key 2.27 wide.
-    "key_root_radius": 1.0,
-    "radial_load_n": 223,  # applied once, TD-ST-5-J
-    "cycles": 20000,  # closed to 180 degrees and back, TD-ST-5-J
-}
-CNC_KNUCKLE_GAP = 0.2  # cnc: the cartridge stands 0.15 proud of its two pockets
-# cnc: plain pockets at JLCCNC's standard +/-0.1, the cartridge bonded in with
-# retaining compound (Albert, 2026-11-08): not Southco's press fit, so bench
-# test one (dip-s5l). Sized to clear the cartridge with the pocket 0.1 small.
-# The barrel's slot end is full round, R1.25 for its 7.45 mm depth, so it
-# reaches further to clear the key's corners.
-# root_relief rounds the two corners where bore meets slot, past the key's
-# R1.0 root fillets, as the print's pockets do (dip-s5l.17). Cut along the
-# bore with the slot's cutter, it costs no more than a sharp corner.
-CNC_HINGE_POCKET = {"bore": 5.7, "key_width": 2.5, "reach": {"lug": 4.4, "barrel": 4.65}, "root_relief": 1.3}
-CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
-# cnc: both end walls, thick enough for a tapped M2 with MEC-07's 1.2 either
-# side (M2 thread 2.0), so the frame's spine end can be screwed down (Albert,
-# 2026-11-08). The cavity keeps its place; the halves grow outwards.
-CNC_END_WALL = 4.4
-# cnc: the frame's screws are countersunk M1.6 into tapped holes (MEC-08,
-# Albert, 2026-11-25). An M2's 3.8 mm head, at the middle of the 4.4 mm end
-# walls where MEC-07 puts its thread, broke into the rim's chamfer. ISO 7046
-# M1.6: head 3.0 across, 0.96 high. Each hole stands as far inboard as
-# MEC-07's wall round its thread allows. Verify the head against the screws
-# bought.
-CNC_SCREW_THREAD = 1.6
-CNC_SCREW_HEAD = 3.0
-CNC_SCREW_HEAD_HEIGHT = 0.96
-CNC_COUNTERSINK = CNC_SCREW_HEAD + 0.2  # as the print's, so the head sits flush
-CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit, through the frame's band
-CNC_SCREW_LENGTH = 4.0  # head included, as countersunk screws are measured
-CNC_SCREW_TAP = (1.25, 5.0)  # cnc: M1.6 tap drill, depth from the ring's seat on the wall
-# cnc: the inner frame (dip-s5l.3), two 6061 parts as the print's bezel and
-# frame are (Albert, 2026-11-25). The lower frame sits in the cavity: it
-# clamps the board, locates the panel in its pocket and carries the cover on
-# shoulders beside it. The lip ring, CNC_RING thick, lies over it and over
-# the fore and end walls out to the outer faces, and laps the cover's edges,
-# so only metal and the opening show (SUN-01). The walls stop CNC_RING below
-# the rim, a V shadow line at the joint as on the print; the spine wall
-# stays full height for the knuckles, both parts CNC_FRAME_GAP inside it.
-# 0.7: thin enough that the rim stays where it was, thick enough to machine.
-CNC_RING = 0.7
-CNC_FRAME_GAP = 0.1
-# cnc: the lower frame has no floor under the panel, which aluminium can't
-# make 0.3 mm thick. The panel's back is taped to the board's back face, its
-# front 0.1 under the cover at nominal thickness, touching it at +0.1.
-CNC_PANEL_TAPE = 0.1
-# cnc: the ring's own screws into the lower frame, along its fore strip
-# between the walls' screws (y), countersunk M1.6 x 2.5: a 2.0 deep tapped
-# hole leaves 0.3 above the board. Its spine strip has no room for one
-# beside the other half's barrel sweep, so it is held at its ends (Albert,
-# 2026-11-25: screws only).
-CNC_RING_SCREWS_Y = (30.0, 91.0)
-CNC_RING_SCREW_X = 71.9
-CNC_RING_SCREW_LENGTH = 2.5
-CNC_RING_TAP = (1.25, 2.0)
-# cnc: the front frame round the cover window, as the print's frames variant
-# has (Albert, 2026-11-25): aluminium, FRONT_FRAME_THICKNESS proud of Half
-# A's face, lapping the window glass. Four countersunk M1.6 x 5 from outside
-# at FRONT_FRAME_SCREWS, tapped into bosses from the tray's floor, blind
-# CNC_FRONT_TAP_TOP_GAP under each boss's top. The leather recess leaves a
-# flat island under it, so the covering butts its edge.
-CNC_FRONT_SCREW_LENGTH = 5.0
-CNC_FRONT_TAP_TOP_GAP = 0.5
-CNC_MAGNET_SKIN = 0.4  # MEC-17: 0.3 to 0.5 mm of the ring over each closure magnet
-CNC_ANTENNA_X0 = 14.5
-CNC_ANTENNA_Y0 = 112.9
-CNC_MIN_WEB = 0.5  # JLCCNC's absolute minimum metal wall (read 2026-11-01)
-CNC_ANTENNA_NOTCH = (3.0, 3.0)  # cnc: width and reach, for the cable to bend up out of the opening
-# cnc: Half B's cell. Ribs locate it on the two sides the walls don't, and the
-# floor is let down between the board's cut edge and the cell for its leads,
-# splices and tails (print: dip-3jm.22), as far as JLCCNC's minimum allows.
-CNC_CELL_GUIDE_GAP = 0.3
-CNC_CELL_GUIDE_WIDTH = 1.0
-CNC_CELL_GUIDE_TOP = 3.0
-CNC_CELL_RECESS_Z = 1.1
-# The cover display rests face down on an aluminium ledge round the
-# aperture, as on the print, and the window sits flush in a pocket in the
-# outer face over it (Albert, 2026-11-01). The ledge is the stack's 0.3 mm
-# tape layer (3.3). The window is the display's outline, so MEC-21's 6 mm of
-# leather fits between it and the lip, where a 1.5 mm border would leave 4.9.
-# The print takes the same window (dip-s5l.10).
-WINDOW_THICKNESS = STACK_HALF_A_UNDER_DISPLAY["cover window"]
-DISPLAY_LEDGE = STACK_HALF_A_UNDER_DISPLAY["tape"]
-# cnc: the window is MEC-23's tempered rectangle, bare, 0.3 mm (Albert,
-# 2026-11-25), bonded flush on thin double-sided tape (MEC-13), so its
-# pocket is 0.4 deep and the ledge over the display 0.6, past JLCCNC's 0.5.
-CNC_WINDOW_TAPE = 0.1
-CNC_WINDOW_POCKET = PRINT_WINDOW_SHEET + CNC_WINDOW_TAPE
-# MEC-24: a 45 degree chamfer round the rim's perimeter. The outer face's is
-# FACE_CHAMFER, which with LEATHER_BORDER leaves MEC-21's 1.0 mm brushed
-# flat on every side of the recess.
-EDGE_CHAMFER = 0.5
-# Board support: pads along the walls under the board's edge, clear of the
-# keep-outs. A pad shorter than this along the wall is left out.
-PAD_MIN = 2.0  # cnc
-# No pad within this of a switch along its wall, for the caps' bores (dip-s5l.5).
-BUTTON_KEEPOUT = 4.0  # cnc

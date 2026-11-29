@@ -198,7 +198,7 @@ The plain tempered glass rectangles of MEC-23, both sizes as options on [one lis
 
 ## 12. JLCCNC and JLC3DP (M2 metal case, one book)
 
-Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings come from `mise run cnc` (`*-threads.pdf`, `cnc_drawing.py`).
+Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings came from the first `cnc_case.py` and `cnc_drawing.py`, removed on 2026-11-29 so the CNC case can be rebuilt from the print case: the rebuild needs a fresh quote.
 
 | Part | Finish | $ | £ (at 0.75) |
 |---|---|---|---|
