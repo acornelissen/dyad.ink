@@ -14,12 +14,12 @@ Keep each import shipment under £135 so VAT is paid at checkout (spec §10).
 | Half B board, assembled | NextPCB PCBA, package in `hardware/half-b/production/nextpcb/` | 5 | USD 186.31 (2026-10-09 quote) |
 | Antenna relay board, assembled | NextPCB PCBA, package in `hardware/antenna-relay/production/nextpcb/`; quoted with the boards (dip-4dx), **dropped** (Albert, 2026-11-08: M2 keeps the Kyocera antenna on its own cable) | 0 | USD 260.90 for 5 (2026-10-09 quote) |
 | Hinge flex | NextPCB flex, rolled-annealed copper, **hinge-flex-36 only** (Albert, 2026-10-09, on cost; dip-jky, dip-0qh) | 5 | USD 184.61 (2026-10-09 quote; 32 and 34 quoted at 164.61 and 184.61 and dropped) |
-| Case | JLC3DP, MJF PA12 in black: the CNC case's geometry from `case.py`, as the MEC-09 rehearsal (dip-wvq, dip-s5l.7) | 1 | quote |
+| Case | JLC3DP, MJF PA12 in black, as the MEC-09 rehearsal (dip-wvq, dip-s5l.7); **dropped** (Albert, 2026-11-19, dip-org: the FDM case stands in for it) | 0 | quote |
 | Fitted covers | Clear PMMA, 0.7 mm, transparent polishing, machined by [JLCCNC](https://jlccnc.com/cnc-machining) (SUN-03) | 1 set | quote |
 
 - Spec §10 budgets £550 to £1,000 across the JLC services. NextPCB's quote was USD 1,412.31 (2026-10-09), USD 802.19 with 32, 34 and the relay board dropped. **Ordered 2026-10-16:** main, half-b and hinge-flex-36, USD 810 including shipping, DFA passed, 14 working days. Main's first working Gerbers (2026-10-17) were not approved: C35 sat in the microSD card path (dip-aqb). The fixed package moves C35 and TP13 behind the socket; it changes F.Cu, B.Cu, mask, paste and silk near J2 and C35's CPL row, and the BOM is unchanged. **Resubmitted and its new working Gerbers approved** (dip-dw0, confirmed 2026-10-25).
 - **NextPCB import VAT: budget about £135.** The order is over £135, so the courier collects VAT and a clearance fee before delivery: at HMRC's October 2026 rate (USD 1.3456 to the pound) the order is £602 and its VAT £120; duty should be 0% (HS 8534); DHL and UPS charge £11 or 2.5% of the tax, whichever is greater, plus VAT on that fee (£13.20). FedEx's UK fee couldn't be read.
-- Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
+- (Dropped, kept for the record.) Case in black MJF PA12, not resin: heat-set inserts crack brittle resin, and a translucent resin next to the panels breaks SUN-02. JLC3DP's minimum MJF wall is 2.0 mm ([design guideline](https://jlc3dp.com/help/article/3d-printing-design-guideline)), against MEC-07's 1.2 mm, so expect walls to be flagged at order.
 - Covers: every stack assumes 0.7 mm and PHY-02 has 0.1 mm to spare. Ask JLCCNC whether they will machine and polish 0.7 mm PMMA; their guidance keeps acrylic walls above 1.5 to 2 mm. If they refuse, use 1.0 mm for M1 only and accept the 0.3 mm per half PHY-02 overrun on the printed prototype. Not "blue-tinted vapor polishing": it tints (SUN-03).
 - Flex: upload `hardware/hinge-flex/production/nextpcb-flex-{32,34,36}/gerbers.zip` from `mise run fab` (36 only for Rev A). NextPCB's flex quote form, as read on 2026-10-06 (dip-0qh):
 
@@ -110,7 +110,7 @@ Costs are DigiKey's prices **ex VAT**; add 20%.
 |---|---|---|---|
 | Hinge cartridges | Southco ST-5A-10S-33, [Southco UK shop](https://shop.southco.com/en_gb/hinges) (2026-11-08; the listing doesn't show stock) | 2 per device, plus spares for press trials | £8.71 each |
 
-- One per end, two per device (MEC-04). Torque is 0.113 ±0.023 N·m per part, so no binning.
+- One per end, two per device (MEC-04). Not for the CNC rebuild, which turns on a steel pin (Albert, 2026-11-29, dip-s5l.18), unless MEC-04 stands. Torque is 0.113 ±0.023 N·m per part, so no binning.
 - Bonded into plain pockets with retaining compound (MEC-04), so a fitted hinge can't be reused. Buy a spare for the bench test, and keep the compound off the hinge's split.
 
 ---
