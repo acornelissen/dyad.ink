@@ -36,6 +36,7 @@ Decided with Albert 2026-10-19 (dip-3jm): a printed case for the H2D, matte PLA 
 
 ```sh
 mise run case         # STLs, cover and leatherette DXFs and case-closed.step into mechanical/exports/case (not committed)
+mise run case:sla     # the same case in resin for JLC3DP into mechanical/exports/case-sla
 mise run case:parts   # after a board changes: re-read part heights into board_parts.json
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
@@ -98,6 +99,20 @@ Printed black frames screwed down over the glass (Albert, 2026-11-14, dip-3jm.36
 ### Small hinge
 
 Albert, 2026-11-27 (dip-3jm.40): thin frames bulged at the spine and kept the book from closing on the 11 mm barrel. The knuckles are a 5.0 mm barrel on the 1.5 mm pins, 1.65 mm (four lines) round the 1.7 run bore. The axis stands 0.6 above the rim and 2.73 outside the spine edge, as near as the other half's knuckles allow: their sweep passes 0.3 clear of each rim's spine corner, so nothing of the hinge turns inside the spine face. Closed, the spine stands 5.2 mm proud of the spine edge; open flat the spine edges are 5.5 apart. The bezels and frames have no spine arc and run out to the spine face, and the sandwich drops straight in. Each frame takes two screws along the spine, 1.2 mm in from the spine face round the countersink (x 3.2), at y 30 and 85; each countersink stands 2 mm off the flex span. The strip is 4.8 wide, too narrow for MEC-07 both ways: beside the glass's 0.4 mm ledge at the bezel's top each pilot keeps 0.8 (two lines) towards the glass (Albert).
+
+### SLA resin
+
+The same case in resin at JLC3DP (Albert, 2026-11-29, dip-3jm.44), a rehearsal before a Form Studio 1. `DYADINK_PROCESS=sla` chooses it when `params.py` is read, and `mise run case:sla` writes the trays, bezels, frames, `button-sprue` and the closed book into `case-sla`; the jigs and cut sheets are the FDM run's. It follows JLC3DP's resin rules (jlc3dp.com/help/article/3d-printing-design-guideline, read 2026-11-28): ±0.2 mm within 100 mm and ±0.3 % above, holes up to 0.3 mm small, 0.2 mm between parts that fit together and 0.5 between parts that move, over 1.5 mm of wall round fasteners, nothing under 0.8 mm, no part under 5 × 5 × 5 mm. What differs, each beside its value in `params.py` as `if SLA`:
+
+- **Outer faces 0.4 mm further out**, so every skin left under a floor pocket is 0.8 mm and nothing inside moves. Each half is 0.4 mm thicker.
+- **Self-tappers, not inserts** (Albert, 2026-11-28: heat-set inserts crack resin). The ten bezel screws are M2 × 5 pan-head self-tappers for plastic, into 1.6 mm pilots as deep as the insert holes, on the inserts' axes, so 2.0 mm of wall stands round each, over JLC3DP's 1.5. Drill each pilot, and the frames' pilots, to 1.6.
+- **Clearances.** Bezel to wall and the magnet pockets 0.2 a side (assembled). Knuckles 0.5 apart and the sweep round the barrel 0.5 (moving): the axis moves 0.2 further from the spine, so the spine stands 5.44 proud closed, not 5.24, and the sweep still turns outside the spine face. The magnets come 0.2 nearer the end fore screws, so those stand at y 13.1 and 109.9. The button bores stay 0.2 a side: at 0.5 the page pair's bores stand under MEC-07 apart and a square plunger turns. Sand a plunger that sticks.
+- **Glass pockets 0.25 a side**, not 0.15: glass can't be trimmed, so each pocket takes its glass printed as small as JLC3DP allow (0.35 on a cover's length). That moves the frame's two spine screws 0.1 nearer the spine face (their countersinks 1.1 from it, past 0.8), so each pilot keeps its 0.8 to the glass.
+- **Floors.** The board's guide groove in each bezel's floor is 0.2 deep, which resin keeps crisp and which leaves 0.8 of floor. Over each panel tail's fold the cover's ledge would be a 0.5 skin, so under the cover the fold's opening runs up to it. The slots over the USB-C receptacle's legs go through the floor, and so do the inner frames' pilots in the bezel, since a blind bottom would leave under 0.8; the screws' tips still stop inside the bezel. The reset pinhole is 1.5.
+- **Buttons on a sprue.** A page plunger is under JLC3DP's 5 mm smallest part, so `button-sprue` carries all six on a 1.6 mm rail, each hung by a 1.0 mm gate from the middle of its flange's lower edge, hidden in the wall: cut each off and sand the nub flush.
+- **Pin bores** are the FDM case's 1.4 pressed and 1.7 running; resin holes print small, so expect to drill them 1.5 and 1.6.
+
+Choose an opaque resin (SUN-02): JLC Black, Imagine Black or 9600 matte white, not 8001, which is translucent. None of JLC3DP's pages says the black resins are opaque, so ask before ordering. JLC Black is the one they call tough; Imagine Black (6 to 9 % elongation) and 9600 (5.5 %) are brittle. JLC3DP's wall rule for parts 100 to 200 mm across is 1.5 to 2.0 mm, against MEC-07's 1.2, so expect the walls to be flagged at the quote. Still under 0.8, for JLC3DP to judge at the quote: the plungers' 0.6 mm flange rims and the mark's strokes, a 0.4 mm line wide.
 
 ## M2 CNC case
 

@@ -166,9 +166,13 @@ def test_frame_countersinks_keep_a_wall_to_the_frames_edge(half):
     top = [f for f in frame.faces().filter_by(Axis.Z) if abs(f.center().Z - case.Z_RIM) < 1e-6]
     face = shapely.union_all([plan(f) for f in top])
     outline = shapely.Polygon(max(getattr(face, "geoms", [face]), key=lambda g: g.area).exterior)
+    # sla: the spine screws stand nearer the spine face, JLC3DP's 0.8 or
+    # more from it, so their pilots keep 0.8 to the wider glass pocket.
+    x0 = case.cover_pocket()[0]
     for x, y in case.frame_screw_points(half):
         edge = outline.exterior.distance(shapely.Point(x, y))
-        assert edge - p.FRAME_COUNTERSINK / 2 >= p.MIN_WALL - 0.01, ((x, y), edge)
+        least = 0.8 if p.SLA and x < x0 else p.MIN_WALL
+        assert edge - p.FRAME_COUNTERSINK / 2 >= least - 0.01, ((x, y), edge)
 
 
 @pytest.mark.parametrize("half", HALVES)

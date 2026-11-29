@@ -57,6 +57,15 @@ check_mechanical() {
   fi
   echo "tests: mechanical reference model"
   uv run --quiet --only-group mechanical python -m pytest -q mechanical/reference/tests || fail=1
+  # The print case again in resin (params.PROCESS): the tests that hold for
+  # both processes, and the resin case's own.
+  echo "tests: print case, SLA"
+  DYADINK_PROCESS=sla uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_case_frame.py \
+    mechanical/reference/tests/test_case_small_hinge.py \
+    mechanical/reference/tests/test_cover_glass.py \
+    mechanical/reference/tests/test_case_sla.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware
