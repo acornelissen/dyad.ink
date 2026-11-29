@@ -425,8 +425,10 @@ def test_bezel_shows_where_the_board_is_taped(half):
     # floor down, so the groove is in the first layers on the bed: two 0.2 mm
     # layers deep, so first-layer squish can't close it, and over two lines
     # wide, with most of the floor left above it.
+    # sla: one 0.2 mm groove is crisp in resin, and leaves JLC3DP's 0.8.
     w, depth = p.BOARD_MARK
-    assert depth >= 2 * 0.2
+    assert depth >= (0.2 if p.SLA else 2 * 0.2)
+    assert p.PRINT_BEZEL_FLOOR - depth >= (0.8 if p.SLA else 0.4)
     assert w >= 2 * p.PRINT_NOZZLE
     assert p.PRINT_BEZEL_FLOOR - depth >= 3 * 0.2 - 1e-9
     z = case.Z_PCB_B + depth / 2

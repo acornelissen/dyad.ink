@@ -26,6 +26,11 @@ outlines: MEC-23's tempered glass, or 0.6 mm picture-frame acrylic cut to
 it. leatherette-front.dxf (Half A's outer face, open round the front frame)
 and leatherette-back.dxf (Half B's, open round the mark) are the 0.5 mm
 leatherette on each flat outer face, seen from outside.
+
+With DYADINK_PROCESS=sla (`mise run case:sla`) the same case is written
+for resin at JLC3DP into mechanical/exports/case-sla (dip-3jm.44): the
+trays, bezels, frames, button-sprue (the six plungers on one runner) and
+the closed book. The jigs and cut sheets are the FDM run's.
 """
 
 from pathlib import Path
@@ -36,7 +41,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case-sla" if p.SLA else "case")
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -127,9 +132,13 @@ def main():
         for name in ("tray", "bezel", "frame"):
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     write_print(front_frame_piece(), "frame-front")
+    export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
+    if p.SLA:
+        write_print(on_bed(case.plunger_sprue()), "button-sprue")
+        print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
+        return
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
-    export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     for name, width, line in case.scoring_bars():
         write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_print(display_jig_piece(), "jig-5-display")

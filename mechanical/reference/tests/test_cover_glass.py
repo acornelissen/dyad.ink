@@ -121,6 +121,7 @@ def test_print_pockets_stand_the_gap_off_the_glass():
     assert plan([case.window_pocket()]).area == pytest.approx((wx1 - wx0 + 2 * g) * (wy1 - wy0 + 2 * g), rel=1e-6)
 
 
+@pytest.mark.skipif(p.SLA, reason="sla: each pocket is 0.2 mm larger again, for JLC3DP's tolerance (test_case_sla)")
 def test_print_pockets_are_the_sizes_albert_asked_for():
     # 2026-11-19: 0.1 more on the cover pocket's width and length than the
     # 65.3 x 117.3 that printed, and the 75 x 50 window with 0.2 on top of

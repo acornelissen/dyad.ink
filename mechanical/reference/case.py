@@ -648,6 +648,27 @@ def plunger_local(half, name):
     return shape
 
 
+def plunger_sprue():
+    """SLA: the six plungers standing on their caps in a row, four page and
+    two top, each hung by a gate from the middle of its flange's lower edge
+    on to a straight rail, the flanges' middles level with it."""
+    names = [n for half in ("A", "B") for n, (wall, _) in p.SWITCHES[half].items() if wall == "fore"][:4]
+    names += [n for half in ("A", "B") for n, (wall, _) in p.SWITCHES[half].items() if wall == "top"][:2]
+    halves = {n: h for h in ("A", "B") for n in p.SWITCHES[h]}
+    d, run = p.SPRUE_GATE
+    r = p.SPRUE_RAIL / 2
+    level = max(plunger_depths(halves[n], n)[0] + p.PLUNGER_FLANGE[1] / 2 for n in names)
+    shape = box(-p.SPRUE_PITCH / 2, (len(names) - 0.5) * p.SPRUE_PITCH, -r, r, level - r, level + r)
+    for i, name in enumerate(names):
+        piece = plunger_local(halves[name], name)
+        mid = plunger_depths(halves[name], name)[0] + p.PLUNGER_FLANGE[1] / 2
+        x, y = i * p.SPRUE_PITCH, r + run - piece.bounding_box().min.Y
+        shape += piece.moved(Location((x, y, level - mid)))
+        shape += along_y(d / 2, r - 0.1, r + run + 0.1, x, level)
+    shape.label = "plunger sprue"
+    return shape
+
+
 def plunger(half, name):
     """A switch's plunger at rest in its bore, in the half's frame."""
     plane, _ = plunger_frame(half, name)
@@ -1343,6 +1364,11 @@ def bezel(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
+        if p.SLA:
+            # The cover's ledge would stand over the fold as a 0.5 mm skin,
+            # under JLC3DP's 0.8, so under the cover the opening runs up to it.
+            y0 = max(cover_pocket()[2], bb.min.Y - f)
+            shape -= box(bb.min.X - f, bb.max.X + f, y0, bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
     # The closure magnets, pocketed from the rim, through the frame too, so
     # they still close flush (closure_magnet_pocket).
     for x, y in closure_magnet_centres():
@@ -1408,7 +1434,10 @@ def frame_screw_points(half):
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
     # The bezel's spine strip runs out to the spine face; each screw there stands MEC-07's wall in from it round its countersink.
-    spine_x = W + p.FRAME_COUNTERSINK / 2
+    # sla: the wider glass pocket leaves the strip too narrow for that and
+    # the pilot's two lines (0.8) to the glass, so the screw keeps the 0.8
+    # and stands nearer the spine face, JLC3DP's 0.8 or more from it.
+    spine_x = min(W + p.FRAME_COUNTERSINK / 2, x0 - 0.8 - p.FRAME_SCREW_PILOT / 2)
     return (
         [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
         + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]

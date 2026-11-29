@@ -69,6 +69,15 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
    ![Using the scoring bars: the bar in section, the cut order, and the snap](figures/scoring-jig.svg)
 
+### If it is the resin case (`mise run case:sla`)
+
+The same steps, with these changes (dip-3jm.44; the reference model README's "SLA resin" section has the reasons):
+
+- **No inserts.** Heat-set inserts crack resin. Drill each of the ten 1.6 mm pilots in the trays to 1.6, and each frame pilot too: resin holes print small. The bezel screws are M2 × 5 pan-head self-tappers for plastic; drive them snug, no more.
+- **Buttons come on a sprue.** Cut each plunger off `button-sprue` at its gate with flush cutters and sand the nub flush with the flange's edge; it sits hidden in the wall. Four elongated, two square, as above.
+- **Pin bores.** Expect to open Half B's with the 1.6 mm drill and Half A's with the 1.5, then fix the pins with a drop of CA if they go in loose.
+- The glass pockets are 0.1 mm a side larger, so a cover can sit slightly off centre: centre it by eye before the frame goes on.
+
 ## 3. Join the trays
 
 1. Cut two pins 16.5 mm long and file the ends square.

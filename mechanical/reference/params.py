@@ -8,6 +8,7 @@ update both places.
 """
 
 import math
+import os
 
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
@@ -371,6 +372,22 @@ CELL_LEADS_FROM = 30.0
 # the frames run out to it and take screws along the spine
 # (FRAME_SCREW_SPINE_Y).
 #
+# Two processes print it (Albert, 2026-11-29, dip-3jm.44): "fdm", PETG on the
+# H2D, or "sla", resin at JLC3DP, a rehearsal before a Form Studio 1.
+# DYADINK_PROCESS chooses, read once here so everything derived agrees, and
+# `mise run case:sla` sets it. A value that differs is written
+# `<sla> if SLA else <fdm>` beside its reason. JLC3DP's resin rules, read
+# 2026-11-28 (jlc3dp.com/help/article/3d-printing-design-guideline): +/-0.2
+# mm within 100 mm and +/-0.3 % above; holes print up to 0.3 small; 0.2 mm
+# between assembled parts and 0.5 between moving ones; over 1.5 mm of wall
+# round fasteners; nothing thinner than 0.8 (their quote page); no part
+# under 5 x 5 x 5 mm (9600 resin, read 2026-11-27).
+PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
+if PROCESS not in ("fdm", "sla"):
+    raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or sla")
+SLA = PROCESS == "sla"
+SLA_TOLERANCE = (0.2, 100.0, 0.003)  # JLC3DP: mm up to this span, then this share of it
+#
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
 # barely printed, its snaps let go and the boards rattled. The print is for
 # feel and firmware, so it may be thicker and longer (Albert). The tray's
@@ -396,7 +413,9 @@ PRINT_MIN_FEATURE = 2 * PRINT_NOZZLE
 # dip-s5l.10). The pocket is now cut for the 0.3 mm window and
 # PRINT_WINDOW_SHEET_TOL in whole layers, 0.4 mm (PRINT_WINDOW_POCKET), which
 # leaves 0.7: over FLOOR_MIN, so the face stays where it is.
-PRINT_FACE_Z = -0.1
+# sla: 0.4 further out, so every floor skin left under a pocket, FLOOR_MIN,
+# is JLC3DP's 0.8 with nothing inside moved; each half is that much thicker.
+PRINT_FACE_Z = -0.5 if SLA else -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
 # the stack's 0.3 mm clearance: five 0.2 mm layers. Everything above the
@@ -447,8 +466,15 @@ INSERT_LENGTH = 4.0
 INSERT_OD = 3.5
 INSERT_HOLE = 3.2
 INSERT_HOLE_EXTRA = 0.5  # print: hole past the insert, for melt and the screw tip
-SCREW_HOLE = INSERT_HOLE
-SCREW_WALL = MIN_WALL  # round the screw's hole in the tray
+# sla: resin cracks round a heat-set insert, so the bezel screws are M2 x 5
+# self-tappers straight into a pilot as deep as the insert's hole (Albert,
+# 2026-11-28), with JLC3DP's 1.5 mm of wall round it. 1.6, as the frames'
+# pilots; resin holes print up to 0.3 small, so drill each to 1.6. The
+# screws stay on the inserts' axes, so the outline is the FDM case's and
+# 2.0 stands round each pilot.
+SCREW_PILOT = 1.6
+SCREW_HOLE = SCREW_PILOT if SLA else INSERT_HOLE
+SCREW_WALL = 1.5 if SLA else MIN_WALL  # round the screw's hole in the tray
 SCREW_LENGTH = 5.0  # M2 x 5, socket or pan head
 SCREW_CLEARANCE = 2.4  # print: through the bezel
 # print: counterbore for the head, below the rim. ISO 4762 M2 heads are 3.8
@@ -459,7 +485,9 @@ SCREW_HEAD_BORE = (4.4, 2.2)
 # as their 8 mm clearance allows: the magnets pull the bezels' fore corners
 # up and a PETG bezel flexes, so at 20 and 100 the corners stood off their
 # trays (Albert, 2026-11-05, dip-3jm.23).
-FORE_SCREWS_Y = (13.0, 72.0, 110.0)
+# sla: the end ones 0.1 further out, since BEZEL_GAP and MAGNET_POCKET_GAP
+# bring the magnets 0.2 nearer.
+FORE_SCREWS_Y = (13.1, 72.0, 109.9) if SLA else (13.0, 72.0, 110.0)
 # print (dip-3jm.21): screws on the fore-edge alone let the bezel's spine
 # edge lift. Each half also takes one at the spine end of its top and bottom
 # walls, which stand out far enough to hold an insert outside the board. This
@@ -482,7 +510,7 @@ CASE_CORNER_RADIUS = MIN_WALL + BOARD_TO_WALL + BOARD_CORNER_RADIUS
 LEDGE_REACH = 1.0  # print: how far the ledges reach in under the board edge
 PART_CLEARANCE = 0.3  # print: case to any part's box, in plan
 PART_FLOOR_GAP = 0.15  # print: case floor to a part's underside, where the floor is pocketed
-FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
+FLOOR_MIN = 0.8 if SLA else 0.4  # print: thinnest floor left under a pocket
 # print (dip-3jm.20): each board is taped to the underside of its bezel's
 # floor before the sandwich goes in, so bezel, panel and board go in as one
 # rigid piece. A shallow groove in that face traces the board's outline,
@@ -494,10 +522,11 @@ FLOOR_MIN = 0.4  # print: thinnest floor left under a pocket
 # The bezel prints floor down, so the groove is in the first layers on the
 # bed: 0.2 deep, one layer, squished shut, so two layers and 2.5 lines.
 # (width, depth)
-BOARD_MARK = (1.0, 0.4)
+# sla: one 0.2 mm groove is crisp in resin and leaves JLC3DP's 0.8 of floor.
+BOARD_MARK = (1.0, 0.2) if SLA else (1.0, 0.4)
 
 # Bezel
-BEZEL_GAP = 0.1  # print: bezel edge to the inside of the wall
+BEZEL_GAP = 0.2 if SLA else 0.1  # print: bezel edge to the inside of the wall; sla: JLC3DP assembled
 # Every case (print and CNC) seats the same cover glass, so these hold
 # for all of them (dip-s5l.10).
 PANEL_POCKET_GAP = 0.1  # beyond the panel's worst-case outline (README panel table)
@@ -536,8 +565,10 @@ TEMPERED_WINDOW_TOL = 0.2
 # pocket opens into the antenna cable's channel in the floor.
 TEMPERED_WINDOW_RISE = 1.0
 # print: glass to its pocket, each side, before the glass's own tolerance
-# (TEMPERED_COVER_TOL, TEMPERED_WINDOW_TOL).
-PRINT_GLASS_GAP = COVER_GAP
+# (TEMPERED_COVER_TOL, TEMPERED_WINDOW_TOL). sla: glass can't be trimmed, so
+# the pocket takes it printed as small as SLA_TOLERANCE allows, 0.35 on a
+# cover's length, with 0.15 over.
+PRINT_GLASS_GAP = 0.25 if SLA else COVER_GAP
 FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 
 # Frames (Albert, 2026-11-14, dip-3jm.36). Printed black frames lie over the glass, cover its edges, the panel's
@@ -624,12 +655,14 @@ MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for 
 PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
-KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
+KNUCKLE_GAP = 0.5 if SLA else 0.3  # print: axial gap between knuckles; sla: JLC3DP moving
 # 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines (Albert,
 # 2026-11-27).
 PRINT_BARREL_DIAMETER = 5.0
 # print: radial gap round the barrel where the other half's knuckles turn.
-SWEEP_GAP = 0.3
+# sla: JLC3DP's 0.5 for moving parts. It moves the axis 0.2 further out from
+# the spine (case.hinge_axis); the sweep still passes outside the spine face.
+SWEEP_GAP = 0.5 if SLA else 0.3
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
 # Stop feet below the barrel. They meet on the axis plane at 180 degrees, so
@@ -660,6 +693,9 @@ SWITCH_TRAVEL = 0.2  # Panasonic EVQP7A01P datasheet
 # on Albert's call, 2026-11-09.
 PLUNGER_GAP = 0.3
 # print: bore round the plunger's body, each side. Sand a plunger that sticks.
+# sla: 0.2 too, under JLC3DP's 0.5 for moving parts: at 0.5 the page pair's
+# bores stand 0.6 apart, under MEC-07, and a square plunger turns in its
+# bore (2026-11-28).
 PLUNGER_BORE_GAP = 0.2
 PLUNGER_NOSE = (2.0, 1.2, 0.35)  # print: width along the wall, height, length
 PLUNGER_FLANGE = (0.6, 1.0)  # print: beyond the body at the sides and below; thickness, 0.6 of it the taper
@@ -677,6 +713,14 @@ PAGE_CAP = (6.0, 2.6)
 TOP_CAP = (4.0, 3.2)
 TOP_CAP_CORNER = 0.3
 CAP_CHAMFER = 0.3  # round each cap's face, on the bed
+# sla: the six plungers on one runner, since a page plunger (7.2 x 3.8 x
+# 6.75) is under JLC3DP's 5 x 5 x 5 mm smallest part. Each hangs on a gate
+# from the middle of its flange's lower edge, which sits hidden in the wall,
+# so the nub left when it is cut off and sanded flush never shows. Gates 1.0
+# across, past JLC3DP's 0.8 (as the old CNC case's cap sprue, 2026-11-27).
+SPRUE_GATE = (1.0, 1.5)  # across, long
+SPRUE_RAIL = 1.6  # square
+SPRUE_PITCH = 10.0  # along the rail
 BORE_MOUTH_CHAMFER = 0.3  # round each bore's mouth, as the case's bevels
 # A shallow dish in the fore-edge round each page pair, so a thumb finds it:
 # length along the wall, height, depth.
@@ -686,7 +730,7 @@ SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and 
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
 RESET_X = 23.6
-RESET_HOLE = 1.2  # print
+RESET_HOLE = 1.5 if SLA else 1.2  # print; sla: holes print up to 0.3 small
 
 # Openings in Half A's bottom wall (main place.toml).
 # J1: SHOU HAN drawing: the housing is flush with the PCB's panel-side face
@@ -825,7 +869,7 @@ TALL_PARTS = {
 # magnets sit in the bezel, not the tray, so nothing in the tray stands over
 # the board and it drops straight in (dip-3jm.15).
 CLOSURE_MAGNET = (5.0, 2.0)  # diameter, thickness
-MAGNET_POCKET_GAP = 0.1  # print: radial
+MAGNET_POCKET_GAP = 0.2 if SLA else 0.1  # print: radial; sla: JLC3DP assembled
 MAGNET_GLUE = 0.1  # print: pocket's depth beyond the disc, for the glue it is pressed flush on
 MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # Trigger magnet for U8 (docs/schematic.md U8, decided 2026-09-30): a 5 x 2

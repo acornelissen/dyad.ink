@@ -49,3 +49,4 @@ skidl_REPL.*
 
 # Rev A print case: build output for the printer (mise run case).
 /mechanical/exports/case/
+/mechanical/exports/case-sla/
