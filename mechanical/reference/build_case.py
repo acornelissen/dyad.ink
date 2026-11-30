@@ -25,7 +25,9 @@ look in Fusion. inner-cover.dxf (two) and cover-window.dxf are the covers'
 outlines: MEC-23's tempered glass, or 0.6 mm picture-frame acrylic cut to
 it. leatherette-front.dxf (Half A's outer face, open round the front frame)
 and leatherette-back.dxf (Half B's, open round the mark) are the 0.5 mm
-leatherette on each flat outer face, seen from outside.
+leatherette on each flat outer face, seen from outside. rim-a and rim-b are
+the rims glued round each face over the leatherette's edge, printed visible
+face down, so the lip is the first two layers. No support.
 
 With DYADINK_PROCESS=sla (`mise run case:sla`) the same case is written
 for resin at JLC3DP into mechanical/exports/case-sla (dip-3jm.44): the
@@ -35,7 +37,7 @@ the closed book. The jigs and cut sheets are the FDM run's.
 
 from pathlib import Path
 
-from build123d import Axis, Compound, ExportDXF, Location, Mesher, export_step, export_stl
+from build123d import Axis, Compound, ExportDXF, Location, Mesher, Plane, export_step, export_stl
 
 import case
 import model
@@ -126,6 +128,16 @@ def write_dxf(face, path):
     dxf.write(path)
 
 
+def rim_piece(half):
+    """A leatherette rim as it goes on the bed: its visible face down, so
+    the lip is the first layers. Half A's local frame is mirrored, so its
+    rim is mirrored back to come out true."""
+    rim = case.leatherette_rim(half)
+    if half == "A":
+        rim = rim.mirror(Plane.YZ)
+    return on_bed(rim)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for half in ("A", "B"):
@@ -146,6 +158,8 @@ def main():
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     write_dxf(case.leatherette_cut("A"), OUT / "leatherette-front.dxf")
     write_dxf(case.leatherette_cut("B"), OUT / "leatherette-back.dxf")
+    for half in ("A", "B"):
+        write_print(rim_piece(half), f"rim-{half.lower()}")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

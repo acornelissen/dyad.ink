@@ -1602,12 +1602,30 @@ def face_outline(half):
 
 def leatherette_face(half):
     """In plan: the leatherette on a half's outer face, LEATHERETTE_EDGE_INSET
-    in from its edges, open round the mark on Half B and round the front
+    in from its edges, under the rim's lip, open round the mark on Half B and round the front
     frame on Half A, its corners rounded."""
     face = offset(face_outline(half), -p.LEATHERETTE_EDGE_INSET)
     if half == "B":
         return face - mark_window()
     return face - offset(front_frame_outline(), p.LEATHERETTE_REGISTRATION)
+
+
+def leatherette_rim_height():
+    """The rim's height off the face: the leatherette, its tape and the lip."""
+    return p.LEATHERETTE_THICKNESS + p.LEATHERETTE_TAPE + p.LEATHERETTE_RIM_LIP
+
+
+def leatherette_rim(half):
+    """The rim glued round a half's outer face (Albert, 2026-11-30), in the
+    half's local frame, below the face: the body on the face's flat out to
+    its edge, and the lip over the leatherette's edge."""
+    flat = face_outline(half)
+    h = leatherette_rim_height()
+    body_in = offset(flat, -(p.LEATHERETTE_RIM_WIDTH - p.LEATHERETTE_RIM_LAP))
+    lip_in = offset(flat, -p.LEATHERETTE_RIM_WIDTH)
+    rim = slab(flat - body_in, Z_FACE - h, Z_FACE) + slab(body_in - lip_in, Z_FACE - h, Z_FACE - h + p.LEATHERETTE_RIM_LIP)
+    rim.label = f"leatherette rim {half}"
+    return rim
 
 
 def leatherette_cut(half):
