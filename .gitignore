@@ -52,3 +52,5 @@ skidl_REPL.*
 /mechanical/exports/case-sla/
 # M2 CNC case: build output (mise run cnc).
 /mechanical/exports/cnc/
+# Rev B wire spine sketch: build output (sketch_wire_spine.py).
+/mechanical/exports/sketch-wire-spine/
