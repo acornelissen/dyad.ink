@@ -116,7 +116,39 @@ Choose an opaque resin (SUN-02): JLC Black, Imagine Black or 9600 matte white, n
 
 ## M2 CNC case
 
-To be rebuilt from the print case (Albert, 2026-11-29), on the same small pin hinge with a steel pin. The first `cnc_case.py` (6061 trays and two-piece inner frames on Southco ST-5A cartridges, with its JLCCNC thread drawings, epic dip-s5l), the Rev B size study `revb.py` (dip-lly.5) that took it as its baseline, and the closed-barrel hinge study `hinge_alt2.py` (dip-3jm.29) were removed with the print variants; git has them, up to b95772f.
+Rebuilt from scratch on the print case (Albert, 2026-11-29, dip-s5l.18): the print's frames over the glass, flat faces and small pin hinge, in 6061-T6 from JLCCNC (MEC-01). `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The first `cnc_case.py` (ST-5A cartridges, a lower frame and lip ring, aluminium caps) is in git up to b95772f; its machinability tests and solved sub-problems (pads, antenna window, cell guides, display ledge, the openings) are reused here.
+
+```sh
+mise run cnc   # STEP and STL of every part, the coverings' DXFs and case-closed.step into mechanical/exports/cnc (not committed)
+```
+
+| Part | Made | What it is |
+|---|---|---|
+| `tray-a`, `tray-b` | 6061-T6, JLCCNC | The outer face with its leather recess, the walls up to 1.5 mm under the rim, the pads the board sits on, the floor pockets, the knuckles and stop feet, the plunger bores, the tapped holes. Half A: the cover display's window, ledge and aperture, USB-C, microSD with its tweezer notch, reset, the U.FL plug's opening and the antenna window; Half B: the cell's guides and lead recess and the trigger magnet's boss |
+| `frame-a`, `frame-b` | 6061-T6, JLCCNC | The print's bezel and inner frame in one part: a 1.5 mm hat over the walls out to the outer faces carries the rim; a skirt inside the cavity, 0.1 off the walls, clamps the board's edges on the pads. The cover goes in from below into a seat as wide as the glass, taped to the 0.6 mm lap over its border; the lap opens inside the active area (SUN-01). The closure magnets sit in blind pockets in its fore corners under 0.4 mm of skin (MEC-17) |
+| `frame-front` | 6061-T6, JLCCNC | As the print's: 1.5 mm proud of Half A's face, lapping the cover window, four countersunk M1.6 from outside into bosses tapped from the face (MEC-13) |
+| `plunger-sprue` | JLC3DP resin | The print's six plungers at this case's lengths, on one runner |
+| `jig-panel-a`, `jig-panel-b` | FDM on the H2D, STL only | Places each panel on its tape on the board, registered on the tray's walls as the frame's skirt is |
+| `leather-front.dxf`, `leather-back.dxf` | Covering (MEC-14) | Each recess, seen from outside, Half A's open 0.4 round the front frame |
+
+Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734), fourteen M1.6 x 4 countersunk screws (ISO 7046) for the inner frames and four M1.6 x 5 for the front frame, four 5 x 2 N52 closure magnets and one for the trigger, the 22.6 mm hinge flex (`CNC_HINGE_FLEX_LENGTH`), thin transfer tape, epoxy.
+
+How it goes together: the closure magnets are epoxied into the frames' pockets, poles opposite between the halves. The plungers go into their bores from inside the cavity, before the board. Each board, with its panel's tails and the hinge flex plugged in, drops straight into its tray on to the pads: nothing of the tray stands over it, and nothing of the hinge turns inside the spine face. The panel jig goes in on the board against the walls, the panel, tape down, through its opening on to the board, and the jig comes out. The cover, tape round its border, goes into the frame's seat from below against the lap; the frame drops on, its skirt inside the walls and its hat on them, and seven screws hold it. The halves join on the two dowels, pressed through Half A's end knuckle and Half B's into Half A's middle knuckle at each end. Then the cover window on its tape into its pocket and the front frame over it.
+
+Machinable by construction (`tests/test_cnc_case.py`, `tests/test_cnc_frame.py`): every cut goes straight in from one side, the tray's from the rim, the outer face or through a wall, the frame's from its underside or its top, the hinge's along the spine. Each plan is opened by JLCCNC's cutter for its depth (depth / 10 + 0.5, R0.5 to 3 mm deep: R1.2 from the tray's rim, R0.5 from the outer face and both of the frame's sides, more through the end walls and the top bores), and where the frame's skirt meets the tray's walls the tray's plan is first closed by the frame's cutter and their gap, so both parts' inside corners take a cutter. The tests slice each part at the heights of its cuts and hold every slice to the cutter and to the one above it, so nothing is undercut.
+
+Numbers: each half 78.8 x 129.9 (PHY-01), 154 g of aluminium in all. Closed, 17.2 at the fore-edge and 17.4 at the spine (PHY-02's 17.5), 18.9 over the front frame. The barrel is 3.95 mm, the 1.55 running bore and MEC-07; its axis 2.27 outside the spine edge and 0.1 above the rim, so the spine stands 4.25 proud closed. The cover lies 0.7 under the rim (MEC-19). The hall gap to U8, closed on the fore rims, is 8.23 mm, inside the schematic's 7.5 to 8.3.
+
+How it departs from the spec, and from the decisions it was built to:
+
+- **The panel has no pocket** (MEC-05, decision of 2026-11-29). A one-piece frame that laps the cover takes the cover from below, through a seat as wide as the glass; the cover covers the panel's whole outline, so anything of the frame beside the panel under it would be an undercut, and the cover could not go in past it. The panel's back is taped to the board, as on the first CNC case, and the panel jig puts it there, registered on the walls, so the frame's opening allows for the jig's 0.2 and the frame's 0.1 off the walls where the print allows for its frame's 0.3 of play: the opening is the print's. The jig is printed and comes out, so nothing translucent stays by the panel (SUN-02).
+- **No screws along the spine** (decision of 2026-11-29). Under the frame's spine strip the tray has only its 1.2 mm spine wall, and the board's edge is 0.5 off it, so a tapped hole there would stand over the board. The strip is 4.8 x 3.0 mm of aluminium, held 2.8 mm from the spine face at each end.
+- **The hinge stands 0.1 above the rim** (`CNC_HINGE_RAISE`; the print's 0.6). At 0 the rims meet flat, and any excess at a rim's spine corner, 2.3 mm from the axis, holds the fore-edge open 35 times as far, as the print's bezels did. At 0.1 the book closes on its fore rims, where the magnets pull, with up to 0.2 of excess between the halves at the spine; the spine stands 0.2 apart and the book is 17.4 there, and 18.9 over the front frame, against the 18.7 PHY-02 accepts.
+- **Frame screws are M1.6** (MEC-08): an M2's head does not fit inside PHY-01 with MEC-07 round its thread. In the 4.4 mm end walls MEC-07 round the thread puts the countersink 0.1 off the rim's chamfer, so those stand 0.4 further in, keeping JLCCNC's 0.5 there and 1.0 of wall to the cavity, under MEC-07's 1.2. On the fore wall the countersink keeps 0.9 to the rim's chamfer, MEC-07 below it.
+- **Under JLCCNC's recommended 0.8, over its 0.5 minimum**: the lap over the cover, 0.6, which holds only if the covers are 0.3 (not yet measured, MEC-23). The tray over MENU's and SELECT's bores is 1.0 under the joint, 2.5 with the hat over it.
+- **MENU and SELECT's caps have R1.2 corners**, the print's R0.3: their bores run 8.75 mm through the top wall and a boss to the switch, 6 mm in from the wall, so JLCCNC's corner is R1.4. Still square, so they cannot turn (ERG-03). The boss stands 0.2 above the walls, under a pocket in the hat, for MEC-07 over the bore.
+- **The microSD slot is 1.89 mm tall with full round ends**, over the print's 1.72: cut through the 4.4 mm end wall, its corners take R0.94. The USB-C opening's top 0.3 lies in the frame's hat, which keeps MEC-07 over it.
+- **Hinge flex 22.6 mm** (`CNC_HINGE_FLEX_LENGTH`): the worst path is 21.6, and open flat a 23 mm flex's loop would reach under the hats. The print's is 27.
 
 ## Frames
 
@@ -160,6 +192,8 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `COVER_PRINT_REGISTRATION` = 0.1: the printed border's registration to the glass edge, until the quote (dip-s5l.9).
 - `FRONT_FRAME_THICKNESS` = 1.5: how proud the front frame stands of Half A's face, the least that seats a countersunk M2 head. Albert's call on the look (dip-3jm.36).
 - `FRAME_SCREW_PILOT` = 1.6: the frames' pilot holes for M2 thread-forming screws in PETG. Try it in a test piece; open it if the screw binds or the boss splits.
+- `CNC_PIN_BORE_PRESS` = 1.5: the CNC hinge's press bore for the 1.5 mm ISO 8734 dowel in the owning half. Its fit and tolerance go on the MEC-02 drawing.
+- `CNC_PIN_BORE_RUN` = 1.55: the running bore in the other half; it sets the barrel (MEC-07 round it). Its fit and tolerance go on the MEC-02 drawing.
 
 ## Known conflicts
 
