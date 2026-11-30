@@ -231,7 +231,7 @@ The geometry is the metal's, so it breaks JLC3DP's resin rules in places; expect
 
 Hand finishing (holes print up to 0.3 mm small):
 
-- **Tapped holes:** drill each 1.25 mm and cut the thread with an M1.6 hand tap, the bezels' holes in the trays and the frames' through the bezels. Don't drive M1.6 machine screws into undrilled resin; it cracks.
+- **Tapped holes** (JLC3DP don't tap M1.6, 2026-11-30): every 1.25 mm hole, 34 in all. Drill each 1.25 mm and cut the thread with an M1.6 × 0.35 hand tap, backing it off every half turn; the resin is brittle. `tray-a`: five in the rim's top, 3.5 mm of thread, blind, and four in the outer face's front frame bosses, about 4 mm, blind. `tray-b`: five in the rim's top, 3.5 mm, blind. `bezel-a` and `bezel-b`: ten each, through the 2.0 mm bezel. The frames and the front frame have clearance holes only. Don't drive M1.6 machine screws into undrilled resin; it cracks.
 - **Hinge:** drill Half A's press bores 1.5 mm and Half B's running bores 1.6 mm, and use 1.5 mm piano wire, as the print case does, for the two pins.
 - **Front frame bosses:** drill 1.25 mm and tap M1.6.
 
