@@ -10,8 +10,10 @@ PIECES = {stem: (shape, step) for stem, shape, step in build_cnc.pieces()}
 
 
 def test_every_part_is_written():
-    assert set(PIECES) == {"tray-a", "tray-b", "frame-a", "frame-b", "frame-front", "plunger-sprue", "jig-panel-a", "jig-panel-b"}
-    assert {stem for stem, (_, step) in PIECES.items() if not step} == {"jig-panel-a", "jig-panel-b"}
+    """The print's three parts a half, the front frame and the plungers; no
+    panel jigs, since the bezel's pocket places each panel."""
+    assert set(PIECES) == {"tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front", "plunger-sprue"}
+    assert all(step for _, step in PIECES.values())
 
 
 @pytest.mark.parametrize("stem", sorted(PIECES))

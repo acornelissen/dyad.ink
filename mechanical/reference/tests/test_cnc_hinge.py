@@ -1,4 +1,4 @@
-"""The M2 CNC case's hinge (MEC-04, MEC-15, PHY-04, dip-s5l.18): the
+"""The M2 CNC case's hinge (MEC-04, MEC-15, PHY-04, dip-s5l.19): the
 print's small pin hinge in metal. Three knuckles at each end, a hardened
 dowel through each end, pressed into one half's knuckles and running in the
 other's; the barrel as small as its pin and MEC-07 allow, its axis as near
@@ -29,8 +29,19 @@ def tray(half):
 
 
 @functools.cache
+def bezel(half):
+    return cnc_case.bezel(half)
+
+
+@functools.cache
 def frame(half):
     return cnc_case.frame(half)
+
+
+@functools.cache
+def whole(half):
+    """Tray, bezel and inner frame together."""
+    return tray(half) + bezel(half) + frame(half)
 
 
 def test_barrel_is_as_small_as_its_pin_and_mec07_allow():
@@ -69,16 +80,28 @@ def test_hinge_raise_lets_the_fore_rims_close():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_nothing_is_cut_inside_the_spine_face(half):
-    """MEC-04, MEC-15: no sweep inside x = 0, so the tray's spine wall and
-    the frame stand whole to the spine face, and the board drops straight
-    in."""
+    """MEC-04, MEC-15: no sweep inside x = 0, so the tray's spine wall, the
+    bezel and the frame stand whole to the spine face, and the sandwich
+    drops straight in."""
     f0, f1 = cnc_case.flex_span()
     for y in (-2.0, 5.0, 20.0, 60.0, 100.0, 118.0, 125.0):
         assert inside(frame(half), 0.05, y, cnc_case.Z_RIM - 0.05), y
-        assert inside(frame(half), 0.05, y, cnc_case.Z_JOINT + 0.05), y
+        assert inside(bezel(half), 0.05, y, cnc_case.Z_BEZEL_TOP - 0.05), y
+        assert inside(bezel(half), 0.05, y, case.Z_PCB_B + 0.05), y
         if not f0 - 0.5 < y < f1 + 0.5:
-            assert inside(tray(half), 0.05, y, cnc_case.Z_JOINT - 0.5), y
+            assert inside(tray(half), 0.05, y, case.Z_PCB_B - 0.5), y
     assert inside(frame(half), 0.05, (f0 + f1) / 2, cnc_case.Z_RIM - 0.05)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_feet_stand_off_the_bezel_and_frame(half):
+    """Above the walls the stop feet stand CNC_FRAME_GAP off the spine face,
+    so the bezel and the frame go in past them at JLCCNC's tolerance."""
+    for y in (5.0, 100.0):
+        z = case.Z_PCB_B + 0.5
+        assert inside(tray(half), -p.CNC_FRAME_GAP - 0.05, y, z), y
+        assert not inside(tray(half), -p.CNC_FRAME_GAP + 0.05, y, z), y
+        assert inside(tray(half), 0.5, y, case.Z_PCB_B - 0.5), y
 
 
 def test_knuckles_are_the_prints_three_at_each_end():
@@ -137,13 +160,14 @@ def test_halves_turn_clear_of_each_other(angle):
     the other."""
     angle = max(angle, cnc_case.closed_angle() + 0.02) if angle == 0.0 else angle
     angle = min(angle, 179.98)
-    b = tray("B") + frame("B")
-    for piece in (tray("A"), frame("A"), cnc_case.front_frame()):
+    b = whole("B")
+    for piece in (tray("A"), bezel("A"), frame("A"), cnc_case.front_frame()):
         moved = cnc_case.place_a(piece, angle)
         assert overlap(moved, b) < 1e-3, (angle, piece.label)
 
 
 def test_rims_stop_the_book_closed():
+    """The inner frames' rims meet, as the print's do."""
     assert overlap(cnc_case.place_a(frame("A"), cnc_case.closed_angle() - 0.1), frame("B")) > 1e-4
 
 
@@ -198,18 +222,20 @@ def test_flex_covers_every_angle_with_slack():
 def test_flex_loop_stays_inside_the_book_open_flat():
     """Open flat its spare stands between the spine faces, below the rim,
     and bends no tighter than NextPCB's 3 mm dynamic rule; it touches
-    neither tray."""
+    neither tray. Taken as one circular arc, it reaches a little inside each
+    bezel's spine face, as the print's does (case.print_flex_loop), whose
+    flex bends round them."""
     radius, height = cnc_case.flex_loop()
     z = model.hinge_flex_z()
     assert z + height < cnc_case.Z_RIM
     assert radius >= 30 * p.HINGE_FLEX_THICKNESS
+    print_r, _ = case.print_flex_loop()
+    assert AX + radius <= case.hinge_axis()[0] + print_r + 0.05
     y0, y1 = cnc_case.flex_span()
     y0, y1 = y0 + p.CNC_FLEX_GAP, y1 - p.CNC_FLEX_GAP
     cz = z + height - radius
     t = p.HINGE_FLEX_THICKNESS
     ring = case.along_y(radius + t / 2, y0, y1, AX, cz) - case.along_y(radius - t / 2, y0 - 1, y1 + 1, AX, cz)
     ring = ring & case.box(AX - 10, AX + 10, y0, y1, z + 0.2, cnc_case.Z_RIM + 5)
-    flat_b = tray("B") + frame("B")
-    flat_a = cnc_case.place_a(tray("A") + frame("A"), 180)
-    assert overlap(ring, flat_b) < 1e-3
-    assert overlap(ring, flat_a) < 1e-3
+    assert overlap(ring, tray("B")) < 1e-3
+    assert overlap(ring, cnc_case.place_a(tray("A"), 180)) < 1e-3
