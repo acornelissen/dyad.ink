@@ -1005,11 +1005,13 @@ CNC_SCREW_TAP_BEYOND = 0.5  # cnc: thread past the screw's tip
 # Lengths, head included as countersunk screws are measured: the bezel's
 # through the 2.0 mm bezel into the tray's walls, 3.0 of thread; the inner
 # frame's through the frame into the bezel, tapped through it, stopping
-# CNC_SCREW_TAP_BEYOND short of its underside, under which lie the tray's
-# walls and, along the spine, the board: 1.5 of thread, a diameter and
-# under the 1.5 diameters the others take. Verify both lengths are sold.
+# 1.0 short of its underside, under which lie the tray's walls and, along
+# the spine, the board: 1.0 of thread, about three turns. M1.6 countersunk
+# is stocked in 2 and 3 mm, not 2.5 (RS, Westfield, Zoro, searched
+# 2026-11-30), and a relief under an x 3's tip doesn't fit the walls, so
+# x 2 (Albert, 2026-11-30).
 CNC_BEZEL_SCREW_LENGTH = 5.0
-CNC_FRAME_SCREW_LENGTH = 2.5
+CNC_FRAME_SCREW_LENGTH = 2.0
 # cnc: y of the inner frame's two fore-edge screws. The print's 42 would
 # break into the L-PREV bore's upper half, which lies in the bezel here
 # (cnc_case.CAP_Z), so it moves below the page pair, MEC-07 off its bore.

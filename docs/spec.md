@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.65 (draft)
+**Spec version:** 0.66 (draft)
 **Date:** 30 November 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -312,7 +312,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. The CNC case is the print's three parts per half, tray, bezel and inner frame (decided 2026-11-30, dip-s5l.19). Its bezel boxes the board in and is open under the panel, so the panel's back is taped to the board inside the bezel's pocket walls; the cover sits in a seat in the inner frame's underside, taped to its 0.6 mm lap. Covers bonded into recessed steps, flush with the face. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. Two exceptions on the CNC case, accepted 2026-11-30: the end walls' M1.6 threads keep 1.1 mm to the cavity, so their countersinks keep 0.5 mm to the joint inside PHY-01's length; and 1.1 mm of metal stands over the USB-C opening, which keeps its tuned size. |
-| MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. The CNC case is M1.6 throughout: an M2 head doesn't fit inside PHY-01 with MEC-07 round its thread. Its bezels take M1.6 × 5 into the trays; its inner frames take M1.6 × 2.5 tapped through the 2.0 mm bezel, spine included, with one diameter of thread, as they only hold the frame down (accepted 2026-11-30). |
+| MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. The CNC case is M1.6 throughout: an M2 head doesn't fit inside PHY-01 with MEC-07 round its thread. Its bezels take M1.6 × 5 into the trays; its inner frames take M1.6 × 2 tapped through the 2.0 mm bezel, spine included, with 1.0 mm of thread, as they only hold the frame down; 2.5 mm isn't stocked (accepted 2026-11-30). |
 | MEC-09 | Every mechanical revision fit-checked in print before CNC: FDM PETG on the H2D, then JLC3DP SLA resin (decided 2026-11-29; MJF PA12 dropped 2026-11-19, dip-org). |
 | MEC-10 | Leather recesses on both outer faces. Half A's recess surrounds the cover display window; Half B's covers the whole back. |
 | MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column (3.3) at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Under the antenna's U.FL plug on U1, which would leave only 0.2 mm, the floor opens right through and the covering hides it (decided 2026-11-08). Leave recess floors as-machined, not brushed, for adhesion. |
