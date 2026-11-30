@@ -130,6 +130,8 @@ mise run cnc   # STEP and STL of every part, the coverings' DXFs and case-closed
 | `frame-a`, `frame-b` | 6061-T6, JLCCNC | The print's inner frame, 1.0 mm on the bezel, out to the spine face, with the cover in a seat in its underside under a 0.6 mm lap, its opening inside the active area (SUN-01); 0.4 mm of it over each closure magnet (MEC-17); ten countersunk M1.6 into the bezel |
 | `frame-front` | 6061-T6, JLCCNC | As the print's: 1.5 mm proud of Half A's face, lapping the cover window, four countersunk M1.6 from outside into bosses tapped from the face (MEC-13) |
 | `plunger-sprue` | JLC3DP resin | The print's six plungers at this case's lengths, on one runner |
+
+Before the metal, the same STLs are printed once in resin at JLC3DP as a rehearsal, unchanged (dip-s5l.21): `docs/buy-list.md` section 12 lists the features under JLC3DP's resin rules and the hand finishing (tapped holes and pin bores drilled and tapped by hand).
 | `leather-front.dxf`, `leather-back.dxf` | Covering (MEC-14) | Each recess, seen from outside, Half A's open 0.4 round the front frame |
 
 Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734); ten M1.6 x 5 countersunk screws (ISO 7046) for the bezels, twenty M1.6 x 2 for the inner frames and four M1.6 x 5 for the front frame; four 5 x 2 N52 closure magnets and one for the trigger; the 22.6 mm hinge flex (`CNC_HINGE_FLEX_LENGTH`); thin transfer tape; epoxy. The print's display jig (`jig-5-display.stl`, `mise run case`) places the cover display: it registers on the board.

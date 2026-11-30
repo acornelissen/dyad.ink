@@ -217,6 +217,24 @@ Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't a
 - **Caps in resin, not metal:** milled separately they quoted $118 for six, and $48 as one aluminium sprue. JLC3DP won't print a resin part under 5 × 5 × 5 mm, so the caps come on one sprue (`cap-sprue`); snip and sand each gate flush.
 - **Before ordering:** threads set to Yes on both trays and both lower frames, with their thread PDFs attached; the rings' finish includes anodise, with "both faces, fine media" in the remarks so the 0.7 mm rings don't curl; the trays on Matte.
 
+### Resin rehearsal of the CNC case (before the metal)
+
+Albert, 2026-11-30 (dip-s5l.21): the three-part CNC case has never been made, so print its exact geometry in resin at JLC3DP before ordering it in aluminium (MEC-09). The parts are `mise run cnc`'s STLs, unchanged: `tray-a`, `tray-b`, `bezel-a`, `bezel-b`, `frame-a`, `frame-b`, `frame-front`, `plunger-sprue`. One of each, in an opaque resin (SUN-02): JLC Black, the tough one, if JLC3DP confirm it is opaque; otherwise Imagine Black or 9600 matte white (see the print case's resin notes in `mechanical/reference/README.md`). Quote needed: upload the STLs.
+
+It tests the fit of the boards, panels, glass and display in the pockets, the assembly order, the screws, the hinge's sweep and stops, and the flex's path once a 22.6 mm flex exists. Resin is held to ±0.2 mm where JLCCNC hold ±0.1, so a tight fit that binds in resin isn't proof the metal will; a part that misses by more than 0.3 is.
+
+The geometry is the metal's, so it breaks JLC3DP's resin rules in places; expect these flagged at the quote, and accept them:
+
+- **Under 0.8 mm:** each inner frame's 0.6 mm lap over the cover (handle the frames with care; it is what holds the glass), the bezel's 0.5 mm over each closure magnet and over USB-C, the tray's 0.56 mm over the microSD slot, and 0.5 mm from the end screws' countersinks to the joint's V.
+- **Under 5 mm thick:** the frames are 1.0 mm plates, the front frame 1.5 and the bezels 2.0, as the resin print case's frames are. Check that JLC3DP's checker takes them.
+- **Clearances under resin's 0.5 mm for moving parts:** knuckles 0.2 apart, the sweep 0.3, the plungers 0.15 in their bores. Sand or ream if they bind.
+
+Hand finishing (holes print up to 0.3 mm small):
+
+- **Tapped holes:** drill each 1.25 mm and cut the thread with an M1.6 hand tap, the bezels' holes in the trays and the frames' through the bezels. Don't drive M1.6 machine screws into undrilled resin; it cracks.
+- **Hinge:** drill Half A's press bores 1.5 mm and Half B's running bores 1.6 mm, and use 1.5 mm piano wire, as the print case does, for the two pins.
+- **Front frame bosses:** drill 1.25 mm and tap M1.6.
+
 ---
 
 ## Totals
@@ -242,6 +260,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 | Plus leatherette | £23.09 |
 | M2 metal case, one book (JLCCNC, quoted) | about £178 at 0.75 £/$, plus shipping, import VAT and fee (section 12) |
 | M2 caps, resin (JLC3DP, quoted) | £4.82 for 30 |
+| CNC case rehearsal in resin (JLC3DP) | quote needed (upload `mise run cnc`'s STLs, section 12) |
 
 ---
 
@@ -252,6 +271,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
 - [ ] NextPCB courier's VAT and clearance fee paid (about £135)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
+- [ ] JLC3DP resin rehearsal of the CNC case ordered (section 12)
 - [ ] JLCCNC metal case ordered, one book (section 12)
 - [ ] JLC3DP resin cap sprues ordered (section 12)
 - [x] Good Display order placed
