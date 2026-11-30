@@ -11,7 +11,8 @@ with a bore on the axis for the bundle, in a barrel grown from 5.0 to 5.4.
 The bundle runs round along the axis and fans out flat where it leaves the
 bore: into Half A at Half A's hinge connector, into Half B through a slot in
 Half B's knuckle further along the spine. Opening the book twists the round
-run half a turn; nothing in it bends.
+run half a turn; nothing in it bends. WIRING switches the bundle for a stack
+of narrow FPC strips, each with a plug-in tail at both ends.
 """
 
 import math
@@ -24,18 +25,42 @@ import params as p
 
 OUT = Path(__file__).resolve().parents[1] / "exports" / "sketch-wire-spine"
 
-# The wires (dip-4ag sourcing): 18 signals in CnC Tech 10064-34 FEP, 0.33 mm
-# across, and 4 power in 10064-30, 0.50 mm.
-SIGNAL_WIRES, SIGNAL_OD = 18, 0.33
-POWER_WIRES, POWER_OD = 4, 0.50
-BUNDLE_DIAMETER = 2.0  # round, along the axis
-RIBBON = SIGNAL_WIRES * SIGNAL_OD + POWER_WIRES * POWER_OD  # fanned flat, side by side
-RIBBON_THICKNESS = POWER_OD
-BORE = 2.6  # radial play 0.3 round the bundle
+# What crosses the hinge: "strips", several narrow FPCs stacked flat in the
+# bore (Albert, 2026-11-30), or "wires", a round bundle of fine wire.
+WIRING = "strips"
+
+if WIRING == "wires":
+    # dip-4ag sourcing: 18 signals in CnC Tech 10064-34 FEP, 0.33 mm across,
+    # and 4 power in 10064-30, 0.50 mm.
+    SIGNAL_WIRES, SIGNAL_OD = 18, 0.33
+    POWER_WIRES, POWER_OD = 4, 0.50
+    BUNDLE = (2.0, 2.0)  # (along x, along z) in the bore: round
+    RIBBON = SIGNAL_WIRES * SIGNAL_OD + POWER_WIRES * POWER_OD  # fanned flat, side by side
+    RIBBON_THICKNESS = POWER_OD
+    COPPER_RADIUS = BUNDLE[0] / 2 - SIGNAL_OD / 2  # the outermost conductor from the axis
+    BORE = 2.6  # radial play 0.3 round the bundle
+else:
+    STRIPS = 6  # 4 signal strips of 4, 2 power strips (VBAT, GND)
+    PITCH, CONDUCTORS = 0.5, 4
+    # Hirose FH34SRJ-4S-0.5SH(50), LCSC C596732, Rev A's family: the smallest
+    # 0.5 mm FPC connector found, no tabs on the FPC (catalogue p8: FPC 2.5
+    # +/-0.05 wide, 0.3 +/-0.03 at the contacts; p6: 4.0 along the board edge,
+    # 3.8 deep, 1.0 high). Nothing narrower was found at 0.5 or 0.3 mm pitch.
+    STRIP_WIDTH = 2.5 + 0.05  # widest, tail included
+    STRIP_THICKNESS = 0.1  # single layer, coverlay
+    TAIL_THICKNESS = 0.3 + 0.03  # at the contacts, stiffener included, thickest
+    STRIP_GAP = 0.3  # between strips, side by side in the exit slot
+    BUNDLE = (STRIP_WIDTH, STRIPS * STRIP_THICKNESS)  # stacked flat on the axis
+    RIBBON = STRIPS * STRIP_WIDTH + (STRIPS - 1) * STRIP_GAP
+    RIBBON_THICKNESS = 0.5  # room for each strip's 45 degree fold into the slot
+    COPPER_RADIUS = ((CONDUCTORS - 1) * PITCH + PITCH / 2) / 2  # the outermost trace's edge
+    # Threading the last strip: its tail past the other strips' bodies.
+    THREAD = (STRIP_WIDTH, (STRIPS - 1) * STRIP_THICKNESS + TAIL_THICKNESS)
+    BORE = math.ceil((math.hypot(*THREAD) + 0.2) * 10) / 10
 # The barrel grown 0.4 for the bore's wall and a thicker stop foot over the
 # exit slots (Albert, 2026-11-30). case.py reads BARREL_R when it builds, so
 # this sketch sets it for everything it draws.
-BARREL_DIAMETER = 5.4
+BARREL_DIAMETER = max(5.4, BORE + 2 * p.MIN_WALL)  # MEC-07's wall round the bore
 case.BARREL_R = BARREL_DIAMETER / 2
 EXIT_WIDTH = math.ceil(RIBBON + 0.5)  # along the spine, the fanned wires and play
 EXIT_Y = {"A": p.HINGE_CONN_Y["A"], "B": 96.0}  # Half B's Rev B connector moves here
@@ -162,7 +187,6 @@ def bundle(half_a_angle=None):
     """The wires as solids: Half B's fanned leg, the round run along the
     axis, Half A's fanned leg (in Half A's local frame; placed if an angle is given)."""
     ax, az = case.hinge_axis()
-    rb = BUNDLE_DIAMETER / 2
 
     def leg(y):
         pts = leg_path()
@@ -172,7 +196,10 @@ def bundle(half_a_angle=None):
         return out
 
     y0, y1 = sorted(EXIT_Y.values())
-    run = case.along_y(rb, y0, y1, ax, az)
+    if WIRING == "wires":
+        run = case.along_y(BUNDLE[0] / 2, y0, y1, ax, az)
+    else:
+        run = case.box(ax - BUNDLE[0] / 2, ax + BUNDLE[0] / 2, y0, y1, az - BUNDLE[1] / 2, az + BUNDLE[1] / 2)
     a, b = leg(EXIT_Y["A"]), leg(EXIT_Y["B"])
     if half_a_angle is not None:
         a = case.place_a(a, half_a_angle)
@@ -190,10 +217,10 @@ def main():
     trays = {h: case.tray(h) for h in "AB"}
 
     run = abs(EXIT_Y["B"] - EXIT_Y["A"])
-    outer = BUNDLE_DIAMETER / 2 - SIGNAL_OD / 2
-    print(f"barrel {BARREL_DIAMETER}, bore {BORE}, bore wall {(BARREL_DIAMETER - BORE) / 2:.2f}; ribbon {RIBBON:.2f} x {RIBBON_THICKNESS}, slot {EXIT_WIDTH} along the spine")
+    outer = COPPER_RADIUS
+    print(f"{WIRING}: barrel {BARREL_DIAMETER}, bore {BORE}, bore wall {(BARREL_DIAMETER - BORE) / 2:.2f}; in the bore {BUNDLE[0]:.2f} x {BUNDLE[1]:.2f}; fanned {RIBBON:.2f} x {RIBBON_THICKNESS}, slot {EXIT_WIDTH} along the spine")
     print(f"thinnest skin over the exit slots {skin():.2f} mm")
-    print(f"twisting run {run:.1f} mm; outer wire stretch {100 * twist_strain(outer, run):.3f}%")
+    print(f"twisting run {run:.1f} mm; outermost conductor stretch {100 * twist_strain(outer, run):.3f}%")
     for angle in (0, 20, 90, 160, 180):
         clash = case.place_a(trays["A"], angle) & trays["B"]
         v = sum(s.volume for s in clash.solids())
