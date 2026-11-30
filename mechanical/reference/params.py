@@ -938,21 +938,20 @@ JIG_HOOK_DROP = 0.4  # print: under the thinnest sheet (0.5 mm PETG), so the bar
 JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife starts off the sheet
 
 # --------------------------------------------------------------------------
-# M2 CNC case (dip-s5l.18), built from scratch in cnc_case.py on the print
-# case (Albert, 2026-11-29): printed frames over the glass, flat faces, the
-# small pin hinge, all in 6061-T6 from JLCCNC (MEC-01). Per half a tray and
-# an inner frame, the print's bezel and frame merged into one machined part;
-# Half A also takes a front frame round the cover window. Values marked
-# "cnc" are choices for the machined case, not spec values. It takes the
-# print's numbers where it reuses its parts (case.py); those that differ are
-# CNC_ prefixed.
+# M2 CNC case (dip-s5l.19), built in cnc_case.py as a direct port of the
+# three-part print case to 6061-T6 at JLCCNC (MEC-01): per half the print's
+# tray, bezel and inner frame, and Half A's front frame (Albert, 2026-11-30:
+# the three-part print "works perfectly"; dip-s5l.18's two-part build had
+# merged the bezel into the frame). The print's geometry is the default and
+# its numbers are used where they hold; values marked "cnc" are what metal
+# changes, CNC_ prefixed, each with its reason.
 # --------------------------------------------------------------------------
 
 # PHY-01: 78.8 x 129.9 per half. The width is the spine face to the fore
 # face. The length is the print's cavity, the half's 118 with the measured
 # cell's 0.5 (CELL_WALL_POCKET) and the plug's PLUG_ROOM, MEC-07's walls at
-# its ends, and the end walls CNC_END_WALL thick so a tapped M1.6 at the
-# spine end keeps MEC-07's wall each side (PHY-01, MEC-08).
+# its ends, and the end walls CNC_END_WALL thick, which hold a tapped M1.6
+# with MEC-07 round it (PHY-01, MEC-08).
 CNC_HALF_WIDTH = 78.8
 CNC_HALF_LENGTH = HALF_LENGTH + CELL_WALL_POCKET + PLUG_ROOM  # the cavity and a MEC-07 wall at each end
 CNC_END_WALL = 4.4
@@ -962,55 +961,58 @@ CNC_END_WALL = 4.4
 CNC_RADIUS_SHALLOW = 0.5
 CNC_MIN_WEB = 0.5
 CNC_WEB = 0.8
-# cnc: the cutter for every cut from the tray's rim, 6.1 mm deep at most
-# (the walls' top to the display's face, 1.11 by the rule).
+# cnc: the cutter for every cut from the tray's top, 4.6 mm deep at most
+# (the walls' top to the display's face, 0.96 by the rule).
 CNC_RADIUS_DEEP = 1.2
 # MEC-11 asks a 2 to 3 mm border; MEC-21 makes the fore-edge's the same,
 # the 1.0 mm chamfer (FACE_CHAMFER) and a 1.0 mm brushed flat.
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
-# cnc: the inner frame is a hat over the walls, out to the outer faces, on
-# a skirt inside the cavity that clamps the board's edges on the tray's pads
-# (decided 2026-11-29). The walls stop this far below the rim, the joint a V
-# shadow line (SEAM_CHAMFER) as on the print. Thick enough to sink a
-# countersunk M1.6 head (CNC_SCREW_HEAD_HEIGHT) with 0.5 under it, and low
-# enough that the page bores, centred on the body (MEC-22), keep MEC-07's
-# wall of tray above them.
-CNC_FRAME_HAT = 1.5
-CNC_FRAME_GAP = 0.1  # cnc: the skirt to the tray's walls, each side
-# cnc: the panel's back is taped to the board's back face, as on the first
-# CNC case (MEC-05, 2026-11-25), and the cover's border to the frame's lap,
-# both the thin transfer tape the panels use. The cover's back stands level
-# with the thickest panel's front, so it is 0.1 off the panel nominal.
+# cnc: the bezel's floor under the panel, in place of the print's
+# PRINT_BEZEL_FLOOR: JLCCNC's recommended 0.8 (CNC_WEB), not its 0.5
+# minimum, as it spans the panel's 63 x 106 mm. 6061 at 0.8 is stiffer than
+# the print's 1.0 of PETG, so it still carries the panel flat and clamps the
+# board. Each 0.1 here is 0.2 on the closed book (PHY-02).
+CNC_BEZEL_FLOOR = 0.8
+# cnc: the panel's back is taped to the bezel's floor, as on the print
+# (MEC-05), and the cover to its ledge, both the thin transfer tape the
+# panels use. The ledge stands level with the thickest panel's front, as the
+# two-part case had it, where the print left 0.3 more; the cover's pocket is
+# the print's PRINT_COVER_POCKET, the 0.3 cover on its tape, so the glass
+# lies flush with the bezel's top under the inner frame.
 CNC_PANEL_TAPE = 0.1
 CNC_COVER_TAPE = 0.1
-# cnc: the frame's cover seat is cut from below, as wide as the cover, so
-# nothing of the frame can stand beside the panel under it: the panel is
-# placed on the board by a printed jig that registers on the tray's walls as
-# the frame does, this far off them (cnc_case.panel_jig). Its opening is the
-# print's panel pocket.
-CNC_PANEL_JIG_GAP = 0.2
-# MEC-17: the skin of frame over each closure magnet, inside its 0.3 to 0.5.
+# cnc: between metal parts that slide past each other: the bezel's and the
+# inner frame's spine faces to the stop feet, which stand beside them above
+# the tray's walls. The print's meet at zero.
+CNC_FRAME_GAP = 0.1
+# MEC-17: the skin of the inner frame over each closure magnet, inside its
+# 0.3 to 0.5. The print's pockets open at the rim (a skin printed as a
+# ragged bridge, dip-3jm.2); metal takes MEC-17's skin.
 CNC_MAGNET_SKIN = 0.4
-# cnc: the frame's screws are countersunk M1.6 into tapped holes in the
-# walls (MEC-08): an M2's 3.8 mm head, on the axis MEC-07 gives its thread
-# in a 4.4 mm wall, breaks into the rim's chamfer (2026-11-25), and the
-# fore wall has no room for one inside PHY-01. ISO 7046 M1.6: head 3.0
-# across, 0.96 high. Verify the head against the screws bought.
+# cnc: every screw is a countersunk M1.6 into a tapped hole (MEC-08: no
+# self-tappers or inserts in aluminium). The bezel's five go where the
+# print's heat-set inserts are, into the tray; the inner frame's ten where
+# the print's pilots are, into the bezel. An M2 does not fit PHY-01's fore
+# wall with MEC-07 round its thread. ISO 7046 M1.6: head 3.0 across, 0.96
+# high, so FRAME_THICKNESS seats it flush. Verify the head against the
+# screws bought.
 CNC_SCREW_THREAD = 1.6
 CNC_SCREW_HEAD = 3.0
 CNC_SCREW_HEAD_HEIGHT = 0.96
 CNC_COUNTERSINK = CNC_SCREW_HEAD + 0.2  # as the print's, so the head sits flush
-CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit, through the hat
-CNC_SCREW_LENGTH = 4.0  # head included, as countersunk screws are measured
+CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit
 CNC_SCREW_TAP_DRILL = 1.25  # M1.6 coarse
 CNC_SCREW_TAP_BEYOND = 0.5  # cnc: thread past the screw's tip
-# cnc: y of the fore wall's three screws, the print's, clear of the page
-# pair and the closure magnets' corner blocks.
-CNC_FORE_SCREWS_Y = FORE_SCREWS_Y
-# cnc: x of the second screw in each end wall, clear of USB-C, reset and
-# microSD on Half A and of MENU and SELECT's bores.
-CNC_END_SCREW_X = 42.0
+# Lengths, head included as countersunk screws are measured: the bezel's
+# through the bezel into the tray's walls, 2.8 of thread; the inner frame's
+# through the frame into the bezel, 3.0 of thread, tapped through it.
+CNC_BEZEL_SCREW_LENGTH = 6.0
+CNC_FRAME_SCREW_LENGTH = 4.0
+# cnc: y of the inner frame's two fore-edge screws. The print's 42 would
+# break into the L-PREV bore's upper half, which lies in the bezel here
+# (cnc_case.CAP_Z), so it moves below the page pair, MEC-07 off its bore.
+CNC_FRAME_SCREW_FORE_Y = (38.0, 91.0)
 # cnc: the front frame round the cover window, as the print's (MEC-13):
 # FRONT_FRAME_THICKNESS proud of Half A's face, lapping the window glass.
 # Four countersunk M1.6 x 5 from outside at FRONT_FRAME_SCREWS, tapped into
@@ -1044,23 +1046,22 @@ CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles tur
 # At 0 the rims would meet flat, and any excess at a rim's spine corner,
 # 2.3 mm from the axis, would hold the fore-edge open 35 times as far: 0.05
 # of machining or board tolerance there holds it 1.8 mm open, as the print's
-# bezels did (dip-3jm.23). 0.1 takes 0.2 of excess between the halves, and
-# the closed book is 17.4 at the spine, under PHY-02.
+# bezels did (dip-3jm.23). 0.1 takes 0.2 of excess between the halves
+# (Albert accepted it, 2026-11-30).
 CNC_HINGE_RAISE = 0.1
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
 CNC_FLEX_GAP = 0.25
 CNC_FLEX_SLOT_BELOW = 0.3
-# cnc: the hinge flex for this case. The small barrel brings the axis in to
-# the spine, so the worst path is 21.6 mm (cnc_case.flex_path), and this
-# leaves HINGE_FLEX_SLACK over it. Open flat its spare loops up between the
-# spine faces, bulging into the spine walls' slots, 0.08 under the frames'
-# hats; 23 would reach them.
-CNC_HINGE_FLEX_LENGTH = 22.6
+# cnc: the hinge flex for this case: its worst path (cnc_case.flex_path),
+# 23.8 mm, and HINGE_FLEX_SLACK. The bezel's floor stands the axis 1.2
+# higher than the two-part case's, whose flex was 22.6. Open flat its spare
+# loops up between the spine faces, under the bezels.
+CNC_HINGE_FLEX_LENGTH = 24.9
 
-# Board support: pads along the walls under the board's edge, clear of the
-# keep-outs, with JLCCNC's cutter round every notch.
-CNC_PAD_SLIVER = 0.3  # cnc: no pad narrower than twice this, JLCCNC's 0.5 minimum and more
+# Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
+# clear of the keep-outs with JLCCNC's cutter round every notch.
+CNC_PAD_SLIVER = 0.3  # cnc: no ledge narrower than twice this, JLCCNC's 0.5 minimum and more
 # Buttons: the print's plungers, in JLC3DP resin on a sprue (Albert,
 # 2026-11-29). The board drops straight in, so the nose needs no swing gap.
 CNC_PLUNGER_GAP = 0.15
@@ -1072,13 +1073,20 @@ CNC_CAP_PROUD = 0.6
 CNC_ANTENNA_X0 = 14.5
 CNC_ANTENNA_Y0 = 112.9
 CNC_ANTENNA_NOTCH = (3.0, 3.0)  # cnc: width and reach, for the cable to bend up out of the opening
-# cnc: Half B's cell. Ribs locate it on the two sides the walls don't, and the
-# floor is let down between the board's cut edge and the cell for its leads,
-# splices and tails (print: dip-3jm.22), as far as JLCCNC's minimum allows.
+# cnc: Half B's cell. Ribs locate it on the two sides the walls don't, where
+# the print's ledges did: JLCCNC's cutter round the cell's keep-out leaves
+# none. The floor is let down between the board's cut edge and the cell for
+# its leads, splices and tails (print: dip-3jm.22), as far as JLCCNC's
+# minimum allows.
 CNC_CELL_GUIDE_GAP = 0.3
 CNC_CELL_GUIDE_WIDTH = 1.0
 CNC_CELL_GUIDE_TOP = 3.0
 CNC_CELL_RECESS_Z = 1.1
-# cnc: J1's through-hole shell legs stand proud of the board's back face
-# (USB_LEG_PAD), so the frame's skirt and the panel jig are let in over them.
-CNC_USB_LEG_RELIEF_DEPTH = 0.6
+# cnc: the trigger magnet for U8. The bezel's floor lifts the rim, so the
+# closed gap (cnc_case.hall_gap, 10.6 mm) is past docs/schematic.md's 7.5 to
+# 8.3, and the print's rule holds instead: PRINT_HALL_MARGIN times U8's trip
+# field (case.hall_field). One 5 x 2 N52 disc gives 1.12 times it there;
+# two stacked, as the FDM print had them (dip-3jm.23), give 1.83. Their
+# 4 mm leaves the pocket 0.05 over the leather recess, so it opens through
+# and the covering hides it (cnc_case.trigger_pocket).
+CNC_TRIGGER_MAGNET = (TRIGGER_MAGNET[0], 2 * TRIGGER_MAGNET[1])

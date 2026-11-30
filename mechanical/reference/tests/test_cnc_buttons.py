@@ -1,6 +1,7 @@
 """The M2 CNC case's buttons (INP-01, ERG-01 to 05, MEC-22): the print's
 plungers in JLC3DP resin, riding in bores through the aluminium walls, on
-a sprue for the order (Albert, 2026-11-29)."""
+a sprue for the order (Albert, 2026-11-29). Centred on the body, each bore
+crosses the joint, its lower half in the tray and its upper in the bezel."""
 
 import functools
 
@@ -21,8 +22,8 @@ def tray(half):
 
 
 @functools.cache
-def frame(half):
-    return cnc_case.frame(half)
+def bezel(half):
+    return cnc_case.bezel(half)
 
 
 @functools.cache
@@ -47,12 +48,12 @@ def test_each_plunger_rests_just_off_its_knob(half, name):
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_plunger_slides_free_in_its_bore(half, name):
     """At rest and pressed past the switch's travel, it meets neither the
-    tray nor the frame."""
+    tray nor the bezel."""
     travel = p.CNC_PLUNGER_GAP + p.SWITCH_TRAVEL
     for depth in (0.0, travel):
         moved = pressed(half, name, depth)
         assert overlap(moved, tray(half)) < 1e-4, depth
-        assert overlap(moved, frame(half)) < 1e-4, depth
+        assert overlap(moved, bezel(half)) < 1e-4, depth
         assert overlap(moved, case.board_slab(half)) < 1e-4, depth
 
 
@@ -75,26 +76,40 @@ def test_a_plunger_at_rest_clears_the_parts(half, name):
 
 
 def test_caps_are_centred_on_the_body():
-    """MEC-22: the bores stay centred on the body thickness."""
+    """MEC-22: the bores stay centred on the body thickness. The print's sit
+    between the face's bevel and the seam (case.cap_centre_z); here that
+    would leave 0.3 of floor over the leather recess under the flanges."""
     assert cnc_case.CAP_Z == pytest.approx(cnc_case.Z_RIM / 2)
     for half, name in SWITCHES:
         bb = cnc_case.plunger_section(half, name).bounding_box()
         assert (bb.min.Y + bb.max.Y) / 2 + case.switch_z() == pytest.approx(cnc_case.CAP_Z)
 
 
-def test_bores_clear_the_face_chamfer_and_the_joint():
-    """MEC-22: the fore-edge chamfer does not reach the page bores, and the
-    tray keeps MEC-07 over every bore under the frame's joint."""
+def test_bores_clear_the_face_chamfer_and_keep_mec07_round_them():
+    """MEC-22: the fore-edge chamfer does not reach the page bores. Each
+    bore crosses the joint, so the tray carries its lower half and the
+    bezel its upper, MEC-07 of bezel over it; under each flange's pocket
+    MEC-11's floor stands over the recess."""
     g = p.PLUNGER_BORE_GAP
     for half, name in SWITCHES:
         bb = cnc_case.plunger_section(half, name, g).bounding_box()
         lo, hi = bb.min.Y + case.switch_z(), bb.max.Y + case.switch_z()
         assert lo - p.BORE_MOUTH_CHAMFER >= p.FACE_CHAMFER
-        # The page bores keep MEC-07 of tray; the top ones JLCCNC's 0.8,
-        # and MEC-07 with the frame's hat over it.
-        least = p.MIN_WALL if p.SWITCHES[half][name][0] == "fore" else p.CNC_WEB
-        assert cnc_case.Z_JOINT - hi >= least - 1e-9, name
-        assert cnc_case.Z_RIM - hi >= p.MIN_WALL
+        assert lo < case.Z_PCB_B < hi, name
+        assert cnc_case.Z_COVER_LEDGE - hi >= p.MIN_WALL, name
+        flange = cnc_case.plunger_flange_face(half, name, 0.3).bounding_box().min.Y + case.switch_z()
+        assert flange >= case.Z_FLOOR, name
+        assert case.Z_FLOOR - cnc_case.Z_RECESS >= p.STACK_HALF_A_MODULE["floor"]
+
+
+@pytest.mark.parametrize("half, name", SWITCHES)
+def test_each_bore_is_split_at_the_joint(half, name):
+    """The plunger's body runs in the tray below the board's back face and
+    in the bezel above it."""
+    plane, _ = cnc_case.plunger_frame(half, name)
+    _, block, _ = cnc_case.plunger_depths(half, name)
+    body = cnc_case.plunger_local(half, name).moved(Location(plane))
+    assert overlap(body, case.slab(cnc_case.outer_outline(), case.Z_PCB_B, cnc_case.Z_RIM)) > 0.5
 
 
 def test_page_bores_leave_a_full_wall_between_them():
@@ -105,20 +120,20 @@ def test_page_bores_leave_a_full_wall_between_them():
 
 
 @pytest.mark.parametrize("half", ["A", "B"])
-def test_top_boss_keeps_mec07_round_the_bore(half):
+def test_top_bore_runs_through_the_lip_with_mec07_round_it(half):
+    """MENU's or SELECT's switch stands 6 mm in from the top wall; its bore
+    runs on through the lip, which keeps MEC-07 beside it, as the print's
+    does."""
     name = cnc_case.top_name(half)
     _, pos = p.SWITCHES[half][name]
     g = p.PLUNGER_BORE_GAP
     w, h = p.TOP_CAP
     _, block, _ = cnc_case.plunger_depths(half, name)
     y = cnc_case.TOP_Y + p.CNC_CAP_PROUD - block + 1.0
-    z = cnc_case.CAP_Z
+    z = (cnc_case.CAP_Z - h / 2 - g + case.Z_PCB_B) / 2
     for dx in (-1, 1):
         assert inside(tray(half), pos + dx * (w / 2 + g + p.MIN_WALL - 0.05), y, z)
-    assert inside(tray(half), pos, y, z + h / 2 + g + p.MIN_WALL - 0.05)
-    assert cnc_case.top_boss_top() - (z + h / 2 + g) == pytest.approx(p.MIN_WALL)
-    # The frame's hat is let in over it and keeps MEC-07 there.
-    assert cnc_case.Z_RIM - (cnc_case.top_boss_top() + p.CNC_FRAME_GAP) >= p.MIN_WALL - 1e-9
+        assert not inside(tray(half), pos + dx * (w / 2 + g - 0.3), y, z)
 
 
 def test_top_bores_corners_take_jlccncs_cutter():

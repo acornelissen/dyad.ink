@@ -1,4 +1,4 @@
-"""Write the M2 CNC case into mechanical/exports/cnc (dip-s5l.18).
+"""Write the M2 CNC case into mechanical/exports/cnc (dip-s5l.19).
 
 Run with `mise run cnc`. Build output, not committed: regenerate after a
 change. Each part is written as STEP, for Fusion's brushed finish, the
@@ -7,16 +7,15 @@ MEC-02 drawing and the JLCCNC order, and as STL for a look or a print:
 - tray-a, tray-b: as each lies in the open book, outer face down. Half A's
   local frame is its mirror image, so it is turned about the hinge first
   (build_case.print_piece).
-- frame-a, frame-b: the inner frames, as each lies on its tray in the open
-  book.
+- bezel-a, bezel-b: the bezels, as each lies on its tray in the open book.
+- frame-a, frame-b: the inner frames, as each lies on its bezel.
 - frame-front: the front frame, as it lies on tray-a.
 - plunger-sprue: the six plungers on one runner, for JLC3DP resin.
-- jig-panel-a, jig-panel-b: the printed jigs that place each panel on its
-  tape on the board, registered on the tray's walls (cnc_case.panel_jig).
-  STL only; print them face down on the H2D.
 
 case-closed.step is the closed book with both boards, panels, covers,
-plungers and the pins, for a look in Fusion. leather-front.dxf and
+plungers and the pins, for a look in Fusion. The print's display jig
+(jig-5-display.stl from `mise run case`) places the cover display here too:
+it registers on the board, which is the same. leather-front.dxf and
 leather-back.dxf are the coverings for the recesses (MEC-14), seen from
 outside: Half A's open round the front frame.
 """
@@ -45,11 +44,10 @@ def pieces():
     out = []
     for half in ("A", "B"):
         out.append((f"tray-{half.lower()}", book_piece(cnc_case.tray(half), half), True))
+        out.append((f"bezel-{half.lower()}", book_piece(cnc_case.bezel(half), half), True))
         out.append((f"frame-{half.lower()}", book_piece(cnc_case.frame(half), half), True))
     out.append(("frame-front", book_piece(cnc_case.front_frame(), "A"), True))
     out.append(("plunger-sprue", build_case.on_bed(cnc_case.plunger_sprue()), True))
-    for half in ("A", "B"):
-        out.append((f"jig-panel-{half.lower()}", book_piece(cnc_case.panel_jig(half), half), False))
     return out
 
 
