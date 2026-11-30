@@ -312,13 +312,14 @@ def test_frame_screws_are_the_prints_ten(half):
 
 
 def test_frame_screws_stop_short_of_the_bezels_underside():
-    """Each M1.6 x 2.5 takes 1.5 mm of the thread tapped through the 2.0 mm
-    bezel, a diameter, and stops CNC_SCREW_TAP_BEYOND short of its
-    underside, under which lie the tray's walls and, along the spine, the
-    board."""
+    """Each M1.6 x 2, a stocked length (2.5 isn't: RS, Westfield, Zoro,
+    searched 2026-11-30; Albert chose x 2), takes 1.0 mm of the thread
+    tapped through the 2.0 mm bezel and stops 1.0 short of its underside,
+    under which lie the tray's walls and, along the spine, the board."""
+    assert p.CNC_FRAME_SCREW_LENGTH == 2.0
     bite = p.CNC_FRAME_SCREW_LENGTH - p.FRAME_THICKNESS
-    assert bite >= p.CNC_SCREW_THREAD - 0.1 - 1e-9
-    assert Z_TOP - bite - Z_UNDER == pytest.approx(p.CNC_SCREW_TAP_BEYOND)
+    assert bite == pytest.approx(1.0)
+    assert Z_TOP - bite - Z_UNDER >= p.CNC_SCREW_TAP_BEYOND
 
 
 # --------------------------------------------------------------------------
