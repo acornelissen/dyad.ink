@@ -480,12 +480,13 @@ def _turns(x, y, heading, arrive_x, arrive_y, arrive_heading, r):
     return best
 
 
-def print_flex_path(angle):
+def print_flex_path(angle, axis=None):
     """Tip to tip, the shortest the hinge flex can run with the book open
     angle degrees (0 closed, 180 flat): level from each connector to its
     half's spine edge, then across the open flex span (dip-1qi) from one
-    spine wall to the other, bending no tighter than HINGE_FLEX_MIN_BEND."""
-    ax, az = hinge_axis()
+    spine wall to the other, bending no tighter than HINGE_FLEX_MIN_BEND.
+    axis is the hinge axis (x, z), the print's unless given."""
+    ax, az = hinge_axis() if axis is None else axis
     z = model.hinge_flex_z()
     inside = p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END
     t = math.radians(angle)
@@ -501,12 +502,13 @@ def print_flex_path(angle):
     return 2 * inside + _turns(0.0, z, math.pi, exit_x, exit_z, arrive, p.HINGE_FLEX_MIN_BEND)
 
 
-def print_flex_loop(length=p.PRINT_HINGE_FLEX_LENGTH):
+def print_flex_loop(length=p.PRINT_HINGE_FLEX_LENGTH, axis=None):
     """(radius, height above the slots) of the open-flat flex's spare length,
-    taken as one circular arc across the gap between the spine walls."""
-    ax, _ = hinge_axis()
+    taken as one circular arc across the gap between the spine walls. axis
+    is the hinge axis (x, z), the print's unless given."""
+    ax, _ = hinge_axis() if axis is None else axis
     chord = -2 * ax
-    arc = chord + length - print_flex_path(180)
+    arc = chord + length - print_flex_path(180, axis)
     lo, hi = 1e-6, math.pi - 1e-6  # half the arc's angle: arc / chord = th / sin th
     for _ in range(100):
         mid = (lo + hi) / 2
@@ -790,13 +792,14 @@ def sd_openings():
     return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
-def reset_hole():
+def reset_hole(bottom=BOTTOM):
     """The pinhole, with a 90 degree countersink at the face so a pin finds
-    it by feel (dip-3jm.31)."""
-    rod = Cylinder(p.RESET_HOLE / 2, W + 1.1 - BOTTOM, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    it by feel (dip-3jm.31). bottom is the bottom wall's outer face, the
+    print's unless given."""
+    rod = Cylinder(p.RESET_HOLE / 2, W + 1.1 - bottom, align=(Align.CENTER, Align.CENTER, Align.MIN))
     r0, r1 = p.RESET_COUNTERSINK / 2 + 0.01, p.RESET_HOLE / 2
     sink = Cone(r0, r1, r0 - r1, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((0, 0, 1.0 - 0.01)))
-    return (rod + sink).rotate(Axis.X, -90).moved(Location((p.RESET_X, BOTTOM - 1.0, switch_z())))
+    return (rod + sink).rotate(Axis.X, -90).moved(Location((p.RESET_X, bottom - 1.0, switch_z())))
 
 
 def usb_span(width=p.USB_OPENING[0]):
@@ -1460,17 +1463,17 @@ def frame_pilots(half):
     return [magnet_solid(x, y, bottom, p.FRAME_SCREW_PILOT, Z_BEZEL_TOP + 0.01 - bottom) for x, y in frame_screw_points(half)]
 
 
-def frame_window():
+def frame_window(play=p.FRAME_PLAY):
     """(x0, x1, y0, y1): an inner frame's opening, inside the panel's active
     area at every tolerance, so the grey band round it never shows (Albert,
     2026-11-24): the panel in its pocket, the area on the panel, and the
-    frame's play on its screws. Centred across the panel, so it fits either
-    half."""
+    frame's play on its screws, or play as given. Centred across the panel,
+    so it fits either half."""
     w, h = p.PANEL_ACTIVE_AREA
     ax, ay = p.PANEL_ACTIVE_FROM
     centre = p.PANEL_WIDTH / 2
     reach = min(centre - ax, ax + w - centre)
-    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + p.FRAME_PLAY
+    common = p.PANEL_POCKET_GAP + p.PANEL_DRAWING_TOLERANCE + play
     sx, sy = p.PANEL_WIDTH_TOL + common, p.PANEL_LENGTH_TOL + common
     cx = p.PANEL_HINGE_MARGIN + centre
     y0 = p.PANEL_BOTTOM_MARGIN + ay

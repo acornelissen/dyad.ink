@@ -95,6 +95,10 @@ description = "Write the print case for resin at JLC3DP (self-tappers, plungers 
 env = { DYADINK_PROCESS = "sla" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks.cnc]
+description = "Write the M2 CNC case (trays, inner frames, front frame, plunger sprue, panel jigs, coverings, closed book) as STEP and STL into mechanical/exports/cnc"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
+
 [tasks.figures]
 description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
