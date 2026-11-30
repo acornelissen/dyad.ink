@@ -271,7 +271,7 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 - [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
 - [ ] NextPCB courier's VAT and clearance fee paid (about £135)
 - [ ] JLC3DP case and JLCCNC PMMA covers ordered
-- [ ] JLC3DP resin rehearsal of the CNC case ordered (section 12)
+- [x] JLC3DP resin rehearsal of the CNC case ordered (section 12, 2026-11-30, Imagine Black, no finish, no threads)
 - [ ] JLCCNC metal case ordered, one book (section 12)
 - [ ] JLC3DP resin cap sprues ordered (section 12)
 - [x] Good Display order placed
