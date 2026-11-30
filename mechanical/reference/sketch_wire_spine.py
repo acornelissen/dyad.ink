@@ -16,7 +16,7 @@ Opening the book twists that run half a turn; nothing in it bends.
 import math
 from pathlib import Path
 
-from build123d import Compound, Cylinder, Align, Axis, Location, export_step, export_stl
+from build123d import Align, Axis, Box, Compound, Cylinder, Location, export_step, export_stl
 
 import case
 import params as p
@@ -57,24 +57,53 @@ def leg_z():
     return case.board_slab("B").bounding_box().min.Z - BUNDLE_DIAMETER / 2 - 0.1
 
 
-def leg_x():
-    """The leg's centre, so the bundle stays wholly on its own half's side
-    of the axis: open flat, the other half's stop foot lies on the far side."""
-    return case.hinge_axis()[0] + BUNDLE_DIAMETER / 2 + 0.1
+CUT_CLEAR = 0.1  # round the bundle, in its slots
+
+
+# Where each leg turns straight down, in the half's local (x, z): searched
+# for the thickest skin between the slot and the spine's outside, 0.64 mm
+# with a round 1.6 mm bundle. The stop foot is only the barrel's offset
+# thick (2.7 mm), so a round bundle can't do better.
+LEG_TURN = (-1.1, 8.8)
+
+
+def leg_path():
+    """(x, z) points of the bundle's centre line in its own half: from the
+    axis down and inwards to LEG_TURN, straight down inside the stop foot,
+    then in under the board. Nothing of it opens on the spine's outside,
+    and it stays wholly on its own side of the axis, where the other half's
+    stop foot lies open flat."""
+    ax, az = case.hinge_axis()
+    x, z = LEG_TURN
+    return [(ax, az), (x, z), (x, leg_z()), (p.HINGE_CONN_FROM_SPINE + 1.7, leg_z())]
+
+
+def rod(a, b, r, y):
+    """A cylinder from a to b, points (x, z) at y."""
+    (x0, z0), (x1, z1) = a, b
+    length = math.hypot(x1 - x0, z1 - z0)
+    c = Cylinder(r, length, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return c.rotate(Axis.Y, math.degrees(math.atan2(x1 - x0, z1 - z0))).moved(Location((x0, y, z0)))
+
+
+def bar(a, b, r, y, width):
+    """A slot from a to b, points (x, z), 2r across and width along y, with
+    round ends so the bundle can turn at each point."""
+    (x0, z0), (x1, z1) = a, b
+    length = math.hypot(x1 - x0, z1 - z0)
+    slot = Box(length, width, 2 * r).rotate(Axis.Y, math.degrees(math.atan2(-(z1 - z0), x1 - x0)))
+    slot = slot.moved(Location(((x0 + x1) / 2, y, (z0 + z1) / 2)))
+    for x, z in (a, b):
+        slot += case.along_y(r, y - width / 2, y + width / 2, x, z)
+    return slot
 
 
 def exit_cut(half):
-    """From the bore straight down into the half, then in under the board
-    to its connector."""
-    ax, az = case.hinge_axis()
-    y = EXIT_Y[half]
-    w = EXIT_WIDTH / 2
-    z = leg_z()
-    r = BUNDLE_DIAMETER / 2 + 0.2
-    x = leg_x()
-    down = case.box(x - r, x + r, y - w, y + w, z - r, az)
-    under = case.box(x - r, p.HINGE_CONN_FROM_SPINE + 1.7, y - w, y + w, z - r, z + r)
-    return [down, under]
+    """The slot the bundle leaves the bore by, EXIT_WIDTH along the spine
+    so it can turn from the axis into its half."""
+    r = BUNDLE_DIAMETER / 2 + CUT_CLEAR
+    pts = leg_path()
+    return [bar(a, b, r, EXIT_Y[half], EXIT_WIDTH) for a, b in zip(pts, pts[1:])]
 
 
 def wire_hinge(half):
@@ -100,14 +129,13 @@ def bundle(half_a_angle=None):
     axis, Half A's leg (in Half A's local frame; placed if an angle is given)."""
     ax, az = case.hinge_axis()
     rb = BUNDLE_DIAMETER / 2
-    z = leg_z()
-    tip = p.HINGE_CONN_FROM_SPINE + 1.7
 
     def leg(y):
-        x = leg_x()
-        down = Cylinder(rb, az - z, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, z)))
-        under = Cylinder(rb, tip - x, align=(Align.CENTER, Align.CENTER, Align.MIN)).rotate(Axis.Y, 90).moved(Location((x, y, z)))
-        return down + under
+        pts = leg_path()
+        out = rod(pts[0], pts[1], rb, y)
+        for a, b in zip(pts[1:], pts[2:]):
+            out += rod(a, b, rb, y)
+        return out
 
     y0, y1 = sorted(EXIT_Y.values())
     run = case.along_y(rb, y0, y1, ax, az)
