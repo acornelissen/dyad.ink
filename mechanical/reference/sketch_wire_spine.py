@@ -1,0 +1,159 @@
+"""Rev B sketch, not the build: the hinge flex replaced by a bundle of fine
+stranded wires along the hinge axis (Albert, 2026-11-30).
+
+Run with `uv run --only-group mechanical python sketch_wire_spine.py` from
+mechanical/reference. It writes to mechanical/exports/sketch-wire-spine and
+changes nothing case.py builds.
+
+On the print case: the steel pins stay at the ends, as built. The open flex
+span closes. The middle of the spine becomes three hollow knuckles, A, B, A,
+with a bore on the axis for the bundle. The bundle drops out of Half A's
+middle knuckle at Half A's hinge connector, runs along the axis, and drops
+into Half B through a slot in Half B's knuckle further along the spine.
+Opening the book twists that run half a turn; nothing in it bends.
+"""
+
+import math
+from pathlib import Path
+
+from build123d import Compound, Cylinder, Align, Axis, Location, export_step, export_stl
+
+import case
+import params as p
+
+OUT = Path(__file__).resolve().parents[1] / "exports" / "sketch-wire-spine"
+
+BUNDLE_DIAMETER = 1.6  # about 24 x 36 AWG PTFE, to be set from the wire bought
+BORE = 2.4  # radial play 0.4 round the bundle
+EXIT_WIDTH = 3.0  # along the spine, where the bundle turns down into its half
+EXIT_Y = {"A": p.HINGE_CONN_Y["A"], "B": 96.0}  # Half B's Rev B connector moves here
+# Middle knuckles: Half A's runs on from the bottom pin's knuckle past its
+# exit, Half B's holds its exit, Half A's again runs to the top pin's.
+SPLIT = (66.0, 108.0)
+
+
+def layout():
+    e = p.HINGE_CARTRIDGE["half_length"]
+    g = p.KNUCKLE_GAP
+    b, t = case.BOTTOM, case.TOP
+    s0, s1 = SPLIT
+    return [
+        ("A", b, b + e),
+        ("B", b + e + g, b + 3 * e - g),
+        ("A", b + 3 * e, s0),
+        ("B", s0 + g, s1 - g),
+        ("A", s1, t - 3 * e),
+        ("B", t - 3 * e + g, t - e - g),
+        ("A", t - e, t),
+    ]
+
+
+def spans(half):
+    return [(y0, y1) for owner, y0, y1 in layout() if owner == half]
+
+
+def leg_z():
+    """The bundle's centre under the board, 0.1 clear of its underside."""
+    return case.board_slab("B").bounding_box().min.Z - BUNDLE_DIAMETER / 2 - 0.1
+
+
+def leg_x():
+    """The leg's centre, so the bundle stays wholly on its own half's side
+    of the axis: open flat, the other half's stop foot lies on the far side."""
+    return case.hinge_axis()[0] + BUNDLE_DIAMETER / 2 + 0.1
+
+
+def exit_cut(half):
+    """From the bore straight down into the half, then in under the board
+    to its connector."""
+    ax, az = case.hinge_axis()
+    y = EXIT_Y[half]
+    w = EXIT_WIDTH / 2
+    z = leg_z()
+    r = BUNDLE_DIAMETER / 2 + 0.2
+    x = leg_x()
+    down = case.box(x - r, x + r, y - w, y + w, z - r, az)
+    under = case.box(x - r, p.HINGE_CONN_FROM_SPINE + 1.7, y - w, y + w, z - r, z + r)
+    return [down, under]
+
+
+def wire_hinge(half):
+    """case.hinge with the flex span closed, bored and slotted."""
+    ax, az = case.hinge_axis()
+    added = [case.knuckle(y0, y1) for y0, y1 in spans(half)]
+    added.append(case.box(ax, 0.0, case.BOTTOM, case.TOP, case.Z_FACE, case.Z_RIM))  # stop feet, full length
+    removed = []
+    g = p.KNUCKLE_GAP
+    for y0, y1 in spans(case.other(half)):
+        removed.append(case.along_y(case.BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
+    bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
+    r = case.pin_reach()
+    removed += [case.along_y(bore / 2, case.BOTTOM - 1.0, case.BOTTOM + r, ax, az), case.along_y(bore / 2, case.TOP - r, case.TOP + 1.0, ax, az)]
+    y0, y1 = sorted(EXIT_Y.values())
+    removed.append(case.along_y(BORE / 2, y0 - EXIT_WIDTH, y1 + EXIT_WIDTH, ax, az))
+    removed += exit_cut(half)
+    return added, removed
+
+
+def bundle(half_a_angle=None):
+    """The bundle's centre line as solids: Half B's leg, the run along the
+    axis, Half A's leg (in Half A's local frame; placed if an angle is given)."""
+    ax, az = case.hinge_axis()
+    rb = BUNDLE_DIAMETER / 2
+    z = leg_z()
+    tip = p.HINGE_CONN_FROM_SPINE + 1.7
+
+    def leg(y):
+        x = leg_x()
+        down = Cylinder(rb, az - z, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, z)))
+        under = Cylinder(rb, tip - x, align=(Align.CENTER, Align.CENTER, Align.MIN)).rotate(Axis.Y, 90).moved(Location((x, y, z)))
+        return down + under
+
+    y0, y1 = sorted(EXIT_Y.values())
+    run = case.along_y(rb, y0, y1, ax, az)
+    a, b = leg(EXIT_Y["A"]), leg(EXIT_Y["B"])
+    if half_a_angle is not None:
+        a = case.place_a(a, half_a_angle)
+    return run + b + a
+
+
+def twist_strain(radius, length, turn=math.pi):
+    """Peak stretch of a wire at radius from the axis, twisted turn over length."""
+    return math.hypot(length, radius * turn) / length - 1
+
+
+def main():
+    case.hinge = wire_hinge  # case.tray looks it up at call time
+    OUT.mkdir(parents=True, exist_ok=True)
+    trays = {h: case.tray(h) for h in "AB"}
+
+    run = abs(EXIT_Y["B"] - EXIT_Y["A"])
+    outer = BUNDLE_DIAMETER / 2 - 0.15
+    print(f"twisting run {run:.1f} mm; outer wire stretch {100 * twist_strain(outer, run):.3f}%")
+    for angle in (0, 20, 90, 160, 180):
+        clash = case.place_a(trays["A"], angle) & trays["B"]
+        v = sum(s.volume for s in clash.solids())
+        print(f"{angle:3d} deg: tray overlap {v:.4f} mm3")
+    for angle in (0, 90, 180):
+        wires = bundle(angle)
+        others = [case.place_a(trays["A"], angle), trays["B"], case.board_slab("B"), case.place_a(case.board_slab("A"), angle)]
+        v = [sum(s.volume for s in (wires & o).solids()) for o in others]
+        print(f"{angle:3d} deg: bundle overlap with tray A, tray B, board B, board A {[round(x, 4) for x in v]} mm3")
+    print(f"leg centre z {leg_z():.2f}, floor z {case.Z_FLOOR:.2f}, axis {case.hinge_axis()}")
+
+    for angle, name in ((0, "closed"), (180, "open-flat")):
+        parts = [case.place_a(trays["A"], angle), trays["B"], bundle(angle)]
+        for h in "AB":
+            for piece in (case.board_slab(h), case.panel(h)):
+                parts.append(case.place_a(piece, angle) if h == "A" else piece)
+        export_step(Compound(children=parts), OUT / f"wire-spine-{name}.step")
+    for h in "AB":
+        shape = trays[h]
+        if h == "A":
+            shape = case.place_a(shape, 180)
+        export_stl(shape.moved(Location((0, 0, -shape.bounding_box().min.Z))), OUT / f"tray-{h.lower()}.stl", tolerance=0.01, angular_tolerance=0.1)
+    print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()
