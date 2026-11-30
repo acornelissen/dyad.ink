@@ -70,18 +70,37 @@ def test_frame_seats_a_countersunk_head():
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_frame_laps_the_cover_all_round(half):
-    """The frame bears on the cover's border on every side, so it holds it
-    and only metal and the opening show (SUN-01)."""
+def test_frame_seats_the_cover_under_its_lap(half):
+    """The cover goes into a seat in the frame's underside, as wide as the
+    glass, taped to the 0.6 mm lap over its border on every side, so the
+    frame holds it and only metal and the opening show (SUN-01)."""
     bb = cnc_case.cover_outline().bounding_box()
     window = cnc_case.frame_window()
     mid_x, mid_y = (bb.min.X + bb.max.X) / 2, (bb.min.Y + bb.max.Y) / 2
     for x, y in ((bb.min.X + 0.5, mid_y), (bb.max.X - 0.5, mid_y), (mid_x, bb.min.Y + 0.5), (mid_x, bb.max.Y - 0.5)):
-        assert inside(frame(half), x, y, Z_UNDER + 0.05), (x, y)
-        assert inside(cnc_case.cover(), x, y, Z_UNDER - 0.05), (x, y)
+        assert inside(frame(half), x, y, cnc_case.Z_LAP + 0.05), (x, y)
+        assert not inside(frame(half), x, y, cnc_case.Z_LAP - 0.05), (x, y)
+        assert inside(cnc_case.cover(), x, y, cnc_case.Z_COVER_FRONT - 0.05), (x, y)
     laps = [window[0] - bb.min.X, bb.max.X - window[1], window[2] - bb.min.Y, bb.max.Y - window[3]]
     assert min(laps) >= 5.0
     assert overlap(frame(half), cnc_case.cover()) < 1e-4
+    assert Z_RIM - cnc_case.Z_LAP == pytest.approx(0.6)
+    assert Z_RIM - cnc_case.Z_LAP >= p.CNC_MIN_WEB
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_seat_takes_the_largest_tempered_cover(half):
+    """MEC-23: 65 x 117, TEMPERED_COVER_TOL on each, R1 corners; COVER_GAP
+    over the largest, centred across the panel and along the half."""
+    w, length = p.TEMPERED_COVER
+    t = p.TEMPERED_COVER_TOL
+    bb = cnc_case.cover_outline().bounding_box()
+    assert (bb.size.X, bb.size.Y) == pytest.approx((w, length))
+    assert plan([cnc_case.cover_pocket_plan()]).buffer(0.01).contains(plan([cnc_case.cover_outline()]).buffer(t / 2 + p.COVER_GAP - 0.01))
+    x0, x1, y0, y1 = cnc_case.cover_pocket()
+    z = Z_UNDER + 0.1
+    assert not inside(frame(half), x0 + 0.05, 60.0, z) and inside(frame(half), x0 - 0.05, 60.0, z)
+    assert not inside(frame(half), 40.0, y1 - 0.05, z) and inside(frame(half), 40.0, y1 + 0.05, z)
 
 
 def test_opening_is_the_prints_inside_the_active_area_at_every_tolerance():
@@ -212,17 +231,28 @@ def outline_band():
     return edge.buffer(max(p.RIM_CHAMFER, p.SEAM_CHAMFER) + 0.05)
 
 
+UNDER_LEVELS = [Z_UNDER + 0.1, cnc_case.Z_LAP + 0.1]
+
+
 @pytest.mark.parametrize("half", HALVES)
-def test_cuts_from_the_underside_take_the_cutter(half):
-    """The magnets' pockets, 0.6 deep: R0.5 (JLCCNC)."""
-    region = cavity(cnc_case.frame_from_below(half), Z_UNDER + 0.1)
+@pytest.mark.parametrize("z", UNDER_LEVELS)
+def test_cuts_from_the_underside_take_the_cutter(half, z):
+    """The cover's seat, 0.4 deep, the magnets' pockets and the room over
+    the USB-C boss: R0.5 (JLCCNC)."""
+    region = cavity(cnc_case.frame_from_below(half), z)
     assert unreachable(region, p.CNC_RADIUS_SHALLOW, outline_band()) < SLIVER
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_cuts_from_the_underside_have_no_undercut(half):
+    lower, upper = (cavity(cnc_case.frame_from_below(half), z) for z in UNDER_LEVELS)
+    assert upper.difference(lower).difference(outline_band()).area < SLIVER
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_opening_is_cut_from_the_top_with_the_cutter(half):
     x0, x1, y0, y1 = cnc_case.frame_window()
-    z = Z_UNDER + 0.1
+    z = cnc_case.Z_LAP + 0.1
     opening = cavity(frame(half), z).intersection(shapely.box(x0 - 1, y0 - 1, x1 + 1, y1 + 1))
     assert unreachable(opening, p.CNC_RADIUS_SHALLOW) < SLIVER
     assert opening.contains(shapely.box(x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5))
@@ -361,13 +391,15 @@ def test_closed_book_is_the_three_parts_stack():
     assert with_front == pytest.approx(closed_thickness() + p.FRONT_FRAME_THICKNESS, abs=0.03)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="PHY-02 open (dip-s5l.19): the bezel's floor and the print's frame over the two-part case's stack make the book 19.8 at the spine; options for Albert",
-)
 def test_closed_book_is_under_phy02():
-    """PHY-02: 17.5 mm or less, the front frame aside (accepted at 18.7)."""
+    """PHY-02: 17.5 mm or less, the front frame aside: 17.2 at the fore
+    rims and 17.4 at the spine, where the hinge's raise parts them; 18.9
+    over the front frame, accepted (2026-11-25, 2026-11-30)."""
     assert closed_thickness() <= 17.5
+    assert 2 * Z_RIM == pytest.approx(17.2)
+    assert closed_thickness() == pytest.approx(17.4, abs=0.02)
+    lo = min(s.bounding_box().min.Z for s in closed_pieces()[1])
+    assert cnc_case.place_a(front(), cnc_case.closed_angle()).bounding_box().max.Z - lo <= 18.9 + 0.02
 
 
 def test_closed_only_the_rims_touch():
