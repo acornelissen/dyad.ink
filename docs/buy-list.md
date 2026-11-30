@@ -219,7 +219,7 @@ Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't a
 
 ### Resin rehearsal of the CNC case (before the metal)
 
-Albert, 2026-11-30 (dip-s5l.21): the three-part CNC case has never been made, so print its exact geometry in resin at JLC3DP before ordering it in aluminium (MEC-09). The parts are `mise run cnc`'s STLs, unchanged: `tray-a`, `tray-b`, `bezel-a`, `bezel-b`, `frame-a`, `frame-b`, `frame-front`, `plunger-sprue`. One of each, in an opaque resin (SUN-02): JLC Black, the tough one, if JLC3DP confirm it is opaque; otherwise Imagine Black or 9600 matte white (see the print case's resin notes in `mechanical/reference/README.md`). Quote needed: upload the STLs.
+Albert, 2026-11-30 (dip-s5l.21): the three-part CNC case has never been made, so print its exact geometry in resin at JLC3DP before ordering it in aluminium (MEC-09). The parts are `mise run cnc`'s STLs, unchanged: `tray-a`, `tray-b`, `bezel-a`, `bezel-b`, `frame-a`, `frame-b`, `frame-front`, `plunger-sprue`. One of each in Imagine Black (Albert, 2026-11-30): JLC3DP's uploader takes every part in it, where 9600 refused `frame-front` (9600's minimum part is 2 × 2 × 10 mm, and the frames are 1.0 and 1.5 mm plates). It is brittle (6 to 9 % elongation), so tap gently and don't overtighten. Quote needed: upload the STLs.
 
 It tests the fit of the boards, panels, glass and display in the pockets, the assembly order, the screws, the hinge's sweep and stops, and the flex's path once a 22.6 mm flex exists. Resin is held to ±0.2 mm where JLCCNC hold ±0.1, so a tight fit that binds in resin isn't proof the metal will; a part that misses by more than 0.3 is.
 
