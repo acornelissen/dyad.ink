@@ -96,7 +96,7 @@ def test_bores_clear_the_face_chamfer_and_keep_mec07_round_them():
         lo, hi = bb.min.Y + case.switch_z(), bb.max.Y + case.switch_z()
         assert lo - p.BORE_MOUTH_CHAMFER >= p.FACE_CHAMFER
         assert lo < case.Z_PCB_B < hi, name
-        assert cnc_case.Z_COVER_LEDGE - hi >= p.MIN_WALL, name
+        assert cnc_case.Z_BEZEL_TOP - hi >= p.MIN_WALL, name
         flange = cnc_case.plunger_flange_face(half, name, 0.3).bounding_box().min.Y + case.switch_z()
         assert flange >= case.Z_FLOOR, name
         assert case.Z_FLOOR - cnc_case.Z_RECESS >= p.STACK_HALF_A_MODULE["floor"]
@@ -104,12 +104,13 @@ def test_bores_clear_the_face_chamfer_and_keep_mec07_round_them():
 
 @pytest.mark.parametrize("half, name", SWITCHES)
 def test_each_bore_is_split_at_the_joint(half, name):
-    """The plunger's body runs in the tray below the board's back face and
-    in the bezel above it."""
-    plane, _ = cnc_case.plunger_frame(half, name)
-    _, block, _ = cnc_case.plunger_depths(half, name)
-    body = cnc_case.plunger_local(half, name).moved(Location(plane))
-    assert overlap(body, case.slab(cnc_case.outer_outline(), case.Z_PCB_B, cnc_case.Z_RIM)) > 0.5
+    """Each bore runs in the tray below the board's back face and in the
+    bezel above it: the page caps' bodies reach the joint and their gap lies
+    above it, MENU's and SELECT's bodies cross it."""
+    inside_outline = case.slab(cnc_case.outer_outline(), case.Z_PCB_B, cnc_case.Z_RIM)
+    assert overlap(cnc_case.bore_cut(half, name), inside_outline) > 0.5
+    assert overlap(cnc_case.bore_cut(half, name), tray(half)) < 1e-4
+    assert overlap(cnc_case.bore_cut(half, name), bezel(half)) < 1e-4
 
 
 def test_page_bores_leave_a_full_wall_between_them():

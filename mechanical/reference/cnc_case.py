@@ -9,20 +9,21 @@ print's three parts, and Half A's front frame:
   off its outline and the ledges under its edge, the floor pockets and
   openings, the knuckles and stop feet, the plunger bores' lower halves, and
   tapped M1.6 holes (MEC-08) where the print has heat-set inserts;
-- the bezel: on the walls, the whole outline. A floor CNC_BEZEL_FLOOR thick
-  carries the panel in its pocket and clamps the board on the ledges; the
-  cover lies in its pocket on a ledge above, flush with the bezel's top; the
-  panel's FPC folds pass through the floor; the closure magnets sit in its
-  fore corners. Five countersunk M1.6 hold it to the tray, and the inner
-  frame's ten tap into it;
-- the inner frame: FRAME_THICKNESS on the bezel and the cover, lapping the
-  glass, its opening inside the panel's active area (SUN-01), a skin over
-  each closure magnet (MEC-17);
+- the bezel: on the walls, the whole outline, the panel's height. Its
+  pocket walls box the panel in, whose back is taped to the board (PHY-02:
+  a floor under it would not fit, Albert, 2026-11-30), and it clamps the
+  board's border on the ledges; the cover lies on it round the panel; the
+  panel's FPC folds pass through it; the closure magnets sit in its fore
+  corners. Five countersunk M1.6 hold it to the tray, and the inner frame's
+  ten tap into it;
+- the inner frame: FRAME_THICKNESS on the bezel, the cover in a seat in its
+  underside under a lap over its border, its opening inside the panel's
+  active area (SUN-01), a skin over each closure magnet (MEC-17);
 - Half A's front frame round the cover window, as the print's.
 
-The bezel, board and panel go in together, as on the print: the board is
-taped under the bezel's floor, the panel on it, and the panel's tails join
-them through the floor. Nothing of the tray stands over the board and
+The bezel and board go in together, the board taped under the bezel's
+border, and the panel drops into the bezel's pocket on to its tape on the
+board, its tails through the bezel into the board. Nothing of the tray stands over the board and
 nothing of the hinge turns inside the spine face, so the sandwich drops
 straight in.
 
@@ -30,8 +31,8 @@ The print's geometry is the default. What metal changes, each where it is
 built: inside corners take JLCCNC's cutter (opened), so the lip and ledges
 stand a cutter's radius off every keep-out; the screws are tapped M1.6; the
 closure magnets lie under a skin (MEC-17); the page and top bores are centred
-on the body (MEC-22), so their upper halves lie in the bezel; the cover's
-ledge stands level with the thickest panel; the floor is thinner.
+on the body (MEC-22), so their upper halves lie in the bezel; and, to keep
+PHY-02, the bezel has no floor and the cover's pocket is in the frame.
 
 Every cut goes straight in from one side, as a cutter would:
 
@@ -42,12 +43,14 @@ Every cut goes straight in from one side, as a cutter would:
   the antenna window and the front frame's tapped holes; through a wall from
   outside: the bores' lower halves, USB-C, microSD and reset; along the
   spine: the knuckles, their sweeps and the pin bores;
-- the bezel, from its top: the cover's and panel's pockets, the folds'
-  openings, the magnets' pockets, the countersinks and the tapped holes;
-  from its underside: the board's groove and the slots over J1's legs;
-  through a face from outside: the bores' upper halves and USB-C's top;
+- the bezel, from its top: the panel's pocket and the folds' openings
+  through it, the magnets' pockets, the countersinks and the tapped holes,
+  round Half A's boss over USB-C; from its underside: the board's groove
+  and the slots over J1's legs; through a face from outside: the bores'
+  upper halves and USB-C's top;
 - the inner frame, from its top: the opening and the countersinks; from its
-  underside: the magnets' pockets.
+  underside: the cover's seat, the magnets' pockets and room over the USB-C
+  boss.
 
 Same frame as case.py: x from the spine, y up from the bottom edge, z from
 the outer face (the leather border's face, z = 0) towards the inner cover.
@@ -111,15 +114,17 @@ Z_FLOOR = case.Z_FLOOR
 Z_PCB_F = case.Z_PCB_F
 Z_PCB_B = case.Z_PCB_B  # the tray's top and the bezel's underside
 Z_DISPLAY = model.cover_display().bounding_box().min.Z
-# The bezel's floor, the panel taped to it, the cover's ledge level with the
-# thickest panel's front, the cover on its tape flush with the bezel's top,
-# and the inner frame on both: its top is the rim, where the halves meet.
-Z_BEZEL_FLOOR = Z_PCB_B + p.CNC_BEZEL_FLOOR
-Z_PANEL_BACK = Z_BEZEL_FLOOR + p.CNC_PANEL_TAPE
+# PHY-02 (Albert, 2026-11-30, dip-s5l.19): the bezel is open under the
+# panel, whose back is taped to the board inside the bezel's pocket walls,
+# so the bezel is the panel's height: its top is the thickest panel's front.
+# The cover lies on it, in a seat in the inner frame's underside, taped to
+# the lap over its border; the frame's top is the rim, where the halves meet.
+Z_PANEL_BACK = Z_PCB_B + p.CNC_PANEL_TAPE
 Z_PANEL_FRONT = Z_PANEL_BACK + p.PANEL_THICKNESS
-Z_COVER_LEDGE = Z_PANEL_FRONT + p.PANEL_THICKNESS_TOL
-Z_COVER_BACK = Z_COVER_LEDGE + p.CNC_COVER_TAPE
-Z_BEZEL_TOP = Z_COVER_BACK + p.PRINT_COVER_SHEET
+Z_BEZEL_TOP = Z_PANEL_FRONT + p.PANEL_THICKNESS_TOL
+Z_COVER_BACK = Z_BEZEL_TOP
+Z_COVER_FRONT = Z_COVER_BACK + p.PRINT_COVER_SHEET
+Z_LAP = Z_COVER_FRONT + p.CNC_COVER_TAPE
 Z_RIM = Z_BEZEL_TOP + p.FRAME_THICKNESS
 # MEC-22: the bores stay centred on the body thickness. The print sets its
 # caps between the face's bevel and the seam instead (case.cap_centre_z),
@@ -1054,9 +1059,8 @@ def frame_screw_points(half):
 
 
 def bezel_taps(half):
-    """The inner frame's tapped holes, drilled and tapped through the bezel:
-    each screw's 3.0 of thread and CNC_SCREW_TAP_BEYOND would leave under
-    JLCCNC's minimum below it."""
+    """The inner frame's tapped holes, drilled and tapped through the 2.0 mm
+    bezel; each screw stops CNC_SCREW_TAP_BEYOND short of its underside."""
     d = p.CNC_SCREW_TAP_DRILL
     return [case.magnet_solid(x, y, Z_PCB_B - 1.0, d, Z_BEZEL_TOP - Z_PCB_B + 2.0) for x, y in frame_screw_points(half)]
 
@@ -1260,14 +1264,15 @@ def cover_pocket():
 
 
 def cover_pocket_plan():
-    """The print's is square (case.cover_pocket); here its corners follow
-    the glass's, which a cutter can seat with no dog-bones."""
+    """The cover's seat in the inner frame's underside. The print's pocket
+    is square (case.cover_pocket); here its corners follow the glass's,
+    which a cutter can seat with no dog-bones."""
     return rounded_rect(*cover_pocket(), p.TEMPERED_CORNER + cover_gap())
 
 
 def panel_pocket_plan():
     """The print's (case.panel_pocket), dog-boned for JLCCNC's corner: the
-    panel's glass has square corners."""
+    panel's glass has square corners. Through the bezel."""
     return dogboned(*case.panel_pocket(), R_SHALLOW)
 
 
@@ -1278,10 +1283,7 @@ def fold_cutter():
 
 def fold_openings(half):
     """In plan: through the bezel round each FPC fold zone, FPC_FOLD_GAP off
-    it (case.bezel). The print stops them at the panel's front, under the
-    cover's ledge; here the ledge stands 0.1 over that, so, as in the
-    print's resin build, they run on up into the cover's pocket, which they
-    lie inside."""
+    it (case.bezel), under the cover, which they lie inside."""
     out = []
     for zone in model.fpc_fold_zones(half):
         bb = zone.bounding_box()
@@ -1292,31 +1294,31 @@ def fold_openings(half):
 
 def board_mark(half):
     """In plan: the print's groove tracing the board's outline in the
-    floor's underside (case.board_mark), BOARD_LIP_GAP outside it, kept
-    JLCCNC's minimum off each screw's hole and each fold's opening."""
+    bezel's underside (case.board_mark), BOARD_LIP_GAP outside it, kept
+    MEC-07 off each screw's thread and JLCCNC's minimum off each fold's
+    opening and the panel's pocket."""
     board = case.board_local(half)
     w, _ = p.BOARD_MARK
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
-    keep = p.CNC_SCREW_CLEARANCE / 2 + p.CNC_MIN_WEB
+    keep = p.CNC_SCREW_THREAD / 2 + W
     for x, y in bezel_screw_points(half) + frame_screw_points(half):
         groove -= Pos(x, y) * Circle(keep)
-    for face in fold_openings(half):
+    for face in fold_openings(half) + [panel_pocket_plan()]:
         groove -= offset(face, p.CNC_MIN_WEB)
     # A hair under the cutter's radius: it is the groove's half width.
     return opened(groove, R_SHALLOW - 0.01)
 
 
 def board_mark_depth():
-    """Under the panel's pocket the groove keeps JLCCNC's minimum of floor:
-    the print's resin depth, not its FDM one."""
-    return min(p.BOARD_MARK[1], p.CNC_BEZEL_FLOOR - p.CNC_MIN_WEB)
+    """The print's groove depth: the bezel round the panel is its full height."""
+    return p.BOARD_MARK[1]
 
 
 def usb_leg_slots():
     """Over J1's through-hole shell legs (case.usb_leg_reliefs), rounded for
-    the cutter, from the underside as deep as the floor: through it under
-    the panel, as in the print's resin build, so the joints stand clear of
-    the panel's back."""
+    the cutter, from the underside as deep as the print's relief: its floor
+    less FLOOR_MIN (case.bezel). Where a slot runs under the panel's pocket
+    it opens into it, and the panel's back meets the joint (USB_LEG_PROUD)."""
     out = []
     for face in case.usb_leg_reliefs():
         bb = face.bounding_box()
@@ -1324,23 +1326,49 @@ def usb_leg_slots():
     return out
 
 
-def bezel_blank():
-    """The outline's slab from the walls to under the inner frame, the
-    joint's V both ways (SEAM_CHAMFER), as the print's bezel."""
-    return chamfered_slab(Z_PCB_B, Z_BEZEL_TOP, p.SEAM_CHAMFER, p.SEAM_CHAMFER)
+def usb_leg_slot_depth():
+    return p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
+
+
+def usb_boss():
+    """Half A: in plan, where USB-C's opening, the print's 6.7 mm, comes
+    within JLCCNC's minimum of the bezel's top, which is the panel's height:
+    the bezel stands up there, into a pocket in the inner frame's
+    underside, so it keeps JLCCNC's minimum over the opening, as the print's
+    bezel carries the opening's top. Out to the opening's inner end."""
+    w, h = p.USB_OPENING
+    r = h / 2
+    rise = Z_BEZEL_TOP - p.CNC_MIN_WEB - case.usb_centre_z()
+    half = w / 2 - r + math.sqrt(r**2 - rise**2) if rise < r else 0.0
+    x = p.USB_NOTCH_CENTRE_X
+    m = p.CNC_MIN_WEB
+    return rounded_rect(x - half - m, x + half + m, BOTTOM_Y, W + p.BOARD_TO_WALL + 0.1 + m, R_SHALLOW)
+
+
+def usb_boss_top():
+    """JLCCNC's minimum over the opening's top."""
+    return case.usb_centre_z() + p.USB_OPENING[1] / 2 + p.CNC_MIN_WEB
+
+
+def bezel_blank(half):
+    """The outline's slab from the walls to the thickest panel's front, the
+    joint's V both ways (SEAM_CHAMFER), as the print's bezel; on Half A the
+    boss over USB-C."""
+    shape = chamfered_slab(Z_PCB_B, Z_BEZEL_TOP, p.SEAM_CHAMFER, p.SEAM_CHAMFER)
+    if half == "A":
+        shape += case.slab(usb_boss(), Z_BEZEL_TOP - 0.01, usb_boss_top())
+    return shape
 
 
 @functools.cache
 def bezel_from_top(half):
-    """The bezel with every cut from its top: the cover's pocket, the
-    panel's on the floor, the folds' openings through, the magnets'
-    pockets, the countersinks and clearance holes for its screws, and the
-    inner frame's tapped holes."""
-    shape = bezel_blank()
-    shape -= case.slab(cover_pocket_plan(), Z_COVER_LEDGE, Z_BEZEL_TOP + 1.0)
-    shape -= case.slab(panel_pocket_plan(), Z_BEZEL_FLOOR, Z_COVER_LEDGE + 0.01)
+    """The bezel with every cut from its top: the panel's pocket and the
+    folds' openings through it, the magnets' pockets, the countersinks and
+    clearance holes for its screws, and the inner frame's tapped holes."""
+    shape = bezel_blank(half)
+    shape -= case.slab(panel_pocket_plan(), Z_PCB_B - 1.0, Z_BEZEL_TOP + 1.0)
     for face in fold_openings(half):
-        shape -= case.slab(face, Z_PCB_B - 1.0, Z_COVER_LEDGE + 0.01)
+        shape -= case.slab(face, Z_PCB_B - 1.0, Z_BEZEL_TOP + 1.0)
     for pocket in magnet_pockets():
         shape -= pocket
     for x, y in bezel_screw_points(half):
@@ -1350,29 +1378,34 @@ def bezel_from_top(half):
     return shape
 
 
+def bezel_under_cuts(half):
+    """Solids cut from the bezel's underside: the board's groove and, on
+    Half A, the slots over J1's legs."""
+    cuts = [case.slab(board_mark(half), Z_PCB_B - 0.01, Z_PCB_B + board_mark_depth())]
+    if half == "A":
+        cuts += [case.slab(face, Z_PCB_B - 0.01, Z_PCB_B + usb_leg_slot_depth()) for face in usb_leg_slots()]
+    return cuts
+
+
 @functools.cache
 def bezel_from_below(half):
-    """The bezel with every cut from its underside: the board's groove and,
-    on Half A, the slots over J1's legs."""
-    shape = bezel_blank()
-    shape -= case.slab(board_mark(half), Z_PCB_B - 0.01, Z_PCB_B + board_mark_depth())
-    if half == "A":
-        for face in usb_leg_slots():
-            shape -= case.slab(face, Z_PCB_B - 0.01, Z_BEZEL_FLOOR + 0.01)
+    """The bezel with every cut from its underside."""
+    shape = bezel_blank(half)
+    for cut in bezel_under_cuts(half):
+        shape -= cut
     return shape
 
 
 @functools.cache
 def bezel(half):
-    """On the tray's walls, the whole outline: carries the panel on its
-    floor and the cover on its ledge, clamps the board on the ledges, and
+    """On the tray's walls, the whole outline: boxes the panel in its pocket
+    and carries the cover round it, clamps the board on the ledges, and
     holds the closure magnets. Five countersunk M1.6 into the tray hold it;
     the inner frame taps into it."""
     shape = bezel_from_top(half)
-    shape -= case.slab(board_mark(half), Z_PCB_B - 0.01, Z_PCB_B + board_mark_depth())
+    for cut in bezel_under_cuts(half):
+        shape -= cut
     if half == "A":
-        for face in usb_leg_slots():
-            shape -= case.slab(face, Z_PCB_B - 0.01, Z_BEZEL_FLOOR + 0.01)
         shape -= usb_opening()
     shape -= page_dish(half)
     for bore in bezel_bore_cuts(half):
@@ -1412,17 +1445,23 @@ def frame_blank():
 
 @functools.cache
 def frame_from_below(half):
-    """The inner frame with every cut from its underside: the magnets'
-    pockets, which leave CNC_MAGNET_SKIN over them."""
+    """The inner frame with every cut from its underside: the cover's seat,
+    as wide as the glass, which leaves the lap over its border; the
+    magnets' pockets, which leave CNC_MAGNET_SKIN over them; and on Half A
+    room over the bezel's USB-C boss, CNC_FRAME_GAP round it."""
     shape = frame_blank()
+    shape -= case.slab(cover_pocket_plan(), Z_BEZEL_TOP - 1.0, Z_LAP)
     for pocket in magnet_pockets():
         shape -= pocket
+    if half == "A":
+        g = p.CNC_FRAME_GAP
+        shape -= case.slab(offset(usb_boss(), g), Z_BEZEL_TOP - 1.0, usb_boss_top() + g)
     return shape
 
 
 @functools.cache
 def frame(half):
-    """The inner frame: laps the cover all round and holds it, covers the
+    """The inner frame: seats the cover and laps it all round, covers the
     bezel's screw heads, the panel's border and the FPC folds out to the
     spine face, and hides the closure magnets under its skin."""
     shape = frame_from_below(half)
@@ -1430,19 +1469,22 @@ def frame(half):
     shape -= opening_chamfer(frame_opening(), Z_RIM, p.FRAME_WINDOW_CHAMFER)
     for x, y in frame_screw_points(half):
         shape -= countersink(x, y, Z_RIM, p.FRAME_THICKNESS, +1)
+    if half == "A":
+        shape -= usb_opening()
     shape.label = f"cnc frame {half}"
     return shape
 
 
 def cover():
     """The tempered cover in its pocket, for the closed book and the tests."""
-    shape = case.slab(cover_outline(), Z_COVER_BACK, Z_BEZEL_TOP)
+    shape = case.slab(cover_outline(), Z_COVER_BACK, Z_COVER_FRONT)
     shape.label = "cover"
     return shape
 
 
 def panel(half):
-    """The panel as the CNC case holds it: taped to the bezel's floor."""
+    """The panel as the CNC case holds it: taped to the board in the
+    bezel's pocket."""
     shape = model.panel(half).moved(Location((0, 0, Z_PANEL_BACK - model.panel_back_z(half))))
     shape.label = f"panel {half}"
     return shape

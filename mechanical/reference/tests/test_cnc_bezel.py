@@ -1,11 +1,13 @@
 """The M2 CNC case's bezels (dip-s5l.19): cnc_case.bezel, the print's bezel
-(case.bezel) in 6061.
+(case.bezel) in 6061, open under the panel to keep PHY-02 (Albert,
+2026-11-30).
 
-Each bezel lies on its tray's walls, the whole outline: a floor carries the
-panel in its pocket and clamps the board on the ledges, the cover lies on
-its ledge above, flush with the bezel's top, the panel's FPC folds pass
-through the floor, and the closure magnets sit in its fore corners. Five
-countersunk M1.6 hold it to the tray; the inner frame taps into it.
+Each bezel lies on its tray's walls, the whole outline, the panel's height:
+its pocket walls box the panel in, whose back is taped to the board; its
+border clamps the board on the ledges; the cover lies on it round the
+panel; the panel's FPC folds pass through it; the closure magnets sit in its
+fore corners. Five countersunk M1.6 hold it to the tray; the inner frame
+taps into it.
 """
 
 import functools
@@ -49,9 +51,10 @@ def test_bezel_is_one_valid_solid(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_bezel_runs_from_the_walls_to_under_the_frame(half):
+    """Half A's boss over USB-C stands above the top (usb_boss)."""
     bb = bezel(half).bounding_box()
     assert bb.min.Z == pytest.approx(Z_UNDER)
-    assert bb.max.Z == pytest.approx(Z_TOP)
+    assert bb.max.Z == pytest.approx(cnc_case.usb_boss_top() if half == "A" else Z_TOP)
     assert (bb.min.X, bb.max.X) == pytest.approx((0.0, FORE), abs=1e-6)
     assert (bb.min.Y, bb.max.Y) == pytest.approx((cnc_case.BOTTOM_Y, cnc_case.TOP_Y), abs=1e-6)
 
@@ -71,76 +74,43 @@ def test_bezel_lands_on_the_walls_and_overlaps_nothing(half):
 # --------------------------------------------------------------------------
 
 
-def test_floor_is_jlccncs_recommended_wall():
-    """The print's floor (PRINT_BEZEL_FLOOR) thinned to JLCCNC's recommended
-    0.8, over its 0.5 minimum: it spans the panel."""
-    assert cnc_case.Z_BEZEL_FLOOR - Z_UNDER == pytest.approx(p.CNC_BEZEL_FLOOR)
-    assert p.CNC_WEB <= p.CNC_BEZEL_FLOOR <= p.PRINT_BEZEL_FLOOR
-
-
 def test_stack_from_the_board_to_the_rim():
-    """The panel on its tape on the floor (MEC-05); the cover's ledge level
-    with the thickest panel's front; the cover on its tape flush with the
-    bezel's top, the print's pocket depth; the inner frame on both."""
-    assert cnc_case.Z_PANEL_BACK == pytest.approx(cnc_case.Z_BEZEL_FLOOR + p.CNC_PANEL_TAPE)
-    assert cnc_case.Z_COVER_LEDGE == pytest.approx(cnc_case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL)
-    assert Z_TOP - cnc_case.Z_COVER_LEDGE == pytest.approx(p.PRINT_COVER_POCKET)
-    assert Z_TOP == pytest.approx(cnc_case.Z_COVER_BACK + p.PRINT_COVER_SHEET)
+    """PHY-02 (Albert, 2026-11-30): no floor under the panel. The panel on
+    its tape on the board (MEC-05); the bezel's top level with the thickest
+    panel's front; the cover on it, taped to the frame's lap; the 1.0 mm
+    frame over both, so each half is the 3.3 stack and its MEC-19 step."""
+    assert cnc_case.Z_PANEL_BACK == pytest.approx(Z_UNDER + p.CNC_PANEL_TAPE)
+    assert Z_TOP == pytest.approx(cnc_case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL)
+    assert cnc_case.Z_COVER_BACK == pytest.approx(Z_TOP)
+    assert cnc_case.Z_LAP == pytest.approx(cnc_case.Z_COVER_FRONT + p.CNC_COVER_TAPE)
     assert cnc_case.Z_RIM - Z_TOP == pytest.approx(p.FRAME_THICKNESS)
-    assert cnc_case.Z_RIM - Z_TOP >= p.COVER_BELOW_RIM  # MEC-19
+    assert cnc_case.Z_RIM == pytest.approx(model.half_body_thickness())
+    assert cnc_case.Z_RIM - cnc_case.Z_COVER_FRONT == pytest.approx(0.7)  # MEC-19
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_floor_carries_the_panel(half):
-    """The panel's back lies on its tape on the floor, across the pocket."""
-    x0, x1, y0, y1 = case.panel_pocket()
-    for x, y in (((x0 + x1) / 2, (y0 + y1) / 2), (x0 + 3.0, y1 - 3.0), (x1 - 3.0, 40.0)):
-        assert inside(bezel(half), x, y, cnc_case.Z_BEZEL_FLOOR - 0.05), (x, y)
-        assert not inside(bezel(half), x, y, cnc_case.Z_BEZEL_FLOOR + 0.05), (x, y)
-
-
-# --------------------------------------------------------------------------
-# Pockets: the panel's, the cover's, the folds (MEC-05, MEC-23)
-# --------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_panel_pocket_is_the_prints(half):
+def test_panel_pocket_is_the_prints_and_open_to_the_board(half):
     """case.panel_pocket: the panel's worst outline and PANEL_POCKET_GAP,
-    its square corners dog-boned."""
+    its square corners dog-boned, right through the bezel."""
     x0, x1, y0, y1 = case.panel_pocket()
-    z = cnc_case.Z_PANEL_BACK + 0.5
     ym, xm = (y0 + y1) / 2, (x0 + x1) / 2
-    assert inside(bezel(half), x0 - 0.05, ym, z) and not inside(bezel(half), x0 + 0.05, ym, z)
-    assert inside(bezel(half), x1 + 0.05, ym, z) and not inside(bezel(half), x1 - 0.05, ym, z)
-    assert inside(bezel(half), xm, y1 + 0.05, z) and not inside(bezel(half), xm, y1 - 0.05, z)
-    assert not inside(bezel(half), x0 + 0.05, y1 - 0.05, z)
+    for z in (Z_UNDER + 0.05, Z_TOP - 0.05):
+        assert inside(bezel(half), x0 - 0.05, ym, z) and not inside(bezel(half), x0 + 0.05, ym, z)
+        assert inside(bezel(half), x1 + 0.05, ym, z) and not inside(bezel(half), x1 - 0.05, ym, z)
+        assert inside(bezel(half), xm, y1 + 0.05, z) and not inside(bezel(half), xm, y1 - 0.05, z)
+        assert not inside(bezel(half), x0 + 0.05, y1 - 0.05, z)
+    assert not inside(bezel(half), xm, ym, Z_UNDER + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_cover_pocket_takes_the_largest_tempered_cover(half):
-    """MEC-23: 65 x 117, TEMPERED_COVER_TOL on each, R1 corners; COVER_GAP
-    over the largest, centred across the panel and along the half."""
-    w, length = p.TEMPERED_COVER
-    t = p.TEMPERED_COVER_TOL
-    bb = cnc_case.cover_outline().bounding_box()
-    assert (bb.size.X, bb.size.Y) == pytest.approx((w, length))
-    assert plan([cnc_case.cover_pocket_plan()]).buffer(0.01).contains(plan([cnc_case.cover_outline()]).buffer(t / 2 + p.COVER_GAP - 0.01))
-    x0, x1, y0, y1 = cnc_case.cover_pocket()
-    z = Z_TOP - 0.1
-    assert not inside(bezel(half), x0 + 0.05, 60.0, z) and inside(bezel(half), x0 - 0.05, 60.0, z)
-    assert not inside(bezel(half), 40.0, y1 - 0.05, z) and inside(bezel(half), 40.0, y1 + 0.05, z)
-
-
-@pytest.mark.parametrize("half", HALVES)
-def test_cover_ledge_laps_the_panel_pocket(half):
-    """MEC-05: the cover rests on the ledge round the panel's pocket."""
+def test_cover_lies_on_the_bezel_round_the_panel(half):
+    """MEC-05: the cover rests on the bezel's top round the panel's pocket,
+    COVER_LEDGE or more each side."""
     x0, x1, y0, y1 = case.panel_pocket()
     c0, c1, d0, d1 = cnc_case.cover_pocket()
     assert min(x0 - c0, c1 - x1, y0 - d0, d1 - y1) >= p.COVER_LEDGE
-    z = cnc_case.Z_COVER_LEDGE - 0.05
-    assert inside(bezel(half), (x0 + c0) / 2, 60.0, z)
-    assert not inside(bezel(half), (x0 + c0) / 2, 60.0, cnc_case.Z_COVER_LEDGE + 0.05)
+    assert inside(bezel(half), (x0 + c0) / 2, 60.0, Z_TOP - 0.05)
+    assert inside(cnc_case.cover(), (x0 + c0) / 2, 60.0, Z_TOP + 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -155,25 +125,24 @@ def test_panel_cover_folds_and_board_clear_the_bezel(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_fold_openings_pass_the_tails_through_the_floor(half):
-    """FPC_FOLD_GAP round each fold zone, through the floor and up into the
-    cover's pocket, which they lie inside."""
-    pocket = plan([cnc_case.cover_pocket_plan()])
+def test_fold_openings_pass_the_tails_through(half):
+    """FPC_FOLD_GAP round each fold zone, through the bezel, under the cover."""
+    cover = plan([cnc_case.cover_outline()])
     for zone in model.fpc_fold_zones(half):
         b = zone.bounding_box()
         clear = shapely.box(b.min.X, b.min.Y, b.max.X, b.max.Y).buffer(p.FPC_FOLD_GAP - 0.25, join_style="mitre")
-        for z in (Z_UNDER + 0.05, cnc_case.Z_BEZEL_FLOOR + 0.5, cnc_case.Z_COVER_LEDGE - 0.05):
+        for z in (Z_UNDER + 0.05, (Z_UNDER + Z_TOP) / 2, Z_TOP - 0.05):
             assert cavity(bezel(half), z).contains(clear), (zone.label, z)
-        assert pocket.contains(clear)
+        assert cover.contains(clear)
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_bezel_clamps_the_board(half):
-    """Its underside lies flat on the board's back face, but for the folds,
-    the board's groove and the slots over J1's legs."""
+def test_bezel_clamps_the_boards_border(half):
+    """Its underside lies flat on the board's back face round the panel's
+    pocket, but for the folds, the board's groove and the slots over J1's
+    legs."""
     board = plan([case.board_local(half)])
     under = section(bezel(half), Z_UNDER + 0.01).intersection(board)
-    assert under.area > 0.9 * board.area
     bb = case.board_local(half).bounding_box()
     for name, band in {
         "spine": shapely.box(bb.min.X, bb.min.Y, bb.min.X + 2.0, bb.max.Y),
@@ -187,29 +156,79 @@ def test_bezel_clamps_the_board(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_board_groove_traces_the_board(half):
     """case.board_mark: a groove BOARD_LIP_GAP outside the board's outline,
-    BOARD_MARK wide, in the floor's underside, leaving JLCCNC's minimum of
-    floor under the panel's pocket."""
-    w, _ = p.BOARD_MARK
-    depth = cnc_case.board_mark_depth()
-    assert p.CNC_BEZEL_FLOOR - depth >= p.CNC_MIN_WEB - 1e-9
+    BOARD_MARK wide and deep, in the bezel's underside."""
+    w, depth = p.BOARD_MARK
+    assert cnc_case.board_mark_depth() == depth
     bb = case.board_local(half).bounding_box()
     x, y = bb.max.X + p.BOARD_LIP_GAP + w / 2, 30.0
     assert not inside(bezel(half), x, y, Z_UNDER + depth - 0.05)
     assert inside(bezel(half), x, y, Z_UNDER + depth + 0.05)
 
 
-def test_slots_free_j1s_leg_joints_under_the_panel():
-    """J1's through-hole shell legs stand proud of the board's back face
-    (dip-3jm.30): over their pads the floor opens right through, so the
-    joints have the floor and the panel's tape to rise into."""
+# --------------------------------------------------------------------------
+# J1's shell legs under the panel
+# --------------------------------------------------------------------------
+
+
+def j1_upper_pad():
+    """J1's shell-leg pad nearer the fore-edge and further from the board's
+    edge, in Half A's local frame."""
+    w, length = p.USB_LEG_PAD
+    edge = case.board_edge("A", "bottom")
+    x = p.USB_NOTCH_CENTRE_X + p.USB_LEG_OFFSET_X
+    y = edge + max(p.USB_LEG_FROM_EDGE)
+    return shapely.box(x - w / 2, y - length / 2, x + w / 2, y + length / 2)
+
+
+def test_j1s_upper_leg_lies_under_the_panel():
+    """With no floor, nothing of the case stands between J1's upper shell
+    leg and the panel's glass: the joint has only the panel's tape. So the
+    case fits only if the joint stands no prouder than that (USB_LEG_PROUD,
+    a placeholder until a board is measured); if it does, the leg is
+    trimmed flush on the bench, as nothing in the case can make room."""
+    glass = model.panel("A").bounding_box()
+    pad = j1_upper_pad()
+    assert pad.intersects(shapely.box(glass.min.X, glass.min.Y, glass.max.X, glass.max.Y))
+    assert cnc_case.Z_PANEL_BACK - Z_UNDER == pytest.approx(p.CNC_PANEL_TAPE)
+    assert p.USB_LEG_PROUD <= p.CNC_PANEL_TAPE
+
+
+def test_slots_free_j1s_legs_under_the_bezel():
+    """Where J1's legs lie under the bezel's border, its underside is let in
+    over them as deep as the print's relief (dip-3jm.30)."""
     w, length = p.USB_LEG_PAD
     edge = case.board_edge("A", "bottom")
     for sx in (-1, 1):
         x = p.USB_NOTCH_CENTRE_X + sx * p.USB_LEG_OFFSET_X
         for d in p.USB_LEG_FROM_EDGE:
-            pad = case.box(x - w / 2, x + w / 2, edge + d - length / 2, edge + d + length / 2, Z_UNDER, cnc_case.Z_BEZEL_FLOOR)
+            pad = case.box(x - w / 2, x + w / 2, edge + d - length / 2, edge + d + length / 2, Z_UNDER, Z_UNDER + cnc_case.usb_leg_slot_depth())
             assert overlap(bezel("A"), pad) < 1e-4, (x, d)
-    assert cnc_case.Z_PANEL_BACK - Z_UNDER >= p.CNC_BEZEL_FLOOR
+
+
+# --------------------------------------------------------------------------
+# USB-C's top (MEC-07)
+# --------------------------------------------------------------------------
+
+
+def test_bezel_carries_usb_cs_top_on_a_boss():
+    """The print's opening, 6.7 mm, reaches within 0.2 of the bezel's top,
+    which is the panel's height: a boss stands up there into a pocket in the
+    frame's underside, so the bezel keeps JLCCNC's minimum over the opening,
+    and the frame lies over the boss."""
+    x, z = p.USB_NOTCH_CENTRE_X, case.usb_centre_z()
+    top = z + p.USB_OPENING[1] / 2
+    assert Z_TOP - top < p.CNC_MIN_WEB
+    y = cnc_case.BOTTOM_Y + 2.0
+    assert not inside(bezel("A"), x, y, top - 0.05)
+    assert inside(bezel("A"), x, y, top + 0.05)
+    assert inside(bezel("A"), x, y, cnc_case.usb_boss_top() - 0.05)
+    assert cnc_case.usb_boss_top() - top == pytest.approx(p.CNC_MIN_WEB)
+    assert inside(frame("A"), x, y, cnc_case.usb_boss_top() + p.CNC_FRAME_GAP + 0.05)
+    assert cnc_case.Z_RIM - (cnc_case.usb_boss_top() + p.CNC_FRAME_GAP) >= p.CNC_MIN_WEB
+    # Beside the boss the bezel keeps JLCCNC's minimum over the opening.
+    bb = cnc_case.usb_boss().bounding_box()
+    for xe in (bb.min.X - 0.05, bb.max.X + 0.05):
+        assert inside(bezel("A"), xe, y, Z_TOP - p.CNC_MIN_WEB + 0.02)
 
 
 # --------------------------------------------------------------------------
@@ -220,16 +239,19 @@ def test_slots_free_j1s_leg_joints_under_the_panel():
 @pytest.mark.parametrize("half", HALVES)
 def test_magnet_pockets_keep_mec07_to_the_cover_and_the_outside(half):
     """As the print's (case.closure_magnet_centres): MEC-07 clear of the
-    cover's pocket and of the outer faces, in the fore corners."""
+    cover and of the outer faces, in the fore corners; JLCCNC's minimum
+    under each in the bezel."""
     pocket = plan([cnc_case.cover_pocket_plan()])
     outline = plan([cnc_case.outer_outline()])
     r = cnc_case.MAGNET_POCKET_R
+    bottom = cnc_case.magnet_top_z() - p.CLOSURE_MAGNET[1] - p.MAGNET_GLUE
+    assert bottom - Z_UNDER >= p.CNC_MIN_WEB - 1e-9
     for x, y in cnc_case.closure_magnet_centres():
         hole = shapely.Point(x, y).buffer(r)
         assert hole.distance(pocket) >= W - 0.01
         assert outline.exterior.distance(shapely.Point(x, y)) - r >= W - 0.01
         assert not inside(bezel(half), x, y, Z_TOP - 0.5)
-        assert inside(bezel(half), x, y, cnc_case.magnet_top_z() - p.CLOSURE_MAGNET[1] - p.MAGNET_GLUE - 0.05)
+        assert inside(bezel(half), x, y, bottom - 0.05)
 
 
 # --------------------------------------------------------------------------
@@ -255,7 +277,7 @@ def test_bezel_screws_sit_flush_on_their_taps(half):
 def test_bezel_countersinks_keep_a_wall_to_the_edge(half):
     """From each countersink to the joint's V on the outside: JLCCNC's
     recommended 0.8 on the fore band, its 0.5 minimum in the 4.4 mm end
-    walls (PHY-01); MEC-07 to the cover's pocket."""
+    walls (PHY-01); MEC-07 to the cover."""
     pocket = plan([cnc_case.cover_pocket_plan()])
     outline = plan([cnc_case.outer_outline()])
     r = p.CNC_COUNTERSINK / 2
@@ -289,16 +311,18 @@ def test_frame_screws_are_the_prints_ten(half):
     assert [y for _, y in pts[-2:]] == list(p.FRAME_SCREW_SPINE_Y)
 
 
-def test_frame_screws_bite_into_the_bezel():
-    """Each M1.6 x 4 reaches 3.0 mm into its thread, tapped through the
-    bezel, and stops short of its underside."""
+def test_frame_screws_stop_short_of_the_bezels_underside():
+    """Each M1.6 x 2.5 takes 1.5 mm of the thread tapped through the 2.0 mm
+    bezel, a diameter, and stops CNC_SCREW_TAP_BEYOND short of its
+    underside, under which lie the tray's walls and, along the spine, the
+    board."""
     bite = p.CNC_FRAME_SCREW_LENGTH - p.FRAME_THICKNESS
-    assert bite >= 1.5 * p.CNC_SCREW_THREAD
-    assert Z_TOP - bite > Z_UNDER
+    assert bite >= p.CNC_SCREW_THREAD - 0.1 - 1e-9
+    assert Z_TOP - bite - Z_UNDER == pytest.approx(p.CNC_SCREW_TAP_BEYOND)
 
 
 # --------------------------------------------------------------------------
-# The bores' upper halves and USB-C's top (MEC-07, MEC-22)
+# The bores' upper halves (MEC-07, MEC-22)
 # --------------------------------------------------------------------------
 
 
@@ -309,7 +333,7 @@ def test_bezel_keeps_mec07_over_each_bore(half):
         bb = cnc_case.plunger_section(half, name, g).bounding_box()
         top = bb.max.Y + case.switch_z()
         assert top > Z_UNDER
-        assert cnc_case.Z_COVER_LEDGE - top >= W
+        assert Z_TOP - top >= W
 
 
 # --------------------------------------------------------------------------
@@ -324,15 +348,14 @@ def drilled(half):
 
 @functools.cache
 def outline_band():
-    """The joint's chamfers round the outline, a chamfer cutter's, and the
-    side cuts through the faces: USB-C, the bores and the dish."""
+    """The joint's chamfers round the outline, a chamfer cutter's."""
     edge = plan([cnc_case.outer_outline()]).boundary
     return edge.buffer(p.SEAM_CHAMFER + 0.05)
 
 
-# Heights inside each cut from the top: the cover's pocket, the panel's, the
-# folds' openings through the floor.
-TOP_LEVELS = [Z_TOP - 0.1, cnc_case.Z_COVER_LEDGE - 0.1, cnc_case.Z_BEZEL_FLOOR + 0.1, Z_UNDER + 0.1]
+# Heights inside each cut from the top: the magnets' pockets, the panel's
+# pocket and the folds' openings through.
+TOP_LEVELS = [Z_TOP - 0.1, (Z_UNDER + Z_TOP) / 2, Z_UNDER + 0.1]
 
 
 @functools.cache

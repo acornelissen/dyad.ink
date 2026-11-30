@@ -332,13 +332,14 @@ def test_wall_openings_leave_metal_to_the_top():
     """Over the microSD slot and the reset pinhole the end wall keeps
     JLCCNC's minimum to the tray's top, and the bezel stands on it, as on
     the print; the USB-C opening, the print's 6.7 mm, reaches into the
-    bezel, which keeps MEC-07 over it."""
+    bezel, whose boss keeps JLCCNC's minimum over it under the frame
+    (test_cnc_bezel): 1.1 of metal in all, under MEC-07's 1.2."""
     tops = [cnc_case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
     assert case.Z_PCB_B - max(tops) >= p.CNC_MIN_WEB
     assert cnc_case.Z_BEZEL_TOP - max(tops) >= p.MIN_WALL
     usb = case.usb_centre_z() + p.USB_OPENING[1] / 2
     assert usb > case.Z_PCB_B
-    assert cnc_case.Z_BEZEL_TOP - usb >= p.MIN_WALL - 1e-6
+    assert cnc_case.Z_RIM - usb - p.CNC_FRAME_GAP == pytest.approx(1.1)
 
 
 def test_microsd_slot_is_a_t_with_a_tweezer_notch_as_on_the_print():
@@ -407,15 +408,12 @@ def allowed(faces):
 
 def floor_openings(half):
     """Where the floor may be thinner: the display's column, USB-C and the
-    U.FL and antenna openings on Half A; the cell's leads and the trigger
-    magnet's pocket on Half B."""
+    U.FL and antenna openings on Half A; the cell's leads on Half B."""
     if half == "A":
         usb = offset(case.rect(p.USB_NOTCH_CENTRE_X - p.USB_OPENING[0] / 2, p.USB_NOTCH_CENTRE_X + p.USB_OPENING[0] / 2, BOTTOM - 1.0, W + 1.0), p.USB_MOUTH_FLARE)
         taps = [Pos(x, y) * Circle(p.CNC_SCREW_TAP_DRILL / 2 + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
         return [cnc_case.display_pocket(), cnc_case.fpc_pocket(), usb, cnc_case.ufl_opening(), cnc_case.antenna_opening(), *taps]
-    x, y = p.HALL_SENSOR_XY
-    pocket = Pos(x, y) * Circle(p.CNC_TRIGGER_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP + 0.01)
-    return [cnc_case.cell_lead_recess(), pocket]
+    return [cnc_case.cell_lead_recess()]
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -647,25 +645,25 @@ def test_trigger_magnet_sits_in_its_boss():
     assert overlap(tray("B"), case.magnet_solid(x, y, top - t, d, t)) < 1e-4
 
 
-def test_trigger_pocket_opens_under_the_leather():
-    """Two stacked discs leave under JLCCNC's minimum over the recess, so
-    the pocket goes through, inside the recess, where the covering hides it."""
+def test_trigger_pocket_is_blind_over_the_recess():
+    """One 5 x 2 disc's pocket leaves MEC-11's floor over the leather recess."""
     x, y = p.HALL_SENSOR_XY
     _, t = p.CNC_TRIGGER_MAGNET
-    assert cnc_case.trigger_magnet_top_z() - t - p.MAGNET_GLUE - cnc_case.Z_RECESS < p.CNC_MIN_WEB
-    assert not inside(tray("B"), x, y, cnc_case.Z_RECESS + 0.05)
-    r = p.CNC_TRIGGER_MAGNET[0] / 2 + p.MAGNET_POCKET_GAP
-    assert plan([cnc_case.recess()]).contains(shapely.Point(x, y).buffer(r))
+    bottom = cnc_case.trigger_magnet_top_z() - t - p.MAGNET_GLUE
+    assert bottom - cnc_case.Z_RECESS >= p.STACK_HALF_A_MODULE["floor"]
+    assert inside(tray("B"), x, y, bottom - 0.05)
 
 
-def test_trigger_magnet_trips_u8_with_the_prints_margin():
-    """The closed gap is past docs/schematic.md's 7.5 to 8.3, so it is held
-    to PRINT_HALL_MARGIN times U8's trip field (case.hall_field): two
-    stacked 5 x 2 discs reach it, one would not."""
+def test_trigger_magnet_trips_u8():
+    """docs/schematic.md U8: one 5 x 2 N52 disc, the closed gap from its
+    face to U8 inside 7.5 to 8.3 mm with the book closed on its fore rims,
+    and the print's rule held too: PRINT_HALL_MARGIN times U8's trip field
+    (case.hall_field)."""
+    assert p.CNC_TRIGGER_MAGNET == p.TRIGGER_MAGNET
     gap = cnc_case.hall_gap()
-    assert gap > p.HALL_GAP_RANGE[1]
+    lo, hi = p.HALL_GAP_RANGE
+    assert lo <= gap <= hi
     assert case.hall_field(gap, p.CNC_TRIGGER_MAGNET) >= p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
-    assert case.hall_field(gap, p.TRIGGER_MAGNET) < p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
 
 
 # --------------------------------------------------------------------------
@@ -847,11 +845,12 @@ def test_tapped_holes_are_blind_from_the_trays_top(half):
     for x, y in cnc_case.bezel_screw_points(half):
         assert not inside(tray(half), x, y, case.Z_PCB_B - 0.5)
         assert inside(tray(half), x, y, case.Z_PCB_B - cnc_case.tray_tap_depth() - 0.6)
-        assert case.Z_PCB_B - cnc_case.tray_tap_depth() - 0.5 - cnc_case.Z_RECESS >= p.MIN_WALL
+        # The drill's point stops at the floor's height: MEC-11's floor under it.
+        assert case.Z_PCB_B - cnc_case.tray_tap_depth() - 0.5 - cnc_case.Z_RECESS >= p.STACK_HALF_A_MODULE["floor"] - 1e-9
 
 
 def test_bezel_screws_bite_and_stop_short_of_the_threads_end():
-    """Each M1.6 x 6 reaches 2.8 mm, over one and a half diameters, into
+    """Each M1.6 x 5 reaches 3.0 mm, over one and a half diameters, into
     its thread and stops CNC_SCREW_TAP_BEYOND short of the thread's end."""
     bite = p.CNC_BEZEL_SCREW_LENGTH - (cnc_case.Z_BEZEL_TOP - case.Z_PCB_B)
     assert bite >= 1.5 * p.CNC_SCREW_THREAD

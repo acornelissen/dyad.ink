@@ -968,20 +968,18 @@ CNC_RADIUS_DEEP = 1.2
 # the 1.0 mm chamfer (FACE_CHAMFER) and a 1.0 mm brushed flat.
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
-# cnc: the bezel's floor under the panel, in place of the print's
-# PRINT_BEZEL_FLOOR: JLCCNC's recommended 0.8 (CNC_WEB), not its 0.5
-# minimum, as it spans the panel's 63 x 106 mm. 6061 at 0.8 is stiffer than
-# the print's 1.0 of PETG, so it still carries the panel flat and clamps the
-# board. Each 0.1 here is 0.2 on the closed book (PHY-02).
-CNC_BEZEL_FLOOR = 0.8
-# cnc: the panel's back is taped to the bezel's floor, as on the print
-# (MEC-05), and the cover to its ledge, both the thin transfer tape the
-# panels use. The ledge stands level with the thickest panel's front, as the
-# two-part case had it, where the print left 0.3 more; the cover's pocket is
-# the print's PRINT_COVER_POCKET, the 0.3 cover on its tape, so the glass
-# lies flush with the bezel's top under the inner frame.
+# cnc (PHY-02, Albert, 2026-11-30, dip-s5l.19): three metal parts with a
+# floor under the panel make the book 19.8 mm, so the bezel is open under
+# the panel, whose back is taped to the board inside the bezel's pocket
+# walls, and the cover's pocket moves from the bezel into the inner frame's
+# underside, a seat as wide as the glass under a lap over its border, as the
+# two-part case had it. The bezel is the panel's height, its top level with
+# the thickest panel's front, and the cover lies on it, taped to the lap.
+# Both tapes are the thin transfer tape the panels use.
 CNC_PANEL_TAPE = 0.1
 CNC_COVER_TAPE = 0.1
+# PLACEHOLDER: how far J1's upper shell-leg joints stand proud of the board's back face, under the panel's glass; unmeasured, so taken as CNC_PANEL_TAPE, the most the panel's tape leaves them. Measure a board.
+USB_LEG_PROUD = 0.1
 # cnc: between metal parts that slide past each other: the bezel's and the
 # inner frame's spine faces to the stop feet, which stand beside them above
 # the tray's walls. The print's meet at zero.
@@ -1005,10 +1003,13 @@ CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit
 CNC_SCREW_TAP_DRILL = 1.25  # M1.6 coarse
 CNC_SCREW_TAP_BEYOND = 0.5  # cnc: thread past the screw's tip
 # Lengths, head included as countersunk screws are measured: the bezel's
-# through the bezel into the tray's walls, 2.8 of thread; the inner frame's
-# through the frame into the bezel, 3.0 of thread, tapped through it.
-CNC_BEZEL_SCREW_LENGTH = 6.0
-CNC_FRAME_SCREW_LENGTH = 4.0
+# through the 2.0 mm bezel into the tray's walls, 3.0 of thread; the inner
+# frame's through the frame into the bezel, tapped through it, stopping
+# CNC_SCREW_TAP_BEYOND short of its underside, under which lie the tray's
+# walls and, along the spine, the board: 1.5 of thread, a diameter and
+# under the 1.5 diameters the others take. Verify both lengths are sold.
+CNC_BEZEL_SCREW_LENGTH = 5.0
+CNC_FRAME_SCREW_LENGTH = 2.5
 # cnc: y of the inner frame's two fore-edge screws. The print's 42 would
 # break into the L-PREV bore's upper half, which lies in the bezel here
 # (cnc_case.CAP_Z), so it moves below the page pair, MEC-07 off its bore.
@@ -1054,10 +1055,9 @@ CNC_HINGE_RAISE = 0.1
 CNC_FLEX_GAP = 0.25
 CNC_FLEX_SLOT_BELOW = 0.3
 # cnc: the hinge flex for this case: its worst path (cnc_case.flex_path),
-# 23.8 mm, and HINGE_FLEX_SLACK. The bezel's floor stands the axis 1.2
-# higher than the two-part case's, whose flex was 22.6. Open flat its spare
+# 21.6 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
 # loops up between the spine faces, under the bezels.
-CNC_HINGE_FLEX_LENGTH = 24.9
+CNC_HINGE_FLEX_LENGTH = 22.6
 
 # Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
 # clear of the keep-outs with JLCCNC's cutter round every notch.
@@ -1082,11 +1082,8 @@ CNC_CELL_GUIDE_GAP = 0.3
 CNC_CELL_GUIDE_WIDTH = 1.0
 CNC_CELL_GUIDE_TOP = 3.0
 CNC_CELL_RECESS_Z = 1.1
-# cnc: the trigger magnet for U8. The bezel's floor lifts the rim, so the
-# closed gap (cnc_case.hall_gap, 10.6 mm) is past docs/schematic.md's 7.5 to
-# 8.3, and the print's rule holds instead: PRINT_HALL_MARGIN times U8's trip
-# field (case.hall_field). One 5 x 2 N52 disc gives 1.12 times it there;
-# two stacked, as the FDM print had them (dip-3jm.23), give 1.83. Their
-# 4 mm leaves the pocket 0.05 over the leather recess, so it opens through
-# and the covering hides it (cnc_case.trigger_pocket).
-CNC_TRIGGER_MAGNET = (TRIGGER_MAGNET[0], 2 * TRIGGER_MAGNET[1])
+# cnc: the trigger magnet for U8: one 5 x 2 N52 disc, as docs/schematic.md
+# sizes it. The closed gap (cnc_case.hall_gap, 8.23 mm) is inside its 7.5 to
+# 8.3, and the disc gives 2.18 times U8's trip field there, past the print's
+# PRINT_HALL_MARGIN (case.hall_field).
+CNC_TRIGGER_MAGNET = TRIGGER_MAGNET
