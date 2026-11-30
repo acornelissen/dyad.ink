@@ -34,6 +34,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 - Cover window, `cover-window.dxf`, once (50 × 75 mm, 1.5 mm wider than the display each side), from the same sheet.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
 - Leatherette, 0.5 mm: `leatherette-front.dxf` for Half A's outer face and `leatherette-back.dxf` for Half B's, each drawn as seen from outside, one piece each (section 8).
+- Leatherette rims: `rim-a.stl` and `rim-b.stl`, PETG, visible face down on the bed, no support (section 8).
 
 **Bench parts:**
 
@@ -177,7 +178,8 @@ For each half:
 
 1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put thin double-sided tape, about 0.1 mm, on the pocket's floor round the aperture, never on the display, and press the window into its pocket in Half A's face. It sits about 0.1 mm below the face, never proud; the tape takes up the rest, so it can't rattle. Then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 countersunk screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread. The frame laps the glass's edge and holds it.
 2. **Inner covers and inner frames.** Last of the inside work, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits flush with the rim. Lay the inner frame on the bezel, the closure magnets coming up through its holes, and drive its ten M2 × 4 countersunk screws: two in the top strip, two in the bottom, two along the fore-edge between the bezel screws, one in each fore corner and two along the spine, at y 30 and 85. Snug, no more. The frame covers the bezel's screw heads, the panel's border and the glass's edge.
-3. **Leatherette** (dip-3jm.36). `leatherette-front.dxf` goes on Half A's outer face and `leatherette-back.dxf` on Half B's, each drawn as seen from outside, one piece each. Each lies on the face's flat, 0.3 mm inside the flat's edges, where its bevel starts. The front's opening goes round the front frame, which stands 1.0 mm proud of it; the back's window leaves the debossed mark bare.
+3. **Leatherette** (dip-3jm.36). `leatherette-front.dxf` goes on Half A's outer face and `leatherette-back.dxf` on Half B's, each drawn as seen from outside, one piece each. Each lies on the face's flat, 1.3 mm inside the flat's edges, where its bevel starts, leaving a bare 1.0 mm strip round it for the rim. The front's opening goes round the front frame, which stands 1.0 mm proud of it; the back's window leaves the debossed mark bare.
+4. **Rims** (2026-11-30). Glue `rim-a` round Half A's face and `rim-b` round Half B's, lip side down: the body on the bare strip, its outer edge on the flat's edge where the bevel starts, and the lip over the leatherette's edge. Glue the body only, with a thin line of gel superglue on the bare strip; keep glue off the leatherette and the lip. The rim stands 1.0 mm proud of the face, 0.5 mm of the leatherette.
 
 ## 9. Taking it apart
 

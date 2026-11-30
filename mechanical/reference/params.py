@@ -917,11 +917,21 @@ MARK_DEPTH = 0.4  # two layers
 MARK_CENTRE = (40.0, 14.0)
 MARK_LEATHERETTE_GAP = 1.5
 
-# print: the leatherette is laid by hand, so it stands this far in from
-# every edge of the face, so no edge lifts, and its openings this far round
-# what they clear.
-LEATHERETTE_EDGE_INSET = 0.3
+# print: the leatherette's rim (Albert, 2026-11-30), printed apart and glued
+# on to each outer face's flat round its edge: a body LEATHERETTE_RIM_WIDTH
+# less LEATHERETTE_RIM_LAP wide on the face, and a lip LEATHERETTE_RIM_LAP
+# wide over the leatherette's cut edge, so it never shows. The lip stands
+# off the face by the leatherette and its tape (MEC-11). The front frame's
+# opening and the mark's keep their registration gap, with no rim.
+LEATHERETTE_RIM_WIDTH = 2.0  # as the old printed border and MEC-21's
+LEATHERETTE_RIM_LAP = 1.0
+LEATHERETTE_RIM_LIP = 0.4  # two layers
+LEATHERETTE_TAPE = 0.1
+# print: the leatherette is laid by hand: its openings stand this far round
+# what they clear, and its edge this far short of the rim's body, under the
+# lip, so laid this far off true it neither meets the body nor shows.
 LEATHERETTE_REGISTRATION = 0.3
+LEATHERETTE_EDGE_INSET = LEATHERETTE_RIM_WIDTH - LEATHERETTE_RIM_LAP + LEATHERETTE_REGISTRATION
 # print: an inner frame's play on its screws, which its opening allows for.
 FRAME_PLAY = 0.3
 
