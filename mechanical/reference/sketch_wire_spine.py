@@ -40,7 +40,9 @@ if WIRING == "wires":
     COPPER_RADIUS = BUNDLE[0] / 2 - SIGNAL_OD / 2  # the outermost conductor from the axis
     BORE = 2.6  # radial play 0.3 round the bundle
 else:
-    STRIPS = 6  # 4 signal strips of 4, 2 power strips (VBAT, GND)
+    # Seven strips of four, 28 contacts (Albert, 2026-12-02): VBAT x4, GND x5,
+    # 3V3 x3, the NTC and its return, 13 signal and frontlight lines, 1 spare.
+    STRIPS = 7
     PITCH, CONDUCTORS = 0.5, 4
     # Hirose FH34SRJ-4S-0.5SH(50), LCSC C596732, Rev A's family: the smallest
     # 0.5 mm FPC connector found, no tabs on the FPC (catalogue p8: FPC 2.5
