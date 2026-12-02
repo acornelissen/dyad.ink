@@ -1,7 +1,7 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.66 (draft)
-**Date:** 30 November 2026
+**Spec version:** 0.67 (draft)
+**Date:** 2 December 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -169,7 +169,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 | ID | Requirement |
 |---|---|
 | PWR-01 | 1S LiPo, ~1,500 mAh, with protection circuit and 10 kΩ NTC. Source from a UK supplier. **Rev A:** no UK-stocked cell had all of ≤4.0 mm, ~1,500 mAh, a protection circuit and an NTC, so Rev A uses the Jauch LP305166JH+PCM (1,200 mAh minimum, protection circuit, two leads) with a 10 kΩ NTC fitted to the pouch by hand and the leads re-terminated to a JST SH 3-pin plug. Its datasheet gives 51.5 × 66.0 × 3.3 mm maximum after cycling, but the delivered cell measures 67.34 mm long with its protection board (measured 2026-10-30, dip-3jm.8), so the case allows 51.5 × 67.34 × 3.3 mm until width and thickness are measured too. The Rev A half-b board was ordered round the datasheet length, so the Rev A print case sets the cell's end 0.5 mm into its top wall. |
-| PWR-02 | BQ25180 linear charger with power path; charge current no higher than the cell's rating (750 mA for a ~1,500 mAh cell; 300 mA for the Rev A cell, half its 0.5 C limit, because the NTC's return shares J4's GND contact and at 600 mA that contact adds up to 24 mV to the TS reading (`schematic.md` VERIFY 22)); NTC on the TS input. |
+| PWR-02 | BQ25180 linear charger with power path; charge current no higher than the cell's rating: about 500 mA for a ~1,500 mAh cell (decided 2026-12-02, dip-lly.15: the charger is linear and at 750 mA from 5 V would dissipate 0.6 to 1.5 W and sit in thermal foldback, ILIM resets to 500 mA, and the USB-C port has only Rd so it cannot tell a 1.5 A source from a 500 mA port; give U2 copper to spread its heat); 300 mA for the Rev A cell, half its 0.5 C limit, because the NTC's return shares J4's GND contact and at 600 mA that contact adds up to 24 mV to the TS reading (`schematic.md` VERIFY 22); NTC on the TS input. |
 | PWR-03 | TPS63802 buck-boost, or an equivalent with ≤15 µA quiescent current, giving a 3V3 rail across the full 3.0 to 4.2 V cell range. |
 | PWR-04 | MAX17048 fuel gauge. Its ALRT is wired-OR with the charger's INT onto PWR_INT. |
 | PWR-05 | USB-C sink only: 5.1 kΩ pull-downs on CC1 and CC2, ESD protection on VBUS and D+/D−. |
@@ -435,7 +435,7 @@ Upstream already has `HalClock`, `HalFrontlight` and `HalPowerManager`, each for
 | POW-01 | Standby current, clock running | ≤75 µA | 40 to 70 µA typical |
 | POW-02 | Energy per spread turn | ≤60 mAs | ~50 mAs |
 | POW-03 | Reading life at one spread per minute | ≥100 h | Several hundred hours |
-| POW-04 | Charge time, 0 to 100% | ≤3 h | ~2.5 h |
+| POW-04 | Charge time, 0 to 100% | ≤3.5 h (≤3 h until 2026-12-02, relaxed for PWR-02's 500 mA) | ~3.5 h for 1,500 mAh, ~3 h for 1,200 mAh |
 | POW-05 | Reading life with the frontlight at about 20% | ≥40 h | ~55 h |
 | POW-06 | Frontlight at maximum, both panels | ≤150 mA from the battery | Up to about 0.45 W of LED power plus driver losses |
 
