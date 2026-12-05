@@ -948,6 +948,12 @@ LEATHERETTE_TAPE = 0.1
 # lip, so laid this far off true it neither meets the body nor shows.
 LEATHERETTE_REGISTRATION = 0.3
 LEATHERETTE_EDGE_INSET = LEATHERETTE_RIM_WIDTH - LEATHERETTE_RIM_LAP + LEATHERETTE_REGISTRATION
+# print: the leatherette wrap (Albert, 2026-12-05): front and back in one
+# piece, joined by a tab across the spine over the open flex span, which
+# covers the hinge flex closed. The tab runs round the barrels closed with
+# this much over, so it never holds the book open. Open flat the spare
+# folds into the spine as the flex does.
+LEATHERETTE_WRAP_SLACK = 1.0
 # print: an inner frame's play on its screws, which its opening allows for.
 FRAME_PLAY = 0.3
 

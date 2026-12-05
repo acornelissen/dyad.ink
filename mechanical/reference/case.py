@@ -1650,6 +1650,54 @@ def leatherette_rim(half):
     return rim
 
 
+def leatherette_wrap_tab():
+    """(y0, y1) of the wrap's tab: the open flex span, LEATHERETTE_REGISTRATION
+    in from the knuckles' ends each side."""
+    f0, f1 = flex_span()
+    return f0 + p.LEATHERETTE_REGISTRATION, f1 - p.LEATHERETTE_REGISTRATION
+
+
+def leatherette_wrap_run():
+    """The tab's length between the two faces' spine edges: the leatherette's
+    mid-plane taut round the barrels closed, from one face's edge to the
+    other's, plus LEATHERETTE_WRAP_SLACK. Closed is its longest path; open
+    flat the edges stand only twice the axis's offset apart."""
+    ax, az = hinge_axis()
+    z = Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
+    r = BARREL_R + p.LEATHERETTE_THICKNESS / 2
+    dx, dz = -ax, az - z
+    d = math.hypot(dx, dz)
+    # Closed, the edges mirror about the axis's plane; the belt goes round
+    # the barrel's far side from them.
+    between = 2 * math.atan2(dz, dx)
+    arc = 2 * math.pi - between - 2 * math.acos(r / d)
+    return 2 * math.sqrt(d * d - r * r) + r * arc + p.LEATHERETTE_WRAP_SLACK
+
+
+def leatherette_wrap():
+    """The leatherette wrap as it is cut, face up, seen from outside, at the
+    origin: the back on the left, the front on the right, spines together,
+    joined by the tab. The tab reaches over each face's bare spine edge,
+    where leatherette_rim_wrap opens, into the leatherette past its edge."""
+    run = leatherette_wrap_run()
+    front = leatherette_face("A").moved(Location((run / 2, 0, 0)))
+    back = leatherette_face("B").mirror(Plane.YZ).moved(Location((-run / 2, 0, 0)))
+    t0, t1 = leatherette_wrap_tab()
+    reach = run / 2 + p.LEATHERETTE_EDGE_INSET + p.LEATHERETTE_RIM_WIDTH
+    wrap = front + back + rect(-reach, reach, t0, t1)
+    bb = wrap.bounding_box()
+    return wrap.moved(Location((-bb.min.X, -bb.min.Y, 0)))
+
+
+def leatherette_rim_wrap(half):
+    """The rim for the wrap: open across the flex span at the spine edge,
+    where the tab crosses."""
+    f0, f1 = flex_span()
+    rim = leatherette_rim(half) - box(-3, 3, f0, f1, Z_FACE - 2, Z_FACE)
+    rim.label = f"leatherette rim {half}, wrap"
+    return rim
+
+
 def leatherette_cut(half):
     """The leatherette as it is cut, one piece on each face (Albert,
     2026-11-14), face up, seen from outside, at the origin. Half A's
