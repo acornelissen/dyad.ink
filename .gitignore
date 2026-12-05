@@ -50,6 +50,8 @@ skidl_REPL.*
 # Rev A print case: build output for the printer (mise run case).
 /mechanical/exports/case/
 /mechanical/exports/case-sla/
+/mechanical/exports/case-clamp/
+/mechanical/exports/case-sla-clamp/
 # M2 CNC case: build output (mise run cnc).
 /mechanical/exports/cnc/
 # Rev B wire spine sketch: build output (sketch_wire_spine.py).

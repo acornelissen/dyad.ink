@@ -386,6 +386,14 @@ PROCESS = os.environ.get("DYADINK_PROCESS", "fdm")
 if PROCESS not in ("fdm", "sla"):
     raise ValueError(f"DYADINK_PROCESS is {PROCESS!r}: fdm or sla")
 SLA = PROCESS == "sla"
+# The flex clamp variant (2026-12-05, dip-3jm.39): the hinge flex kept
+# working out of its connectors, so each tray's flex slot gets a floor at
+# the flex's underside, just past the connector, and a strip of foam tape on
+# top of the flex fills the gap to the bezel's flat underside, which presses
+# it down. A rib under the bezel would put the bezel off the bed, so the foam
+# fills the gap instead. DYADINK_FLEX_CLAMP=1 (`mise run case:clamp`)
+# chooses it, with either process.
+FLEX_CLAMP = os.environ.get("DYADINK_FLEX_CLAMP", "0") == "1"
 SLA_TOLERANCE = (0.2, 100.0, 0.003)  # JLC3DP: mm up to this span, then this share of it
 #
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
@@ -665,6 +673,14 @@ PRINT_BARREL_DIAMETER = 5.0
 SWEEP_GAP = 0.5 if SLA else 0.3
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
+# Flex clamp variant (FLEX_CLAMP): any 2 mm foam tape, cut to the flex's
+# width and stuck to the bezel's underside over the slot. Between the flex
+# and the bezel it squeezes to about 1.27 mm, a third, so it grips without
+# a stack-up of print tolerance letting it go slack.
+FLEX_CLAMP_FOAM = 2.0
+# The floor's outer edge, where the flex turns out of the slot open flat,
+# is rounded at least the flex's bend limit (HINGE_FLEX_MIN_BEND).
+FLEX_CLAMP_EDGE_RADIUS = 0.5
 # Stop feet below the barrel. They meet on the axis plane at 180 degrees, so
 # the case sets the stop (dip-ctw); the rims meet at 0. The CNC case's stand
 # this high; the print case's run up to the rim, off the flex span.

@@ -456,6 +456,20 @@ def hinge(half):
     return added, removed
 
 
+def flex_clamp_floor(half):
+    """The flex clamp variant's floor in the spine wall's flex slot (FLEX_CLAMP):
+    at the flex's underside, from the spine face to the board's lip, across
+    the flex span. Foam tape on the flex fills the gap above it to the
+    bezel's underside. Its outer top edge is rounded, where the flex turns
+    down out of the slot open flat."""
+    top = model.hinge_flex_z() - p.HINGE_FLEX_THICKNESS / 2
+    x1 = board_local(half).bounding_box().min.X - p.BOARD_LIP_GAP
+    f0, f1 = flex_span()
+    floor = box(0.0, x1, f0, f1, Z_FLOOR, top)
+    edge = floor.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1].sort_by(Axis.X)[0]
+    return fillet(edge, p.FLEX_CLAMP_EDGE_RADIUS)
+
+
 def _turns(x, y, heading, arrive_x, arrive_y, arrive_heading, r):
     """Length of the shortest path from (x, y) heading one way to the other
     point heading another, bending no tighter than r: a turn, a straight
@@ -554,7 +568,13 @@ def board_mark(half):
     w, _ = p.BOARD_MARK
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
     keep = p.SCREW_CLEARANCE / 2 + p.PRINT_MIN_FEATURE
-    return subtract_all(groove, [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)])
+    gaps = [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)]
+    if p.FLEX_CLAMP:
+        # The clamp's foam presses on the floor's underside over the flex
+        # slot (flex_clamp_floor), so the groove stops either side of it.
+        f0, f1 = flex_span()
+        gaps.append(rect(-1.0, board_local(half).bounding_box().min.X, f0, f1))
+    return subtract_all(groove, gaps)
 
 
 def switch_z():
@@ -1317,6 +1337,8 @@ def tray(half):
         shape += solid
     for solid in removed:
         shape -= solid
+    if p.FLEX_CLAMP:
+        shape += flex_clamp_floor(half)
     for hole in insert_holes(half):
         shape -= hole
     for name in p.SWITCHES[half]:

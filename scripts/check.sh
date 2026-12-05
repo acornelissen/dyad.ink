@@ -66,6 +66,13 @@ check_mechanical() {
     mechanical/reference/tests/test_case_small_hinge.py \
     mechanical/reference/tests/test_cover_glass.py \
     mechanical/reference/tests/test_case_sla.py || fail=1
+  # The flex clamp variant (params.FLEX_CLAMP): the case's own tests still
+  # hold with the clamp in, and the clamp's.
+  echo "tests: print case, flex clamp"
+  DYADINK_FLEX_CLAMP=1 uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_case.py \
+    mechanical/reference/tests/test_case_small_hinge.py \
+    mechanical/reference/tests/test_case_flex_clamp.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware
