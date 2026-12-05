@@ -60,6 +60,7 @@ The boards have no holes, so they are clamped: each sits in a lip 0.2 mm off its
 | `cover-window.dxf` | Cut one | The same glass or sheet, 50 x 75, in a pocket in Half A's face |
 | `leatherette-front.dxf`, `leatherette-back.dxf` | Cut one each | Albert's 0.5 mm leatherette on each flat outer face, seen from outside: open round the front frame, and round the mark, its edge 1.3 mm in from the face's flat, under the rim's lip |
 | `rim-a.stl`, `rim-b.stl` | Visible face down | The leatherette's rim, glued round each face's flat (Albert, 2026-11-30): 2.0 mm wide, a 1.0 mm body glued to the face and a 1.0 mm lip, two layers, lapping the leatherette's edge so it never shows. 1.0 mm proud of the face, 0.5 of the leatherette, 0.5 under the front frame. No support |
+| `leatherette-wrap.dxf`, `rim-a-wrap.stl`, `rim-b-wrap.stl` | Cut one; rims visible face down | Instead of the two leatherette pieces and their rims (Albert, 2026-12-05): back and front in one piece, joined by a 13.5 mm tab across the spine over the flex span, 26.3 mm between the faces' spine edges, so closed it runs round the barrels 1.0 mm slack and covers the hinge flex. Tape it on the faces only. The wrap rims open across the flex span where the tab crosses |
 
 Bench parts: 1.5 mm piano wire for two 16.5 mm pins; four 5 x 2 mm closure magnets; two 6 x 2 mm N52 trigger magnets, stacked; ten M2 x 4 mm heat-set inserts, 3.5 mm OD, and ten M2 x 5 screws, socket or pan head; twenty M2 x 4 countersunk self-tappers for the inner frames and four M2 x 5 for the front frame; the 27 mm hinge flex.
 

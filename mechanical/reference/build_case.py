@@ -29,6 +29,12 @@ leatherette on each flat outer face, seen from outside. rim-a and rim-b are
 the rims glued round each face over the leatherette's edge, printed visible
 face down, so the lip is the first two layers. No support.
 
+leatherette-wrap.dxf is the alternative to those two (Albert, 2026-12-05):
+back and front in one piece, seen from outside, joined by a tab across the
+spine over the flex span, so closed it covers the hinge flex. Tape it on
+each face only; the tab between the faces stays free. Its rims are
+rim-a-wrap and rim-b-wrap, open where the tab crosses the spine edge.
+
 With DYADINK_PROCESS=sla (`mise run case:sla`) the same case is written
 for resin at JLC3DP into mechanical/exports/case-sla (dip-3jm.44): the
 trays, bezels, frames, button-sprue (the six plungers on one runner) and
@@ -134,11 +140,12 @@ def write_dxf(face, path):
     dxf.write(path)
 
 
-def rim_piece(half):
+def rim_piece(half, wrap=False):
     """A leatherette rim as it goes on the bed: its visible face down, so
     the lip is the first layers. Half A's local frame is mirrored, so its
-    rim is mirrored back to come out true."""
-    rim = case.leatherette_rim(half)
+    rim is mirrored back to come out true. With wrap, the rim open where
+    the wrap's tab crosses the spine edge."""
+    rim = case.leatherette_rim_wrap(half) if wrap else case.leatherette_rim(half)
     if half == "A":
         rim = rim.mirror(Plane.YZ)
     return on_bed(rim)
@@ -164,8 +171,10 @@ def main():
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     write_dxf(case.leatherette_cut("A"), OUT / "leatherette-front.dxf")
     write_dxf(case.leatherette_cut("B"), OUT / "leatherette-back.dxf")
+    write_dxf(case.leatherette_wrap(), OUT / "leatherette-wrap.dxf")
     for half in ("A", "B"):
         write_print(rim_piece(half), f"rim-{half.lower()}")
+        write_print(rim_piece(half, wrap=True), f"rim-{half.lower()}-wrap")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 
