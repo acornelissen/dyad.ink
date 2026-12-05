@@ -1453,9 +1453,11 @@ def countersink(x, y, z, depth, outward):
 
 
 def frame_screw_points(half):
-    """(x, y) of an inner frame's screws (FRAME_SCREW_TOP_X and the rest),
-    each on the middle line of its strip of bezel round the cover pocket,
-    and FRAME_SCREW_CORNERS, so the fore corners can't lift."""
+    """(x, y) of an inner frame's screws: one midway along the top and
+    bottom strips (FRAME_SCREW_END_X), two along the fore-edge, one in each
+    fore corner (FRAME_SCREW_CORNERS), one near each spine corner
+    (FRAME_SCREW_SPINE_CORNER_Y) and two along the spine, each on the middle
+    line of its strip of bezel round the cover pocket."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
     # The bezel's spine strip runs out to the spine face; each screw there stands MEC-07's wall in from it round its countersink.
@@ -1464,10 +1466,10 @@ def frame_screw_points(half):
     # and stands nearer the spine face, JLC3DP's 0.8 or more from it.
     spine_x = min(W + p.FRAME_COUNTERSINK / 2, x0 - 0.8 - p.FRAME_SCREW_PILOT / 2)
     return (
-        [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
-        + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]
+        [(p.FRAME_SCREW_END_X, top_y), (p.FRAME_SCREW_END_X, bottom_y)]
         + [(fore_x, y) for y in p.FRAME_SCREW_FORE_Y]
         + list(p.FRAME_SCREW_CORNERS)
+        + [(spine_x, y) for y in p.FRAME_SCREW_SPINE_CORNER_Y[half]]
         + [(spine_x, y) for y in p.FRAME_SCREW_SPINE_Y]
     )
 
@@ -1507,9 +1509,10 @@ def frame(half):
     """The inner frame, FRAME_THICKNESS on the bezel's top and the
     cover glass, flush with each other, out to the bezel's edges. It laps
     the glass all round and holds it, and covers the bezel's screw heads,
-    the panel's border and the FPC folds, out to the spine face; the
-    closure magnets show through it, flush."""
+    the panel's border and the FPC folds, out to FRAME_SPINE_SETBACK from
+    the spine face; the closure magnets show through it, flush."""
     shape = slab(outer_outline(), Z_BEZEL_TOP, Z_RIM) - slab(rect(*frame_window()), Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
+    shape -= box(-1.0, p.FRAME_SPINE_SETBACK, BOTTOM - 1.0, TOP + 1.0, Z_BEZEL_TOP - 1.0, Z_RIM + 1.0)
     for x, y in closure_magnet_centres():
         shape -= closure_magnet_pocket(x, y)
     for x, y in frame_screw_points(half):

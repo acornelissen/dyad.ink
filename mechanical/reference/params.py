@@ -585,6 +585,15 @@ FPC_FOLD_GAP = 0.5  # print: case to each FPC fold zone
 # hinge axis, the rims' meeting plane and everything set from them stand
 # FRAME_THICKNESS higher.
 FRAME_THICKNESS = 1.0
+# print: each inner frame's spine edge stands this far in from the spine
+# face. Flush, its corner caught the other half's knuckles as the book
+# closed (Albert, 2026-12-05); back by this, they turn SWEEP_GAP plus about
+# as much clear of it. The spine screws can't move in with it, their pilots
+# held 0.8 from the glass pocket, so their countersinks keep 1.0 to the
+# edge at the face, not MEC-07's 1.2 (Albert accepted, 2026-12-05).
+# sla: none; its SWEEP_GAP is already 0.5, and JLC3DP's 0.8 wall round
+# the spine countersinks leaves nothing to give.
+FRAME_SPINE_SETBACK = 0.0 if SLA else 0.2
 # The front frame stands proud of Half A's outer face round the cover
 # window, so it guards the glass's face too (Albert). Its screws come in
 # from outside, through the face, into bosses inside the tray. Thick enough
@@ -604,19 +613,18 @@ FRAME_SCREW_TIP = 0.3  # print: pilot past the screw's tip
 # frame and the floor into a boss.
 FRAME_SCREW_LENGTH = 4.0
 FRONT_SCREW_LENGTH = 5.0
-# Each inner frame's eight screws stand on the middle line of the bezel's
-# strip round the cover pocket (case.frame_screw_points): two in the top
-# strip, two in the bottom, two along the fore-edge between the bezel
-# screws, and one in each fore corner, where the six-screw frames lifted
-# (Albert, 2026-11-25). The spine side has 2 mm of bezel between the hinge arc and the
-# cover pocket, too little for a pilot, so the spine bar is held at its
-# ends, as near them as the bezel screws' counterbores allow: on Half A's
-# bottom strip that is fore of its bezel screw, which stands fore of the
-# USB-C opening (case.screw_points).
-FRAME_SCREW_TOP_X = (13.0, 45.0)
-FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
+# Each inner frame's ten screws stand on the middle line of the bezel's
+# strip round the cover pocket (case.frame_screw_points), most near the
+# corners, where the frames lift: one in each fore corner, where the
+# six-screw frames lifted (Albert, 2026-11-25), and one near each spine
+# corner, where the ten-screw frames lifted, their nearest screws 13 to 26
+# mm off, and caught the other half's knuckles closing (Albert,
+# 2026-12-05). Between them one in the top strip and one in the bottom,
+# midway between the corner screws, and two along the fore-edge between
+# the bezel screws (Albert, 2026-12-05: no more than covers the lifting).
+FRAME_SCREW_END_X = 39.0
 FRAME_SCREW_FORE_Y = (42.0, 91.0)
-# Two more on the spine strip, where the frames bulged and kept the
+# Two along the spine strip, where the frames bulged and kept the
 # book from closing (Albert, 2026-11-27), MEC-07's wall in from the spine
 # face round the countersink (case.frame_screw_points). The strip is too
 # narrow for MEC-07 both ways, so beside the glass's 0.4 mm ledge each pilot
@@ -624,6 +632,13 @@ FRAME_SCREW_FORE_Y = (42.0, 91.0)
 # end screws allow with each countersink 2 mm off the flex span; Albert to
 # confirm.
 FRAME_SCREW_SPINE_Y = (30.0, 85.0)
+# y of the spine corners' screws, bottom then top, on the spine screws' line,
+# as near each corner as the pilot's wall allows on either process
+# (searched, 2026-12-05): past the cover pocket's end, clear of the bezel
+# screws' counterbores, about 7 to 8 mm from the corner. On Half A's bottom
+# the USB-C opening and the board's parts under the bezel push it to 16.8
+# mm, still nearer than the 25.8 it had.
+FRAME_SCREW_SPINE_CORNER_Y = {"A": (11.5, 122.3), "B": (2.6, 122.3)}
 # (x, y) of the fore corners' screws, top then bottom, as near each corner
 # as MEC-07's wall allows round the countersink, to the frame's rounded
 # corner and to the closure magnet's hole, on either process (searched,
@@ -1048,6 +1063,11 @@ CNC_FRAME_SCREW_LENGTH = 2.0
 # break into the L-PREV bore's upper half, which lies in the bezel here
 # (cnc_case.CAP_Z), so it moves below the page pair, MEC-07 off its bore.
 CNC_FRAME_SCREW_FORE_Y = (38.0, 91.0)
+# cnc: the rest of the inner frame's screws as the print had them before
+# its spine corners took screws (2026-12-05); not yet ported (dip-s5l).
+CNC_FRAME_SCREW_TOP_X = (13.0, 45.0)
+CNC_FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
+CNC_FRAME_SCREW_SPINE_Y = (30.0, 85.0)
 # cnc: the front frame round the cover window, as the print's (MEC-13):
 # FRONT_FRAME_THICKNESS proud of Half A's face, lapping the window glass.
 # Four countersunk M1.6 x 5 from outside at FRONT_FRAME_SCREWS, tapped into

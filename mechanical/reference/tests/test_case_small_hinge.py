@@ -46,16 +46,17 @@ def test_spine_stands_half_as_proud_closed():
 
 @pytest.mark.parametrize("half", HALVES)
 def test_nothing_is_cut_inside_the_spine_face(half):
-    """No sweep, crest cut or arc inside x = 0, so the tray's spine wall,
-    the bezel and the frame stand whole to the spine face."""
+    """No sweep, crest cut or arc inside x = 0, so the tray's spine wall
+    and the bezel stand whole to the spine face, and the frame to
+    FRAME_SPINE_SETBACK from it (Albert, 2026-12-05)."""
     tray, bezel, frame = case.tray(half), case.bezel(half), case.frame(half)
     f0, f1 = case.flex_span()
     for y in (5.0, 20.0, 60.0, 100.0, 118.0):
-        assert inside(frame, 0.05, y, case.Z_RIM - 0.05), y
+        assert inside(frame, p.FRAME_SPINE_SETBACK + 0.05, y, case.Z_RIM - 0.05), y
         assert inside(bezel, 0.05, y, case.Z_BEZEL_TOP - 0.05), y
         if not f0 - 1.0 < y < f1 + 1.0:
             assert inside(tray, 0.05, y, case.Z_PCB_B - 0.05), y
-    assert inside(frame, 0.05, (f0 + f1) / 2, case.Z_RIM - 0.05)
+    assert inside(frame, p.FRAME_SPINE_SETBACK + 0.05, (f0 + f1) / 2, case.Z_RIM - 0.05)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -63,7 +64,7 @@ def test_frame_screws_along_the_spine(half):
     pts = case.frame_screw_points(half)
     x0 = case.cover_pocket()[0]
     spine = [(x, y) for x, y in pts if x < x0]
-    assert [y for _, y in spine] == list(p.FRAME_SCREW_SPINE_Y)
+    assert sorted(y for _, y in spine) == sorted(p.FRAME_SCREW_SPINE_Y + p.FRAME_SCREW_SPINE_CORNER_Y[half])
     f0, f1 = case.flex_span()
     head = p.FRAME_COUNTERSINK / 2
     for x, y in spine:

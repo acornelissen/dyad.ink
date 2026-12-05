@@ -1050,11 +1050,11 @@ def frame_screw_points(half):
         assert math.hypot(x - (FORE - radius), y - cy) <= radius - W - r_sink + 1e-9
         corners.append((x, y))
     return (
-        [(x, top_y) for x in p.FRAME_SCREW_TOP_X]
-        + [(x, bottom_y) for x in p.FRAME_SCREW_BOTTOM_X[half]]
+        [(x, top_y) for x in p.CNC_FRAME_SCREW_TOP_X]
+        + [(x, bottom_y) for x in p.CNC_FRAME_SCREW_BOTTOM_X[half]]
         + [(fore_x, y) for y in p.CNC_FRAME_SCREW_FORE_Y]
         + corners
-        + [(spine_x, y) for y in p.FRAME_SCREW_SPINE_Y]
+        + [(spine_x, y) for y in p.CNC_FRAME_SCREW_SPINE_Y]
     )
 
 
