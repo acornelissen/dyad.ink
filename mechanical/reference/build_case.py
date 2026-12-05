@@ -33,6 +33,12 @@ With DYADINK_PROCESS=sla (`mise run case:sla`) the same case is written
 for resin at JLC3DP into mechanical/exports/case-sla (dip-3jm.44): the
 trays, bezels, frames, button-sprue (the six plungers on one runner) and
 the closed book. The jigs and cut sheets are the FDM run's.
+
+With DYADINK_FLEX_CLAMP=1 (`mise run case:clamp`) the trays clamp the hinge
+flex just past its connectors (dip-3jm.39), into mechanical/exports/case-clamp
+(case-sla-clamp with sla too). Only the trays and the bezels' board-mark
+groove differ: cut 2 mm foam tape to the flex's width and about 1.5 mm
+across, and stick it to each bezel's underside over the flex slot.
 """
 
 from pathlib import Path
@@ -43,7 +49,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case-sla" if p.SLA else "case")
+OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-sla" if p.SLA else "") + ("-clamp" if p.FLEX_CLAMP else ""))
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
