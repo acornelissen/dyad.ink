@@ -302,13 +302,15 @@ def test_frame_taps_keep_mec07_round_their_thread(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_screws_are_the_prints_ten(half):
-    """case.frame_screw_points: two in the top strip, two in the bottom, two
-    along the fore-edge, one in each fore corner and two along the spine."""
+    """The print's ten as they stood before its spine corners took screws
+    (2026-12-05), not yet ported (dip-s5l): two in the top strip, two in the
+    bottom, two along the fore-edge, one in each fore corner and two along
+    the spine."""
     pts = cnc_case.frame_screw_points(half)
-    printed = case.frame_screw_points(half)
-    assert len(pts) == len(printed) == 10
-    assert [x for x, _ in pts[:4]] == [x for x, _ in printed[:4]]
-    assert [y for _, y in pts[-2:]] == list(p.FRAME_SCREW_SPINE_Y)
+    assert len(pts) == len(case.frame_screw_points(half)) == 10
+    assert [x for x, _ in pts[:2]] == list(p.CNC_FRAME_SCREW_TOP_X)
+    assert [x for x, _ in pts[2:4]] == list(p.CNC_FRAME_SCREW_BOTTOM_X[half])
+    assert [y for _, y in pts[-2:]] == list(p.CNC_FRAME_SCREW_SPINE_Y)
 
 
 def test_frame_screws_stop_short_of_the_bezels_underside():

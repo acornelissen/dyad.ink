@@ -160,6 +160,49 @@ def test_frame_fore_corners_are_screwed_down(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
+def test_frame_spine_corners_are_screwed_down(half):
+    # Albert, 2026-12-05: with the nearest screws 13 to 26 mm off, the
+    # frames lifted at their spine corners. On Half A's bottom the USB-C
+    # opening and the board's parts under the bezel leave no pilot nearer
+    # than about 17 mm.
+    bb = case.frame(half).bounding_box()
+    for y in (bb.min.Y, bb.max.Y):
+        nearest = min(math.dist((bb.min.X, y), q) for q in case.frame_screw_points(half))
+        assert nearest <= (17.0 if (half, y) == ("A", bb.min.Y) else 9.0), (y, nearest)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_takes_ten_screws_most_at_the_corners(half):
+    # Albert, 2026-12-05: no more screws than cover where the frames lift.
+    # Ten, one near each of the four corners, and the top and bottom strips
+    # each held midway between their corner screws.
+    pts = case.frame_screw_points(half)
+    assert len(pts) == 10
+    bb = case.frame(half).bounding_box()
+    for y in (bb.min.Y, bb.max.Y):
+        near = sorted(pts, key=lambda q: abs(q[1] - y))[:3]
+        strip = min(near, key=lambda q: abs(q[0] - (bb.min.X + bb.max.X) / 2))
+        ends = sorted(q[0] for q in near if q != strip)
+        assert strip[0] == pytest.approx((ends[0] + ends[1]) / 2, abs=2.0), (y, near)
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_frame_stands_back_from_the_spine_face(half):
+    # Albert, 2026-12-05: the frame's spine corner caught the other half's
+    # knuckles closing, so it stands FRAME_SPINE_SETBACK in from the spine
+    # face, and the knuckles turn that much further clear of it.
+    assert p.FRAME_SPINE_SETBACK == pytest.approx(0.0 if p.SLA else 0.2)
+    frame = case.frame(half)
+    s = p.FRAME_SPINE_SETBACK
+    for y in (5.0, 42.0, 100.0):
+        if s:
+            assert not inside(frame, s - 0.05, y, case.Z_RIM - 0.05), y
+        assert inside(frame, s + 0.05, y, case.Z_RIM - 0.05), y
+    ax, az = case.hinge_axis()
+    assert math.hypot(s - ax, az - case.Z_RIM) - case.BARREL_R >= 0.49
+
+
+@pytest.mark.parametrize("half", HALVES)
 def test_frame_countersinks_keep_a_wall_to_the_frames_edge(half):
     # Every way round, at the face, where the edge's chamfer has taken most.
     frame = case.frame(half)
@@ -168,10 +211,12 @@ def test_frame_countersinks_keep_a_wall_to_the_frames_edge(half):
     outline = shapely.Polygon(max(getattr(face, "geoms", [face]), key=lambda g: g.area).exterior)
     # sla: the spine screws stand nearer the spine face, JLC3DP's 0.8 or
     # more from it, so their pilots keep 0.8 to the wider glass pocket.
+    # The frame's spine edge stands FRAME_SPINE_SETBACK back and the spine
+    # screws can't follow, so they keep that much less (Albert, 2026-12-05).
     x0 = case.cover_pocket()[0]
     for x, y in case.frame_screw_points(half):
         edge = outline.exterior.distance(shapely.Point(x, y))
-        least = 0.8 if p.SLA and x < x0 else p.MIN_WALL
+        least = (0.8 if p.SLA else p.MIN_WALL) - p.FRAME_SPINE_SETBACK if x < x0 else p.MIN_WALL
         assert edge - p.FRAME_COUNTERSINK / 2 >= least - 0.01, ((x, y), edge)
 
 
