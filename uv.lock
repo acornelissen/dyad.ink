@@ -423,7 +423,7 @@ mechanical = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=ad7461a" },
+    { name = "kicad-forge", specifier = "==0.2.0" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
@@ -431,7 +431,7 @@ dev = [
     { name = "skidl", specifier = "==2.3.0" },
 ]
 hardware = [
-    { name = "kicad-forge", git = "https://github.com/acornelissen/kicad-forge.git?rev=ad7461a" },
+    { name = "kicad-forge", specifier = "==0.2.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
@@ -678,13 +678,17 @@ wheels = [
 
 [[package]]
 name = "kicad-forge"
-version = "0.1.0"
-source = { git = "https://github.com/acornelissen/kicad-forge.git?rev=ad7461a#ad7461aaa11eddae3a1ec808723e34739b848993" }
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openpyxl" },
     { name = "pillow" },
     { name = "pyyaml" },
     { name = "resvg-py" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f3/8e/e19e04473791ed5a82eb0f5963fbb19eb2bd0af30c3f35446c46e7113dbe/kicad_forge-0.2.0.tar.gz", hash = "sha256:f7908383db4537c20c5669d51a36a9e5c4a9a71992e499435fa21a0ce5ebb8b3", size = 697475, upload-time = "2026-12-07T18:41:07.044Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/27/72/88460fb65c34f3d5590d5dcae43a66936461036565217a64372f6d8988fb/kicad_forge-0.2.0-py3-none-any.whl", hash = "sha256:9557927feaa67a58093a2352b573251b384755279d30444b8dd79658f34ec61d", size = 365787, upload-time = "2026-12-07T18:41:05.458Z" },
 ]
 
 [[package]]
