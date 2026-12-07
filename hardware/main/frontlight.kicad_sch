@@ -1,6 +1,6 @@
 (kicad_sch
 	(version 20260306)
-	(generator "forge")
+	(generator "kforge")
 	(generator_version "10.0")
 	(uuid "4e8b8c56-349d-545b-9a1b-2a216832661e")
 	(paper "A4")

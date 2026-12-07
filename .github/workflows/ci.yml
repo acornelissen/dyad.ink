@@ -22,20 +22,6 @@ jobs:
 
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
-      # kicad-forge is private. Rewriting the URL lets uv honour the SHA pinned
-      # in pyproject.toml, rather than checking out whatever its branch holds.
-      # FORGE_TOKEN: a fine-grained PAT with read-only Contents access to
-      # acornelissen/kicad-forge.
-      - name: Authorise the kicad-forge dependency
-        env:
-          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
-        run: |
-          if [ -z "$FORGE_TOKEN" ]; then
-            echo "::error::FORGE_TOKEN secret is not set; kicad-forge cannot be installed"
-            exit 1
-          fi
-          git config --global url."https://x-access-token:${FORGE_TOKEN}@github.com/".insteadOf "https://github.com/"
-
       # forge needs Python 3.13. The KiCad 10.0.6 image's system Python is
       # 3.13.5 (the one its pcbnew imports from), so uv uses that.
       - name: Install hardware dependencies

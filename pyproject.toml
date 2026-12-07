@@ -15,7 +15,9 @@ package = false
 # mechanical half pulls cadquery-ocp through build123d, a very large wheel
 # tied to the interpreter version, which has no place in that container.
 [dependency-groups]
-hardware = ["pytest>=8", "pyyaml>=6", "kicad-forge", "skidl==2.3.0"]
+# kicad-forge is pinned to one release, from PyPI: a gate that changes under
+# the repo is a check that cannot be reproduced from history.
+hardware = ["pytest>=8", "pyyaml>=6", "kicad-forge==0.2.0", "skidl==2.3.0"]
 mechanical = [
     "pytest>=8",
     "build123d>=0.9",
@@ -23,13 +25,6 @@ mechanical = [
     "matplotlib>=3.9",
 ]
 dev = [{ include-group = "hardware" }, { include-group = "mechanical" }]
-
-# Private repo. Cloning needs git credentials locally, and in CI a PAT in the
-# FORGE_TOKEN secret rewritten into the URL - see .github/workflows/ci.yml.
-# Pinned by SHA rather than a branch: a gate that changes under the repo is a
-# check that cannot be reproduced from history.
-[tool.uv.sources]
-kicad-forge = { git = "https://github.com/acornelissen/kicad-forge.git", rev = "ad7461a" }
 
 [tool.pytest.ini_options]
 testpaths = ["hardware/tests", "mechanical/reference/tests"]
