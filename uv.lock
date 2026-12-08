@@ -423,7 +423,7 @@ mechanical = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", specifier = "==0.2.2" },
+    { name = "kicad-forge", specifier = "==0.2.3" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
@@ -431,7 +431,7 @@ dev = [
     { name = "skidl", specifier = "==2.3.0" },
 ]
 hardware = [
-    { name = "kicad-forge", specifier = "==0.2.2" },
+    { name = "kicad-forge", specifier = "==0.2.3" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
@@ -678,7 +678,7 @@ wheels = [
 
 [[package]]
 name = "kicad-forge"
-version = "0.2.2"
+version = "0.2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openpyxl" },
@@ -686,9 +686,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "resvg-py" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/0a/9befea71aec27674ec569a4c62dc99e3d359c9fae58e832c25efc2172c44/kicad_forge-0.2.2.tar.gz", hash = "sha256:6befe8a889923e5f5438dfa927d4c04ce418cfd73dfe5f86cbc09c556462e246", size = 719496, upload-time = "2026-12-08T11:03:59.878Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/81/3551f260b5c8303618ea13e932e63633d97bfed420ee5bc098fc9e7fbb5e/kicad_forge-0.2.3.tar.gz", hash = "sha256:4f5d3412de7a462e5a362e0b0929f0e3348a025c21aa82766e1f6e7473d79f61", size = 728539, upload-time = "2026-12-08T14:18:08.934Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/8b/a62148828df04f335be48ddb6486ea274bba068be7d6921d87d00078f2be/kicad_forge-0.2.2-py3-none-any.whl", hash = "sha256:80f17bd8ad9c9e06a3de6fd4e885439d32677404497fa060f30dcd18c7c8d4e4", size = 392467, upload-time = "2026-12-08T11:03:58.626Z" },
+    { url = "https://files.pythonhosted.org/packages/92/52/60155bbf37b3e5f7a266e47c23952035830a83303c0c9b85c3ffab149a58/kicad_forge-0.2.3-py3-none-any.whl", hash = "sha256:c0a3bf51353733246a0f66909995cb8027559f188a1abd064a29a950a1809fc2", size = 397259, upload-time = "2026-12-08T14:18:07.458Z" },
 ]
 
 [[package]]
