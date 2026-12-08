@@ -362,7 +362,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
   - The clock band is a solid strip, so the ULP never composites the clock over the cover. The cover pet (FW-21) is the one exception, from rows the main core leaves it.
   - The glyph atlas lives in RTC slow memory.
   - For layouts without a clock, the ULP is not started, unless a cover pet (FW-21) is chosen. Once started, it keeps counting minutes until power-off, drawing nothing, when the cover moves to a layout without a clock (a settings change, or the rotating deck): about 0.03% duty, and no reload that would lose its minute count (decided 2026-11-28).
-- **FW-08 Buttons and lid:** button map (§6.3), wake on lid open, sleep on lid close.
+- **FW-08 Buttons and lid:** button map (§6.3), wake on lid open, sleep once the lid has been shut for 1 s, so a quick close and reopen leaves the board awake; keys do nothing in that second (decided 2026-12-06).
 - **FW-09 Battery:** battery and charging status, and a low-battery warning. Clean shutdown includes the cover display's power-off sequence: clear the pixel memory, drive every input low, wait at least 30 µs, then remove 5 V.
 - **FW-10 Storage:** microSD in SPI mode through the existing HalStorage.
 - **FW-20 Frontlight:** brightness and warmth control (mixed per FLT-04), persisted across sleep, off when the lid closes. Set from the quick panel, with hold-SELECT to toggle it while reading.
@@ -402,7 +402,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | Menus | PREV / NEXT | Up / down |
 | Menus | SELECT | Confirm |
 | Menus | MENU | Back |
-| Any | Hold MENU + SELECT for 3 s | Quick panel: frontlight brightness and warmth, WiFi transfer, USB storage, cover display layout, sleep |
+| Any | Hold MENU + SELECT for 1.5 s | Quick panel: frontlight brightness and warmth, WiFi transfer, USB storage, cover display layout, sleep |
 | Hung | Pinhole reset | Hardware reset |
 | Recovery | Hold MENU + pinhole reset | Download mode |
 
