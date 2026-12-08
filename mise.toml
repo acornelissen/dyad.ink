@@ -1,16 +1,16 @@
 [tools]
 "pipx:easyeda2kicad" = "1.0.1"
-# forge requires >=3.13; build123d and its OCP wheels are the other constraint.
+# kforge requires >=3.13; build123d and its OCP wheels are the other constraint.
 python = "3.13"
 uv = "latest"
-# Freerouting 2.4 (forge board route) is built for Java 25.
+# Freerouting 2.4 (kforge board route) is built for Java 25.
 java = "temurin-25"
 
 [env]
-# Put the project venv first on PATH inside mise, so `forge` is the SHA pinned
-# in pyproject.toml. Without this, bare `forge` resolves to whatever global
+# Put the project venv first on PATH inside mise, so `kforge` is the release pinned
+# in pyproject.toml. Without this, bare `kforge` resolves to whatever global
 # uv-tool install is on PATH - on this machine an older build with no
-# SCH-GOLDEN - and the generated forge:* tasks below would run it silently.
+# SCH-GOLDEN - and the generated kforge:* tasks below would run it silently.
 _.python.venv = { path = ".venv", create = false }
 
 # KiCad 10 on macOS installs nothing on PATH. Both of these live inside the
@@ -18,11 +18,11 @@ _.python.venv = { path = ".venv", create = false }
 # mise-managed interpreter cannot import it.
 KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 KICAD_PY = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3"
-# SKiDL and forge sch render both read this. CI sets its own (the KiCad container
+# SKiDL and kforge sch render both read this. CI sets its own (the KiCad container
 # keeps the libraries elsewhere).
 KICAD10_SYMBOL_DIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 
-# One repo, four KiCad projects. Every forge invocation is per-board, so the
+# One repo, four KiCad projects. Every kforge invocation is per-board, so the
 # paths live here once rather than being retyped in each task.
 MAIN_SCH = "{{config_root}}/hardware/main/main.kicad_sch"
 HALF_B_SCH = "{{config_root}}/hardware/half-b/half-b.kicad_sch"
@@ -38,13 +38,13 @@ description = "Install Python deps (kicad-forge is pinned in pyproject.toml)"
 run = "uv sync"
 
 [tasks.doctor]
-description = "Verify the headless KiCad toolchain and forge resolve"
+description = "Verify the headless KiCad toolchain and kforge resolve"
 run = '''
 set -euo pipefail
 echo "kicad-cli : $("$KICAD_CLI" version 2>/dev/null | tail -1)"
 echo "bundled py: $("$KICAD_PY" -c 'import sys, pcbnew; print(sys.version.split()[0], pcbnew.GetBuildVersion())' 2>&1 | tail -1)"
 echo "python    : $(python --version)"
-printf "forge     : "; uv run kforge --version 2>&1 | tail -1
+printf "kforge    : "; uv run kforge --version 2>&1 | tail -1
 uv run kforge doctor || true
 '''
 
@@ -74,7 +74,7 @@ exit $rc
 '''
 
 [tasks."gate:sch"]
-description = "forge schematic-stage gates for every captured board"
+description = "kforge schematic-stage gates for every captured board"
 run = '''
 set -uo pipefail
 rc=0
@@ -146,19 +146,19 @@ uv run kforge board labels --pcb hardware/main/main.kicad_pcb
 """
 
 [tasks.fab]
-description = "Gate each board at fab stage, then write its package for forge.toml's fab house under hardware/<board>/production/<house>"
+description = "Gate each board at fab stage, then write its package for kforge.toml's fab house under hardware/<board>/production/<house>"
 run = """
 set -e
-# main, half-b and the antenna relay go to forge.toml's [board] fab; the directory names it.
-house=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['board']['fab'])")
+# main, half-b and the antenna relay go to kforge.toml's [board] fab; the directory names it.
+house=$(uv run python -c "import tomllib; print(tomllib.load(open('kforge.toml','rb'))['board']['fab'])")
 uv run kforge gate --stage fab --repo . --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb
 uv run kforge board fab --pcb hardware/main/main.kicad_pcb --out hardware/main/production/$house --repo .
 uv run kforge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb
 uv run kforge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
 uv run kforge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
 uv run kforge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
-# One hinge flex per length, on forge.toml's [boards.hinge-flex] flex process.
-flex=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['boards']['hinge-flex']['fab'])")
+# One hinge flex per length, on kforge.toml's [boards.hinge-flex] flex process.
+flex=$(uv run python -c "import tomllib; print(tomllib.load(open('kforge.toml','rb'))['boards']['hinge-flex']['fab'])")
 for pcb in hardware/hinge-flex/hinge-flex-*.kicad_pcb; do
   len=$(basename "$pcb" .kicad_pcb); len=${len#hinge-flex-}
   uv run kforge gate --stage fab --repo . --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb "$pcb"
@@ -169,7 +169,7 @@ done
 [tasks.step]
 description = "Export main as STEP for the Fusion fit check, into hardware/main/production/"
 run = """
-# forge passes --subst-models (most footprints name a .wrl model, which KiCad
+# kforge passes --subst-models (most footprints name a .wrl model, which KiCad
 # otherwise leaves out), refuses a scaled model and fails on a missing body.
 uv run kforge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
 """
@@ -216,7 +216,7 @@ uv run kforge board widen --pcb $pcb --net VBAT --width 1.0
 description = "Build and wire one hinge-flex board per ordered length, from the model's outlines"
 run = """
 set -e
-flex=$(uv run python -c "import tomllib; print(tomllib.load(open('forge.toml','rb'))['boards']['hinge-flex']['fab'])")
+flex=$(uv run python -c "import tomllib; print(tomllib.load(open('kforge.toml','rb'))['boards']['hinge-flex']['fab'])")
 # Finished thickness on 25 um PI, coverlay included, and copper weight:
 # NextPCB's thinnest is 0.1 at 1 oz, JLCPCB's 0.07 at 0.5 oz (schematic.md 3.7).
 case $flex in nextpcb-flex) thick=0.1; oz=1 ;; jlcpcb-flex) thick=0.07; oz=0.5 ;; *) echo "no flex build for $flex" >&2; exit 1 ;; esac
@@ -321,9 +321,9 @@ description = "Parametric reference model tests"
 run = "scripts/check.sh mechanical"
 
 # --------------------------------------------------------------------------
-# generated by `forge harness sync` - do not edit between the markers.
-# forge:gate-<stage>:<board> gates one board through the pinned forge;
-# forge:gate-<stage> runs every board in turn.
+# generated by `kforge harness sync` - do not edit between the markers.
+# kforge:gate-<stage>:<board> gates one board through the pinned kforge;
+# kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
 # kforge:begin v0.2.1

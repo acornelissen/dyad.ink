@@ -2,10 +2,10 @@
 # Run the hardware and mechanical checks. Same entry point as CI.
 #
 #   scripts/check.sh              everything
-#   scripts/check.sh hardware     ERC, forge gates, golden netlist tests
+#   scripts/check.sh hardware     ERC, kforge gates, golden netlist tests
 #   scripts/check.sh mechanical   parametric reference model tests
 #
-# forge's schematic gates run ERC (SCH-ERC) and assert the exported netlist
+# kforge's schematic gates run ERC (SCH-ERC) and assert the exported netlist
 # against hardware/tests/golden-netlist.yaml (SCH-GOLDEN), because ERC passing
 # proves a net exists, not that the right pins are on it. The hardware pytest
 # run asserts the golden file against itself, and checks the committed

@@ -3,7 +3,7 @@ about a board.
 
 These run from day one, with no schematic captured, so an authoring mistake in
 the file surfaces when it is written rather than when the first sheet fails to
-match it. forge's SCH-GOLDEN checks the file against a board; this checks the
+match it. kforge's SCH-GOLDEN checks the file against a board; this checks the
 file against itself.
 """
 

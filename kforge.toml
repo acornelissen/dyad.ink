@@ -8,8 +8,8 @@
 file = "hardware/tests/golden-netlist.yaml"
 
 [board]
-# FAB-DFM checks main and half-b against forge's NextPCB capability facts, and
-# forge board fab writes NextPCB's package (BOM by MPN, KiCad-angle CPL).
+# FAB-DFM checks main and half-b against kforge's NextPCB capability facts, and
+# kforge board fab writes NextPCB's package (BOM by MPN, KiCad-angle CPL).
 # Switched from jlcpcb on 2026-10-04 for the Rev A quote: NextPCB priced the
 # 4-layer fill-and-cap main needs at $19.93 (online quote, 2026-10-03), where
 # PCBWay's and Seeed's lifted the board past $475. Rev A.2 has no via in a
@@ -24,7 +24,7 @@ fab = "nextpcb"
 # rolled-annealed copper (dip-0qh), and their packages stay under
 # production/nextpcb-flex-*. KiCad keeps B.Cu on every board, so single-layer
 # is declared here; the PI stiffener at each end is drawn filled in the
-# finger footprint on User.3, which FAB-FLEX checks and forge board fab plots
+# finger footprint on User.3, which FAB-FLEX checks and kforge board fab plots
 # as the Stiffener gerber.
 fab = "jlcpcb-flex"
 layers = 1
