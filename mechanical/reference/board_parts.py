@@ -1,7 +1,7 @@
 """Write board_parts.json: every part's footprint and height on each board.
 
 Run with `mise run case:parts`, after the boards change. It reads the STEP
-that `forge board step` writes for each board and records, for each solid
+that `kforge board step` writes for each board and records, for each solid
 on the component side, its extent in the board view (mm, origin at the
 bottom left of the half's outline) and its height above the PCB's
 component face. The print case keeps clear of these boxes, and its tests
