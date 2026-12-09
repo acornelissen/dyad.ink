@@ -224,3 +224,38 @@ key = "no-record:hardware/hinge-flex"
 board = "hardware/hinge-flex"
 because = "The five flex tails' packages are those of orders already placed, written before kforge kept a record of the board a package comes from. Kept as they were sent, so they are not written again (user decision 2026-12-09)."
 date = "2026-12-09"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "U4:9:no-via"
+board = "hardware/main"
+because = "MAX17048 fuel gauge: microamps and no heat to shed; its pad is tied to ground by a track. Rev A is built as it is (user decision 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "U9:7:no-via"
+board = "hardware/main"
+because = "TPS61161 backlight boost drivers: Rev A is built with no via in their exposed pads, which are their ground return and heat path. Vias go in at the next revision (bd bead filed 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "U10:7:no-via"
+board = "hardware/main"
+because = "TPS61161 backlight boost drivers: Rev A is built with no via in their exposed pads, which are their ground return and heat path. Vias go in at the next revision (bd bead filed 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:GND:F.Cu@66,128"
+board = "hardware/main"
+because = "A 1.5 mm2 ground island with no via, on Rev A as built. Stitched at the next revision (bd bead filed 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:GND:F.Cu@54,120"
+board = "hardware/half-b"
+because = "A 2.7 mm2 ground island with no via, on Rev A as built. Stitched at the next revision (bd bead filed 2026-12-09)."
+date = "2026-12-09"

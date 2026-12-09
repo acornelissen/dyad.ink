@@ -17,7 +17,7 @@ package = false
 [dependency-groups]
 # kicad-forge is pinned to one release, from PyPI: a gate that changes under
 # the repo is a check that cannot be reproduced from history.
-hardware = ["pytest>=8", "pyyaml>=6", "kicad-forge==0.2.6", "skidl==2.3.0"]
+hardware = ["pytest>=8", "pyyaml>=6", "kicad-forge==0.2.7", "skidl==2.3.0"]
 mechanical = [
     "pytest>=8",
     "build123d>=0.9",
