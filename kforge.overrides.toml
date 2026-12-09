@@ -196,3 +196,31 @@ key = "starved_thermal:GND:76177c77"
 board = "main"
 because = "After the 2026-10-06 boost-loop re-route (dip-jd9), R13 pad 2 (100 kOhm SPI_SCLK pull-down, microamps) joins the GND pour by one spoke; it is also joined to a GND plane via by its own track (forge board stitch --pad), so the spoke is extra copper, not the connection."
 date = "2026-10-06"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "no-record:hardware/main/production/nextpcb"
+board = "hardware/main"
+because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "no-record:hardware/half-b/production/nextpcb"
+board = "hardware/half-b"
+because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "no-record:hardware/antenna-relay/production/nextpcb"
+board = "hardware/antenna-relay"
+because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
+date = "2026-12-09"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "no-record:hardware/hinge-flex"
+board = "hardware/hinge-flex"
+because = "The five flex tails' packages are those of orders already placed, written before kforge kept a record of the board a package comes from. Kept as they were sent, so they are not written again (user decision 2026-12-09)."
+date = "2026-12-09"
