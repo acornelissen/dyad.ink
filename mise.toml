@@ -270,7 +270,7 @@ uv run kforge board labels --pcb $pcb
 description = "Fetch Freerouting 2.4.1 for kforge board route, checked against its release digest"
 run = """
 set -e
-jar="$HOME/.cache/forge/freerouting-2.4.1.jar"
+jar="$HOME/.cache/kforge/freerouting-2.4.1.jar"
 want=251101c3eeac22d7e7dfcf6796603279e5d1000283eb82d8f093780f7afc6aa9
 if [ ! -f "$jar" ]; then
   mkdir -p "$(dirname "$jar")"
