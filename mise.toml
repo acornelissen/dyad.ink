@@ -326,149 +326,120 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.2.6
+# kforge:begin v0.2.7
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
-alias = "forge:gate-sch:antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
 
 [tasks."kforge:gate-sch:half-b"]
 description = "Run kforge's schematic-stage gates on half-b"
-alias = "forge:gate-sch:half-b"
 run = "kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."kforge:gate-sch:hinge-flex-25"]
 description = "Run kforge's schematic-stage gates on hinge-flex-25"
-alias = "forge:gate-sch:hinge-flex-25"
 run = "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
 
 [tasks."kforge:gate-sch:hinge-flex-27"]
 description = "Run kforge's schematic-stage gates on hinge-flex-27"
-alias = "forge:gate-sch:hinge-flex-27"
 run = "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
 
 [tasks."kforge:gate-sch:hinge-flex-32"]
 description = "Run kforge's schematic-stage gates on hinge-flex-32"
-alias = "forge:gate-sch:hinge-flex-32"
 run = "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."kforge:gate-sch:hinge-flex-34"]
 description = "Run kforge's schematic-stage gates on hinge-flex-34"
-alias = "forge:gate-sch:hinge-flex-34"
 run = "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."kforge:gate-sch:hinge-flex-36"]
 description = "Run kforge's schematic-stage gates on hinge-flex-36"
-alias = "forge:gate-sch:hinge-flex-36"
 run = "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."kforge:gate-sch:main"]
 description = "Run kforge's schematic-stage gates on main"
-alias = "forge:gate-sch:main"
 run = "kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."kforge:gate-sch"]
 description = "Run kforge's schematic-stage gates on every board"
-alias = "forge:gate-sch"
 run = ["kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "kforge gate --stage sch --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "kforge gate --stage sch --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "kforge gate --stage sch --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."kforge:gate-layout:antenna-relay"]
 description = "Run kforge's layout-stage gates on antenna-relay"
-alias = "forge:gate-layout:antenna-relay"
 run = "kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
 
 [tasks."kforge:gate-layout:half-b"]
 description = "Run kforge's layout-stage gates on half-b"
-alias = "forge:gate-layout:half-b"
 run = "kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."kforge:gate-layout:hinge-flex-25"]
 description = "Run kforge's layout-stage gates on hinge-flex-25"
-alias = "forge:gate-layout:hinge-flex-25"
 run = "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
 
 [tasks."kforge:gate-layout:hinge-flex-27"]
 description = "Run kforge's layout-stage gates on hinge-flex-27"
-alias = "forge:gate-layout:hinge-flex-27"
 run = "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
 
 [tasks."kforge:gate-layout:hinge-flex-32"]
 description = "Run kforge's layout-stage gates on hinge-flex-32"
-alias = "forge:gate-layout:hinge-flex-32"
 run = "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."kforge:gate-layout:hinge-flex-34"]
 description = "Run kforge's layout-stage gates on hinge-flex-34"
-alias = "forge:gate-layout:hinge-flex-34"
 run = "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."kforge:gate-layout:hinge-flex-36"]
 description = "Run kforge's layout-stage gates on hinge-flex-36"
-alias = "forge:gate-layout:hinge-flex-36"
 run = "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."kforge:gate-layout:main"]
 description = "Run kforge's layout-stage gates on main"
-alias = "forge:gate-layout:main"
 run = "kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."kforge:gate-layout"]
 description = "Run kforge's layout-stage gates on every board"
-alias = "forge:gate-layout"
 run = ["kforge gate --stage layout --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "kforge gate --stage layout --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "kforge gate --stage layout --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "kforge gate --stage layout --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."kforge:gate-fab:antenna-relay"]
 description = "Run kforge's fab-stage gates on antenna-relay"
-alias = "forge:gate-fab:antenna-relay"
 run = "kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
 
 [tasks."kforge:gate-fab:half-b"]
 description = "Run kforge's fab-stage gates on half-b"
-alias = "forge:gate-fab:half-b"
 run = "kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb"
 
 [tasks."kforge:gate-fab:hinge-flex-25"]
 description = "Run kforge's fab-stage gates on hinge-flex-25"
-alias = "forge:gate-fab:hinge-flex-25"
 run = "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb"
 
 [tasks."kforge:gate-fab:hinge-flex-27"]
 description = "Run kforge's fab-stage gates on hinge-flex-27"
-alias = "forge:gate-fab:hinge-flex-27"
 run = "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb"
 
 [tasks."kforge:gate-fab:hinge-flex-32"]
 description = "Run kforge's fab-stage gates on hinge-flex-32"
-alias = "forge:gate-fab:hinge-flex-32"
 run = "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb"
 
 [tasks."kforge:gate-fab:hinge-flex-34"]
 description = "Run kforge's fab-stage gates on hinge-flex-34"
-alias = "forge:gate-fab:hinge-flex-34"
 run = "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb"
 
 [tasks."kforge:gate-fab:hinge-flex-36"]
 description = "Run kforge's fab-stage gates on hinge-flex-36"
-alias = "forge:gate-fab:hinge-flex-36"
 run = "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb"
 
 [tasks."kforge:gate-fab:main"]
 description = "Run kforge's fab-stage gates on main"
-alias = "forge:gate-fab:main"
 run = "kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"
 
 [tasks."kforge:gate-fab"]
 description = "Run kforge's fab-stage gates on every board"
-alias = "forge:gate-fab"
 run = ["kforge gate --stage fab --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb", "kforge gate --stage fab --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb", "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-25.kicad_pcb", "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-27.kicad_pcb", "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-32.kicad_pcb", "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-34.kicad_pcb", "kforge gate --stage fab --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb hardware/hinge-flex/hinge-flex-36.kicad_pcb", "kforge gate --stage fab --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb"]
 
 [tasks."kforge:doctor"]
 description = "Check this repo is ready for kforge"
-alias = "forge:doctor"
 run = "kforge doctor"
 
 [tasks."kforge:harness-sync"]
 description = "Refresh the generated CLAUDE.md block and mise tasks"
-alias = "forge:harness-sync"
 run = "kforge harness sync"
 # kforge:end
