@@ -415,6 +415,12 @@ def pin_ends():
     return [BOTTOM + r - 0.5, TOP - r + 0.5]
 
 
+def drag_bands():
+    """(y0, y1) of the tight band mid each of the run half's knuckles."""
+    h = p.PIN_DRAG_BAND / 2
+    return [((y0 + y1) / 2 - h, (y0 + y1) / 2 + h) for y0, y1 in knuckle_spans(other(p.MIDDLE_KNUCKLE_HALF))]
+
+
 def knuckle(y0, y1):
     """One knuckle's barrel, its ends chamfered (dip-3jm.31). Where it meets
     the stop foot and the walls the chamfer fills in again, so only its top
@@ -444,7 +450,13 @@ def hinge(half):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
     bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
     r = pin_reach()
-    removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    pins = [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    if half != p.MIDDLE_KNUCKLE_HALF:
+        # A little friction: the bore closes to PIN_BORE_DRAG mid each run knuckle.
+        for y0, y1 in drag_bands():
+            band = along_y(bore / 2 + 0.1, y0, y1, ax, az) - along_y(p.PIN_BORE_DRAG / 2, y0, y1, ax, az)
+            pins = [pin - band for pin in pins]
+    removed += pins
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
