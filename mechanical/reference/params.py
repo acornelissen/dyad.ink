@@ -677,6 +677,12 @@ MIDDLE_KNUCKLE_HALF = "A"  # print: decided with Albert 2026-10-19; set "B" for 
 # The pins are Albert's 1.5 mm piano wire.
 PIN_BORE_PRESS = 1.4  # print: in the owning half's knuckles; drill to 1.5 if tight
 PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
+# print: a little friction (Albert, 2026-12-10). Mid each run knuckle the
+# bore closes to the wire's size for PIN_DRAG_BAND, so the pin drags there.
+# Too stiff: run a 1.5 or 1.6 mm drill through. sla: none; resin holes print
+# up to 0.3 small and resin cracks under a press.
+PIN_BORE_DRAG = PIN_BORE_RUN if SLA else 1.5
+PIN_DRAG_BAND = 2.0
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
 KNUCKLE_GAP = 0.5 if SLA else 0.3  # print: axial gap between knuckles; sla: JLC3DP moving
 # 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines (Albert,

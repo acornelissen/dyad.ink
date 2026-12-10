@@ -682,6 +682,44 @@ def test_pin_runs_through_every_knuckle(half):
         assert inside(tray(half), x, y, z + r - 0.5), f"no knuckle at y {y}"
 
 
+def test_pin_drags_in_a_tight_band_mid_run_knuckle():
+    """A little friction (Albert, 2026-12-10): in the middle of each run
+    knuckle the bore closes to PIN_BORE_DRAG for PIN_DRAG_BAND, so the pin
+    drags there and turns free in the rest."""
+    x, z = case.hinge_axis()
+    run = case.other(p.MIDDLE_KNUCKLE_HALF)
+    spans = case.knuckle_spans(run)
+    assert len(spans) == 2
+    if p.SLA:
+        # No band in resin: the run bore turns free its whole length.
+        for y0, y1 in spans:
+            for y in (y0 + 0.2, (y0 + y1) / 2, y1 - 0.2):
+                assert not inside(tray(run), x, y, z + p.PIN_BORE_RUN / 2 - 0.05), f"run bore tight at y {y}"
+        return
+    probe = (p.PIN_BORE_DRAG + p.PIN_BORE_RUN) / 4  # between the two bores' radii
+    for y0, y1 in spans:
+        mid = (y0 + y1) / 2
+        half_band = p.PIN_DRAG_BAND / 2
+        for y in (mid, mid - half_band + 0.1, mid + half_band - 0.1):
+            assert inside(tray(run), x, y, z + probe), f"no drag band at y {y}"
+            assert not inside(tray(run), x, y, z + p.PIN_BORE_DRAG / 2 - 0.05), f"band closes on the pin at y {y}"
+        for y in (mid - half_band - 0.2, mid + half_band + 0.2, y0 + 0.2, y1 - 0.2):
+            assert not inside(tray(run), x, y, z + probe), f"run bore tight at y {y}"
+
+
+def test_drag_band_is_a_light_fit_on_the_wire():
+    # Tighter than the run bore, no tighter than the wire, so a 1.5 drill
+    # through it takes the friction back out.
+    if p.SLA:
+        # Resin holes print up to 0.3 small and resin cracks under a press:
+        # the SLA print keeps the free run bore.
+        assert p.PIN_BORE_DRAG == p.PIN_BORE_RUN
+    else:
+        assert p.PIN_BORE_PRESS < p.PIN_BORE_DRAG < p.PIN_BORE_RUN
+        assert p.PIN_BORE_DRAG == pytest.approx(1.5)
+    assert 1.0 <= p.PIN_DRAG_BAND <= 3.0
+
+
 def test_pin_reaches_the_middle_knuckle():
     x, z = case.hinge_axis()
     owner = p.MIDDLE_KNUCKLE_HALF
