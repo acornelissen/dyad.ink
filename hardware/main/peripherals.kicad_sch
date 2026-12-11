@@ -4085,7 +4085,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5127802"
+		(property "LCSC" "C5366550"
 			(at 46.99 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -4096,7 +4096,7 @@
 				)
 			)
 		)
-		(property "MPN" "RV-3032-C7-32.768kHz-2.5ppm-TA-QC"
+		(property "MPN" "RV-3032-C7-32.768KHZ-2.5PPM-TA-QA"
 			(at 46.99 90.17 0)
 			(hide yes)
 			(show_name no)
