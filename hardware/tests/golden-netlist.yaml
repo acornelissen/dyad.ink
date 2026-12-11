@@ -1,4 +1,4 @@
-# dyad.ink Rev A golden netlist
+# dyad.ink Rev B golden netlist (Rev A as built: git tag rev-a.2)
 # Checked by kicad-forge's SCH-GOLDEN gate. See docs/schematic.md section 8.
 #
 # Every listed net must exist and contain at least these members.
@@ -31,30 +31,22 @@ boards:
       BAT_NTC:     [U2:TS/MR, J6:6]
       # PWR-07: the NTC's own return, tied to GND only at U2 (NT1).
       BAT_NTC_RET: [J6:5, NT1:1]
-      # R26/R27 split the panel supply into the booster and VCI branches of
-      # DSP-18, on the parent sheet, so 3V3_EPD_A and 3V3_EPD_B stay distinct
-      # board nets while epd_panel.kicad_sch stays instance-neutral.
-      # R30 is the PPK2 link of spec 4.10. The regulator side is 3V3_SRC, and the
-      # TPS63802 feedback divider must sense it (its pin names are still VERIFY).
-      3V3_SRC:     [U3:VOUT, C8:1, R30:1, R3:1]
+      # The panel supply leaves 3V3 as two branches (DSP-18): the booster's L1
+      # directly, and VCI through FB1 on the parent sheet, so 3V3_EPD_A and
+      # 3V3_EPD_B stay distinct board nets while epd_panel stays
+      # instance-neutral. Rev B: R26 to R30, Rev A's bring-up links, are copper.
       # TPS63802: FB divider for 3.3 V (TI Table 10-5) and the inductor between L1 and L2.
       TPS_FB:      [U3:FB, R3:2, R4:1]
       TPS_SW1:     [U3:L1, L2:1]
       TPS_SW2:     [U3:L2, L2:2]
-      3V3:         [R30:2, U1:3V3, C2:1, C3:1, R5:1, R6:1, U6:VIN, R26:1, R27:1, R33:2, J6:7, J6:8, TP10:1, C34:1, U5:VDD, C37:1, R17:2, R22:2, R23:2, R21:1, U8:VCC, C36:1, R34:2, R35:2, R36:2]
+      3V3:         [U3:VOUT, C8:1, R3:1, U1:3V3, C2:1, C3:1, R5:1, R6:1, U6:VIN, L1:1, C10:1, FB1:1, R33:2, J6:7, J6:8, TP10:1, C34:1, U5:VDD, C37:1, R17:2, R22:2, R23:2, R21:1, U8:VCC, C36:1, R34:2, R35:2, R36:2]
 
-      # Rev A bring-up links (docs/schematic.md 3.8). The load side keeps the
-      # spec's rail name; the side between regulator and link takes _SRC.
-      3V3_BST_A:     [R26:2, L1:1, C10:1]
-      3V3_EPD_A_SRC: [R27:2, FB1:1]
       LCD_SW:      [U11:SW, L5:2]
-      5V_LCD_SRC:  [U11:VOUT, R28:1, C29:1, C30:1]
       # J5 pins by number, Sharp LD-29205C Table 4-1, assuming FPC pin n lands on
       # J5 pin n. If the fold mirrors it (VERIFY 6), every J5 entry mirrors.
-      5V_LCD:      [R28:2, J5:6, J5:7, J5:8, TP12:1, C31:1, C32:1]
-      SD_VDD_SRC:  [U6:VOUT, R29:1, U6:QOD]
-      SD_VDD:      [R29:2, J2:VDD, R18:1, R19:1, TP13:1, C35:1]
-      GND:         [J1:A1B12, J1:B1A12, J1:SHIELD, D6:A, U12:GND, R1:2, R2:2, C4:2, C5:2, C6:2, C7:2, C8:2, C9:2, U4:9, U1:1, U1:40, U1:41, C1:2, C2:2, C3:2, SW4:2, R7:2, R8:2, "SW4:2'", U2:GND, U3:GND, U4:GND, U4:CTG, U4:QSTRT, U3:MODE, U3:AGND, R4:2, U9:GND, U10:GND, R31:2, R32:2, U11:FB, NT1:2, TP14:1, J5:9, J5:10, D2:K, R9:2, J3:8, J3:17, J3:25, J3:26, C10:2, C11:2, C12:2, C13:2, C14:2, C15:2, C17:2, C18:2, C19:2, C20:2, C21:2, R10:2, J7:4, J6:1, J6:9, J6:11, J6:20, J6:25, J6:26, U9:EP, U10:EP, C22:2, C23:2, C24:2, C25:2, C26:2, C27:2, R11:2, R12:2, J4:7, J4:8, U11:GND, C28:2, C29:2, C30:2, C31:2, C32:2, C33:2, J5:11, J5:12, R13:2, R14:2, R15:2, R16:2, U5:VSS, C37:2, U6:GND, C34:2, R20:2, J2:VSS, C35:2, J2:CD_COM, J2:9, J2:10, J2:13, J2:14, U7:3, U7:8, U8:GND, C36:2, SW1:2, "SW1:2'", SW2:2, "SW2:2'", SW3:2, "SW3:2'"]
+      5V_LCD:      [U11:VOUT, C29:1, C30:1, J5:6, J5:7, J5:8, TP12:1, C31:1, C32:1]
+      SD_VDD:      [U6:VOUT, U6:QOD, J2:VDD, R18:1, R19:1, TP13:1, C35:1]
+      GND:         [J1:A1B12, J1:B1A12, J1:SHIELD, D6:A, U12:GND, R1:2, R2:2, C4:2, C5:2, C6:2, C7:2, C8:2, C9:2, U4:9, U1:1, U1:40, U1:41, C1:2, C2:2, C3:2, SW4:2, R7:2, R8:2, "SW4:2'", U2:GND, U3:GND, U4:GND, U4:CTG, U4:QSTRT, U3:MODE, U3:AGND, R4:2, U9:GND, U10:GND, R31:2, R32:2, U11:FB, NT1:2, TP14:1, J5:9, J5:10, D2:K, R9:2, J3:8, J3:17, J3:25, J3:26, C10:2, C11:2, C12:2, C13:2, C14:2, C15:2, C17:2, C18:2, C19:2, C20:2, C21:2, R10:2, J6:1, J6:9, J6:11, J6:20, J6:25, J6:26, U9:EP, U10:EP, C22:2, C23:2, C24:2, C25:2, C26:2, C27:2, R11:2, R12:2, J4:7, J4:8, U11:GND, C28:2, C29:2, C30:2, C31:2, C32:2, C33:2, J5:11, J5:12, R13:2, R14:2, R15:2, R16:2, U5:VSS, C37:2, U6:GND, C34:2, R20:2, J2:VSS, C35:2, J2:CD_COM, J2:9, J2:10, J2:13, J2:14, U7:3, U7:8, U8:GND, C36:2, SW1:2, "SW1:2'", SW2:2, "SW2:2'", SW3:2, "SW3:2'"]
 
       # USB
       # U12's I/O pins are paired flow-through (ST USBLC6-2SC6 pinout), so
@@ -79,15 +71,15 @@ boards:
       # displays and the ULP.
       SPI_SCLK_MCU: [U1:IO9, R24:1]
       SPI_MOSI_MCU: [U1:IO10, R25:1]
-      SPI_SCLK:    [R24:2, J3:13, J5:1, J6:10, J7:1, R13:1]
-      SPI_MOSI:    [R25:2, J3:14, J5:2, J6:12, J7:2, R14:1]
+      SPI_SCLK:    [R24:2, J3:13, J5:1, J6:10, R13:1]
+      SPI_MOSI:    [R25:2, J3:14, J5:2, J6:12, R14:1]
       EPD_DC:      [U1:IO15, J3:11, J6:13]
       EPD_RST:     [U1:IO16, J3:10, J6:14]
       EPD_A_CS:    [U1:IO13, J3:12]
       EPD_A_BUSY:  [U1:IO17, J3:9]
       EPD_B_CS:    [U1:IO14, J6:15]
       EPD_B_BUSY:  [U1:IO18, J6:16]
-      LCD_SCS:     [U1:IO11, J5:3, J7:3, R15:1]
+      LCD_SCS:     [U1:IO11, J5:3, R15:1]
       LCD_DISP:    [U1:IO12, J5:5, C33:1, R16:1]
 
       # microSD
@@ -139,7 +131,7 @@ boards:
       # (VERIFY 14), the same on both boards.
       GDR:         [J3:2, Q1:G, R9:1]
       RESE:        [J3:3, Q1:S, R10:1]
-      EPD_SW:      [L1:2, Q1:D, D3:A, TP4:1, C16:1]
+      EPD_SW:      [L1:2, Q1:D, D3:A, C16:1]
       EPD_CP:      [D2:A, D1:K, C16:2]
       PREVGH:      [D3:K, J3:21, TP5:1, C13:1]
       PREVGL:      [D1:A, J3:23, TP6:1, C15:1]
@@ -156,9 +148,7 @@ boards:
       BAT_NTC:     [J1:19, J4:2]
       BAT_NTC_RET: [J1:20, NT1:1]
       GND:         [J1:24, J1:16, J1:14, J1:5, J1:25, J1:26, J4:3, NT1:2, J2:8, J2:17, J2:25, J2:26, D2:K, R9:2, TP7:1, C10:2, C11:2, C12:2, C13:2, C14:2, C15:2, C17:2, C18:2, C19:2, C20:2, C21:2, R10:2, J4:4, J4:5, J3:7, J3:8, C1:2, C2:2, SW1:2, "SW1:2'", SW2:2, "SW2:2'", SW3:2, "SW3:2'"]
-      3V3:         [J1:18, J1:17, R26:1, R27:1, TP2:1, C1:1, C2:1, R1:2, R2:2, R3:2]
-      3V3_BST_B:     [R26:2, L1:1, C10:1]
-      3V3_EPD_B_SRC: [R27:2, FB1:1]
+      3V3:         [J1:18, J1:17, L1:1, C10:1, FB1:1, TP2:1, C1:1, C2:1, R1:2, R2:2, R3:2]
       3V3_EPD_B:   [FB1:2, J2:15, J2:16, TP3:1, C17:1, C20:1, C21:1]
       SPI_SCLK:    [J1:15, J2:13]
       SPI_MOSI:    [J1:13, J2:14]
@@ -176,7 +166,7 @@ boards:
       # Same shared sheet as main, so the same instance-neutral local names.
       GDR:         [J2:2, Q1:G, R9:1]
       RESE:        [J2:3, Q1:S, R10:1]
-      EPD_SW:      [L1:2, Q1:D, D3:A, TP4:1, C16:1]
+      EPD_SW:      [L1:2, Q1:D, D3:A, C16:1]
       EPD_CP:      [D2:A, D1:K, C16:2]
       PREVGH:      [D3:K, J2:21, TP5:1, C13:1]
       PREVGL:      [D1:A, J2:23, TP6:1, C15:1]

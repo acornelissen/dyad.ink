@@ -7,7 +7,7 @@ the TPD4E05U06 and DRV5032 datasheets, and Molex SD-104031-001.
 
 from skidl import Net, subcircuit
 
-from parts import (NC, button, cap, hall, link_0402, microsd, r_4k7, r_10k, r_100k, rtc,
+from parts import (NC, button, cap, hall, microsd, r_4k7, r_10k, r_100k, rtc,
                    sd_esd, sd_switch, test_pad, wire_switch)
 
 
@@ -43,18 +43,17 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     # microSD supply (STO-03): QOD on VOUT for the internal discharge, CT open
     # for the fastest turn-on. R20 holds it off until the MCU drives SD_EN.
     u6, c34 = sd_switch(ref="U6"), cap("1uF 25V", ref="C34")
-    v_src, v_sd = Net("SD_VDD_SRC"), Net("SD_VDD")
+    v_sd = Net("SD_VDD")
     v3v3 += u6["VIN"], c34[1]
     gnd += u6["GND"], c34[2]
     sd_en += u6["ON"]
     u6["CT"] += NC
-    v_src += u6["VOUT"], u6["QOD"]
+    v_sd += u6["VOUT"], u6["QOD"]
     r20 = r_100k(ref="R20")
     sd_en += r20[1]
     gnd += r20[2]
-    r29 = link_0402(ref="R29")
-    v_src += r29[1]
-    v_sd += r29[2], test_pad(ref="TP13")[1]
+    # Rev B has no R29 link (schematic.md 3.8).
+    v_sd += test_pad(ref="TP13")[1]
 
     # Socket. CLK, CMD, D0 and D3 wired for SPI or 1-bit SDMMC (STO-02);
     # DAT1 and DAT2 unused. The card-detect switch closes to GND on insertion.
