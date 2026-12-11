@@ -1,11 +1,29 @@
-# dyad.ink Rev A: Schematic Capture Spec
+# dyad.ink Rev B: Schematic Capture Spec
 
-**Version:** 0.1 (draft)
+**Version:** 0.2 (Rev B, in capture)
 **Derived from:** `spec.md` v0.29
 **Target:** KiCad 10, captured with kicad-forge
 **Test:** `hardware/tests/golden-netlist.yaml` (§8)
 
-This document defines every part and connection that the Rev A schematics must contain. IC pins are named by datasheet pin name, not number; pin numbers come from the symbols. Items marked **VERIFY** must be checked against the datasheet while drawing the symbol or sheet.
+This document defines every part and connection that the Rev B schematics must contain. Rev A as built is the git tag `rev-a.2`; where this document still says Rev A, that part is unchanged. Rev B's changes (epic dip-lly, decided 2026-11-06 to 2026-12-11) are listed in §0 and marked **Rev B** where they land. IC pins are named by datasheet pin name, not number; pin numbers come from the symbols. Items marked **VERIFY** must be checked against the datasheet while drawing the symbol or sheet.
+
+---
+
+## 0. Rev B changes
+
+| Change | Where | Bead |
+|---|---|---|
+| Hinge connector to 30 ways, FH34SRJ-30S-0.5SH(50), with the pin map in §3.7 | §3.7, §4 | dip-lly.7 |
+| Panel B gets its own reset: `EPD_B_RST` on IO48 crosses the hinge in place of the shared `EPD_RST`, which becomes `EPD_A_RST` and stays on `main` | §3.3, §3.6, §3.7 | dip-7cg.38, dip-lly.13 |
+| Card detect dropped: R21 and `SD_CD` go, J2's CD pads stay unconnected | §3.6 | dip-lly.13 |
+| Battery connector J4 to 4 pins, Megastar ZX-SH1.0-4PWT: the NTC gets its own contact, tied to GND at U2 only; half-b's NT1 goes | §4 | dip-lly.6, dip-clc |
+| USB-C J1 to SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, so its face meets the case's outer face | §3.1 | dip-lly.8 |
+| RTC backup: a supercap on VBACKUP, charged by the RV-3032's trickle charger; R32 goes | §3.6 | dip-60s |
+| R16 (DISP pull-down) to 470 kΩ | §3.5 | dip-lly.10 |
+| Bring-up provisions go: R26 to R30 become copper, TP4 and J7 go, Q1 takes one footprint. TP5 and TP6 stay until dip-7t5 closes. A never-fitted pogo pad row J8 (GND, 3V3, TXD0, RXD0, EN, IO0) replaces TP1 to TP3 | §3.2, §3.8 | dip-3oz |
+| Vias 0.45/0.3 mm everywhere, fiducials, an edge keep-out and the plane layers declared (layout, not schematic) | §5 | dip-lly.16 |
+
+Not changed by Rev B: the 300 mA charge limit is lifted only by firmware once the NTC has its own contact (spec PWR-02, about 500 mA, dip-lly.15); the battery path's copper is sized last, from Rev A's measurements (dip-lly.14, dip-clc).
 
 ---
 
@@ -59,15 +77,14 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 
 | Ref | Part | Value / package | LCSC | Notes |
 |---|---|---|---|---|
-| J1 | SHOU HAN TYPE-C 16P CB0.8 073 | 16-pin USB 2.0, mid-mount for a 0.8 mm board | C2906289 | Sink only. 2.36 mm above the PCB, inside the 3.2 mm budget (top-mount parts are 3.26 mm). Needs a 9.24 mm notch in the board edge; 4 plated shell slots, tied to GND; SBU1/SBU2 unconnected. Decided 2026-09-25 |
+| J1 | SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 | 16-pin USB 2.0, mid-mount for a 0.8 mm board | C3020051 | **Rev B** (Albert, 2026-12-11, dip-lly.8): its face stands about 2.50 mm past the board edge, so it meets the case's outer face and a plug seats without its overmould entering the case. Same family as Rev A's C2906289 (TYPE-C 16P CB0.8 073); pin names, the board notch and the face's reach are VERIFY 26. Only 836 in stock on 2026-12-11: buy samples early. *Rev A:* Sink only. 2.36 mm above the PCB, inside the 3.2 mm budget (top-mount parts are 3.26 mm). Needs a 9.24 mm notch in the board edge; 4 plated shell slots, tied to GND; SBU1/SBU2 unconnected. Decided 2026-09-25 |
 | R1, R2 | Resistor | 5.1 kΩ 1% 0402 | C25905 | CC1, CC2 to GND |
 | D6 | MCC ESD5V0D3-TP | 5 V standoff, SOD-323 | C668924 | VBUS to GND. VBR 6.2 V min, so it stays off below the BQ25180's 5.5 to 5.9 V OVP; clamps 9.8 V at 5 A, 15.5 V at 15 A, under IN's 25 V abs max. Decided 2026-09-25 |
 | U12 | USBLC6-2SC6 | SOT-23-6 | C7519 | D+/D− ESD. Pins 1 and 6 are I/O1, 3 and 4 are I/O2, paired flow-through (ST pinout); each data line passes both pins of its pair. UMW C2687116 is a pin-compatible second source |
 | U2 | BQ25180YBGR | DSBGA-8 | C3682423 | I²C 0x6A (confirmed, TI SLUSE99C §8.4). Balls: A1 /INT, A2 IN, B1 SCL, B2 SYS, C1 SDA, C2 BAT, D1 TS/MR, D2 GND, matching the easyeda symbol. **Firmware:** never set SYS_REG_CTRL to pass-through (0b111): SYS would follow VIN up to the 5.9 V OVP limit, past U3's 5.5 V recommended VIN. The fixed settings stop at 4.9 V; the reset default is 4.5 V |
 | U3 | TPS63802DLAR | VSON-10 | C2845237 | 3V3 buck-boost. Pins (TI SLVSEU9D Table 7-1): 1 EN, 2 MODE, 3 AGND, 4 FB, 5 PG, 6 VOUT, 7 L2, 8 GND, 9 L1, 10 VIN; no exposed pad. 10 µF in (C7), 22 µF out (C8; ≥7 µF effective above 2.3 V) |
 | L2 | Murata DFE201612E-R47M | 0.47 µH, 5.5 A saturation, 2.0 × 1.6 × 1.2 mm | C668312 | Between U3.L1 and U3.L2. Listed in TI Table 10-2. Eq. 2 at 1.5 A load (two panel boosters and WiFi, DSP-18) from 3.0 V gives about 2.0 A peak, 2.45 A with TI's 20 % margin |
-| R3, R4 | FB divider | R3 511 kΩ (`3V3_SRC` to FB), R4 91 kΩ (FB to GND), 1 % 0402: 3.308 V nominal, TI Table 10-5. VFB 500 mV; R4 must stay under 100 kΩ | C64042, C4147 | Senses `3V3_SRC`, never `3V3` |
-| R30 | Resistor | 0 Ω 0805 | C17477 | PPK2 link (spec §4.10): `3V3_SRC` to `3V3`. Lift it and wire the PPK2 across the pads to measure the whole rail. 0805 so wires solder easily; not under the cover display. Rev A does no hand soldering on the boards, so it stays fitted: measure from the battery side at J4 instead (buy list section 4, dip-83m) |
+| R3, R4 | FB divider | R3 511 kΩ (`3V3` to FB), R4 91 kΩ (FB to GND), 1 % 0402: 3.308 V nominal, TI Table 10-5. VFB 500 mV; R4 must stay under 100 kΩ | C64042, C4147 | **Rev B:** R30 is copper, so `3V3_SRC` and `3V3` are one net and the divider senses `3V3` |
 | U4 | MAX17048G+T10 | TDFN-8 2×2 | C2682616 | I²C 0x36 (confirmed, Maxim 19-6171 Rev 7). Pins: 1 CTG, 2 CELL, 3 VDD, 4 GND, 5 ALRT, 6 QSTRT, 7 SCL, 8 SDA, 9 EP to GND. 0.1 µF on VDD (C9) |
 | NT1 | Net tie | 2-pin, 0.5 mm SMD pad | | `BAT_NTC_RET` to GND at U2's GND ball (PWR-07, §3.9) |
 | TP7 to TP10, TP14 to TP16 | Test pads | | | `VBUS`, `VBAT`, `SYS`, `3V3`, GND, `I2C_SDA`, `I2C_SCL` (§3.9) |
@@ -82,10 +99,9 @@ Connections:
 | `USB_DP` | J1.DP1, J1.DP2, U12 channel, U1.IO20 |
 | `USB_DN` | J1.DN1, J1.DN2, U12 channel, U1.IO19 |
 | `SYS` | U2.SYS, U3.VIN, U9.VIN, U10.VIN, U11.VIN |
-| `VBAT` | U2.BAT, U4.CELL, U4.VDD, J6 VBAT pins |
+| `VBAT` | U2.BAT, U4.CELL, U4.VDD, J6 VBAT pins (five, §3.7) |
 | `BAT_NTC` | U2.TS/MR (ball D1), J6.NTC. No bias network: an internal 38 µA source biases the pin and the NTC goes straight to GND. TS/MR is also the BQ25180's pushbutton input, so a shorted NTC line held below 90 mV for 5 to 20 s puts the charger into ship mode. See the NTC ground note below |
-| `3V3_SRC` | U3.VOUT, U3 output capacitors, R3 (FB divider top), R30 |
-| `3V3` | R30, all 3V3 loads |
+| `3V3` | U3.VOUT, U3 output capacitors, R3 (FB divider top), all 3V3 loads. **Rev B:** R30 and `3V3_SRC` are gone (§3.8) |
 | `I2C_SDA`, `I2C_SCL` | U2, U4, U5, U1.IO38 / U1.IO39 |
 | `PWR_INT` | U2./INT, U4.ALRT, R33, U1.IO21. Both outputs are open-drain, so the wired-OR is safe. The BQ25180's /INT is a 128 µs low pulse, not a level; the MAX17048's ALRT is latched |
 | U4 | CTG and QSTRT to GND |
@@ -101,8 +117,7 @@ Connections:
 | R5, C1 | 10 kΩ + 1 µF | EN RC delay |
 | SW4 | Panasonic EVQP7J01P, LCSC C2828254 | Pinhole reset: EN to GND. Side-actuated, 1.35 mm tall, 1.6 N, pressed through the bottom edge; the knob stands 0.65 mm proud of the body. Pins 1/1' and 2/2' are joined inside, and all four are wired. Decided 2026-09-25 |
 | C2, C3 | 10 µF + 100 nF | 3V3 at the module |
-| TP1, TP2 | Test pads | UART0 TX (IO43), RX (IO44) |
-| TP3 | Test pad | EN |
+| J8 | 6-pad row, 1.27 mm, plated holes, never fitted | **Rev B** (dip-3oz): GND, 3V3, `UART0_TX` (TXD0), `UART0_RX` (RXD0), EN, `BTN_MENU` (IO0), in that order, beside the module and clear of the cover display. A pogo clip gives logs and UART flashing when USB-Serial-JTAG goes silent (dip-2hi.10, dip-7cg.74) and in mass-storage mode (MCU-04); the IDF console is already UART0. Replaces Rev A's TP1 to TP3 |
 | R6 | 10 kΩ | IO0 pull-up (MENU, strap) |
 | R7, R8 | 100 kΩ | IO45, IO46 pull-downs (frontlight off, straps at default) |
 
@@ -118,13 +133,13 @@ Checked against Espressif's WROOM-1/1U datasheet Table 3-1 on 2026-09-25 (LCSC C
 
 ### 3.3 Panel (`epd_panel.kicad_sch`, shared)
 
-Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO supply), `GND`, `SPI_SCLK`, `SPI_MOSI`, `EPD_DC`, `EPD_RST`, `EPD_CS`, `EPD_BUSY`.
+Hierarchical pins: `3V3_BST` (booster supply), `3V3_EPD` (filtered VCI/VDDIO supply), `GND`, `SPI_SCLK`, `SPI_MOSI`, `EPD_DC`, `EPD_RST`, `EPD_CS`, `EPD_BUSY`. **Rev B:** `EPD_RST` joins `EPD_A_RST` on `main` and `EPD_B_RST` on `half-b`, as `EPD_CS` and `EPD_BUSY` already do, so each panel resets on its own (dip-7cg.38: with a shared RST, panel A's begin reset panel B mid-refresh, and panel B could not leave deep sleep on its own).
 
 | Ref | Part | Value | Notes |
 |---|---|---|---|
 | J3 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | 24-pin, 0.5 mm, top and bottom contact | Panel connector. Pin 1 placement per VERIFY 8. On `half-b` this instance is J2 |
 | L1 | Sunlord SWPA3015S470MT (C83435) | 47 µH ±20 %, 0.35 A saturation, 1.625 Ω max, 3.0 × 3.0 × 1.5 mm | From `3V3_BST` |
-| Q1 | N-MOSFET | Si1308EDL-T1-GE3, LCSC C469327 | Good Display's reference part, decided for Rev A 2026-09-24. The footprint still takes AO3400A (§3.8) |
+| Q1 | N-MOSFET | Si1308EDL-T1-GE3, LCSC C469327 | Good Display's reference part, decided for Rev A 2026-09-24. **Rev B:** a plain SC-70 land (KiCad `Package_TO_SOT_SMD:SOT-323_SC-70`); Rev A's dual SOT-23/SC-70 land goes (§3.8) |
 | R9 | Resistor | 1 MΩ | Q1 gate pull-down |
 | R10 | Resistor | 2.2 Ω 1% | Q1 source sense to RESE |
 | D1, D2, D3 | MBR0530 | SOD-123 | |
@@ -152,7 +167,7 @@ Not settled by that document: AO3400A gate charge (VERIFY 10). The FPC contact s
 | 5 | VSH2 | 4.7 µF to GND |
 | 8 | BS1 | GND (4-wire SPI) |
 | 9 | BUSY | `EPD_BUSY` |
-| 10 | RES# | `EPD_RST` |
+| 10 | RES# | `EPD_RST` (sheet pin; `EPD_A_RST` or `EPD_B_RST`) |
 | 11 | D/C# | `EPD_DC` |
 | 12 | CS# | `EPD_CS` |
 | 13 | SCL | `SPI_SCLK` |
@@ -189,14 +204,16 @@ Chain connections:
 |---|---|
 | `FL_COOL_SW` | U9.SW, L3, D4 anode |
 | `FL_COOL_OUT` | D4 cathode, U9 output capacitor, J4.1 (LED C+ A) |
-| `FL_COOL_MID` | J4.2 (LED C− A), J6.21 |
-| `FL_COOL_RET` | J6.22, U9.FB, R11 to GND |
+| `FL_COOL_MID` | J4.2 (LED C− A), J6.28 |
+| `FL_COOL_RET` | J6.27, U9.FB, R11 to GND |
 | `FL_WARM_SW` | U10.SW, L4, D5 anode |
 | `FL_WARM_OUT` | D5 cathode, U10 output capacitor, J4.5 (LED W+ A) |
-| `FL_WARM_MID` | J4.6 (LED W− A), J6.23 |
-| `FL_WARM_RET` | J6.24, U10.FB, R12 to GND |
+| `FL_WARM_MID` | J4.6 (LED W− A), J6.29 |
+| `FL_WARM_RET` | J6.30, U10.FB, R12 to GND |
 | `FL_COOL_PWM` | U1.IO45, U9.CTRL, R7 |
 | `FL_WARM_PWM` | U1.IO46, U10.CTRL, R8 |
+
+J6 pins are Rev B's (§3.7); Rev A's were 21 to 24.
 
 J4 pins 3 and 4 are NC.
 
@@ -208,7 +225,7 @@ J4 pins 3 and 4 are NC.
 | L5 | TDK VLS201610CX-2R2M-1, C2041554 | 2.2 µH, 1.31 A sat, 2.0 × 1.6 × 1.0 mm. Covers the TPS610997's 1.25 A maximum current limit; TI lists the family for VOUT above 3 V. C28 10 µF in, C29 and C30 22 µF 0805 out (Samsung CL21A226MAQNNNE, C45783; TI SLVSD88M §6.3 asks 10 µF effective minimum, 20 µF nominal; VERIFY 19) | |
 | J5 | FPC, 10-pin, 0.5 mm | Hirose FH34SRJ-10S-0.5SH(50), LCSC C324723 | Top and bottom contact. Pin 1 placement per VERIFY 6 |
 | C31, C32, C33 | 1 µF VDD, 1 µF VDDA, 560 pF DISP (C107029) | | Confirmed, LD-29205C Figure 10-1: 560 pF is Sharp's recommended minimum. DISP rise time is VERIFY 20 |
-| R13 to R16 | 100 kΩ pull-downs | SCLK, SI, SCS, DISP at J5 | DSP-09. **Rev B:** R16 to 470 kΩ (decided 2026-12-02, VERIFY 23; part to choose at capture, the 100 kΩ's family preferred). Firmware holds DISP high through deep sleep while the cover shows an image, so R16 draws 3.3 V / 100 kΩ = 33 µA all through standby, about 45 % of POW-01's 75 µA; 470 kΩ draws 7 µA (firmware review, 2026-11-05, dip-7cg.59) |
+| R13 to R16 | 100 kΩ pull-downs; **Rev B:** R16 470 kΩ, UNI-ROYAL 0402WGF4703TCE, LCSC C25790 (the 100 kΩ's family; 1.0M in stock 2026-12-11) | SCLK, SI, SCS, DISP at J5 | DSP-09. **Rev B:** R16 to 470 kΩ (decided 2026-12-02, VERIFY 23). Firmware holds DISP high through deep sleep while the cover shows an image, so R16 draws 3.3 V / 100 kΩ = 33 µA all through standby, about 45 % of POW-01's 75 µA; 470 kΩ draws 7 µA (firmware review, 2026-11-05, dip-7cg.59) |
 
 | LS032 pin | Connection |
 |---|---|
@@ -231,14 +248,13 @@ Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DI
 |---|---|---|
 | U5 | RV-3032-C7, LCSC C5127802 | Replaces the RV-3028-C7, which JLCPCB does not stock (decided 2026-09-25). I²C 0x51 (app manual Rev 1.3 §6). CLKOUT push-pull, factory default 32.768 kHz enabled (§3.20.3). INT open-drain. Firmware sets 1 Hz with EEPROM Clkout 2 (C3h) OS = 0, FD = 11, written as one EEPROM byte with EECMD = 21h under EERD = 1 (§4.6.5), only when it differs. *Changed 2026-10-29:* EECMD = 11h (§4.6.3) would also copy back the factory TREF and the password bytes. 100 nF (C37) at VDD (§8.1) |
 | R31 | 10 kΩ | U5 EVI to GND. EVI must not float, nor be tied to VBACKUP (app manual §2.2) |
-| R32 | 10 kΩ | U5 VBACKUP to GND, as app manual §2.2 requires. No backup cell; switchover stays disabled (factory default BSM = 00) |
+| C38 | Seiko CPH3225A supercap, 11 mF, 3.3 V, 3.2 × 2.5 × 0.9 mm | **Rev B** (dip-60s, Albert 2026-11-03, kept 2026-12-11): U5 VBACKUP to GND, so the clock survives a flat or unplugged cell. Charged by U5's own trickle charger from VDD through its Schottky (TCM = 01, TCR 12 kΩ, about 11 min to full); switchover in direct switching mode (BSM = 01), app manual Rev 1.3 §4.2, §4.3, §3.20.1. Holds about 32 h typical, 21 h at 260 nA, 7 h at 750 nA, leakage ignored. Not at LCSC or JLCPCB: assembly by a house that buys by MPN. Leakage, tolerance, the VBACKUP absolute maximum and the footprint are VERIFY 27. Firmware: BSM must be 00 or 11 for any EEPROM access, including the CLKOUT write at C3h, so drop BSM, write, restore. Replaces Rev A's R32 (10 kΩ VBACKUP to GND, no backup) |
 | R17 | 100 kΩ | RTC INT pull-up to 3V3 |
 | U6 | TPS22917DBVR, LCSC C2681320 | 3V3 to `SD_VDD_SRC`; ON = `SD_EN` (U1.IO3). QOD on VOUT for the internal 150 Ω discharge; CT open for the fastest turn-on (TI SLVSDW8B). C34 1 µF at VIN |
-| J2 | Molex 104031-0811, LCSC C585350 | Push-pull, 1.42 mm (decided 2026-09-25). Card-detect switch normally open, closing to GND on insertion (pads 11 `CD`, 12 `CD_COM`); shell pads 9, 10, 13, 14 to GND; DAT1, DAT2 unconnected. C35 1 µF at VDD. The card stands 4 mm proud of the socket. It enters over the tail row about 0.62 mm above the board (Molex SD-104031-001), so nothing may sit in front of the socket: J2's footprint carries an 11.2 mm "card path" rule area that refuses footprints, and C35 and TP13 sit behind the socket on SD_VDD (moved 2026-10-17, dip-aqb, after C35 was found in the path) |
+| J2 | Molex 104031-0811, LCSC C585350 | Push-pull, 1.42 mm (decided 2026-09-25). Card-detect switch normally open (pads 11 `CD`, 12 `CD_COM`); **Rev B:** both unconnected, since R21's pull-up drew 33 µA in standby with a card in and firmware never read it (dip-lly.13). Shell pads 9, 10, 13, 14 to GND; DAT1, DAT2 unconnected. C35 1 µF at VDD. The card stands 4 mm proud of the socket. It enters over the tail row about 0.62 mm above the board (Molex SD-104031-001), so nothing may sit in front of the socket: J2's footprint carries an 11.2 mm "card path" rule area that refuses footprints, and C35 and TP13 sit behind the socket on SD_VDD (moved 2026-10-17, dip-aqb, after C35 was found in the path) |
 | U7 | TPD4E05U06DQAR, LCSC C138714 | CLK, CMD, D0, D3 on channels 1, 2, 4, 5; NC pads 6, 7, 9, 10 for straight-through routing |
 | R18, R19 | 10 kΩ | CMD, D0 pull-ups to **`SD_VDD`**, not 3V3 (STO-05) |
 | R20 | 100 kΩ | SD_EN pull-down (spec §4.9) |
-| R21 | 100 kΩ | Card detect pull-up to 3V3 |
 | U8 | DRV5032FA (SOT-23), LCSC C140921 | Omnipolar 4.8 mT, 20 Hz, push-pull; the variant is chosen on the printed prototype (INP-03), and every SOT-23 variant shares the pinout. C36 100 nF at VCC. R34 10 kΩ pull-up on `LID`, not fitted, for an open-drain variant. An open-drain variant (FC, AJ, ZE) holds `LID` low whenever the lid is shut, so a fitted R34 must be 1 MΩ or more: 10 kΩ would draw 330 µA. Push-pull spares for the prototype: FB (5 Hz) and DU (unipolar, south pole only). Trigger magnet (decided 2026-09-30): a 5×2 mm N52 disc behind Half B's panel, since U8 sits inside the panel outline. At the 7.5 to 8.3 mm closed gap it gives 10 to 13 mT on axis, 2.2 to 2.8 × BOP max, and 1.2 to 1.4 mT 10 mm further open, below BOP min (DRV5032 datasheet SLVSDC7H, Eq. 2, Br 1.43 T) |
 | R22, R23 | 4.7 kΩ, C25900 | I²C pull-ups to 3V3 |
 | SW1 | MENU, Panasonic EVQP7A01P (C79167) | Top edge, round cap; to GND, IO0 (R6 pull-up). All six buttons use this part (decided 2026-09-25) |
@@ -251,14 +267,15 @@ Logic levels: VIH 2.7 V minimum, VIL at most VSS + 0.15 V, for SCLK, SI, SCS, DI
 | `RTC_CLKOUT` | U5.CLKOUT, J5.EXTCOMIN |
 | `LID` | U8.OUT, U1.IO7 |
 | `SD_CLK`, `SD_CMD`, `SD_D0`, `SD_D3` | J2, U7, U1.IO40 / IO41 / IO42 / IO47 |
-| `SD_CD` | J2.CD, R21, U1.IO48 |
+| `EPD_B_RST` | U1.IO48, J6 (§3.7). **Rev B:** IO48 was `SD_CD` |
+| `EPD_A_RST` | U1.IO16, J3.RES# |
 | `BTN_MENU` | SW1, R6, U1.IO0 |
 | `BTN_L_PREV` | SW2, U1.IO2 |
 | `BTN_L_NEXT` | SW3, U1.IO4 |
 
 ### 3.7 Hinge connector (`hinge.kicad_sch`)
 
-J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel connector, with its twin (J1) on `half-b`. The flex maps J6 pin *n* to J1 pin 25 − *n*, and `half-b`'s J1 carries the pin map mirrored to match (Flex pin order, below).
+**Rev B** (Albert, 2026-11-07 and 2026-12-11, dip-lly.7, dip-lly.17): J6 is a Hirose FH34SRJ-30S-0.5SH(50) (LCSC C324727, 10.0k in stock 2026-11-07; length A 17.0 mm, 3.0 mm longer than the 24-way), with its twin (J1) on `half-b`; one flex, as Rev A. The flex maps J6 pin *n* to J1 pin 31 − *n*, and `half-b`'s J1 carries the pin map mirrored to match (Flex pin order, below). Mounting tab pin numbers and the flex's width G for 30 positions are VERIFY 24. *Rev A:* FH34SRJ-24S-0.5SH(50), C324726, J6 pin *n* to J1 pin 25 − *n*; its map and the flex notes below stay as the record of the Rev A flex.
 
 **Flex ends** (`hinge-flex` project), per Hirose's recommended FPC dimensions for FH34SRJ:
 
@@ -269,6 +286,27 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 - **Build** (NextPCB flex, decided 2026-10-06, dip-0qh): single layer, **adhesiveless rolled-annealed copper**, 25 µm PI, 1 oz, coverlay, ENIG, 0.1 mm finished (the quote form's thinnest "FPC Thickness", which includes the coverlay); 0.25 mm conductors with 0.25 mm gaps. JLCPCB's single-layer rule, at least 6 × thickness (0.6 mm), is the model's design rule. NextPCB recommends at least 30 × thickness, 3 mm, for 10,000 or more dynamic cycles (NextPCB, 2026-10-09). The closed wrap, 4.25 mm, meets it; the open-state spare loop does not (see Lengths). Which rule governs is open (dip-jky). JLCPCB, the first choice, offers only electro-deposited copper on one layer, and rolled-annealed copper survives repeated bending far better (PHY-05). **The print case's 25 mm flex goes to JLCPCB** (Albert, 2026-11-05, dip-3jm.23), for black coverlay: single layer, 25 µm PI, 0.5 oz (18 µm), PI 12.5 µm / AD 15 µm black coverlay, ENIG, 0.07 mm finished, rolled-annealed copper where the form allows it (JLCPCB's order form offered it on one layer on 2026-11-05, against the greyed-out option of 2026-10-06). At 0.5 oz each 0.25 mm VBAT conductor carries about 0.35 A of the 1.05 A continuous for about a 4 °C rise (IPC-2221), and the flex drops about 0.1 V at a 2 A peak, VBAT and GND together, which the buck-boost U3 rides through; the thinner copper and coverlay bend more kindly than 1 oz. kforge checks every hinge flex against `jlcpcb-flex` from then on; the Rev A 36 mm NextPCB package stays under `production/nextpcb-flex-36`. The print case's frames variant raises the hinge axis 1.0 mm and takes a 27 mm flex, ordered the same way (Albert, 2026-11-14, dip-3jm.36; `production/jlcpcb-flex-27`).
 - **Thickness at the contacts** (dip-jky). The coverlay is cut away over the contacts, so they stand on the finish less the coverlay, plus the stiffener. **Stiffener decided 2026-10-06 (Albert): 0.25 mm PI**, an option on NextPCB's form (0.05 to 0.25 mm). NextPCB's coverlay is 12.5 µm PI and 25 µm adhesive, which leaves 0.0625 mm under the contacts, plus 3 to 5 µm of ENIG nickel if the 0.1 mm excludes it. With the 0.25 mm stiffener that is 0.3125 to 0.318 if its adhesive is included, 0.325 to 0.330 if 12.5 µm of adhesive is added: inside Hirose's 0.3 ±0.03 (FH34 catalogue p4, p8; Hirose's own single-sided build is 0.298, p14), the second case at its upper edge. NextPCB commit to 0.30 ±0.03 over the contacts and choose the stiffener and adhesive to land there (NextPCB, 2026-10-09). The order keeps "Working Gerber: Require Approval", and the first articles come back with photos before the full run: ask for a measured thickness over the contacts then. (On JLCPCB's 0.11 mm build, sized 2026-10-06, a 0.20 stiffener gave 0.263, below 0.27, which is why 0.20 was ruled out.) **On JLCPCB, order the 0.25 mm PI stiffener**: on the 0.07 mm build the contacts stand on 0.07 less the 0.0275 mm coverlay, about 0.043, so 0.29 with the stiffener's adhesive included, about 0.305 if 12.5 µm is added, both inside 0.3 ±0.03. JLCPCB's capabilities page (0.225) and PI calculator (0.25) disagree for 0.3 mm and neither says whether the figure includes adhesive: ask on the order, and measure over the contacts when they arrive.
 - **Lengths.** Open, the flex runs straight under the hinge axis, 17.5 mm tip to tip; closed, it wraps half a turn round the 8.6 mm bore, 30.8 mm. Three lengths are made, five of each, until the printed prototype sets the slack (MEC-09): 32, 34 and 36 mm (`model.hinge_flex_lengths`). A +8 mm variant was dropped: its spare length when open is a 7.2 mm loop in the 8.6 mm bore. Open, the 32, 34 and 36 mm lengths loop at radii 2.31, 2.63 and 2.94 mm, all under NextPCB's 3 mm dynamic rule; a loop of 3 mm needs 36.4 mm or more. **Rev A orders 36 mm only** (Albert, 2026-10-09, on cost): the longest, 2% under 3 mm open and 4.25 mm closed. The 32 and 34 mm designs stay in the repo for a re-order if the prototype wants less slack. **The print case takes 25 mm** (dip-3jm.23): its middle knuckle stops short of the flex span (dip-1qi), so the flex crosses the spine free instead of wrapping a bore, and 36 mm creased and stood out of the spine. Slot to slot round the print's raised axis it needs 17.5 mm open flat and at most 23.9 mm part open (`case.print_flex_path`); 25 mm adds the 1 mm slack, and open flat its spare loops at 3.3 mm radius below the rim (`case.print_flex_loop`), at NextPCB's 30 × thickness dynamic rule.
+
+**Rev B pin map** (J6, `main`; J1 on `half-b` carries pin 31 − *n*):
+
+| Pin | Net | Pin | Net | Pin | Net |
+|---|---|---|---|---|---|
+| 1 | GND | 11 | 3V3 | 21 | BTN_SELECT |
+| 2 | VBAT | 12 | 3V3 | 22 | BTN_R_PREV |
+| 3 | VBAT | 13 | GND | 23 | BTN_R_NEXT |
+| 4 | VBAT | 14 | SPI_SCLK | 24 | GND |
+| 5 | VBAT | 15 | GND | 25 | GND |
+| 6 | VBAT | 16 | SPI_MOSI | 26 | spare, NC |
+| 7 | GND | 17 | EPD_DC | 27 | FL_COOL_RET |
+| 8 | BAT_NTC_RET | 18 | EPD_B_RST | 28 | FL_COOL_MID |
+| 9 | BAT_NTC | 19 | EPD_B_CS | 29 | FL_WARM_MID |
+| 10 | 3V3 | 20 | EPD_B_BUSY | 30 | FL_WARM_RET |
+
+- **Rules it follows** (Rev B audit 2026-11-11, accepted 2026-12-11): five VBAT, six GND, three 3V3, BAT_NTC, BAT_NTC_RET, the 13 signal and frontlight lines, one spare. GND, not the NTC return, beside VBAT (pins 1 and 7). SCLK between GND on both sides, as Rev A. The frontlight lines run RET, MID, MID, RET at the edge, with the spare between them and GND: on Rev A, FL_COOL_MID (about 15 V, 37 to 39 V on an open chain) sat beside GND, and a bridge from a RET to GND bypasses the FB sense, so the TPS61161 runs to its 0.56 to 0.84 A switch limit into a 15 mA string.
+- **Current:** five FH34 contacts at Hirose's all-loaded 70 % carry 1.75 A, above the BQ25180's 1.5 A BAT-to-SYS maximum (SLUSE99C §7.4), so more buy nothing. Six GND return it. The third 3V3 contact is for panel B's booster, which on Rev A saw about 0.11 Ω of copper plus up to 0.14 Ω of contacts against booster A's 0.05 Ω (dip-7t5).
+- **NTC return (PWR-07, Rev B):** pin 8, beside the NTC on pin 9. It joins GND at one end only, NT1 at U2's GND ball on `main`; `half-b` carries it from J4's own NTC-return contact with no tie (dip-clc). So it carries no return current, and the TS reading excludes the hinge's ground drop.
+
+**Rev A pin map** (24-way, as built; `rev-a.2`):
 
 | Pin | Net | Pin | Net |
 |---|---|---|---|
@@ -285,11 +323,13 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 | 11 | GND | 23 | FL_WARM_MID |
 | 12 | SPI_MOSI | 24 | FL_WARM_RET |
 
+Rev A notes:
+
 - **Current:** three VBAT pins carry the charge and system current; four GND pins (1, 9, 11, 20) return it.
 - **NTC return (PWR-07):** pin 5, beside the NTC on pin 6, is the NTC's return. It joins GND through a net tie at each end: NT1 at U2's GND on `main`, and NT1 at the battery connector's GND on `half-b`. *Corrected 2026-10-10 (pre-order review):* with a tie at each end, pin 5 is a fifth GND conductor in parallel with pins 1, 9, 11 and 20, so it carries its share of the return current, and the TS reading includes the ground drop across the hinge. At 300 mA that adds roughly 4 to 16 mV, 0.6 to 2.5 °C of extra lateness at the warm and hot thresholds, on top of VERIFY 22. Rev B's own NTC contact must be tied to GND at one end only.
 - **Guarding:** SCLK is guarded by GND on both sides.
 - **LED voltages:** the LED chain's highest voltage (~30 V) stays on the main board; the hinge only carries the chain midpoints (~15 V) and returns (~0.2 V).
-- **Flex pin order (layout, 2026-09-27):** main's J6 and half-b's J1 face each other across the spine within 0.6 mm of the same height (J6 at DXF y = 42.0, J1 at 41.4, which keeps its mounting tab 0.5 mm from the cell cut-out). Both open towards the spine (J6 at rotation 270 on `main`, J1 at 90 on `half-b`; the first layout had both turned away from it, corrected 2026-09-28 in dip-a2w), so one is the other turned 180°: J6's pin 1 is at its bottom end and J1's pin 1 at its top end. The flex is a straight single-layer strip (spec 4.7), which cannot reorder its conductors, so the conductor on J6 pin *n* lands on J1 pin 25 − *n*. Half-b's J1 therefore carries the pin map mirrored: the signal on J6 pin *n* is on J1 pin 25 − *n* (`hinge.py`, `mirrored=True`); the mounting tabs 25 and 26 are unchanged. The golden netlist's hinge test checks this.
+- **Flex pin order (layout, 2026-09-27):** main's J6 and half-b's J1 face each other across the spine within 0.6 mm of the same height (J6 at DXF y = 42.0, J1 at 41.4, which keeps its mounting tab 0.5 mm from the cell cut-out). Both open towards the spine (J6 at rotation 270 on `main`, J1 at 90 on `half-b`; the first layout had both turned away from it, corrected 2026-09-28 in dip-a2w), so one is the other turned 180°: J6's pin 1 is at its bottom end and J1's pin 1 at its top end. The flex is a straight single-layer strip (spec 4.7), which cannot reorder its conductors, so the conductor on J6 pin *n* lands on J1 pin 25 − *n*. Half-b's J1 therefore carries the pin map mirrored: the signal on J6 pin *n* is on J1 pin 25 − *n* (`hinge.py`, `mirrored=True`); the mounting tabs 25 and 26 are unchanged. The golden netlist's hinge test checks this. **Rev B:** the same, with 31 − *n*; the connectors move down about 5 mm with half-b's cut edge, still within 0.6 mm of the same height (dip-lly.11).
 - **Fitting the flex (2026-10-10):** the gold contacts face away from each board and the stiffeners towards it; only that way round does the outline's 0.6 mm jog meet both connectors. Either end may go to either board: the strip is symmetric about its centre, so turned end for end it joins the same pins. The flex carries no silkscreen; the stiffener is the mark.
 
 ---
@@ -297,6 +337,8 @@ J6 is a Hirose FH34SRJ-24S-0.5SH(50) (LCSC C324726), the same part as the panel 
 ### 3.8 Rev A bring-up provisions
 
 Rev A is also the bench (spec §9), so each subsystem the bench would have proven can be powered on its own, measured and probed. **Rev A only.** Rev B drops these parts, replacing each link with copper.
+
+**Rev B** (Albert, 2026-12-11, dip-3oz): R26 to R30 become copper, so `3V3_SRC`, `3V3_BST_A`/`_B`, `5V_LCD_SRC` and `SD_VDD_SRC` join the rails they fed (`3V3`, `3V3`, `5V_LCD`, `SD_VDD`), and `3V3_EPD_A_SRC`/`_B_SRC` become `3V3` at FB1's input. FB1 stays: it is DSP-14's filter, not a provision, and the booster and VCI branches still leave the rail separately (DSP-18). TP4 and J7 go. TP5 and TP6 stay until dip-7t5 (panel B dirtier than A) closes. Q1 takes the SC-70 land only. U6's QOD stays on U6's VOUT, now `SD_VDD`. The tables below are Rev A's.
 
 **Net naming.** Where a link splits a rail, the load side keeps the spec's name and the side between the regulator and the link takes `_SRC`. Loads, pull-ups and load decoupling stay on the named rail. Each regulator's own output capacitor and feedback divider stay on the `_SRC` side, so lifting a link never leaves a regulator without its capacitor or opens its control loop. A divider sensing the far side of a lifted link would see 0 V and drive the output to its limit. The same rule applies to R30 on 3V3 (§3.1).
 
@@ -333,7 +375,7 @@ J7 has four pads rather than the two first proposed: clock and data can't be dec
 
 ### 3.9 Test points (spec §4.10)
 
-Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 for Rev A, and UART0 is on TP1 and TP2.
+Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 for Rev A, and UART0 is on TP1 and TP2. **Rev B:** J7 goes, and UART0, EN and IO0 are on J8 (§3.2).
 
 | Ref | Net | Ref | Net |
 |---|---|---|---|
@@ -366,23 +408,25 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 
 | Ref | Part | Notes |
 |---|---|---|
-| J1 | Hirose FH34SRJ-24S-0.5SH(50), LCSC C324726 | Hinge, pinout as §3.7 |
-| (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY` |
+| J1 | Hirose FH34SRJ-30S-0.5SH(50), LCSC C324727 | Hinge, pinout as §3.7, mirrored (pin 31 − *n*). **Rev B**; Rev A's was the 24-way C324726 |
+| (sheet) | `epd_panel.kicad_sch` | Instance with `EPD_CS` = `EPD_B_CS`, `EPD_BUSY` = `EPD_B_BUSY`, **Rev B:** `EPD_RST` = `EPD_B_RST` |
 | J3 | Hirose FH34SRJ-6S-0.5SH(50), LCSC C224194 | Panel B LEDs, as J4 on main |
-| J4 | Megastar ZX-SH1.0-3PWT, LCSC C7430445 | Battery: 1 VBAT, 2 NTC, 3 GND; side entry. Mounting pads 4, 5 to GND. SH 1.0 clone in place of the JST SM03B-SRSS-TB (C160403), which was out of stock at LCSC and DigiKey (decided 2026-10-06, superseding dip-l67). Megastar drawing v2.0: 20 mΩ contacts, as the JST; land 0.5 × 1.7 signal pads and 1.2 × 2.5 mount pads, rows 3.40 apart (JST 3.875). It stands 3.15 ±0.2 mm against the JST's 2.9 mm, in the 3.2 mm under the board beside the cell: 0.05 mm clear at nominal, up to 0.15 mm proud at the top of its tolerance, so the case floor under J4 needs a 0.2 mm pocket or a check on the printed prototype. Megastar's drawing doesn't name the JST SHR-03V-S as its mate; check the plug's fit and retention on the first board. Rated 1 A per contact (VERIFY 21). Rev A cell (Jauch LP305166JH+PCM, spec PWR-01) has two leads and no NTC: red to pin 1, black to pin 3, and a hand-fitted 10 kΩ NTC on the pouch between pin 2 and pin 3. Join the NTC's return to the black lead at the crimp, not at the cell: joined at the cell, 70 mm of AWG28 carrying 600 mA adds about 9 mV to the 185 mV warm threshold (PWR-07). Plug (decided 2026-09-30, amended 2026-10-22 and 2026-10-30): a clone SH 1.0 3-pin housing Albert already has, with bought pre-crimped AWG28 leads soldered to the cell leads, in place of the SHR-03V-S with JST's pre-crimped ASSHSSH28K51 leads (buy list section 3); the NTC return and the black lead share one splice no more than 14 mm from the contact, under 2 mV at 600 mA (JST SH datasheet, Oct 2024). The clone has no datasheet, so the contact figures here are JST's. The mated pin 3 contact itself is 20 mΩ max, 40 mΩ after environmental tests (JST), and sits between the splice and NT1, so charge current puts up to 12 to 24 mV on the TS reading at 600 mA. Rev A charges at 300 mA to halve that (spec PWR-02, VERIFY 22) |
-| NT1 | Net tie, 2-pin | Joins `BAT_NTC_RET` to GND at J4's GND pin only (PWR-07) |
+| J4 | **Rev B:** Megastar ZX-SH1.0-4PWT, LCSC C7430446 | **Rev B** (Albert, 2026-11-07 and 2026-12-11, dip-lly.6, dip-lly.2): battery, 1 VBAT, 2 `BAT_NTC`, 3 `BAT_NTC_RET`, 4 GND; mounting pads to GND. Turned 90° into a notch in the cut edge, so the plug mates parallel to the cell's PCM end inside the outline. The NTC stays on the pouch, fitted by hand, on its own lead to pin 3: not a pack's built-in NTC, not a board NTC (2026-12-02). Its return joins GND only at U2 (NT1 on `main`), so no charge current crosses the reading and the 300 mA limit can rise (PWR-02, dip-lly.15). One VBAT contact at 1 A against the ~2 A system peak, as Rev A: a known limit (VERIFY 21). Pin order on the land, the mounting pad numbers and the mating housing (Megastar ZX-SH1.0-4PJK, C7462664) are VERIFY 25. *Rev A:* Megastar ZX-SH1.0-3PWT, LCSC C7430445. Battery: 1 VBAT, 2 NTC, 3 GND; side entry. Mounting pads 4, 5 to GND. SH 1.0 clone in place of the JST SM03B-SRSS-TB (C160403), which was out of stock at LCSC and DigiKey (decided 2026-10-06, superseding dip-l67). Megastar drawing v2.0: 20 mΩ contacts, as the JST; land 0.5 × 1.7 signal pads and 1.2 × 2.5 mount pads, rows 3.40 apart (JST 3.875). It stands 3.15 ±0.2 mm against the JST's 2.9 mm, in the 3.2 mm under the board beside the cell: 0.05 mm clear at nominal, up to 0.15 mm proud at the top of its tolerance, so the case floor under J4 needs a 0.2 mm pocket or a check on the printed prototype. Megastar's drawing doesn't name the JST SHR-03V-S as its mate; check the plug's fit and retention on the first board. Rated 1 A per contact (VERIFY 21). Rev A cell (Jauch LP305166JH+PCM, spec PWR-01) has two leads and no NTC: red to pin 1, black to pin 3, and a hand-fitted 10 kΩ NTC on the pouch between pin 2 and pin 3. Join the NTC's return to the black lead at the crimp, not at the cell: joined at the cell, 70 mm of AWG28 carrying 600 mA adds about 9 mV to the 185 mV warm threshold (PWR-07). Plug (decided 2026-09-30, amended 2026-10-22 and 2026-10-30): a clone SH 1.0 3-pin housing Albert already has, with bought pre-crimped AWG28 leads soldered to the cell leads, in place of the SHR-03V-S with JST's pre-crimped ASSHSSH28K51 leads (buy list section 3); the NTC return and the black lead share one splice no more than 14 mm from the contact, under 2 mV at 600 mA (JST SH datasheet, Oct 2024). The clone has no datasheet, so the contact figures here are JST's. The mated pin 3 contact itself is 20 mΩ max, 40 mΩ after environmental tests (JST), and sits between the splice and NT1, so charge current puts up to 12 to 24 mV on the TS reading at 600 mA. Rev A charges at 300 mA to halve that (spec PWR-02, VERIFY 22) |
+| NT1 | Net tie, 2-pin | *Rev A only:* joined `BAT_NTC_RET` to GND at J4's GND pin (PWR-07). **Rev B:** removed; the return is tied at U2 only (§3.7) |
 | SW1 | SELECT, EVQP7A01P (C79167) | Top edge, round cap; to GND, 100 kΩ pull-up R1 to 3V3 |
 | SW2, SW3 | R-PREV, R-NEXT, EVQP7A01P | Outer edge; to GND, 100 kΩ pull-ups R2, R3 to 3V3 |
 | C1, C2 | 10 µF + 100 nF | 3V3 at the hinge connector |
-| TP1, TP2, TP3, TP7 | Test pads | `VBAT`, `3V3`, `3V3_EPD_B`, GND (spec §4.10). TP4 to TP6 are the panel's |
-| R26, R27, FB1 | Per-panel supply links and ferrite | Rev A provisions, §3.8 |
+| TP1, TP2, TP3, TP7 | Test pads | `VBAT`, `3V3`, `3V3_EPD_B`, GND (spec §4.10). TP5 and TP6 are the panel's; **Rev B** drops TP4 |
+| FB1 | Ferrite | `3V3` to `3V3_EPD_B` (DSP-14). **Rev B:** R26 and R27 become copper (§3.8) |
 
 | Net | Members |
 |---|---|
-| `FL_COOL_MID` | J1.21, J3.1 (LED C+ B) |
-| `FL_COOL_RET` | J1.22, J3.2 (LED C− B) |
-| `FL_WARM_MID` | J1.23, J3.5 (LED W+ B) |
-| `FL_WARM_RET` | J1.24, J3.6 (LED W− B) |
+| `FL_COOL_MID` | J1.3, J3.1 (LED C+ B) |
+| `FL_COOL_RET` | J1.4, J3.2 (LED C− B) |
+| `FL_WARM_MID` | J1.2, J3.5 (LED W+ B) |
+| `FL_WARM_RET` | J1.1, J3.6 (LED W− B) |
+
+J1 pins are Rev B's (31 − *n* of J6's, §3.7). *Corrected 2026-12-11:* Rev A's table gave J6's pin numbers here (J1.21 to J1.24); the golden netlist had the mirrored ones (J1.4 to J1.1).
 
 ---
 
@@ -392,6 +436,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 - **No net is left floating on the LS032 inputs** (DSP-09).
 - **The IO0, IO3, IO45 and IO46 strapping pins** each have their external resistor on the schematic.
 - **Voltage-rated parts:** every net above 16 V (`PREVGH`, `PREVGL`, VSH/VSL, `FL_*_OUT`) uses 50 V-rated capacitors and is marked with a net class for layout clearance.
+- **Rev B layout** (dip-lly.16): vias 0.45 mm pad, 0.3 mm drill everywhere, so no house's small-via test charge applies (JLCPCB's 4-wire Kelvin test, decided 2026-12-11); three fiducials per board; `kforge.toml` declares the panel edge keep-out and the plane layers (In1 GND, In2 3V3); both boards declare the stackup the house builds; the battery path (VBAT, SYS, 3V3) gets its own net class and is routed last, from Rev A's measurements (dip-clc, dip-lly.14).
 
 ---
 
@@ -401,7 +446,7 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 2. **Resolved 2026-09-24:** R3 511 kΩ and R4 91 kΩ; MODE to GND for power save (§3.1).
 3. **Resolved 2026-09-24:** TPS610997YFFR, fixed 5 V, FB to GND, EN to SYS (§3.5).
 4. **Resolved 2026-09-24:** COMP 220 nF; MBR0540, C77337 (§3.4).
-5. **Resolved 2026-09-25 (RV-3032-C7):** 0x51; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6). **Open:** CLKOUT's 60 ns typical edge against the 50 ns EXTCOMIN limit, and whether temperature-compensation pulses disturb the 1 Hz period DSP-10 needs constant. Measure at bring-up. Footprint pad centres are ±0.60 mm per app manual §9.1, not easyeda's ±0.66 (dip-2zy.6).
+5. **Resolved 2026-09-25 (RV-3032-C7):** 0x51; CLKOUT push-pull; VBACKUP and EVI each 10 kΩ to GND (R31, R32) (§3.6). **Rev B:** R32 gives way to the C38 supercap (VERIFY 27); R31 stays. **Open:** CLKOUT's 60 ns typical edge against the 50 ns EXTCOMIN limit, and whether temperature-compensation pulses disturb the 1 Hz period DSP-10 needs constant. Measure at bring-up. Footprint pad centres are ±0.60 mm per app manual §9.1, not easyeda's ±0.66 (dip-2zy.6).
 6. The LS032 FPC pin order: order now known from Sharp LD-29205C Table 4-1 (§3.5). The spec already names Hirose FH34SRJ-10S-0.5SH. Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. **Pin 1 resolved 2026-10-06:** Sharp LD-29205C Figure 14-1 puts the stiffener on the display-face side of the tail, so the contacts are on its back, and Detail A (rear view) has contact 1 on the left; seen from the display face, which is main's board view (from the outer face), contact 1 is on the right. The tail folds back under the display about its bottom edge, which keeps each contact's x, and J5's pad 1 is at x 39.75, the right-hand end, with its retention tabs (the FPC entry, Hirose FH34 p6) towards the display edge. Pin n meets pin n. **Placement resolved 2026-10-06** (dip-d9r): the tail runs 13.63 ±0.5 mm past the glass, its last 4.5 mm stiffened, and DSP-11 lets it bend only 0.8 to 6.0 mm from the glass edge. J5 now sits where the shortest tail still bends 0.8 mm out, origin (37.5, 38.4) (`model.cover_display_connector`, held to `place.toml` by `test_cover_display_fpc.py`); the longest bends 1.3 mm out. The loop and the run back to J5 are a parts keep-out on main (`KEEPOUT_LCD_FPC`, User.7), and C11, C12, C14 and C20 moved out of it.
 7. **Resolved 2026-09-24:** 6 contacts at 0.5 mm pitch, pinout 1 C+, 2 C−, 3 NC, 4 NC, 5 W+, 6 W−, pin 1 nearest the panel's left edge in the front view. Source: drawing dated 2025-09-25, with the same pinout in Good Display's CV0426 frontlight test adapter schematic. Recommended connector: FH34SRJ-6S-0.5SH(50), which has contacts on both sides. Still check each panel's pinout with a diode test before first power (bead `dip-uiz`). **Pin 1 checked 2026-09-27** as in VERIFY 8: pad 1 of `main` J4 and `half-b` J3 is on FPC pin 1's side, and both are centred on the tail to 0.07 mm. Their y has the same problem as the panel connectors: the tail is 24.35 mm long (dip-a2w). **Good Display, 2026-10-08:** the pinout holds for all FL01C production, though other panel sizes differ; the FPC revision is the number printed on the FPC, so record it at the diode test. This FPC's contacts are on its back, with a stiffener, 0.3 mm thick at the contacts. Neither changes pin 1: the FH34SRJ contacts both faces, and the contact keeps its x through the fold.
 8. **Reduced 2026-09-24.** Hirose FH34SRJ connectors have contacts on top **and** bottom (Hirose FH34 catalogue, Aug 2026), so the connector works whichever way the FPC arrives. What still matters is **which connector pin receives FPC pin 1**: flipping the FPC mirrors the order. That is set by how the FPC folds and where the connector sits, so it becomes a layout check against the reference model rather than a part choice. The drawing shows the panel FPC's contacts on its front face and the stiffener on the back, with pin 1 on the left seen from the display face. If the FPC folds 180° behind the panel, pin 1 stays on the left as seen from the display side, so J3's pin 1 goes on that side. Confirm on the 3D model before layout sign-off, and with a continuity check on a real panel. Recommended connector: FH34SRJ-24S-0.5SH(50). **Pin 1 checked 2026-09-27** against the reference model and the FH34SRJ drawing (Hirose FH34 catalogue p6: contact 1 on the right in the top view, leads at the back, FPC entering at the front). The fold is about an axis along the glass edge, so each contact keeps its x. In the board view (component side, seen from the outer face) FPC pin 1 is on the right on both boards, and so are J3 pad 1 on `main` and J2 pad 1 on `half-b`, with the opening towards the fold. Pin 1 is correct. **Good Display confirmed 2026-10-08:** contacts on the front, stiffener on the back, 0.3 mm thick at the contacts, stiffener included, which is the FH34SRJ's FPC thickness. **Placement was not** (dip-a2w, fixed 2026-09-28 in c1cd544 with a board notch and both connectors moved to where the tails end): the tail's centre sat at board-view x 37.585 mm, but both connectors are centred at 39.0, 1.4 mm off; the tail ends 24.00 mm below the glass (drawing), so after a 180° fold it reaches about y 21 to 27 mm in the board view, but both connectors sit at y 9; and nothing lets the FPC through the PCB at the fold (C20, FB1 and tracks sit in `KEEPOUT_FPC_FOLD`).
@@ -424,7 +469,13 @@ Power rails and I²C, decided 2026-09-24. The shared SPI bus is reachable on J7 
 
 22. **Rev A cell NTC and charge limits.** The hand-fitted NTC must follow the curve the BQ25180's TS thresholds assume: its 38 µA source puts 0.185 V (45 °C warm) and 0.115 V (60 °C hot) across about 4.9 kΩ and 3.0 kΩ, which is a 10 kΩ NTC with B ≈ 3435 K. *NTC resolved 2026-09-30:* Semitec 103JT-075 (DigiKey UK 4316-103JT-075-ND), a thin-film JT thermistor: 10 kΩ ±1 % at 25 °C, B25/85 3435 K ±1 %, 0.5 mm maximum thickness, 75 mm tin-plated leads, -50 to +90 °C (Semitec JT datasheet, p7). Its table gives 3.011 kΩ at 60 °C, so the hot threshold (3.03 kΩ) trips at about 59.8 °C. The table steps 10 °C: 5.811 kΩ at 40 °C and 4.147 kΩ at 50 °C interpolate to 4.91 kΩ at 45 °C, so the warm threshold (4.87 kΩ) trips at about 45.2 °C. The 75 mm leads reach the crimp alongside the cell's 70 mm leads, and 0.5 mm on the pouch fits the 0.7 mm between the 3.3 mm cell and its 4.0 mm stack allowance. The Jauch cell charges only from +10 °C to +45 °C at up to 0.5 C (600 mA). *Charge current decided 2026-09-30:* 300 mA. The NTC return shares J4 pin 3 with the charge current, and that contact (20 mΩ max, 40 mΩ aged) adds 12 to 24 mV at 600 mA, which at about 6.3 mV/°C near 45 °C makes the warm threshold trip 2 to 4 °C late. At 300 mA the error is 6 to 12 mV, 1 to 2 °C. Measure the splice-to-J4-pad drop at bring-up: the plug is a clone with no datasheet (J4, amended 2026-10-22), so the 20 and 40 mΩ figures are JST's and only the measurement confirms them. Rev B gives the NTC its own contact. The TS cold threshold does not enforce +10 °C, so firmware must set ICHG to 300 mA and stop charging below +10 °C from the NTC reading (dip-8r2).
 
-23. **DISP pull-down for Rev B (R16, dip-7cg.59).** R16 at 1 MΩ must still hold DISP at or below the LS032's VIL (VSS + 0.15 V) through reset and boot, when the ESP32-S3's pin floats. The leakage into the node sets that: the LS032's DISP input current (LD-29205C, not yet read for it) plus the ESP32-S3's GPIO leakage while unpowered or in reset (datasheet, not yet read for it). At 1 MΩ, 0.15 µA of total leakage reaches 0.15 V. Read both figures, and if they leave margin, fit 1 MΩ; otherwise choose the largest value that does. DISP's rise is driven by the GPIO, so R16 does not change VERIFY 20. **Half resolved 2026-11-11:** the ESP32-S3's input current is 50 nA maximum either way at 3.3 V, 25 °C (WROOM-1/1U datasheet v1.8, Table 6-3), which puts 50 mV across 1 MΩ. Sharp gives no input current for DISP: LD-29205C Table 6-1 has only VIH and VIL. So 1 MΩ holds if the LS032's DISP input leaks under 100 nA at 25 °C, which no datasheet here confirms; 470 kΩ (7 µA) allows about 270 nA. **Resolved 2026-12-02 (Albert): 470 kΩ**, so DISP holds low without resting on a leakage figure no datasheet gives.
+23. **DISP pull-down for Rev B (R16, dip-7cg.59).** R16 at 1 MΩ must still hold DISP at or below the LS032's VIL (VSS + 0.15 V) through reset and boot, when the ESP32-S3's pin floats. The leakage into the node sets that: the LS032's DISP input current (LD-29205C, not yet read for it) plus the ESP32-S3's GPIO leakage while unpowered or in reset (datasheet, not yet read for it). At 1 MΩ, 0.15 µA of total leakage reaches 0.15 V. Read both figures, and if they leave margin, fit 1 MΩ; otherwise choose the largest value that does. DISP's rise is driven by the GPIO, so R16 does not change VERIFY 20. **Half resolved 2026-11-11:** the ESP32-S3's input current is 50 nA maximum either way at 3.3 V, 25 °C (WROOM-1/1U datasheet v1.8, Table 6-3), which puts 50 mV across 1 MΩ. Sharp gives no input current for DISP: LD-29205C Table 6-1 has only VIH and VIL. So 1 MΩ holds if the LS032's DISP input leaks under 100 nA at 25 °C, which no datasheet here confirms; 470 kΩ (7 µA) allows about 270 nA. **Resolved 2026-12-02 (Albert): 470 kΩ**, so DISP holds low without resting on a leakage figure no datasheet gives. **Part 2026-12-11:** UNI-ROYAL 0402WGF4703TCE, C25790.
+
+24. **Rev B hinge connector, FH34SRJ-30S-0.5SH(50), C324727.** From its easyeda2kicad symbol and footprint, checked against the Hirose FH34 catalogue (`docs/datasheets/FH34_CAT.pdf`): the mounting tabs' pin numbers (31 and 32 by analogy with the 24-way's 25 and 26, unconfirmed), contact 1's end, and that the land matches the 24-way's pitch and pad. For the flex: width G and the finger land for 30 positions from the catalogue's recommended FPC dimensions, as Rev A's `FPC_Fingers_24P_P0.50_FH34SRJ` (G 12.5).
+25. **Rev B battery connector, Megastar ZX-SH1.0-4PWT, C7430446.** Its drawing is not in `docs/datasheets` yet (Rev A's 3-pin is): fetch it, check the easyeda2kicad land against it, the contact numbering against the mating housing ZX-SH1.0-4PJK (C7462664) so pin 1 on the board is VBAT on the plug, and the mounting pad numbers. Height 3.15 mm, as the 3-pin (LCSC listing).
+26. **Rev B USB-C, SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051.** From its drawing (not yet in `docs/datasheets`): pin names against Rev A's C2906289 so the golden netlist's J1 entries hold (VBUS A4B9/B4A9, GND A1B12/B1A12, SHIELD, CC1/CC2, DP1/DP2, DN1/DN2, SBU1/SBU2); the board notch for a 0.8 mm board; the face's reach past the board edge, derived as 2.50 mm (body 7.45 less the 4.95 board cut), not printed as one dimension: confirm with SHOU HAN or measure a sample. Nose with its silicone ring 10.04 × 4.26 mm (dip-lly.8).
+27. **Rev B RTC supercap, Seiko CPH3225A.** Not stated in the data read so far: leakage current and capacitance tolerance (the hold-up time rests on both); the VBACKUP absolute maximum (the RV-3032's table has no VBACKUP row; operating 1.3 to 5.5 V); the footprint, from Seiko's recommended land, built with kforge (no easyeda part: not at LCSC). Reflow 260 °C maximum, two passes. Stock: DigiKey had 0, 10k due 2026-12-14, 18-week lead (2026-11-07): check before ordering, and which house can buy and place it.
+28. **Second sources for two Rev A parts JLCPCB had none of on 2026-12-11.** The 4.7 µF 50 V 0805 X7R (C5159426, TDK C2012X7R1H475KT0A0E, seven per panel): candidates TDK CGA4J1X7R1H475KT0Y0N (C694229), HRE CGA0805X7R475K500MT (C6119944), CCTC TCC0805X7R475K500FT (C20416422); check each one's DC-bias curve at 20 V as VERIFY 19 did. The RV-3032-C7 (C5127802, TA-QC): C5366550 is the TA-QA variant, in stock; confirm with Micro Crystal's ordering code what QA changes before treating it as the same part.
 
 ---
 
