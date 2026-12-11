@@ -82,6 +82,7 @@ Every IC, transistor, diode, connector and switch on `main` and `half-b` checked
 | `jscj_MBR0540_C77337.pdf` | D4, D5 (C77337 is JSCJ, not onsemi) | JSCJ MBR0520 to MBR0580 | E, Mar 2015 | Cathode bar, 40 V |
 | `mcc_ESD5V0D3.pdf` | D6 | MCC ESD5V0D3 | Rev 3-2, Oct 2019 | Unidirectional, cathode on VBUS |
 | `shouhan_TYPE-C-16P-CB0.8-073_C2906289.pdf` | J1 | SHOU HAN approval spec | Drawing rev A, 2018-03-28 | Pad order, slots, notch |
+| `shouhan_TYPE-C-16PFS-2JCB0.8-H7.45_C3020051.pdf` | SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 IPX8, approval spec and drawing | A0 | 2021-10-27 | LCSC C3020051, fetched 2026-12-11 | main J1, Rev B (VERIFY 26): pin table; recommended layout (notch 10.20 × 4.95, signal pads 1.00 long, 0.30 and 0.60 wide; shell pads 1.20 × 1.40 at ±5.70, staggered); nose 2.50 long past the 4.95 body, 10.04 × 4.26 with its ring; 3 A, 20 V, IPX8 |
 | `gct_USB4105.pdf` | J1 contact functions | GCT USB4105 drawing | 2023-12-18 | Type-C contact IDs to functions (the SHOU HAN drawing names IDs only) |
 | `molex_104031-0811_C585350.pdf` | J2 microSD | Molex SD-104031-001 | B2 | Pin map, card-detect pads |
 | `jst_eSH.pdf` | `half-b` J4 | JST SH catalogue | Oct 2024 | Side-entry layout, pin 1 position. LCSC's PDF for C160403 is the old SR/SZ catalogue |
