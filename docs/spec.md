@@ -1,7 +1,7 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.67 (draft)
-**Date:** 2 December 2026
+**Spec version:** 0.68 (draft)
+**Date:** 11 December 2026
 **Scope:** Version 1 prototype
 **Repos:**
 - `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
@@ -180,7 +180,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 | ID | Requirement |
 |---|---|
-| STO-01 | Non-ejecting microSD socket with card detect, recessed flush with the case edge. |
+| STO-01 | Non-ejecting microSD socket, recessed flush with the case edge. Rev A wired its card-detect switch; Rev B leaves it unconnected, since its pull-up drew 33 µA in standby with a card in and firmware never read it (Albert, 2026-12-11, dip-lly.13). |
 | STO-02 | CLK, CMD, D0 and D3 are all wired, so the card works in SPI mode (CMD = MOSI, D0 = MISO, D3 = CS) or SDMMC 1-bit mode. |
 | STO-03 | Card VDD through a TPS22917 load switch (SD_EN), powered only while the card is in use. |
 | STO-04 | TPD4E05U06 ESD protection on the card lines; 10 kΩ pull-ups on CMD and D0. |
@@ -275,7 +275,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | 13 | EPD_A_CS | |
 | 14 | EPD_B_CS | |
 | 15 | EPD_DC | Shared by both panels |
-| 16 | EPD_RST | Shared by both panels |
+| 16 | EPD_A_RST | Panel A only. Rev A shared it with panel B, so panel A's begin reset panel B mid-refresh (dip-7cg.38) |
 | 17 | EPD_A_BUSY | |
 | 18 | EPD_B_BUSY | |
 | 21 | PWR_INT | RTC; charger INT and fuel gauge ALRT wired-OR; wakes on USB insertion |
@@ -285,7 +285,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | 41 | SD_CMD / MOSI | |
 | 42 | SD_D0 / MISO | |
 | 47 | SD_D3 / CS | |
-| 48 | SD_CD | |
+| 48 | EPD_B_RST | Panel B, across the hinge. Rev A: SD_CD (STO-01) |
 | 3 | SD_EN | 100 kΩ external pull-down |
 | 43, 44 | UART0 TX / RX | Test pads |
 | 19, 20 | USB D− / D+ | Native USB |
