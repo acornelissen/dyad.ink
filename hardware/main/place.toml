@@ -399,21 +399,6 @@ x = 23.6
 y = 3.6
 rot = 0
 
-[place.TP1]
-x = 8.56
-y = 31.35
-rot = 0
-
-[place.TP2]
-x = 3.81
-y = 32.39
-rot = 0
-
-[place.TP3]
-x = 23.65
-y = 18.21
-rot = 0
-
 [place.TP5]
 x = 53.0
 y = 31.3

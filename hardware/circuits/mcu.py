@@ -6,7 +6,7 @@ module's pins are checked against Espressif's WROOM-1/1U datasheet Table 3-1.
 
 from skidl import Net, subcircuit
 
-from parts import (NC, cap, esp32_module, r_10k, r_100k, r_33r, reset_switch, test_pad,
+from parts import (NC, cap, esp32_module, r_10k, r_100k, r_33r, pogo_row, reset_switch,
                    wire_switch)
 
 
@@ -22,9 +22,9 @@ def mcu(v3v3, gnd, io):
 
     # EN RC delay, Espressif's recommended 10 kOhm and 1 uF (datasheet section 9).
     en = Net("EN")
-    r5, c1, tp3 = r_10k(ref="R5"), cap("1uF 25V", ref="C1"), test_pad(ref="TP3")
+    r5, c1 = r_10k(ref="R5"), cap("1uF 25V", ref="C1")
     u["EN"] += en
-    en += r5[2], c1[1], tp3[1]
+    en += r5[2], c1[1]
     v3v3 += r5[1]
     gnd += c1[2]
     # SW4, the pinhole reset, pulls EN low. Both pads of each side are wired.
@@ -55,13 +55,14 @@ def mcu(v3v3, gnd, io):
         io[num] += r[1]
         gnd += r[2]
 
-    # MCU-04: UART0 on test pads.
+    # MCU-04: UART0 with EN and IO0 on J8, a pogo row for logs and UART
+    # flashing when USB-Serial-JTAG is silent (Rev B, dip-3oz; schematic.md 3.2).
     tx, rx = Net("UART0_TX"), Net("UART0_RX")
-    tp1, tp2 = test_pad(ref="TP1"), test_pad(ref="TP2")
     u["TXD0"] += tx
     u["RXD0"] += rx
-    tx += tp1[1]
-    rx += tp2[1]
+    j8 = pogo_row(ref="J8")
+    for pin, net in ((1, gnd), (2, v3v3), (3, tx), (4, rx), (5, en), (6, io[0])):
+        net += j8[pin]
 
     # IO35 to IO37 belong to the N16R8's octal PSRAM (datasheet Table 3-1 note b).
     for name in ("IO35", "IO36", "IO37"):
