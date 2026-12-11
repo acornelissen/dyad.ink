@@ -259,3 +259,17 @@ key = "island:GND:F.Cu@54,120"
 board = "hardware/half-b"
 because = "A 2.7 mm2 ground island with no via, on Rev A as built. Stitched at the next revision (bd bead filed 2026-12-09)."
 date = "2026-12-09"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
+board = "hardware/main"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-12-11"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
+board = "hardware/half-b"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
+date = "2026-12-11"
