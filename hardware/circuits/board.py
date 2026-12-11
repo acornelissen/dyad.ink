@@ -22,21 +22,18 @@ from hinge import PINOUT, hinge
 from mcu import mcu
 from peripherals import peripherals
 from power import power
-from parts import NC, ferrite_220r, fpc_fingers_24, link_0402, power_flag, probe_row, test_pad
+from parts import NC, ferrite_220r, fpc_fingers_24, power_flag, test_pad
 
 
 def panel_supply(v3v3, side, *, tp_ref):
-    """Per-panel supply on the parent sheet (schematic.md 3.8, DSP-18), with
-    the test point on the filtered rail (3.9)."""
-    v_bst = Net(f"3V3_BST_{side}")
-    v_epd_src = Net(f"3V3_EPD_{side}_SRC")
+    """Per-panel supply on the parent sheet (DSP-18), with the test point on
+    the filtered rail (3.9). The booster takes 3V3 directly and VCI comes
+    through FB1 (DSP-14); Rev B has no R26/R27 links (schematic.md 3.8)."""
     v_epd = Net(f"3V3_EPD_{side}")
-    r26, r27, fb1 = link_0402(ref="R26"), link_0402(ref="R27"), ferrite_220r(ref="FB1")
-    v3v3 += r26[1], r27[1]
-    v_bst += r26[2]
-    v_epd_src += r27[2], fb1[1]
+    fb1 = ferrite_220r(ref="FB1")
+    v3v3 += fb1[1]
     v_epd += fb1[2], test_pad(ref=tp_ref)[1]
-    return v_bst, v_epd
+    return v3v3, v_epd
 
 
 # Spec 4.9: ESP32-S3 GPIO to main-board net.
@@ -65,7 +62,7 @@ def main_board():
     gnd, v3v3 = n["GND"], n["3V3"]
     io = {num: n[name] for num, name in MAIN_GPIO.items()}
     gnd += power_flag(ref="#FLG01")[1]
-    v3v3 += power_flag(ref="#FLG02")[1]
+    # Rev B: U3's VOUT drives 3V3 directly (no R30), so 3V3 needs no flag.
     mcu(v3v3, gnd, io, tag="mcu")
     power(gnd, v3v3, n["SYS"], n["VBAT"], n["BAT_NTC"], n["BAT_NTC_RET"],
           n["USB_DP"], n["USB_DN"], n["I2C_SDA"], n["I2C_SCL"], n["PWR_INT"], tag="power")
@@ -76,10 +73,6 @@ def main_board():
     peripherals(v3v3, gnd, n["I2C_SDA"], n["I2C_SCL"], n["RTC_INT"], n["RTC_CLKOUT"], n["SD_EN"],
                 n["SD_CLK"], n["SD_CMD"], n["SD_D0"], n["SD_D3"], n["SD_CD"], n["LID"],
                 n["BTN_MENU"], n["BTN_L_PREV"], n["BTN_L_NEXT"], tag="peripherals")
-    # J7 sits on the bus side of R24/R25, so it sees what the displays see (3.8).
-    j7 = probe_row(ref="J7")
-    for pin, name in ((1, "SPI_SCLK"), (2, "SPI_MOSI"), (3, "LCD_SCS"), (4, "GND")):
-        n[name] += j7[pin]
     frontlight(n["SYS"], gnd, n["FL_COOL_PWM"], n["FL_WARM_PWM"], n["FL_COOL_MID"],
                n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
     cover_display(n["SYS"], gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],

@@ -445,7 +445,9 @@
     ]
   },
   "sheets": [],
-  "text_variables": {},
+  "text_variables": {
+    "KFORGE_FRAME_NM": "20000000,146000000"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

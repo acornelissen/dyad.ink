@@ -219,11 +219,6 @@ x = 4.5
 y = 42.0
 rot = 270
 
-[place.J7]
-x = 55.0
-y = 52.0
-rot = 90
-
 [place.L1]
 x = 47.9
 y = 24.6
@@ -359,31 +354,6 @@ x = 14.1
 y = 30.88
 rot = 0
 
-[place.R26]
-x = 44.0
-y = 31.05
-rot = 0
-
-[place.R27]
-x = 45.75
-y = 31.05
-rot = 90
-
-[place.R28]
-x = 44.61
-y = 34.12
-rot = 90
-
-[place.R29]
-x = 52.9
-y = 7.75
-rot = 0
-
-[place.R30]
-x = 26.0
-y = 28.4
-rot = 0
-
 [place.R31]
 x = 40.45
 y = 45.4
@@ -447,11 +417,6 @@ rot = 0
 [place.TP3]
 x = 23.65
 y = 18.21
-rot = 0
-
-[place.TP4]
-x = 45.9
-y = 27.6
 rot = 0
 
 [place.TP5]

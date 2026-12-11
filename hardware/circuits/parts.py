@@ -72,16 +72,6 @@ def r_5k1(*, ref):
     return resistor("5.1k", ref=ref, lcsc="C25905", mpn="0402WGF5101TCE", size="0402")
 
 
-def link_0805(*, ref):
-    """0 ohm link sized for hand soldering PPK2 wires (R30, spec 4.10)."""
-    return resistor("0", ref=ref, lcsc="C17477", mpn="0805W8F0000T5E", size="0805")
-
-
-def link_0402(*, ref):
-    """0 ohm link, 1 A jumper rating (Yageo RC_L V.14, UNI-ROYAL V.7)."""
-    return resistor("0", ref=ref, lcsc="C17168", mpn="0402WGF0000TCE", size="0402")
-
-
 def cap(value, *, ref):
     """Capacitors by value. HV panel rails get 50 V parts (DSP-17)."""
     choice = {
@@ -114,8 +104,7 @@ def ferrite_220r(*, ref):
 
 
 def power_flag(*, ref):
-    """Tells ERC a net is driven where no power_out pin can: GND, and 3V3,
-    which reaches the loads through the R30 PPK2 link (spec 4.10)."""
+    """Tells ERC a net is driven where no power_out pin can, such as GND."""
     return _part("power", "PWR_FLAG", value="PWR_FLAG", footprint="", ref=ref)
 
 
@@ -350,10 +339,11 @@ def booster_inductor(*, ref):
 
 
 def booster_fet(*, ref):
-    """Si1308EDL, Good Display's reference part (decided 2026-09-24), on a land
-    that also takes an AO3400A (SOT-23), both 1 G, 2 S, 3 D (VERIFY 15)."""
+    """Si1308EDL, Good Display's reference part (decided 2026-09-24), 1 G, 2 S,
+    3 D (VERIFY 15). Rev B: its own SC-70 land; Rev A's dual land also took an
+    AO3400A (schematic.md 3.8)."""
     return _part("Transistor_FET", "Si1308EDL", value="Si1308EDL",
-                 footprint="dyadink:SOT-23_SOT-323_Dual", lcsc="C469327",
+                 footprint="Package_TO_SOT_SMD:SOT-323_SC-70", lcsc="C469327",
                  mpn="SI1308EDL-T1-GE3", ref=ref)
 
 
