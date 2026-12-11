@@ -161,7 +161,7 @@
 		(layer "F.SilkS")
 		(uuid "61115d9f-524c-43f2-9018-8c28775e19da")
 	)
-	(fp_rect (start -2.7 -2.2) (end 2.7 1.9) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+	(fp_rect (start -2.75 -2.5) (end 2.75 1.9) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(layer "F.Fab")
