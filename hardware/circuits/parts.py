@@ -59,6 +59,11 @@ def r_100k(*, ref):
     return resistor("100k", ref=ref, lcsc="C25741", mpn="0402WGF1003TCE", size="0402")
 
 
+def r_470k(*, ref):
+    """R16, the 100k's family (JLCPCB stock checked 2026-12-11)."""
+    return resistor("470k", ref=ref, lcsc="C25790", mpn="0402WGF4703TCE", size="0402")
+
+
 def r_4k7(*, ref):
     return resistor("4.7k", ref=ref, lcsc="C25900", mpn="0402WGF4701TCE", size="0402")
 

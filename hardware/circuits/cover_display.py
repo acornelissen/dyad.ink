@@ -7,7 +7,7 @@ TI SLVSD88M Table 5-1.
 
 from skidl import Net, subcircuit
 
-from parts import cap, fpc_10, lcd_boost, lcd_boost_inductor, r_100k, test_pad
+from parts import cap, fpc_10, lcd_boost, lcd_boost_inductor, r_100k, r_470k, test_pad
 
 
 @subcircuit
@@ -38,7 +38,10 @@ def cover_display(sys_, gnd, sclk, mosi, scs, disp, extcomin):
 
     # DSP-09: 100 kOhm pull-downs hold the display's inputs low while the
     # MCU's pins float.
-    for ref, net in (("R13", sclk), ("R14", mosi), ("R15", scs), ("R16", disp)):
-        r = r_100k(ref=ref)
+    # Rev B: R16 on DISP is 470k, 7 uA in standby where 100k drew 33 uA while
+    # firmware holds DISP high (dip-lly.10, VERIFY 23).
+    for ref, net, part in (("R13", sclk, r_100k), ("R14", mosi, r_100k), ("R15", scs, r_100k),
+                           ("R16", disp, r_470k)):
+        r = part(ref=ref)
         net += r[1]
         gnd += r[2]
