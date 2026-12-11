@@ -379,7 +379,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 **Could**
 - **FW-17** SDMMC 1-bit backend.
 - **FW-18** Reading statistics layout.
-- **FW-21 Cover pet** (added 2026-11-07, dip-q1f.23): an optional pet on the cover display, off by default. Three to choose from: Howard the duck (punctual, fussy), Bernard the cat (aloof, sleepy) and Maude the donkey (stubborn, steady), each with its own hours and habits.
+- **FW-21 Cover pet** (added 2026-11-07, dip-q1f.23): an optional pet on the cover display, off by default. Three to choose from: Howard the duck (punctual, fussy), Bernard the cat (aloof, sleepy) and Benny the bookworm (greedy, bookish), each with its own hours and habits.
   - Each layout gives it a floor and its page is the background: the clock band with the cover behind it; the bottom edge when there is no band; the top of the hours in Clock (large); Book info's progress bar, as far as the reader has got.
   - Fed by reading: today's reading and the goal set its mood, and it sulks after days without. It never dies.
   - The ULP moves it each minute through deep sleep, drawing over the page's rows above the floor, which the main core keeps in RTC slow memory with the chosen pet's poses. The ULP reserve is 8160 bytes for them, the most it can have: the setting's own limit, 8176, overflows the RTC slow segment by 16 bytes.
