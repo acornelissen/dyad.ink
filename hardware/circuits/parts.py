@@ -80,7 +80,10 @@ def r_5k1(*, ref):
 def cap(value, *, ref):
     """Capacitors by value. HV panel rails get 50 V parts (DSP-17)."""
     choice = {
-        "4.7uF 50V": ("Capacitor_SMD:C_0805_2012Metric", "C5159426", "C2012X7R1H475KT0A0E"),
+        # TDK's automotive twin of Rev A's C2012X7R1H475K (out of stock at
+        # LCSC 2026-12-11): the same 1.25 mm body and the same DC-bias curve,
+        # about 2.0 uF at 20 V (TDK product center, VERIFY 28).
+        "4.7uF 50V": ("Capacitor_SMD:C_0805_2012Metric", "C694229", "CGA4J1X7R1H475KT0Y0N"),
         "1uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C106858", "CC0603KRX7R8BB105"),
         "10uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C596327", "CC0603MRX5R8BB106"),
         "100nF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C131394", "CC0402KRX7R9BB104"),
@@ -253,10 +256,13 @@ def rtc_supercap(*, ref):
 
 
 def rtc(*, ref):
-    """RV-3032-C7, replacing the unstocked RV-3028-C7 (decided 2026-09-25)."""
+    """RV-3032-C7, replacing the unstocked RV-3028-C7 (decided 2026-09-25).
+    Rev B takes the TA-QA (C5366550): QA is Micro Crystal's AEC-Q200
+    automotive grade of the same part, QC the commercial (datasheet ordering
+    information), and Rev A's QC had no stock on 2026-12-11 (VERIFY 28)."""
     return _part("dyadink", "RV-3032-C732.768KHZ-2.5PPM-TA-QC", value="RV-3032-C7",
-                 footprint="dyadink:OSC-SMD_8P-L3.2-W1.5-P0.90-BL", lcsc="C5127802",
-                 mpn="RV-3032-C7-32.768kHz-2.5ppm-TA-QC", ref=ref)
+                 footprint="dyadink:OSC-SMD_8P-L3.2-W1.5-P0.90-BL", lcsc="C5366550",
+                 mpn="RV-3032-C7-32.768KHZ-2.5PPM-TA-QA", ref=ref)
 
 
 def sd_switch(*, ref):
