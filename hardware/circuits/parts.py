@@ -284,10 +284,10 @@ def button(*, ref):
                  ref=ref)
 
 
-def probe_row(*, ref):
-    """J7: 4-pad SPI probe row at 1.27 mm, not fitted (schematic.md 3.8)."""
-    p = _part("Connector_Generic", "Conn_01x04", value="SPI probe",
-              footprint="Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical", ref=ref)
+def pogo_row(*, ref):
+    """J8: 6-pad row at 1.27 mm for a pogo clip, never fitted (schematic.md 3.2)."""
+    p = _part("Connector_Generic", "Conn_01x06", value="UART pogo",
+              footprint="Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical", ref=ref)
     p.dnp = True
     return _not_assembled(p)
 
