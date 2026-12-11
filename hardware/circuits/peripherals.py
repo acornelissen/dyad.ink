@@ -8,14 +8,15 @@ the TPD4E05U06 and DRV5032 datasheets, and Molex SD-104031-001.
 from skidl import Net, subcircuit
 
 from parts import (NC, button, cap, hall, microsd, r_4k7, r_10k, r_100k, rtc,
-                   sd_esd, sd_switch, test_pad, wire_switch)
+                   rtc_supercap, sd_esd, sd_switch, test_pad, wire_switch)
 
 
 @subcircuit
 def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd, sd_d0, sd_d3,
                 lid, btn_menu, btn_l_prev, btn_l_next):
-    # RTC. EVI must not float and VBACKUP goes to VSS through 10 kOhm with no
-    # backup source. CLKOUT drives the cover display's EXTCOMIN (DSP-10).
+    # RTC. EVI must not float, so it goes to VSS through 10 kOhm. Rev B backs
+    # VBACKUP with a supercap the RTC charges itself (dip-60s, schematic.md
+    # 3.6). CLKOUT drives the cover display's EXTCOMIN (DSP-10).
     u5, c37 = rtc(ref="U5"), cap("100nF 50V", ref="C37")
     evi, vbackup = Net("RTC_EVI"), Net("RTC_VBACKUP")
     v3v3 += u5["VDD"], c37[1]
@@ -26,10 +27,12 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     rtc_clkout += u5["CLKOUT"]
     evi += u5["EVI"]
     vbackup += u5["VBACKUP"]
-    for ref, net in (("R31", evi), ("R32", vbackup)):
-        r = r_10k(ref=ref)
-        net += r[1]
-        gnd += r[2]
+    r31 = r_10k(ref="R31")
+    evi += r31[1]
+    gnd += r31[2]
+    c38 = rtc_supercap(ref="C38")
+    vbackup += c38[1]
+    gnd += c38[2]
     r17 = r_100k(ref="R17")
     rtc_int += r17[1]
     v3v3 += r17[2]
