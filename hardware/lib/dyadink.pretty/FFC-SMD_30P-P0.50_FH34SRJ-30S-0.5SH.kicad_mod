@@ -203,8 +203,8 @@
 		)
 	)
 	(fp_rect
-		(start -8.75 -1.9)
-		(end 8.75 2.5)
+		(start -8.75 -2.5)
+		(end 8.75 1.9)
 		(stroke
 			(width 0.05)
 			(type solid)
