@@ -360,17 +360,27 @@ def booster_diode(*, ref):
 
 # --- connectors ------------------------------------------------------------
 
-def fpc_fingers_24(*, ref):
-    """One contact end of the hinge flex: bare fingers that mate with an
-    FH34SRJ-24S. Part of the flex itself, so nothing to buy or place."""
-    return _not_assembled(_part("Connector_Generic", "Conn_01x24", value="FPC 24 fingers",
-                                footprint="dyadink:FPC_Fingers_24P_P0.50_FH34SRJ", ref=ref))
-
-
 def fpc_24(*, ref):
     return _part("dyadink", "FH34SRJ-24S-0.5SH", value="FH34SRJ-24S-0.5SH(50)",
                  footprint="dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH",
                  lcsc="C324726", mpn="FH34SRJ-24S-0.5SH(50)", ref=ref)
+
+
+def fpc_fingers_30(*, ref):
+    """One contact end of Rev B's hinge flex: bare fingers that mate with an
+    FH34SRJ-30S. Part of the flex itself, so nothing to buy or place."""
+    return _not_assembled(_part("Connector_Generic", "Conn_01x30", value="FPC 30 fingers",
+                                footprint="dyadink:FPC_Fingers_30P_P0.50_FH34SRJ", ref=ref))
+
+
+def fpc_30(*, ref):
+    """Rev B's hinge connector (dip-lly.7). EasyEDA's land for C324727 already
+    matches Hirose's recommended pattern (FH34 catalogue p.8: 0.3 x 0.8
+    contacts, 0.4 x 0.8 tabs 31 and 32 between E 16.1 and F 16.9); its
+    courtyard is redrawn round the body and both tabs."""
+    return _part("dyadink", "FH34SRJ-30S-0.5SH", value="FH34SRJ-30S-0.5SH(50)",
+                 footprint="dyadink:FFC-SMD_30P-P0.50_FH34SRJ-30S-0.5SH",
+                 lcsc="C324727", mpn="FH34SRJ-30S-0.5SH(50)", ref=ref)
 
 
 # --- antenna relay (schematic.md 3.10) -----------------------------------------

@@ -10,30 +10,30 @@
 		(comment 2 "Generated: change the netlist and re-render, not this sheet")
 	)
 	(lib_symbols
-		(symbol "dyadink:FH34SRJ-24S-0.5SH"
+		(symbol "dyadink:FH34SRJ-30S-0.5SH"
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "FPC"
 				(id 0)
-				(at 0 34.29 0)
+				(at 0 41.91 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "FH34SRJ-24S-0.5SH"
+			(property "Value" "FH34SRJ-30S-0.5SH"
 				(id 1)
-				(at 0 -34.29 0)
+				(at 0 -41.91 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Footprint" "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+			(property "Footprint" "dyadink:FFC-SMD_30P-P0.50_FH34SRJ-30S-0.5SH"
 				(id 2)
-				(at 0 -36.83 0)
+				(at 0 -44.45 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -41,7 +41,7 @@
 					hide
 				)
 			)
-			(property "ki_fp_filters" "FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
+			(property "ki_fp_filters" "FFC-SMD_30P-P0.50_FH34SRJ-30S-0.5SH"
 				(id 5)
 				(at 0 0 0)
 				(effects
@@ -51,9 +51,9 @@
 					hide
 				)
 			)
-			(property "Datasheet" "https://lcsc.com/product-detail/Others_Hirose_FH34SRJ-24S-0-5SH-50_Hirose-HRS-FH34SRJ-24S-0-5SH-50_C324726.html"
+			(property "Datasheet" "https://lcsc.com/product-detail/Others_Hirose_FH34SRJ-30S-0-5SH-50_Hirose-HRS-FH34SRJ-30S-0-5SH-50_C324727.html"
 				(id 3)
-				(at 0 -39.37 0)
+				(at 0 -46.99 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -63,7 +63,7 @@
 			)
 			(property "Manufacturer" "HRS(广濑)"
 				(id 4)
-				(at 0 -41.91 0)
+				(at 0 -49.53 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -71,9 +71,9 @@
 					hide
 				)
 			)
-			(property "MPN" "FH34SRJ-24S-0.5SH(50)"
+			(property "MPN" "FH34SRJ-30S-0.5SH(50)"
 				(id 5)
-				(at 0 -44.45 0)
+				(at 0 -52.07 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -81,9 +81,9 @@
 					hide
 				)
 			)
-			(property "LCSC Part" "C324726"
+			(property "LCSC Part" "C324727"
 				(id 6)
-				(at 0 -46.99 0)
+				(at 0 -54.61 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -93,7 +93,7 @@
 			)
 			(property "ki_keywords" "FFC/FPC Connectors"
 				(id 8)
-				(at 0 -49.53 0)
+				(at 0 -57.15 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -101,10 +101,10 @@
 					hide
 				)
 			)
-			(symbol "FH34SRJ-24S-0.5SH_0_1"
+			(symbol "FH34SRJ-30S-0.5SH_0_1"
 				(rectangle
-					(start -6.35 31.75)
-					(end 3.81 -31.75)
+					(start -6.35 39.37)
+					(end 3.81 -39.37)
 					(stroke
 						(width 0)
 						(type default)
@@ -114,7 +114,7 @@
 					)
 				)
 				(circle
-					(center -5.08 30.48)
+					(center -5.08 38.10)
 					(radius 0.38)
 					(stroke
 						(width 0)
@@ -125,7 +125,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 29.21 0)
+					(at -8.89 36.83 0)
 					(length 2.54)
 					(name "1"
 						(effects
@@ -143,7 +143,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 26.67 0)
+					(at -8.89 34.29 0)
 					(length 2.54)
 					(name "2"
 						(effects
@@ -161,7 +161,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 24.13 0)
+					(at -8.89 31.75 0)
 					(length 2.54)
 					(name "3"
 						(effects
@@ -179,7 +179,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 21.59 0)
+					(at -8.89 29.21 0)
 					(length 2.54)
 					(name "4"
 						(effects
@@ -197,7 +197,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 19.05 0)
+					(at -8.89 26.67 0)
 					(length 2.54)
 					(name "5"
 						(effects
@@ -215,7 +215,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 16.51 0)
+					(at -8.89 24.13 0)
 					(length 2.54)
 					(name "6"
 						(effects
@@ -233,7 +233,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 13.97 0)
+					(at -8.89 21.59 0)
 					(length 2.54)
 					(name "7"
 						(effects
@@ -251,7 +251,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 11.43 0)
+					(at -8.89 19.05 0)
 					(length 2.54)
 					(name "8"
 						(effects
@@ -269,7 +269,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 8.89 0)
+					(at -8.89 16.51 0)
 					(length 2.54)
 					(name "9"
 						(effects
@@ -287,7 +287,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 6.35 0)
+					(at -8.89 13.97 0)
 					(length 2.54)
 					(name "10"
 						(effects
@@ -305,7 +305,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 3.81 0)
+					(at -8.89 11.43 0)
 					(length 2.54)
 					(name "11"
 						(effects
@@ -323,7 +323,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 1.27 0)
+					(at -8.89 8.89 0)
 					(length 2.54)
 					(name "12"
 						(effects
@@ -341,7 +341,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -1.27 0)
+					(at -8.89 6.35 0)
 					(length 2.54)
 					(name "13"
 						(effects
@@ -359,7 +359,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -3.81 0)
+					(at -8.89 3.81 0)
 					(length 2.54)
 					(name "14"
 						(effects
@@ -377,7 +377,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -6.35 0)
+					(at -8.89 1.27 0)
 					(length 2.54)
 					(name "15"
 						(effects
@@ -395,7 +395,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -8.89 0)
+					(at -8.89 -1.27 0)
 					(length 2.54)
 					(name "16"
 						(effects
@@ -413,7 +413,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -11.43 0)
+					(at -8.89 -3.81 0)
 					(length 2.54)
 					(name "17"
 						(effects
@@ -431,7 +431,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -13.97 0)
+					(at -8.89 -6.35 0)
 					(length 2.54)
 					(name "18"
 						(effects
@@ -449,7 +449,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -16.51 0)
+					(at -8.89 -8.89 0)
 					(length 2.54)
 					(name "19"
 						(effects
@@ -467,7 +467,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -19.05 0)
+					(at -8.89 -11.43 0)
 					(length 2.54)
 					(name "20"
 						(effects
@@ -485,7 +485,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -21.59 0)
+					(at -8.89 -13.97 0)
 					(length 2.54)
 					(name "21"
 						(effects
@@ -503,7 +503,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -24.13 0)
+					(at -8.89 -16.51 0)
 					(length 2.54)
 					(name "22"
 						(effects
@@ -521,7 +521,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -26.67 0)
+					(at -8.89 -19.05 0)
 					(length 2.54)
 					(name "23"
 						(effects
@@ -539,7 +539,7 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -29.21 0)
+					(at -8.89 -21.59 0)
 					(length 2.54)
 					(name "24"
 						(effects
@@ -557,8 +557,8 @@
 					)
 				)
 				(pin passive line
-					(at 8.89 29.21 180)
-					(length 5.08)
+					(at -8.89 -24.13 0)
+					(length 2.54)
 					(name "25"
 						(effects
 							(font
@@ -575,8 +575,8 @@
 					)
 				)
 				(pin passive line
-					(at 8.89 -29.21 180)
-					(length 5.08)
+					(at -8.89 -26.67 0)
+					(length 2.54)
 					(name "26"
 						(effects
 							(font
@@ -585,6 +585,114 @@
 						)
 					)
 					(number "26"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -29.21 0)
+					(length 2.54)
+					(name "27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -31.75 0)
+					(length 2.54)
+					(name "28"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "28"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -34.29 0)
+					(length 2.54)
+					(name "29"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "29"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -36.83 0)
+					(length 2.54)
+					(name "30"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "30"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 36.83 180)
+					(length 5.08)
+					(name "31"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "31"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 -36.83 180)
+					(length 5.08)
+					(name "32"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "32"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -738,7 +846,7 @@
 		)
 		(uuid "d679d0e6-a9f4-5fbd-b06d-3910de18366a")
 	)
-	(global_label "BAT_NTC_RET"
+	(global_label "VBAT"
 		(shape passive)
 		(at 29.21 27.94 180)
 		(effects
@@ -771,7 +879,7 @@
 		)
 		(uuid "50eddc14-035c-5afd-aa35-24806f56b512")
 	)
-	(global_label "BAT_NTC"
+	(global_label "VBAT"
 		(shape passive)
 		(at 29.21 30.48 180)
 		(effects
@@ -804,7 +912,7 @@
 		)
 		(uuid "9346d346-a314-5052-8d42-c55801919a0f")
 	)
-	(global_label "3V3"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 33.02 180)
 		(effects
@@ -837,7 +945,7 @@
 		)
 		(uuid "24a403f7-48fd-51a0-bf7b-5edaa2073cda")
 	)
-	(global_label "3V3"
+	(global_label "BAT_NTC_RET"
 		(shape passive)
 		(at 29.21 35.56 180)
 		(effects
@@ -870,7 +978,7 @@
 		)
 		(uuid "416eaadb-7f45-553d-9c7d-607e224174e7")
 	)
-	(global_label "GND"
+	(global_label "BAT_NTC"
 		(shape passive)
 		(at 29.21 38.1 180)
 		(effects
@@ -903,7 +1011,7 @@
 		)
 		(uuid "b135a762-baaa-502a-b8cf-1d4dff723c99")
 	)
-	(global_label "SPI_SCLK"
+	(global_label "3V3"
 		(shape passive)
 		(at 29.21 40.64 180)
 		(effects
@@ -936,7 +1044,7 @@
 		)
 		(uuid "0f342263-81da-5965-848a-bd9e453daa0b")
 	)
-	(global_label "GND"
+	(global_label "3V3"
 		(shape passive)
 		(at 29.21 43.18 180)
 		(effects
@@ -969,7 +1077,7 @@
 		)
 		(uuid "f6d8a1d7-bfdc-5249-8fb9-9381b90d655e")
 	)
-	(global_label "SPI_MOSI"
+	(global_label "3V3"
 		(shape passive)
 		(at 29.21 45.72 180)
 		(effects
@@ -1002,7 +1110,7 @@
 		)
 		(uuid "c2ba0374-d7ca-5a4c-bdb5-7c3fd1c38a0e")
 	)
-	(global_label "EPD_DC"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 48.26 180)
 		(effects
@@ -1035,7 +1143,7 @@
 		)
 		(uuid "7a40facf-7990-5cab-b3e6-ed4c595c8401")
 	)
-	(global_label "EPD_B_RST"
+	(global_label "SPI_SCLK"
 		(shape passive)
 		(at 29.21 50.8 180)
 		(effects
@@ -1068,7 +1176,7 @@
 		)
 		(uuid "0c6f3061-03e7-5d0f-9aa1-9f2545c762e8")
 	)
-	(global_label "EPD_B_CS"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 53.34 180)
 		(effects
@@ -1101,7 +1209,7 @@
 		)
 		(uuid "f4a16e8e-bc85-5d53-ace9-68e4c2656b74")
 	)
-	(global_label "EPD_B_BUSY"
+	(global_label "SPI_MOSI"
 		(shape passive)
 		(at 29.21 55.88 180)
 		(effects
@@ -1134,7 +1242,7 @@
 		)
 		(uuid "cb183ffc-3990-5b3f-a305-4984887f98f2")
 	)
-	(global_label "BTN_SELECT"
+	(global_label "EPD_DC"
 		(shape passive)
 		(at 29.21 58.42 180)
 		(effects
@@ -1167,7 +1275,7 @@
 		)
 		(uuid "ff094da6-d8fd-52db-827e-37239db6b43d")
 	)
-	(global_label "BTN_R_PREV"
+	(global_label "EPD_B_RST"
 		(shape passive)
 		(at 29.21 60.96 180)
 		(effects
@@ -1200,7 +1308,7 @@
 		)
 		(uuid "f62005aa-5926-5fa5-bd2c-158fa9bbd0bb")
 	)
-	(global_label "BTN_R_NEXT"
+	(global_label "EPD_B_CS"
 		(shape passive)
 		(at 29.21 63.5 180)
 		(effects
@@ -1233,7 +1341,7 @@
 		)
 		(uuid "0f88449d-b0f9-5365-87ff-95b1a27ee682")
 	)
-	(global_label "GND"
+	(global_label "EPD_B_BUSY"
 		(shape passive)
 		(at 29.21 66.04 180)
 		(effects
@@ -1266,7 +1374,7 @@
 		)
 		(uuid "a936950f-0d62-5e03-b73c-c2687301bc16")
 	)
-	(global_label "FL_COOL_MID"
+	(global_label "BTN_SELECT"
 		(shape passive)
 		(at 29.21 68.58 180)
 		(effects
@@ -1299,7 +1407,7 @@
 		)
 		(uuid "69d85578-a285-5bd2-bac3-8544e6a2114a")
 	)
-	(global_label "FL_COOL_RET"
+	(global_label "BTN_R_PREV"
 		(shape passive)
 		(at 29.21 71.12 180)
 		(effects
@@ -1332,7 +1440,7 @@
 		)
 		(uuid "18ca480e-b9c3-57b8-ace4-0f552a9f2c4c")
 	)
-	(global_label "FL_WARM_MID"
+	(global_label "BTN_R_NEXT"
 		(shape passive)
 		(at 29.21 73.66 180)
 		(effects
@@ -1365,7 +1473,7 @@
 		)
 		(uuid "3882f1f0-ffa0-5a13-816d-25de87e6486d")
 	)
-	(global_label "FL_WARM_RET"
+	(global_label "GND"
 		(shape passive)
 		(at 29.21 76.2 180)
 		(effects
@@ -1389,6 +1497,175 @@
 	)
 	(wire
 		(pts
+			(xy 31.75 78.74)
+			(xy 29.21 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "859187fc-5fbd-55e6-95be-ce8260c714fc")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 29.21 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "68c7de43-5d3c-5064-b21d-b346fbd4056a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 78.74 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(no_connect
+		(at 31.75 81.28)
+		(uuid "61fa51e8-7aa1-5964-abe3-718ddac24949")
+	)
+	(wire
+		(pts
+			(xy 31.75 83.82)
+			(xy 29.21 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b75c7a5-8547-5a0d-93ce-5a036c156186")
+	)
+	(global_label "FL_COOL_RET"
+		(shape passive)
+		(at 29.21 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1e85e456-ee3f-5723-ba83-9bb39414e358")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 83.82 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 86.36)
+			(xy 29.21 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0735c5a-0c1c-5a10-a9fe-7235183fe0a7")
+	)
+	(global_label "FL_COOL_MID"
+		(shape passive)
+		(at 29.21 86.36 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ce77138c-f57a-5a7a-bb8f-9612ddb6774d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 86.36 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 88.9)
+			(xy 29.21 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89403ce7-b164-5fc3-8e3a-2f521ca3a41f")
+	)
+	(global_label "FL_WARM_MID"
+		(shape passive)
+		(at 29.21 88.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a79c3423-7dc0-585d-be92-ae15803752c3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 88.9 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 91.44)
+			(xy 29.21 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "773cfe47-ca57-5fd7-8e3c-08b113384b3b")
+	)
+	(global_label "FL_WARM_RET"
+		(shape passive)
+		(at 29.21 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "79f22d1d-b38c-501f-9029-bb93265e1fc2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 91.44 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
 			(xy 49.53 17.78)
 			(xy 52.07 17.78)
 		)
@@ -1396,7 +1673,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "859187fc-5fbd-55e6-95be-ce8260c714fc")
+		(uuid "2b6d8b57-314b-5805-a0d7-952f99a9e949")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -1407,7 +1684,7 @@
 			)
 			(justify left)
 		)
-		(uuid "68c7de43-5d3c-5064-b21d-b346fbd4056a")
+		(uuid "ac0d179d-17ea-5f96-b782-2592de12907f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 52.07 17.78 0)
 			(hide yes)
@@ -1422,27 +1699,27 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 76.2)
-			(xy 52.07 76.2)
+			(xy 49.53 91.44)
+			(xy 52.07 91.44)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "70d10060-1eba-5983-88c5-4a7a74b53625")
+		(uuid "44149d6e-863a-5431-846d-83b682c8d7dd")
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 52.07 76.2 0)
+		(at 52.07 91.44 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "713e4b3e-ce4b-52fa-99eb-6565b70fd465")
+		(uuid "920f5362-846e-5859-85a5-237cf3f7e6e8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 52.07 76.2 0)
+			(at 52.07 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1454,8 +1731,8 @@
 		)
 	)
 	(symbol
-		(lib_id "dyadink:FH34SRJ-24S-0.5SH")
-		(at 40.64 46.99 0)
+		(lib_id "dyadink:FH34SRJ-30S-0.5SH")
+		(at 40.64 54.61 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1474,8 +1751,8 @@
 				)
 			)
 		)
-		(property "Value" "FH34SRJ-24S-0.5SH(50)"
-			(at 40.64 80.1337 0)
+		(property "Value" "FH34SRJ-30S-0.5SH(50)"
+			(at 40.64 95.3738 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1484,8 +1761,8 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadink:FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH"
-			(at 40.64 46.99 0)
+		(property "Footprint" "dyadink:FFC-SMD_30P-P0.50_FH34SRJ-30S-0.5SH"
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1495,8 +1772,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_Hirose_FH34SRJ-24S-0-5SH-50_Hirose-HRS-FH34SRJ-24S-0-5SH-50_C324726.html"
-			(at 40.64 46.99 0)
+		(property "Datasheet" "https://lcsc.com/product-detail/Others_Hirose_FH34SRJ-30S-0-5SH-50_Hirose-HRS-FH34SRJ-30S-0-5SH-50_C324727.html"
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1507,7 +1784,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 40.64 46.99 0)
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1517,8 +1794,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C324726"
-			(at 40.64 46.99 0)
+		(property "LCSC" "C324727"
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1528,8 +1805,8 @@
 				)
 			)
 		)
-		(property "MPN" "FH34SRJ-24S-0.5SH(50)"
-			(at 40.64 46.99 0)
+		(property "MPN" "FH34SRJ-30S-0.5SH(50)"
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1540,7 +1817,7 @@
 			)
 		)
 		(property "SKiDL Tag" "J6"
-			(at 40.64 46.99 0)
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1551,7 +1828,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 40.64 46.99 0)
+			(at 40.64 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1638,6 +1915,24 @@
 		)
 		(pin "26"
 			(uuid "7237f953-b944-5855-8bc0-7e0c8afc569c")
+		)
+		(pin "27"
+			(uuid "ed8d4fc4-946b-5d37-a477-eedb4eaab308")
+		)
+		(pin "28"
+			(uuid "8f09c425-3fe0-5f39-87ca-160e5529d258")
+		)
+		(pin "29"
+			(uuid "770e5fe2-b825-5196-b5ef-0e3d9a4ba153")
+		)
+		(pin "30"
+			(uuid "886ce864-99ec-54bc-b557-f309f6c0db20")
+		)
+		(pin "31"
+			(uuid "1f592238-6763-58fe-84c7-b13365a5f04d")
+		)
+		(pin "32"
+			(uuid "61bd634a-47fc-5fae-9853-7dffba4d5d11")
 		)
 		(instances
 			(project "main"

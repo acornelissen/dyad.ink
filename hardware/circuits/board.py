@@ -18,11 +18,11 @@ from cover_display import cover_display
 from epd_panel import epd_panel
 from frontlight import frontlight
 from half_b import half_b
-from hinge import PINOUT, hinge
+from hinge import MIRROR, PINOUT, SPARE, hinge
 from mcu import mcu
 from peripherals import peripherals
 from power import power
-from parts import NC, ferrite_220r, fpc_fingers_24, power_flag, test_pad
+from parts import NC, ferrite_220r, fpc_fingers_30, power_flag, test_pad
 
 
 def panel_supply(v3v3, side, *, tp_ref):
@@ -93,16 +93,18 @@ def half_b_board():
 def hinge_flex_board():
     """The hinge flex: P1 in main's J6, P2 in half-b's J1, each finger
     numbered for the pin it touches. A single-layer strip cannot reorder its
-    conductors, so finger n of P1 runs to finger 25 - n of P2 (schematic.md
-    3.7)."""
+    conductors, so finger n of P1 runs to finger 31 - n of P2 (schematic.md
+    3.7). The spare finger carries no conductor."""
     n = Nets()
-    p1, p2 = fpc_fingers_24(ref="P1"), fpc_fingers_24(ref="P2")
+    p1, p2 = fpc_fingers_30(ref="P1"), fpc_fingers_30(ref="P2")
     shared = {name for name in PINOUT.values() if list(PINOUT.values()).count(name) > 1}
     for pin, name in PINOUT.items():
         # On the flex each conductor is its own net: GND's four fingers are
         # separated by signals and a single layer cannot bridge them. They
         # become one net only inside the connectors. Suffixed by P1's finger.
-        n[f"{name}_{pin}" if name in shared else name] += p1[pin], p2[25 - pin]
+        n[f"{name}_{pin}" if name in shared else name] += p1[pin], p2[MIRROR - pin]
+    p1[SPARE] += NC
+    p2[MIRROR - SPARE] += NC
 
 
 def antenna_relay_board():
