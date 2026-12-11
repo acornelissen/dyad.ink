@@ -16,6 +16,13 @@ from kforge.golden import load_golden
 
 GOLDEN = Path(__file__).resolve().parents[1] / "tests" / "golden-netlist.yaml"
 
+# Rev B's hinge connector is a 30-way FH34SRJ; the flex maps J6 pin n to J1
+# pin 31 - n. Pin 26 is the spare (docs/schematic.md 3.7).
+HINGE_WAYS = 30
+MIRROR = HINGE_WAYS + 1
+SPARE = {"26"}
+FLEX_CONTACTS = {str(n) for n in range(1, HINGE_WAYS + 1)} - SPARE
+
 
 @pytest.fixture(scope="module")
 def golden():
@@ -58,9 +65,9 @@ def test_no_two_nets_share_a_leaf_name(golden):
 def test_every_hinge_signal_appears_on_both_sides(golden):
     """The hinge flex is a straight single-layer strip, and J6 and J1 face
     each other across the spine, so the strip's conductor on J6 pin n lands
-    on J1 pin 25 - n (docs/schematic.md 3.7). A net on J6 pin n of main must
-    be on J1 pin 25 - n of half-b. A pinout that drifts between the two
-    documents is invisible until the flex is made."""
+    on J1 pin 31 - n (docs/schematic.md 3.7, Rev B's 30-way). A net on J6
+    pin n of main must be on J1 pin 31 - n of half-b. A pinout that drifts
+    between the two documents is invisible until the flex is made."""
     main = golden.boards["main"].nets
     half_b = golden.boards["half-b"].nets
 
@@ -74,13 +81,25 @@ def test_every_hinge_signal_appears_on_both_sides(golden):
         return out
 
     a = pins(main, "J6")
-    b = {str(25 - int(p)): net for p, net in pins(half_b, "J1").items() if int(p) <= 24}
+    b = {str(MIRROR - int(p)): net for p, net in pins(half_b, "J1").items() if int(p) <= HINGE_WAYS}
     shared = set(a) & set(b)
     mismatched = {p: (a[p], b[p]) for p in shared if a[p] != b[p]}
     assert not mismatched, f"hinge pin nets disagree: {mismatched}"
-    # Pins 25 and 26 are the connector's mounting tabs, not flex contacts.
-    flex = {str(n) for n in range(1, 25)}
+    # Pins 31 and 32 are the connector's mounting tabs, not flex contacts.
+    flex = FLEX_CONTACTS
     assert flex <= shared, f"hinge pins missing on a side: {sorted(flex - shared, key=int)}"
+
+
+def test_the_spare_hinge_contact_is_unconnected_everywhere(golden):
+    """Pin 26 of J6 is the spare, between GND and FL_COOL_RET (schematic.md
+    3.7). Left unconnected on both boards and the flex, so it never sits on a
+    net beside the frontlight chain by accident."""
+    nc = {name: board.no_connect for name, board in golden.boards.items()}
+    for p in SPARE:
+        assert f"J6:{p}" in nc["main"]
+        assert f"J1:{MIRROR - int(p)}" in nc["half-b"]
+        assert f"P1:{p}" in nc["hinge-flex"]
+        assert f"P2:{MIRROR - int(p)}" in nc["hinge-flex"]
 
 
 def test_flex_ends_carry_what_their_connectors_carry(golden):
@@ -103,6 +122,7 @@ def test_flex_ends_carry_what_their_connectors_carry(golden):
     for end, board, conn in (("P1", "main", "J6"), ("P2", "half-b", "J1")):
         fingers = pins(flex, end)
         connector = pins(golden.boards[board].nets, conn)
-        assert set(fingers) == {str(n) for n in range(1, 25)}, end
+        expected = FLEX_CONTACTS if end == "P1" else {str(MIRROR - int(p)) for p in FLEX_CONTACTS}
+        assert set(fingers) == expected, end
         wrong = {p: (fingers[p], connector.get(p)) for p in fingers if fingers[p] != connector.get(p)}
         assert not wrong, f"{end} against {board} {conn}: {wrong}"
