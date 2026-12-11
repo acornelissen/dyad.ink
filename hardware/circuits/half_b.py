@@ -6,7 +6,7 @@ circuits; this is everything else on the daughterboard.
 
 from skidl import subcircuit
 
-from parts import (NC, battery_connector, button, cap, fpc_6, net_tie, r_100k, test_pad,
+from parts import (NC, battery_connector, button, cap, fpc_6, r_100k, test_pad,
                    wire_switch)
 
 
@@ -15,15 +15,14 @@ def half_b(n):
     """n is the board's name-to-net map."""
     gnd, v3v3, vbat = n["GND"], n["3V3"], n["VBAT"]
 
-    # Battery: 1 VBAT, 2 NTC, 3 GND. The NTC's return joins GND only here,
-    # at the connector's GND pin, through NT1 (PWR-07).
+    # Battery, Rev B: 1 VBAT, 2 NTC, 3 the NTC's own return, 4 GND. The
+    # return joins GND only at U2 on main (NT1 there), so it carries no
+    # charge current and half-b needs no tie of its own (PWR-07, dip-lly.6).
     j4 = battery_connector(ref="J4")
     vbat += j4[1]
     n["BAT_NTC"] += j4[2]
-    gnd += j4[3], j4[4], j4[5]
-    nt1 = net_tie(ref="NT1")
-    n["BAT_NTC_RET"] += nt1[1]
-    gnd += nt1[2]
+    n["BAT_NTC_RET"] += j4[3]
+    gnd += j4[4], j4[5], j4[6]
 
     # J3, panel B's LEDs: each chain's midpoint in and its return out.
     j3 = fpc_6(ref="J3")

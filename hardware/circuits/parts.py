@@ -303,15 +303,16 @@ def wire_switch(sw, net, gnd):
 # --- half-b (schematic.md 4) ----------------------------------------------------
 
 def battery_connector(*, ref):
-    """SH 1.0 3-pin, side entry; 4 and 5 are the mounting pads. Megastar
-    ZX-SH1.0-3PWT in place of the out-of-stock JST SM03B-SRSS-TB (decided
-    2026-10-06, superseding dip-l67; LCSC stock 90,495). Its drawing (v2.0):
-    20 mOhm contacts, 3.15 +/-0.2 mm tall, signal pads 0.5 x 1.7 and mount
-    pads 1.2 x 2.5 with rows 3.40 apart, which the easyeda footprint matches.
-    The JST symbol's pins (1 to 3, MP 4 and 5) fit it unchanged."""
-    return _part("dyadink", "SM03B-SRSS-TB", value="ZX-SH1.0-3PWT",
-                 footprint="dyadink:CONN-SMD_3P-P1.00_MEGASTAR_ZX-SH1.0-3PWT", lcsc="C7430445",
-                 mpn="ZX-SH1.0-3PWT", ref=ref)
+    """SH 1.0 4-pin, side entry; 5 and 6 are the mounting pads (Rev B,
+    dip-lly.6): Megastar ZX-SH1.0-4PWT, the 4-pin of Rev A's ZX-SH1.0-3PWT.
+    Its drawing (v2.0): 20 mOhm contacts, 1.0 A, 3.15 +/-0.2 mm tall,
+    signal pads 0.5 x 1.7 at 1.0 pitch and mount pads 1.2 x 2.5 at +/-2.6,
+    rows 3.40 apart, which the easyeda footprint matches. Neither it nor the
+    ZX-SH1.0-4PJK housing's drawing numbers the contacts: pad 1 is EasyEDA's,
+    at the same end as Rev A's, and the plug is wired to it on the board."""
+    return _part("dyadink", "ZX-SH1.0-4PWT", value="ZX-SH1.0-4PWT",
+                 footprint="dyadink:CONN-SMD_4P-P1.00_MEGASTAR_ZX-SH1.0-4PWT", lcsc="C7430446",
+                 mpn="ZX-SH1.0-4PWT", ref=ref)
 
 
 # --- MCU (schematic.md 3.2) ---------------------------------------------------
