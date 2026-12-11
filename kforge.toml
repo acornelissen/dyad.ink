@@ -29,3 +29,14 @@ fab = "nextpcb"
 fab = "jlcpcb-flex"
 layers = 1
 stiffener_layer = "User.3"
+
+[boards.main]
+# JLCPCB quote of Rev A.2 against NextPCB's Rev A order (dip-lly.18, 2026-12-11).
+# Rev A.2 has no via in a pad and declares tented 0.2/0.4 vias (dip-jbn), so
+# JLCPCB's standard process with its small-via tier applies. NextPCB's
+# package from the Rev A order stays in production/nextpcb.
+fab = "jlcpcb"
+
+[boards.half-b]
+# As main (dip-lly.18).
+fab = "jlcpcb"
