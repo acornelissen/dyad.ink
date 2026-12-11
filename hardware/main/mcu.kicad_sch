@@ -1727,7 +1727,7 @@
 		)
 		(uuid "a5b3fb72-b14a-5fc2-b2e8-76684f611114")
 	)
-	(global_label "EPD_RST"
+	(global_label "EPD_A_RST"
 		(shape passive)
 		(at 27.94 40.64 180)
 		(effects
@@ -2057,7 +2057,7 @@
 		)
 		(uuid "f4a47e7e-8ea3-53b5-befe-9bf50c366e67")
 	)
-	(global_label "SD_CD"
+	(global_label "EPD_B_RST"
 		(shape passive)
 		(at 66.04 68.58 270)
 		(effects

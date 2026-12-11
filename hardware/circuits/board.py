@@ -41,10 +41,11 @@ MAIN_GPIO = {
     0: "BTN_MENU", 1: "BTN_SELECT", 2: "BTN_L_PREV", 3: "SD_EN", 4: "BTN_L_NEXT",
     5: "BTN_R_PREV", 6: "BTN_R_NEXT", 7: "LID", 8: "RTC_INT", 9: "SPI_SCLK",
     10: "SPI_MOSI", 11: "LCD_SCS", 12: "LCD_DISP", 13: "EPD_A_CS", 14: "EPD_B_CS",
-    15: "EPD_DC", 16: "EPD_RST", 17: "EPD_A_BUSY", 18: "EPD_B_BUSY", 19: "USB_DN",
+    15: "EPD_DC", 16: "EPD_A_RST", 17: "EPD_A_BUSY", 18: "EPD_B_BUSY", 19: "USB_DN",
     20: "USB_DP", 21: "PWR_INT", 38: "I2C_SDA", 39: "I2C_SCL", 40: "SD_CLK",
     41: "SD_CMD", 42: "SD_D0", 45: "FL_COOL_PWM", 46: "FL_WARM_PWM", 47: "SD_D3",
-    48: "SD_CD",
+    # Rev B: IO48 resets panel B on its own (dip-7cg.38); it was SD_CD.
+    48: "EPD_B_RST",
 }
 
 
@@ -67,11 +68,11 @@ def main_board():
     power(gnd, v3v3, n["SYS"], n["VBAT"], n["BAT_NTC"], n["BAT_NTC_RET"],
           n["USB_DP"], n["USB_DN"], n["I2C_SDA"], n["I2C_SCL"], n["PWR_INT"], tag="power")
     v_bst, v_epd = panel_supply(v3v3, "A", tp_ref="TP11")
-    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
+    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_A_RST"],
               n["EPD_A_CS"], n["EPD_A_BUSY"], conn_ref="J3", tag="epd_panel")
     hinge(n, conn_ref="J6", tag="hinge")
     peripherals(v3v3, gnd, n["I2C_SDA"], n["I2C_SCL"], n["RTC_INT"], n["RTC_CLKOUT"], n["SD_EN"],
-                n["SD_CLK"], n["SD_CMD"], n["SD_D0"], n["SD_D3"], n["SD_CD"], n["LID"],
+                n["SD_CLK"], n["SD_CMD"], n["SD_D0"], n["SD_D3"], n["LID"],
                 n["BTN_MENU"], n["BTN_L_PREV"], n["BTN_L_NEXT"], tag="peripherals")
     frontlight(n["SYS"], gnd, n["FL_COOL_PWM"], n["FL_WARM_PWM"], n["FL_COOL_MID"],
                n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
@@ -83,7 +84,7 @@ def half_b_board():
     n = Nets()
     gnd, v3v3 = n["GND"], n["3V3"]
     v_bst, v_epd = panel_supply(v3v3, "B", tp_ref="TP3")
-    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_RST"],
+    epd_panel(v_bst, v_epd, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["EPD_DC"], n["EPD_B_RST"],
               n["EPD_B_CS"], n["EPD_B_BUSY"], conn_ref="J2", tag="epd_panel")
     hinge(n, conn_ref="J1", mirrored=True, tag="hinge")
     half_b(n, tag="half_b")

@@ -13,7 +13,7 @@ from parts import (NC, button, cap, hall, microsd, r_4k7, r_10k, r_100k, rtc,
 
 @subcircuit
 def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd, sd_d0, sd_d3,
-                sd_cd, lid, btn_menu, btn_l_prev, btn_l_next):
+                lid, btn_menu, btn_l_prev, btn_l_next):
     # RTC. EVI must not float and VBACKUP goes to VSS through 10 kOhm with no
     # backup source. CLKOUT drives the cover display's EXTCOMIN (DSP-10).
     u5, c37 = rtc(ref="U5"), cap("100nF 50V", ref="C37")
@@ -56,10 +56,10 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     v_sd += test_pad(ref="TP13")[1]
 
     # Socket. CLK, CMD, D0 and D3 wired for SPI or 1-bit SDMMC (STO-02);
-    # DAT1 and DAT2 unused. The card-detect switch closes to GND on insertion.
+    # DAT1, DAT2 and the card-detect switch unused.
     j2, c35 = microsd(ref="J2"), cap("1uF 25V", ref="C35")
     v_sd += j2["VDD"], c35[1]
-    gnd += j2["VSS"], c35[2], j2["CD_COM"]
+    gnd += j2["VSS"], c35[2]
     for pin in j2.pins:
         if pin.name == "SHIELD":
             gnd += pin
@@ -67,7 +67,9 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     sd_cmd += j2["CMD"]
     sd_d0 += j2["DAT0"]
     sd_d3 += j2["CD/DAT3"]
-    sd_cd += j2["CD"]
+    # Rev B: no card detect; R21 drew 33 uA in standby with a card in (dip-lly.13).
+    j2["CD"] += NC
+    j2["CD_COM"] += NC
     j2["DAT1"] += NC
     j2["DAT2"] += NC
     # STO-04: CMD and D0 pulled up to SD_VDD, never 3V3 (STO-05).
@@ -75,9 +77,6 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
         r = r_10k(ref=ref)
         net += r[2]
         v_sd += r[1]
-    r21 = r_100k(ref="R21")
-    sd_cd += r21[2]
-    v3v3 += r21[1]
 
     # Card-line ESD, one channel per line; the NC pads are for routing through.
     u7 = sd_esd(ref="U7")

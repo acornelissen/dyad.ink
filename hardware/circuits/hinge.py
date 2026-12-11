@@ -15,7 +15,7 @@ from parts import fpc_24
 PINOUT = {
     1: "GND", 2: "VBAT", 3: "VBAT", 4: "VBAT", 5: "BAT_NTC_RET", 6: "BAT_NTC",
     7: "3V3", 8: "3V3", 9: "GND", 10: "SPI_SCLK", 11: "GND", 12: "SPI_MOSI",
-    13: "EPD_DC", 14: "EPD_RST", 15: "EPD_B_CS", 16: "EPD_B_BUSY",
+    13: "EPD_DC", 14: "EPD_B_RST", 15: "EPD_B_CS", 16: "EPD_B_BUSY",
     17: "BTN_SELECT", 18: "BTN_R_PREV", 19: "BTN_R_NEXT", 20: "GND",
     21: "FL_COOL_MID", 22: "FL_COOL_RET", 23: "FL_WARM_MID", 24: "FL_WARM_RET",
 }

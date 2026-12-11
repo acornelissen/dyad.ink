@@ -1035,7 +1035,7 @@
 		)
 		(uuid "7a40facf-7990-5cab-b3e6-ed4c595c8401")
 	)
-	(global_label "EPD_RST"
+	(global_label "EPD_B_RST"
 		(shape passive)
 		(at 29.21 50.8 180)
 		(effects
