@@ -1893,7 +1893,7 @@
 		)
 		(uuid "78d55b62-5f89-5ea5-90d5-3fff7c51019f")
 	)
-	(global_label "EPD_RST"
+	(global_label "EPD_B_RST"
 		(shape passive)
 		(at 27.94 40.64 180)
 		(effects
