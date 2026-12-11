@@ -128,11 +128,15 @@ def test_pad(*, ref):
 # --- power (schematic.md 3.1, parts checked 2026-09-25) ------------------------
 
 def usb_c(*, ref):
-    """Mid-mount for a 0.8 mm board, 2.36 mm above it (decided 2026-09-25).
-    easyeda's SUB1/SUB2 typo renamed SBU1/SBU2 and the shell pin SHIELD."""
-    return _part("dyadink", "TYPE-C16PCB0.8073", value="TYPE-C 16P CB0.8 073",
-                 footprint="dyadink:USB-C-SMD_TYPE-C-16P-CB0.8-073", lcsc="C2906289",
-                 mpn="TYPE-C 16P CB0.8 073", ref=ref)
+    """Rev B (dip-lly.8): SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, mid-mount for a
+    0.8 mm board, its 2.50 mm nose standing past the board edge so it meets
+    the case's outer face. Drawing (2021-10-27): notch 10.20 wide, 4.95 deep;
+    signal pads 1.00 long from the notch's inner edge. easyeda's land kept
+    for its notched shell pads; its pins renumbered to Rev A's (A1B12, B4A9,
+    one shell pin 0 named SHIELD) so the golden netlist holds."""
+    return _part("dyadink", "TYPE-C16PFS2JCB0.8-H7.45IPX8", value="TYPE-C 16PFS 2JCB0.8-H7.45",
+                 footprint="dyadink:USB-C-SMD_SHOUHAN_TYPE-C-16PFS-2JCB0.8-H7.45",
+                 lcsc="C3020051", mpn="TYPE-C 16PFS 2JCB0.8-H7.45 IPX8", ref=ref)
 
 
 def vbus_tvs(*, ref):
