@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.68 (draft)
+**Spec version:** 0.69 (draft)
 **Date:** 11 December 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -62,7 +62,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | 78.8 × 129.9 mm. The boards and panels fit 75 × 118; the fore-edge stands out for a full wall round each closure magnet (MEC-17, MEC-18), the top for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03), and each end wall is 4.4 mm thick so the inner frame's spine end takes a tapped screw (decided 2026-11-08; M1.6 since 2026-11-25, MEC-08). Closed, the CNC case's spine (MEC-04, MEC-15) stands 4.25 mm proud of the spine edge: about 83.0 × 129.9 mm overall (2026-11-30, dip-s5l.18) |
+| PHY-01 | Size per half | Rev B: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Rev A's print and CNC cases stay 78.8 × 129.9 mm: its boards and panels fit 75 × 118; the top stands out for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03). Closed, the CNC case's spine (MEC-04, MEC-15) stands 4.25 mm proud of the spine edge: about 83.0 × 129.9 mm overall for Rev A (2026-11-30, dip-s5l.18), and about 81.9 × 119.3 for Rev B if its spine is unchanged |
 | PHY-02 | Closed thickness | ≤17.5 mm. The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted. The CNC case is 17.2 mm at the fore-edge and 17.4 mm at the spine, where its hinge stands the rims 0.2 mm apart (MEC-19); its covers sit in fixed seats, so panel tolerance doesn't add. Its front frame round the cover window stands 1.5 mm proud of Half A's face, so the book is 18.7 mm over it at the fore-edge and 18.9 mm at the spine (accepted 2026-11-25; 18.9 follows the hinge raise chosen 2026-11-30). |
 | PHY-03 | Mass | ≤250 g (goal). The CNC case is 165 g of aluminium; with panels, boards, cell and glass the book is estimated at about 290 g, not yet weighed (2026-11-30). |
 | PHY-04 | Hinge | 180° range on a free pin hinge (MEC-04): the closure magnets hold it shut and its stops hold it open flat; it does not hold an angle between (decided 2026-11-29, when the constant-torque hinge was dropped) |
