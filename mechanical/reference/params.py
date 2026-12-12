@@ -295,8 +295,9 @@ if REV_B:
     # Under the turned module J1's pads ended 0.70 below the module's, too
     # little to route D+, D- and CC out (Albert, 2026-12-12): J1 moves to the
     # bottom edge between the FPC notch and the fore edge, its shell pads
-    # 0.52 from the notch and 0.5 from the board's rounded corner.
-    USB_NOTCH_CENTRE_X = 64.75
+    # 0.5 from the notch (the shell pad's own shape reaches 0.07 past its
+    # box) and 0.37 above the bottom edge, as the drawing has them.
+    USB_NOTCH_CENTRE_X = 64.78
     # The microSD (J2) then has no bottom-edge place: it turns 90 degrees
     # above J1, its card through the fore wall, centred this high (Albert,
     # 2026-12-12; spec line 79). SD_CENTRE_X is Rev A's.

@@ -165,7 +165,7 @@ def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
     # Albert, 2026-12-12: J1 leaves the module's corner for the bottom edge
     # right of the FPC notch. Its shell pads reach 6.31 from its centre; the
     # notch's side stands 0.52 clear of the one, the fore edge 0.5 of the other.
-    assert p.USB_NOTCH_CENTRE_X == pytest.approx(64.75)
+    assert p.USB_NOTCH_CENTRE_X == pytest.approx(64.78)
     board = model.board_outline("A")
     cx = p.USB_NOTCH_CENTRE_X
     assert not board.is_inside(Vector(cx, INSET + 1.0, 0))
