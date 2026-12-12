@@ -22,7 +22,7 @@ from hinge import MIRROR, PINOUT, SPARE, hinge
 from mcu import mcu
 from peripherals import peripherals
 from power import power
-from parts import NC, ferrite_220r, fpc_fingers_30, power_flag, test_pad
+from parts import NC, ferrite_220r, fiducial, fpc_fingers_30, power_flag, test_pad
 
 
 def panel_supply(v3v3, side, *, tp_ref):
@@ -78,6 +78,8 @@ def main_board():
                n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
     cover_display(n["SYS"], gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],
                   n["RTC_CLKOUT"], tag="cover_display")
+    for i in (1, 2, 3):  # dip-lly.16: the placement machine's references
+        fiducial(ref=f"FID{i}")
 
 
 def half_b_board():
@@ -88,6 +90,8 @@ def half_b_board():
               n["EPD_B_CS"], n["EPD_B_BUSY"], conn_ref="J2", tag="epd_panel")
     hinge(n, conn_ref="J1", mirrored=True, tag="hinge")
     half_b(n, tag="half_b")
+    for i in (1, 2, 3):  # dip-lly.16, as main
+        fiducial(ref=f"FID{i}")
 
 
 def hinge_flex_board():
