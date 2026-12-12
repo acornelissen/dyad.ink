@@ -55,6 +55,7 @@ def test_outline_is_the_hirose_width_and_the_length(length):
     assert bb.max.Y - bb.min.Y == pytest.approx(p.HINGE_FLEX_WIDTH + abs(shift))
 
 
+@pytest.mark.skipif(p.REV != p.PLACE_REV, reason="place.toml holds the other revision's layout")
 @pytest.mark.parametrize(
     "board, ref, half", [("main", "J6", "A"), ("half-b", "J1", "B")]
 )

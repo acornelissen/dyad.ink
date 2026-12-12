@@ -10,6 +10,20 @@ update both places.
 import math
 import os
 
+# Which board revision the outlines are for. Rev A's boards are ordered
+# (rev-a.2) and both cases are built round them, so A stays the default.
+# DYADINK_REV=B gives Rev B's halves and boards (dip-lly), which the KiCad
+# projects now carry; `mise run model` writes both. The cases are Rev A's
+# only: case.py refuses Rev B.
+REV = os.environ.get("DYADINK_REV", "A")
+if REV not in ("A", "B"):
+    raise ValueError(f"DYADINK_REV is {REV!r}: A or B")
+REV_B = REV == "B"
+# Which revision hardware/*/place.toml holds. The tests that hold a board's
+# placement to the model run only in that revision; it turns to B when the
+# Rev B layout moves the parts (dip-lly.11).
+PLACE_REV = "A"
+
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
 # --------------------------------------------------------------------------
@@ -134,15 +148,25 @@ PRINT_WINDOW_POCKET = _whole_layers(PRINT_COVER_TAPE + PRINT_WINDOW_SHEET + PRIN
 # the outer face towards the inner cover.
 # --------------------------------------------------------------------------
 
-# PLACEHOLDER: PHY-01 says "approximately 75 x 118"; final size set with the case in Fusion.
-HALF_WIDTH = 75.0
-# PLACEHOLDER: PHY-01 says "approximately 75 x 118"; final size set with the case in Fusion.
-HALF_LENGTH = 118.0
-
 MIN_WALL = 1.2  # MEC-07: minimum wall thickness
 
-# PLACEHOLDER: the spec does not split the width beyond the panel between spine and fore-edge; the hinge (2026-09-27) was sized round the centred panel, and the case in Fusion sets the split.
-PANEL_HINGE_MARGIN = (HALF_WIDTH - PANEL_WIDTH) / 2
+# Rev B, PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5), edge by edge
+# from the panel: the spine face 5.05, the fore face 10.15, each end face
+# 7.0. The half here is the MEC-07 box the boards sit in, as on Rev A: the
+# CNC case's 4.4 mm end walls (CNC_END_WALL) stand 3.2 past it at each end,
+# and its fore face stands REV_B_MAGNET_STRIP past it for the closure
+# magnets, Rev A's CNC_HALF_WIDTH - HALF_WIDTH.
+REV_B_EDGES = {"spine": 5.05, "fore": 10.15, "end": 7.0}
+REV_B_END_WALL = 4.4
+REV_B_MAGNET_STRIP = 78.8 - 75.0
+
+# PLACEHOLDER: Rev A: PHY-01 said "approximately 75 x 118", and the boards were ordered at it. Rev B: PHY-01's width less the magnet strip; the fore bosses (dip-lly.1) may move the board's fore edge.
+HALF_WIDTH = REV_B_EDGES["spine"] + PANEL_WIDTH + REV_B_EDGES["fore"] - REV_B_MAGNET_STRIP if REV_B else 75.0
+# PLACEHOLDER: Rev A: PHY-01 said "approximately 75 x 118", and the boards were ordered at it. Rev B: PHY-01's length less the end walls' excess over MEC-07, the panel centred.
+HALF_LENGTH = PANEL_LENGTH + 2 * (REV_B_EDGES["end"] - (REV_B_END_WALL - MIN_WALL)) if REV_B else 118.0
+
+# PLACEHOLDER: Rev A: the spec did not split the width beyond the panel between spine and fore-edge; the hinge (2026-09-27) was sized round the centred panel. Rev B: PHY-01's spine edge.
+PANEL_HINGE_MARGIN = REV_B_EDGES["spine"] if REV_B else (HALF_WIDTH - PANEL_WIDTH) / 2
 # PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the case in Fusion sets it.
 PANEL_BOTTOM_MARGIN = (HALF_LENGTH - PANEL_LENGTH) / 2
 # Both panels' FPCs leave the glass's bottom edge and fold through a notch in
@@ -240,6 +264,12 @@ BOARD_CORNER_RADIUS = 1.0
 # plus 4.60 to the notch's end.
 USB_NOTCH_WIDTH = 9.24
 USB_NOTCH_DEPTH = 2.10 + 4.60
+if REV_B:
+    # Rev B's J1 is the SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 IPX8 (LCSC
+    # C3020051, dip-lly.8). Its drawing's recommended PCB layout: a notch
+    # 10.20 wide and 4.95 deep, the face 2.50 past the board edge.
+    USB_NOTCH_WIDTH = 10.20
+    USB_NOTCH_DEPTH = 4.95
 # J1 in main's place.toml, the position the board is routed with.
 USB_NOTCH_CENTRE_X = 10.0
 
@@ -297,6 +327,8 @@ HINGE_FLEX_BORE = HINGE_BARREL_DIAMETER - 2 * MIN_WALL
 HINGE_CONN_FROM_SPINE = 4.5  # each connector's origin from its board's spine edge
 HINGE_CONN_Y = {"A": 42.0, "B": 41.4}  # docs/schematic.md 3.7, flex pin order
 HINGE_FLEX_WIDTH = 12.5  # Hirose FH34 catalogue p9: G for 24 positions, +/-0.05
+if REV_B:
+    HINGE_FLEX_WIDTH = 15.5  # Hirose FH34 catalogue p9: G for 30 positions, +/-0.05 (VERIFY 24)
 HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip corners
 # JLCPCB single-layer flex, 25 um PI, 0.5 oz copper, 12.5/15 um coverlay: 0.07 mm (order form, 2026-11-05; dip-3jm.23).
 # Rev A's 36 mm flexes are NextPCB's 0.1 mm build (dip-0qh).
@@ -342,6 +374,7 @@ CELL_SIZE = (51.5, 67.34, 3.3)
 # Rev A's half-b was ordered round the datasheet cell plus a 1.0 mm gap: the L
 # is cut this far (across, down) from the board's top spine corner at the inset.
 REV_A_CELL_CUT = (52.5, 67.0)
+CELL_TO_BOARD = 1.0  # Rev A: the gap from the datasheet cell to the cut edge
 # Rev A print (dip-3jm.8): the cell's top end sits this deep in the top wall,
 # so the measured cell fits the ordered board. The print's top wall stands
 # out as far again, so MEC-07's wall stays behind it (dip-3jm.13). Not for
@@ -352,6 +385,24 @@ CELL_WALL_POCKET = 0.5
 # stops this far from the spine, so they lie flat on the floor; Albert cut
 # it back to about here on the bench (2026-11-01).
 CELL_LEADS_FROM = 30.0
+CELL_CUT = REV_A_CELL_CUT
+if REV_B:
+    # Rev B turns J4 into the cut edge (dip-lly.2), so the plug room goes and
+    # the cell moves down with the top wall: its far end still in the wall's
+    # CELL_WALL_POCKET, the cut edge CELL_TO_BOARD below its PCM end (size
+    # study, dip-lly.5): 43.89 up from the half's bottom.
+    CELL_CUT_EDGE = HALF_LENGTH - MIN_WALL + CELL_WALL_POCKET - CELL_SIZE[1] - CELL_TO_BOARD
+    CELL_CUT = (REV_A_CELL_CUT[0], HALF_LENGTH - MIN_WALL - BOARD_TO_WALL - CELL_CUT_EDGE)
+    # Rev B (dip-lly.11): half-b's J1, the 30-way FH34SRJ standing along y,
+    # drops until its retention tab is HINGE_TAB_TO_CUT clear of the cut
+    # edge, as Rev A's was (docs/schematic.md 3.7), to the 0.1 mm below;
+    # main's J6 stays Rev A's 0.6 above it, which the flex's jog takes up.
+    # The tab: 8.25 from the origin, 0.4 wide (FFC-SMD_30P-P0.50_FH34SRJ-30S,
+    # Hirose's land, FH34 catalogue p8).
+    FH34_30_TAB_REACH = 8.25 + 0.4 / 2
+    HINGE_TAB_TO_CUT = 0.5
+    _j1 = math.floor((CELL_CUT_EDGE - HINGE_TAB_TO_CUT - FH34_30_TAB_REACH) * 10) / 10
+    HINGE_CONN_Y = {"A": round(_j1 + 0.6, 1), "B": _j1}
 
 # --------------------------------------------------------------------------
 # Rev A print case (FDM on the H2D: PETG, with PLA as the support interface,

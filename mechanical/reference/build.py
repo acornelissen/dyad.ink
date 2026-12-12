@@ -68,10 +68,20 @@ def write_glass(glass, opening, stem):
     export_step(Compound(children=[body, ink], label=stem), EXPORTS / f"{stem}.step", timestamp=STEP_TIMESTAMP)
 
 
+def board_files():
+    """Each half's board DXF. Rev B's carry a suffix: both revisions'
+    outlines are checked in, and only Rev B's boards change."""
+    suffix = "-revb" if p.REV_B else ""
+    return {"A": f"board-main{suffix}.dxf", "B": f"board-half-b{suffix}.dxf"}
+
+
 def main():
     EXPORTS.mkdir(exist_ok=True)
-    write_board("A", EXPORTS / "board-main.dxf")
-    write_board("B", EXPORTS / "board-half-b.dxf")
+    for half, name in board_files().items():
+        write_board(half, EXPORTS / name)
+    if p.REV_B:
+        print(f"wrote {sorted(board_files().values())}")
+        return
     export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
     export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
     # The print's flex as well as the model's three.
