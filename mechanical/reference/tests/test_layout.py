@@ -106,11 +106,12 @@ def test_cover_display_is_centred_across_half_a_outer_face():
 
 def test_cover_display_leaves_the_bottom_strip():
     # 3.1 (v0.29) and the 3.3 layout rule: about 30 mm below the display for
-    # the module, USB-C, microSD and inductors.
-    assert model.cover_display().bounding_box().min.Y == pytest.approx(30.0)
+    # the module, USB-C, microSD and inductors. Rev B: 26.9, so MCU-03
+    # holds in the shorter half (Albert, 2026-12-12, dip-lly.22).
+    strip = 26.9 if p.REV_B else 30.0
+    assert model.cover_display().bounding_box().min.Y == pytest.approx(strip)
 
 
-@pytest.mark.xfail(p.REV_B, strict=True, reason="dip-lly.22: Rev B's shorter half brings the antenna edge within 10 mm")
 def test_cover_display_clears_the_antenna_window():
     # 3.1 (v0.29) and MCU-03: the display's top edge at least 10 mm from the
     # antenna window in Half A's top edge.

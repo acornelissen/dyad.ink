@@ -37,7 +37,7 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8).
 - **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the hinge connectors drop to J1 34.9 and J6 35.5, J1's tab 0.5 clear of the cut edge (dip-lly.11), and the flex is 15.5 wide.
 - **Not yet:** the placements in `place.toml` are Rev A's until the Rev B layout (`params.PLACE_REV`); the hinge, flex lengths and case.
-- **Open conflicts,** each an expected failure until decided: the cover display ends 6.9 mm from the antenna edge, MCU-03 wants 10 (dip-lly.22); the panel FPC folds reach into the bottom wall (dip-lly.23).
+- **Decided 2026-12-12 (Albert):** the cover display moves down to a 26.9 mm strip, so its top stays MCU-03's 10 mm from the antenna edge (dip-lly.22); the case's bottom end wall is pocketed 2.0 behind the panel FPC folds, leaving MEC-07 at the outer face (`FPC_FOLD_WALL_POCKET`, dip-lly.23); the bottom wall round USB-C thins to 2.0 so J1's face meets the outer face (`USB_FACE_REACH`, dip-lly.8). The two walls are for Rev B's case to cut.
 
 ## Rev A print case
 

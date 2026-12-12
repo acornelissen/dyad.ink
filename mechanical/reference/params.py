@@ -169,6 +169,17 @@ HALF_LENGTH = PANEL_LENGTH + 2 * (REV_B_EDGES["end"] - (REV_B_END_WALL - MIN_WAL
 PANEL_HINGE_MARGIN = REV_B_EDGES["spine"] if REV_B else (HALF_WIDTH - PANEL_WIDTH) / 2
 # PLACEHOLDER: the spec does not split the length beyond the panel between top and bottom; centred until the case in Fusion sets it.
 PANEL_BOTTOM_MARGIN = (HALF_LENGTH - PANEL_LENGTH) / 2
+if REV_B:
+    # Rev B (Albert, 2026-12-12, dip-lly.22): the shorter half would leave the
+    # display's top 6.9 mm from the antenna edge, so it moves down until
+    # MCU-03's 10 mm holds, to the 0.1 mm below: the strip under it is 26.9.
+    COVER_DISPLAY_BOTTOM_STRIP = math.floor((HALF_LENGTH - 10.0 - COVER_DISPLAY_LENGTH) * 10) / 10
+# How far past the cavity's bottom face the bottom wall is pocketed behind
+# the two FPC folds. Rev B (Albert, 2026-12-12, dip-lly.23): the 3.8 mm
+# bottom margin leaves the folds too little room, so the case's 4.4 mm end
+# wall is relieved behind them, away from its screws, as far as leaves
+# MEC-07's wall at the outer face.
+FPC_FOLD_WALL_POCKET = REV_B_END_WALL - 2 * MIN_WALL if REV_B else 0.0
 # Both panels' FPCs leave the glass's bottom edge and fold through a notch in
 # the board's bottom edge (decided 2026-09-27, dip-a2w; README FPC route).
 PANEL_FPC_EDGE = "bottom"
@@ -270,6 +281,11 @@ if REV_B:
     # 10.20 wide and 4.95 deep, the face 2.50 past the board edge.
     USB_NOTCH_WIDTH = 10.20
     USB_NOTCH_DEPTH = 4.95
+    # Its face stands 2.50 past the board edge (the same drawing). Rev B's
+    # case thins the bottom wall round the opening until the face meets the
+    # outer face (Albert, 2026-12-12, dip-lly.8): BOARD_TO_WALL less than
+    # that. Confirm the reach on a sample before the case is cut.
+    USB_FACE_REACH = 2.50
 # J1 in main's place.toml, the position the board is routed with.
 USB_NOTCH_CENTRE_X = 10.0
 
