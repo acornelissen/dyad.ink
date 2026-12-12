@@ -273,3 +273,94 @@ key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
 board = "hardware/half-b"
 because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model."
 date = "2026-12-11"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND:24d5e403"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND:42c68489"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND:c829bec6"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC1:451a3f4a"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC2:c1073b3a"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DN:03eb290f"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DN:c54dac8c"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DP:3c3957be"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DP:6e1a10ed"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:VBUS:9b7d593d"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:VBUS:a22192c6"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:unconnected-(J1-SBU1-PadA8):9311caa4"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:unconnected-(J1-SBU2-PadB8):781d6812"
+board = "hardware/main"
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run 1.00 from the notch's end, flush with it, and the shell pads straddle the notch's sides. Checked against the drawing 2026-12-12; the fab's own edge rule is not the 0.5 mm KiCad default."
+date = "2026-12-12"

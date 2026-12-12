@@ -112,3 +112,50 @@ def test_usb_c_face_meets_the_outer_face_through_a_thinned_wall():
     wall = p.USB_FACE_REACH - p.BOARD_TO_WALL
     assert wall == pytest.approx(2.0)
     assert p.MIN_WALL <= wall < END_WALL
+
+
+def j4_notch_box():
+    face, lead_end, bottom = p.J4_NOTCH
+    x0, x1 = sorted((p.HALF_WIDTH - face, p.HALF_WIDTH - lead_end))
+    return x0, x1, bottom, CUT_EDGE
+
+
+def test_j4_notch_takes_the_plug_beside_the_cell():
+    # dip-lly.2: the 4PJK plug, 5.00 x 7.00, lies in a notch in the cut edge
+    # with 0.5 round it, its lead end where the cell's leads leave the PCM
+    # end, 30 from the spine (CELL_LEADS_FROM).
+    x0, x1, y0, y1 = j4_notch_box()
+    assert (x1 - x0, y1 - y0) == pytest.approx((5.5, 8.0))
+    assert p.HALF_WIDTH - x0 == pytest.approx(30.0)
+    board = model.board_outline("B")
+    assert not board.is_inside(Vector((x0 + x1) / 2, (y0 + y1) / 2, 0))
+    assert board.is_inside(Vector(x1 + 0.05, (y0 + y1) / 2, 0))  # J4 beside it
+    assert board.is_inside(Vector((x0 + x1) / 2, y0 - 0.05, 0))
+
+
+def test_j4_mates_at_the_notch_end_facing_the_spine():
+    # The 4PWT's mating face is its footprint's +y 2.95 (the drawing's body
+    # front, level with the tabs' ends); at rotation 270 it faces the fore
+    # edge in half-b's view, so the plug heads for the spine. Its tabs end
+    # level with that face, so it stands 0.5 back from the notch's end, the
+    # board's copper-to-edge rule. Its contacts are centred on the notch.
+    import tomllib
+    from pathlib import Path
+
+    place = tomllib.loads((Path(__file__).resolve().parents[3] / "hardware/half-b/place.toml").read_text())["place"]["J4"]
+    x0, x1, y0, y1 = j4_notch_box()
+    assert place["rot"] % 360 == 270
+    assert place["x"] - 2.95 - 0.5 == pytest.approx(x1, abs=0.005)
+    assert place["y"] == pytest.approx((y0 + y1) / 2, abs=0.005)
+
+
+def test_usb_c_signal_pads_start_at_the_notch_end():
+    # C3020051 drawing, recommended layout: the signal pads run 1.00 from
+    # the notch's end, flush with it. In the footprint their inner ends are
+    # 1.65 below J1's origin (pads at -2.15, 1.00 long), so the origin sits
+    # 1.65 short of the notch end.
+    import tomllib
+    from pathlib import Path
+
+    place = tomllib.loads((Path(__file__).resolve().parents[3] / "hardware/main/place.toml").read_text())["place"]["J1"]
+    assert place["y"] + 1.65 == pytest.approx(INSET + p.USB_NOTCH_DEPTH, abs=0.005)

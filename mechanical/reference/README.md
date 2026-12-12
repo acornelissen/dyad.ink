@@ -37,7 +37,8 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8).
 - **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the hinge connectors drop to J1 34.9, its tab 0.5 clear of the cut edge, and J6 36.4, 1.5 above it and clear of main's module, turned 90 degrees to fit under the cover display (dip-lly.11), and the flex is 15.5 wide.
 - **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, read from the boards as ordered: `mise run case:parts` would now read Rev B's.
-- **Not yet:** the hinge, flex lengths and case; J4's notch in half-b's cut edge (dip-lly.2).
+- **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
+- **Not yet:** the hinge, flex lengths and case.
 - **Decided 2026-12-12 (Albert):** the cover display moves down to a 26.9 mm strip, so its top stays MCU-03's 10 mm from the antenna edge (dip-lly.22); the case's bottom end wall is pocketed 2.0 behind the panel FPC folds, leaving MEC-07 at the outer face (`FPC_FOLD_WALL_POCKET`, dip-lly.23); the bottom wall round USB-C thins to 2.0 so J1's face meets the outer face (`USB_FACE_REACH`, dip-lly.8). The two walls are for Rev B's case to cut.
 
 ## Rev A print case
