@@ -1,0 +1,6 @@
+lcsc = "C3020051"
+mpn = "TYPE-C 16PFS 2JCB0.8-H7.45 IPX8"
+height_above_mm = 2.86
+height_below_mm = 0.8
+source = "SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 IPX8 specification for approval, drawing A0 (2021-10-27), side view: 3.66 overall, 0.80 of it below the plane of the leads, for a 0.80 mm board. The sealing ring (10.04 x 4.26) round the nose, past the board edge, is not placed vertically by the drawing and is not in the model"
+verified_on = "2026-12-12"

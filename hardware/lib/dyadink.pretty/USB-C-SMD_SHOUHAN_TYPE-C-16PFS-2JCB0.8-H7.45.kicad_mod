@@ -398,4 +398,15 @@
 		(uuid "94b4b3ae-d799-4e89-8020-1fe2aaaf4b26")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/USB-C-SMD_SHOUHAN_TYPE-C-16PFS-2JCB0.8-H7.45.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )
