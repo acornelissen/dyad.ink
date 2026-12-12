@@ -279,6 +279,8 @@ BOARD_CORNER_RADIUS = 1.0
 # plus 4.60 to the notch's end.
 USB_NOTCH_WIDTH = 9.24
 USB_NOTCH_DEPTH = 2.10 + 4.60
+# J1 in main's place.toml, the position the board is routed with.
+USB_NOTCH_CENTRE_X = 10.0
 if REV_B:
     # Rev B's J1 is the SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 IPX8 (LCSC
     # C3020051, dip-lly.8). Its drawing's recommended PCB layout: a notch
@@ -290,8 +292,15 @@ if REV_B:
     # outer face (Albert, 2026-12-12, dip-lly.8): BOARD_TO_WALL less than
     # that. Confirm the reach on a sample before the case is cut.
     USB_FACE_REACH = 2.50
-# J1 in main's place.toml, the position the board is routed with.
-USB_NOTCH_CENTRE_X = 10.0
+    # Under the turned module J1's pads ended 0.70 below the module's, too
+    # little to route D+, D- and CC out (Albert, 2026-12-12): J1 moves to the
+    # bottom edge between the FPC notch and the fore edge, its shell pads
+    # 0.52 from the notch and 0.5 from the board's rounded corner.
+    USB_NOTCH_CENTRE_X = 64.75
+    # The microSD (J2) then has no bottom-edge place: it turns 90 degrees
+    # above J1, its card through the fore wall, centred this high (Albert,
+    # 2026-12-12; spec line 79). SD_CENTRE_X is Rev A's.
+    SD_FORE_Y = 20.2
 
 # --------------------------------------------------------------------------
 # Parts not chosen yet. Nothing is modelled for these; they are listed so
