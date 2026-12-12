@@ -1,0 +1,19 @@
+# Copper pours that carry current the router's tracks cannot, in the frame
+# of mechanical/exports/board-main-revb.dxf (mm, y up), as place.toml.
+# kforge board sync --pours draws each above the planes, pads joined solidly.
+
+# VBAT, from J6 (the hinge, VBAT on pins 2-6) towards the charger U2:
+# 2 A peak (VERIFY 21); the routed tracks carried 0.86 A at a 10 K rise
+# (dip-clc, 2026-12-12). F.Cu only, so signals cross it on B.Cu. It stops
+# short of U2 and its caps (C4, C5, C6): U2's 0.4 mm-pitch top-row balls
+# (VBUS, SYS, VBAT, GND) can only escape upwards, so the router joins the
+# VBAT ball and C6 to it for the last few millimetres. Its top edge stays
+# below J6's ground pin 7, which needs its via.
+[[pour]]
+net = "VBAT"
+layers = ["F.Cu"]
+outline = [
+  [5.30, 29.40], [17.80, 29.40], [17.80, 35.40], [20.40, 35.40], [20.40, 37.00],
+  [12.00, 37.00], [12.00, 32.00], [8.60, 32.00], [8.60, 31.60], [6.30, 31.60],
+  [6.30, 31.85], [5.30, 31.85],
+]
