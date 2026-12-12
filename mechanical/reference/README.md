@@ -35,8 +35,9 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 
 - **Halves:** PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5): from the panel, the spine face 5.05, the fore face 10.15, each end face 7.0. The model's half is the MEC-07 box inside the CNC case's 4.4 mm end walls and its 3.8 mm magnet strip, 73.77 x 112.93; the boards keep Rev A's 1.7 inset, 70.37 x 109.53.
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8).
-- **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the hinge connectors drop to J1 34.9 and J6 35.5, J1's tab 0.5 clear of the cut edge (dip-lly.11), and the flex is 15.5 wide.
-- **Not yet:** the placements in `place.toml` are Rev A's until the Rev B layout (`params.PLACE_REV`); the hinge, flex lengths and case.
+- **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the hinge connectors drop to J1 34.9, its tab 0.5 clear of the cut edge, and J6 36.4, 1.5 above it and clear of main's module, turned 90 degrees to fit under the cover display (dip-lly.11), and the flex is 15.5 wide.
+- **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, read from the boards as ordered: `mise run case:parts` would now read Rev B's.
+- **Not yet:** the hinge, flex lengths and case; J4's notch in half-b's cut edge (dip-lly.2).
 - **Decided 2026-12-12 (Albert):** the cover display moves down to a 26.9 mm strip, so its top stays MCU-03's 10 mm from the antenna edge (dip-lly.22); the case's bottom end wall is pocketed 2.0 behind the panel FPC folds, leaving MEC-07 at the outer face (`FPC_FOLD_WALL_POCKET`, dip-lly.23); the bottom wall round USB-C thins to 2.0 so J1's face meets the outer face (`USB_FACE_REACH`, dip-lly.8). The two walls are for Rev B's case to cut.
 
 ## Rev A print case
@@ -213,7 +214,7 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
 - `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
 - `RELAY_BOARD_SIZE` = 16.0 × 7.0: M2's antenna relay board, sized round two U.FL-R-SMT-1 courtyards 10 mm apart with 1.2 mm to each edge, and mounted by tape. Its place in the case is set in `case.py` (dip-4dx, dip-s5l.6).
-- `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm.
+- `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm. Rev B: 11.5, so MENU's pads clear the antenna keep-out.
 - `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
 - `MAGNET_INSET` = 6.0: magnet centre from the fore-edge and from the end edge.
 - `BOARD_TO_WALL` = 0.5: board edge to the inside of the wall.

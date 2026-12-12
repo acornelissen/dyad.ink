@@ -1,194 +1,194 @@
-# Placement for half-b, in the DXF frame of mechanical/exports/board-half-b.dxf
+# Placement for half-b, in the DXF frame of mechanical/exports/board-half-b-revb.dxf
 # (mm, y up, seen from the outer face: fore-edge on the left, spine on the right).
 # The panel B cluster copies main's panel A cluster, which uses the same sheet;
 # J1 faces main's J6 across the spine. Generated, then open to hand edits.
 
 [place.C1]
-x = 64.0
-y = 40.0
+x = 62.77
+y = 33.5
 rot = 90
 
 [place.C2]
-x = 64.0
-y = 44.5
+x = 62.77
+y = 38.0
 rot = 90
 
 [place.C10]
-x = 49.9
-y = 28.1
+x = 49.935
+y = 25.565
 rot = 0
 
 [place.C11]
-x = 42.7
-y = 27.4
+x = 42.735
+y = 24.865
 rot = 0
 
 [place.C12]
-x = 37.2
-y = 27.9
+x = 37.235
+y = 25.365
 rot = 0
 
 [place.C13]
-x = 36.95
-y = 24.9
+x = 36.985
+y = 22.465
 rot = 90
 
 [place.C14]
-x = 33.45
-y = 27.9
+x = 33.485
+y = 25.365
 rot = 0
 
 [place.C15]
-x = 34.7
-y = 24.9
+x = 34.735
+y = 22.465
 rot = 90
 
 [place.C16]
-x = 49.9
-y = 16.6
+x = 49.935
+y = 14.065
 rot = 0
 
 [place.C17]
-x = 40.7
-y = 24.65
+x = 40.735
+y = 22.215
 rot = 90
 
 [place.C18]
-x = 38.95
-y = 24.65
+x = 38.985
+y = 22.215
 rot = 90
 
 [place.C19]
-x = 32.7
-y = 24.65
+x = 32.735
+y = 22.215
 rot = 90
 
 [place.C20]
-x = 39.95
-y = 27.9
+x = 39.985
+y = 25.365
 rot = 90
 
 [place.C21]
-x = 42.2
-y = 24.4
+x = 42.235
+y = 21.865
 rot = 90
 
 [place.D1]
-x = 52.9
-y = 19.6
+x = 52.935
+y = 17.065
 rot = 90
 
 [place.D2]
-x = 51.9
-y = 24.6
+x = 51.935
+y = 22.065
 rot = 90
 
 [place.D3]
-x = 49.4
-y = 20.1
+x = 49.435
+y = 17.565
 rot = 90
 
 [place.FB1]
-x = 48.0
-y = 31.05
+x = 48.035
+y = 28.515
 rot = 0
 
 [place.J1]
-x = 70.5
-y = 41.4
+x = 69.27
+y = 34.9
 rot = 90
 
 [place.J2]
-x = 37.585
-y = 20.76
+x = 37.62
+y = 18.225
 rot = 0
 
 [place.J3]
-x = 56.935
-y = 21.11
+x = 56.97
+y = 18.575
 rot = 0
 
 [place.J4]
 x = 40.0
-y = 45.5
+y = 40.09
 rot = 180
 
 [place.L1]
-x = 47.9
-y = 24.6
+x = 47.935
+y = 22.065
 rot = 0
 
 [place.Q1]
-x = 46.4
-y = 19.1
+x = 46.435
+y = 16.565
 rot = 90
 
 [place.R1]
-x = 9.5
-y = 111.0
+x = 8.5
+y = 105.93
 rot = 0
 
 [place.R2]
 x = 9.5
-y = 51.0
+y = 48.972
 rot = 90
 
 [place.R3]
 x = 9.5
-y = 43.4
+y = 41.372
 rot = 90
 
 [place.R9]
-x = 46.4
-y = 21.9
+x = 46.435
+y = 19.365
 rot = 0
 
 [place.R10]
-x = 46.15
-y = 16.3
+x = 46.185
+y = 13.765
 rot = 180
 
 [place.SW1]
-x = 12.3
-y = 114.4
+x = 11.3
+y = 109.33
 rot = 180
 
 [place.SW2]
 x = 3.7
-y = 51.0
+y = 48.972
 rot = 270
 
 [place.SW3]
 x = 3.7
-y = 43.4
+y = 41.372
 rot = 270
 
 [place.TP1]
 x = 48.0
-y = 44.0
+y = 38.59
 rot = 0
 
 [place.TP2]
 x = 60.0
-y = 44.0
+y = 38.59
 rot = 0
 
 [place.TP3]
-x = 24.0
-y = 18.0
+x = 24.035
+y = 15.465
 rot = 0
 
 [place.TP5]
-x = 53.0
-y = 31.3
+x = 53.035
+y = 28.765
 rot = 0
 
 [place.TP6]
-x = 51.75
-y = 33.55
+x = 51.785
+y = 31.015
 rot = 0
 
 [place.TP7]
-x = 26.0
-y = 22.0
+x = 26.035
+y = 19.465
 rot = 0

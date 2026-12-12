@@ -86,10 +86,12 @@ def test_half_b_hinge_connector_keeps_its_tab_off_the_cut_edge():
     assert CUT_EDGE - tab < 0.6  # as high as that allows, to the 0.1 mm
 
 
-def test_the_hinge_connectors_stay_within_0_6_of_each_other():
-    # docs/schematic.md 3.7: J6 and J1 face each other across the spine
-    # within 0.6 mm of the same height, J6 the higher, as on Rev A.
-    assert p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"] == pytest.approx(0.6)
+def test_j6_stands_clear_of_the_turned_module():
+    # Albert, 2026-12-12: main's module turns 90 degrees to fit under the
+    # display's 26.9 line, its courtyard up to 27.63 under J6, so J6 stands
+    # 1.5 above half-b's J1, not Rev A's 0.6 (docs/schematic.md 3.7).
+    assert p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"] == pytest.approx(1.5)
+    assert p.HINGE_CONN_Y["A"] - 8.75 >= 27.63
 
 
 def test_the_hinge_flex_is_the_30_way_width():
