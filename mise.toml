@@ -141,7 +141,7 @@ uv run kforge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/
   --layer KEEPOUT_FPC_TAIL=User.6 --parts-keepout KEEPOUT_FPC_TAIL \
   --layer KEEPOUT_LCD_FPC=User.7 --parts-keepout KEEPOUT_LCD_FPC \
   --layer KEEPOUT_HINGE_FLEX=User.8 --parts-keepout KEEPOUT_HINGE_FLEX \
-  --place hardware/main/place.toml --copper-layers 4 --thickness 0.8 --refresh \
+  --place hardware/main/place.toml --pours hardware/main/pours.toml --copper-layers 4 --thickness 0.8 --refresh \
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA \
   --power-layer In1.Cu --power-layer In2.Cu
 # Sync reloads every footprint, which resets its reference label; put each
@@ -294,6 +294,7 @@ pcb=hardware/main/main.kicad_pcb
 # are copper the router would have to avoid. The board task pours them after.
 uv run kforge board sync --sch hardware/main/main.kicad_sch --pcb $pcb \
   --outline mechanical/exports/board-main-revb.dxf --place hardware/main/place.toml \
+  --pours hardware/main/pours.toml \
   --zone GND=In1.Cu --zone 3V3=In2.Cu --keepout KEEPOUT_ANTENNA --power-layer In1.Cu --power-layer In2.Cu
 uv run kforge board unroute --pcb $pcb --all
 # Escape the tight parts by hand-rule before the router sees them: the two
@@ -334,7 +335,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.2.11
+# kforge:begin v0.2.12
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
