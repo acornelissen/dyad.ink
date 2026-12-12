@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-63
+68
   9
 $SURFTAB1
  70
@@ -1377,7 +1377,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-5F
+64
 330
 8
 100
@@ -1573,7 +1573,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-7
+8
   0
 LAYER
   5
@@ -1707,6 +1707,30 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
+KEEPOUT_HINGE_FLEX
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+5C
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
 KEEPOUT_MAGNET
  70
 0
@@ -1723,7 +1747,7 @@ Continuous
   0
 LAYER
   5
-5A
+5F
 330
 1
 100
@@ -1845,7 +1869,7 @@ ACAD
   0
 APPID
   5
-60
+65
 330
 3
 100
@@ -1859,7 +1883,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-61
+66
 330
 3
 100
@@ -3061,9 +3085,105 @@ AcDbLine
  31
 0.0
   0
-CIRCLE
+LINE
   5
 58
+330
+17
+100
+AcDbEntity
+  8
+KEEPOUT_HINGE_FLEX
+100
+AcDbLine
+ 10
+71.17000000000002
+ 20
+43.15
+ 30
+0.0
+ 11
+71.17000000000002
+ 21
+26.65
+ 31
+0.0
+  0
+LINE
+  5
+59
+330
+17
+100
+AcDbEntity
+  8
+KEEPOUT_HINGE_FLEX
+100
+AcDbLine
+ 10
+71.17000000000002
+ 20
+26.65
+ 30
+0.0
+ 11
+72.07
+ 21
+26.65
+ 31
+0.0
+  0
+LINE
+  5
+5A
+330
+17
+100
+AcDbEntity
+  8
+KEEPOUT_HINGE_FLEX
+100
+AcDbLine
+ 10
+72.07
+ 20
+26.65
+ 30
+0.0
+ 11
+72.07
+ 21
+43.15
+ 31
+0.0
+  0
+LINE
+  5
+5B
+330
+17
+100
+AcDbEntity
+  8
+KEEPOUT_HINGE_FLEX
+100
+AcDbLine
+ 10
+72.07
+ 20
+43.15
+ 30
+0.0
+ 11
+71.17000000000002
+ 21
+43.15
+ 31
+0.0
+  0
+CIRCLE
+  5
+5D
 330
 17
 100
@@ -3083,7 +3203,7 @@ AcDbCircle
   0
 CIRCLE
   5
-59
+5E
 330
 17
 100
@@ -3103,7 +3223,7 @@ AcDbCircle
   0
 LINE
   5
-5B
+60
 330
 17
 100
@@ -3127,7 +3247,7 @@ AcDbLine
   0
 LINE
   5
-5C
+61
 330
 17
 100
@@ -3151,7 +3271,7 @@ AcDbLine
   0
 LINE
   5
-5D
+62
 330
 17
 100
@@ -3175,7 +3295,7 @@ AcDbLine
   0
 LINE
   5
-5E
+63
 330
 17
 100
@@ -4187,7 +4307,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-62
+67
   0
 DICTIONARYVAR
   5
@@ -4203,7 +4323,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-62
+67
 330
 2D
 100
