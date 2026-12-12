@@ -283,13 +283,6 @@ date = "2026-12-12"
 
 [[override]]
 gate = "PCB-DRC"
-key = "starved_thermal:GND:b33001df"
-board = "hardware/half-b"
-because = "Rev B half-b, after routing (2026-12-12): one pour spoke fits at J1 pad 24 (hinge GND); the pad is also joined by its own GND track to a plane via, so the spoke is extra copper, not the connection."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:4f74219f"
 board = "hardware/main"
 because = "kforge board stitch's tracks from Rev B J1's GND pads (A1B12, B1A12) to their vias start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the 0.25 track's edge is 0.375 mm from the notch only where it lies within its pad."

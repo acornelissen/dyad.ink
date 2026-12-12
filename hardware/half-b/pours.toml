@@ -1,0 +1,16 @@
+# Copper pours that carry current the router's tracks cannot, in the frame
+# of mechanical/exports/board-half-b-revb.dxf (mm, y up), as place.toml.
+# kforge board sync --pours draws each above the planes, pads joined solidly.
+
+# VBAT, the cell's J4 (pin 1) to the hinge connector J1 (pins 25-29): 2 A
+# peak (VERIFY 21); the routed tracks carried 0.75 A at a 10 K rise
+# (dip-clc, 2026-12-12). Along the cut edge from J4, down beside it, then
+# under J1's signal pins to its VBAT pins. F.Cu only, so J1's signals cross
+# it on B.Cu.
+[[pour]]
+net = "VBAT"
+layers = ["F.Cu"]
+outline = [
+  [53.50, 41.00], [56.00, 41.00], [56.00, 28.00], [68.40, 28.00], [68.40, 30.40],
+  [58.40, 30.40], [58.40, 43.30], [53.50, 43.30],
+]
