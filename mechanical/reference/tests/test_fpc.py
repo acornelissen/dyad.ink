@@ -84,16 +84,16 @@ def test_fpc_pin_1_is_on_the_right_in_the_board_view(half):
     assert board_x(half, fl_pin_1) > board_x(half, fl_pin_6)
 
 
-@pytest.mark.xfail(p.REV_B, strict=True, reason="dip-lly.23: Rev B's folds reach into the bottom wall")
 @pytest.mark.parametrize("radius", [p.FPC_BEND_RADIUS, 1.5, 2.0, p.FPC_BEND_RADIUS_MAX])
 @pytest.mark.parametrize("length", [p.PANEL_FPC_LENGTH, p.FL_FPC_LENGTH])
 def test_tail_reaches_its_connector_at_every_bend_radius(radius, length):
     """The fold drops straight a little before it turns. Its drop is never
-    negative, and the fold stays FPC_CLEARANCE inside the case wall."""
+    negative, and the fold stays FPC_CLEARANCE inside the case wall, or
+    the pocket in it behind the folds (Rev B, dip-lly.23)."""
     drop = model.fpc_drop(length, radius)
     assert drop >= -1e-9
     lowest = p.PANEL_BOTTOM_MARGIN - drop - radius - p.FPC_THICKNESS
-    assert lowest >= p.MIN_WALL + p.FPC_CLEARANCE
+    assert lowest >= p.MIN_WALL - p.FPC_FOLD_WALL_POCKET + p.FPC_CLEARANCE
 
 
 @pytest.mark.skipif(p.REV != p.PLACE_REV, reason="place.toml holds the other revision's layout")

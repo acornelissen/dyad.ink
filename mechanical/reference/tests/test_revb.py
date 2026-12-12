@@ -95,3 +95,18 @@ def test_the_hinge_connectors_stay_within_0_6_of_each_other():
 def test_the_hinge_flex_is_the_30_way_width():
     # Hirose FH34 catalogue p9: G 15.5 +/-0.05 for 30 positions (VERIFY 24).
     assert p.HINGE_FLEX_WIDTH == 15.5
+
+
+def test_the_fold_pocket_leaves_mec07_at_the_outer_face():
+    # dip-lly.23: the bottom end wall is pocketed behind the folds, at most
+    # as deep as leaves MEC-07 between the pocket and the outer face.
+    assert END_WALL - (p.MIN_WALL + p.FPC_FOLD_WALL_POCKET) >= p.MIN_WALL
+
+
+def test_usb_c_face_meets_the_outer_face_through_a_thinned_wall():
+    # dip-lly.8: the face stands 2.50 past the board edge, so the wall round
+    # the opening is that less BOARD_TO_WALL: under the 4.4 end wall, and
+    # still MEC-07.
+    wall = p.USB_FACE_REACH - p.BOARD_TO_WALL
+    assert wall == pytest.approx(2.0)
+    assert p.MIN_WALL <= wall < END_WALL

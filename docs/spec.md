@@ -75,7 +75,7 @@ Opened like a book, **Half A** is on the left and **Half B** on the right. Close
 
 **Half A**
 - Main board, panel A.
-- Cover display, centred across the outer face and set towards the top edge, so that about 30 mm of board is left below it (§3.3 layout rule) while its top edge stays at least 10 mm from the antenna window (MCU-03).
+- Cover display, centred across the outer face and set towards the top edge, so that about 30 mm of board is left below it (§3.3 layout rule) while its top edge stays at least 10 mm from the antenna window (MCU-03). Rev B's shorter half leaves 26.9 mm below it, to keep the 10 mm (Albert, 2026-12-12, dip-lly.22).
 - USB-C, microSD and pinhole reset on the bottom edge.
 - L-PREV and L-NEXT on the outer edge; MENU on the top edge, near the outer corner (§3.2).
 - Antenna window.
