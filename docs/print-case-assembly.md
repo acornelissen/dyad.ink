@@ -170,9 +170,9 @@ For each half:
 
 **If it is the clamp case** (`mise run case:clamp`, dip-3jm.46), stick on each half's foam before the flex goes in. Each tray's slot in the spine wall has a printed floor level with the flex's underside, and the foam presses the flex on to it, so the flex can't work out of its connector.
 
-- With the sandwich on the cloth, board side up (section 6, step 3), cut a strip of 2 mm foam tape 1.5 × 14 mm.
-- Stick it to the bezel's underside, in the bare strip between the bezel's spine edge and the board's edge, centred on the hinge connector (J6 on Half A, J1 on Half B). It goes beside the board, never on it: the board covers the flex from its edge inwards.
-- If the strip is wider than the gap, trim it; it must not lap on to the board.
+- With the sandwich on the cloth, board side up (section 6, step 3), cut a strip of 2 mm foam tape about 4 × 14 mm. Don't try to cut it 1.5 mm wide: a strip that narrow curls and stretches as it comes off the liner.
+- Peel it and lay it on the bezel's underside, centred on the hinge connector (J6 on Half A, J1 on Half B), with one long edge pressed against the board's edge, which acts as a fence. The rest overhangs the bezel's spine edge.
+- Trim it flush with the bezel's spine edge: run a sharp blade down along the plastic edge, cutting outwards, away from the board. What stays is the 1.5 mm between the board's edge and the bezel's, beside the board and never on it: the board covers the flex from its edge inwards.
 
 ![Half A cut across the flex: the foam on the bezel's underside beside the board's edge, pressing the flex on to the clamp floor in the slot; and the sandwich on the cloth, showing the foam strip centred on J6](figures/flex-clamp.svg)
 
