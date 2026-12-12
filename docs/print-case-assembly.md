@@ -168,6 +168,14 @@ For each half:
 
 ## 7. Hinge flex and install
 
+**If it is the clamp case** (`mise run case:clamp`, dip-3jm.46), stick on each half's foam before the flex goes in. Each tray's slot in the spine wall has a printed floor level with the flex's underside, and the foam presses the flex on to it, so the flex can't work out of its connector.
+
+- With the sandwich on the cloth, board side up (section 6, step 3), cut a strip of 2 mm foam tape 1.5 × 14 mm.
+- Stick it to the bezel's underside, in the bare strip between the bezel's spine edge and the board's edge, centred on the hinge connector (J6 on Half A, J1 on Half B). It goes beside the board, never on it: the board covers the flex from its edge inwards.
+- If the strip is wider than the gap, trim it; it must not lap on to the board.
+
+![Half A cut across the flex: the foam on the bezel's underside beside the board's edge, pressing the flex on to the clamp floor in the slot; and the sandwich on the cloth, showing the foam strip centred on J6](figures/flex-clamp.svg)
+
 1. Thread one end of the hinge flex through **Half A's spine notch** (open to the rim, as Half B's is) from the barrel side, plug it into J6 on Half A's sandwich, and lock the actuator.
 2. Nothing goes on the ledge round the display aperture. Nothing holds a plunger out until the board is in, and one that has slid in catches its switch as the sandwich goes in, so tilt the book until the tray's top fore corner is lowest and check its three caps have dropped fully out. Do the same for Half B. With the book open flat, hold Half A's sandwich bezel up over its tray, square to it, and lower it straight in. The board drops into the lip on to the ledges, and the display, on its pads, drops face down between the low guides round its floor pocket, whose sloped tops slide it into place, just clear of the ledge. Keep it square as it goes down; don't push it in sideways.
 3. Press the bezel down until it sits on the tray's walls all round, with the board on its ledges. Nothing grips the board's edge, so it needs no force; hold the bezel down until the screws are in.
