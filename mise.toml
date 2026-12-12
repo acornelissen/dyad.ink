@@ -299,6 +299,9 @@ uv run kforge board unroute --pcb $pcb --all
 # and the ground pads of the fine-pitch parts.
 uv run kforge board fanout --pcb $pcb --ref U2 --ref U11 --clearance 0.15
 uv run kforge board fanout --pcb $pcb --ref J1 --net VBUS --clearance 0.15
+# Rev B's J1 pads run flush to its notch, as its drawing lays them, and the
+# router will not start a trace from them: stub D+, D- and CC out first.
+uv run kforge board fanout --pcb $pcb --ref J1 --net USB_DP --net USB_DN --net USB_CC1 --net USB_CC2 --clearance 0.15
 uv run kforge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.15
 # The hinge connector's GND and 3V3 pads sit between signal pads at 0.5 mm.
 uv run kforge board fanout --pcb $pcb --ref J6 --net GND --net 3V3 --clearance 0.15
@@ -314,9 +317,9 @@ uv run kforge board fixvias --pcb $pcb --plane-net GND --plane-net 3V3 || true
 # Fanout vias the router did not use dangle; they are locked, so KiCad's own
 # cleanup would keep them.
 uv run kforge board clean --pcb $pcb
-# The battery path and the 3V3 converter's input and output carry the whole
+# The battery path carries the whole load (VBAT, SYS); Rev B's floor is 0.8
 # load; the router leaves them at the Power class's 0.25 mm.
-uv run kforge board widen --pcb $pcb --net VBAT --net SYS --net 3V3_SRC --width 1.0
+uv run kforge board widen --pcb $pcb --net VBAT --net SYS --width 1.0
 """
 
 [tasks."test:mech"]

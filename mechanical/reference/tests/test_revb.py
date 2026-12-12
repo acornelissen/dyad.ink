@@ -159,3 +159,16 @@ def test_usb_c_signal_pads_start_at_the_notch_end():
 
     place = tomllib.loads((Path(__file__).resolve().parents[3] / "hardware/main/place.toml").read_text())["place"]["J1"]
     assert place["y"] + 1.65 == pytest.approx(INSET + p.USB_NOTCH_DEPTH, abs=0.005)
+
+
+def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
+    # Albert, 2026-12-12: J1 leaves the module's corner for the bottom edge
+    # right of the FPC notch. Its shell pads reach 6.31 from its centre; the
+    # notch's side stands 0.52 clear of the one, the fore edge 0.5 of the other.
+    assert p.USB_NOTCH_CENTRE_X == pytest.approx(64.75)
+    board = model.board_outline("A")
+    cx = p.USB_NOTCH_CENTRE_X
+    assert not board.is_inside(Vector(cx, INSET + 1.0, 0))
+    assert board.is_inside(Vector(cx - p.USB_NOTCH_WIDTH / 2 - 0.3, INSET + 1.0, 0))
+    fpc_notch_side = max(bb.max.X for bb in [model.fpc_notch("A").bounding_box()])
+    assert cx - 6.31 - fpc_notch_side >= 0.5
