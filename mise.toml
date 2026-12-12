@@ -186,7 +186,7 @@ uv run kforge board sync --sch hardware/half-b/half-b.kicad_sch --pcb hardware/h
   --layer OUTLINE=Edge.Cuts --layer KEEPOUT_FPC_FOLD=User.2 --layer KEEPOUT_MAGNET=User.4 --layer BUTTONS=User.5 \
   --layer KEEPOUT_FPC_TAIL=User.6 --parts-keepout KEEPOUT_FPC_TAIL \
   --layer KEEPOUT_HINGE_FLEX=User.8 --parts-keepout KEEPOUT_HINGE_FLEX \
-  --place hardware/half-b/place.toml --copper-layers 4 --thickness 0.8 --refresh \
+  --place hardware/half-b/place.toml --pours hardware/half-b/pours.toml --copper-layers 4 --thickness 0.8 --refresh \
   --zone GND=F.Cu,In1.Cu,B.Cu --zone 3V3=In2.Cu \
   --power-layer In1.Cu --power-layer In2.Cu
 # Sync reloads every footprint, which resets its reference label.
@@ -202,6 +202,7 @@ pcb=hardware/half-b/half-b.kicad_pcb
 # As main: route against the inner planes only, outer pours after.
 uv run kforge board sync --sch hardware/half-b/half-b.kicad_sch --pcb $pcb \
   --outline mechanical/exports/board-half-b-revb.dxf --place hardware/half-b/place.toml \
+  --pours hardware/half-b/pours.toml \
   --zone GND=In1.Cu --zone 3V3=In2.Cu --power-layer In1.Cu --power-layer In2.Cu
 uv run kforge board unroute --pcb $pcb --all
 # The panel connector's ground pads, as main's J3.
