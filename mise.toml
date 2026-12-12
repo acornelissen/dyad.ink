@@ -118,11 +118,14 @@ uv run --quiet --only-group mechanical python mechanical/reference/board_parts.p
 """
 
 [tasks.model]
-description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs)"
+description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs), and Rev B's board DXFs"
 # ezdxf writes the DXF objects section in set order, which follows Python's
 # per-run hash seed. A fixed seed makes an unchanged model an unchanged file.
 env = { PYTHONHASHSEED = "0" }
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build.py"
+run = [
+  "uv run --quiet --only-group mechanical python mechanical/reference/build.py",
+  "DYADINK_REV=B uv run --quiet --only-group mechanical python mechanical/reference/build.py",
+]
 
 [tasks.capture]
 description = "Build each board's SKiDL circuit and render its schematic"

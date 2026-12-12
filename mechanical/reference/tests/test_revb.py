@@ -1,0 +1,97 @@
+"""Rev B's halves and boards (dip-lly), built with DYADINK_REV=B.
+
+PHY-01 is 77.6 x 119.3 per half for Rev B (Albert, 2026-12-11), from the
+size study (dip-lly.5): from the panel, the spine face 5.05, the fore face
+10.15 and each end face 7.0. The half in the model is the MEC-07 box the
+boards sit in; the CNC case's 4.4 mm end walls and its magnet strip along
+the fore edge stand outside it, as on Rev A. These run only in that mode;
+scripts/check.sh runs them with the tests that hold for both revisions.
+"""
+
+import pytest
+from build123d import Vector
+
+import model
+import params as p
+
+pytestmark = pytest.mark.skipif(not p.REV_B, reason="DYADINK_REV=B only")
+
+INSET = p.MIN_WALL + p.BOARD_TO_WALL
+END_WALL = 4.4  # MEC-08: the CNC case's end walls, which take the frame's M1.6
+CUT_EDGE = 43.89  # dip-lly.5, 2026-12-11 re-run: half-b's cut edge, from the bottom
+
+
+def bounds(shape):
+    bb = shape.bounding_box()
+    return (bb.min.X, bb.min.Y, bb.max.X, bb.max.Y)
+
+
+def test_the_case_round_the_half_is_phy01():
+    width = p.HALF_WIDTH + p.REV_B_MAGNET_STRIP
+    length = p.HALF_LENGTH + 2 * (END_WALL - p.MIN_WALL)
+    assert (width, length) == pytest.approx((77.6, 119.3), abs=0.05)
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_the_panel_sits_where_the_size_study_put_it(half):
+    x0, y0, x1, y1 = bounds(model.panel(half))
+    assert x0 == pytest.approx(5.05)  # the spine face to the panel
+    assert p.HALF_WIDTH + p.REV_B_MAGNET_STRIP - x1 == pytest.approx(10.15)  # the fore face
+    end = 7.0 - (END_WALL - p.MIN_WALL)
+    assert (y0, p.HALF_LENGTH - y1) == pytest.approx((end, end))  # each end face, less the end wall
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_the_board_keeps_rev_a_inset_from_every_wall(half):
+    # Spine, bottom and top: MEC-07 and BOARD_TO_WALL, as Rev A. Fore: 5.5
+    # inside the fore face, Rev A's 78.8 - 73.3, the room its fore screws
+    # and the closure magnets take.
+    x0, y0, x1, y1 = bounds(model.board_outline(half))
+    assert (x0, y0) == pytest.approx((INSET, INSET))
+    assert y1 == pytest.approx(p.HALF_LENGTH - INSET)
+    assert p.HALF_WIDTH + p.REV_B_MAGNET_STRIP - x1 == pytest.approx(78.8 - (75.0 - INSET))
+
+
+def test_rev_b_boards_are_smaller_than_rev_a():
+    # dip-lly.5: about 1.3 at the spine and 2.5 at each end.
+    x0, y0, x1, y1 = bounds(model.board_outline("A"))
+    rev_a = (75.0 - 2 * INSET, 118.0 - 2 * INSET)
+    assert rev_a[0] - (x1 - x0) == pytest.approx(1.23, abs=0.01)
+    assert rev_a[1] - (y1 - y0) == pytest.approx(2 * 2.535, abs=0.01)
+
+
+def test_half_b_is_cut_at_the_size_study_edge():
+    # The cell moves down with the top wall: its far end still in the wall's
+    # pocket, the board's cut edge 1.0 below its measured length.
+    board = model.board_outline("B")
+    right = p.HALF_WIDTH - INSET
+    assert p.HALF_LENGTH - INSET - p.CELL_CUT[1] == pytest.approx(CUT_EDGE, abs=0.005)
+    x = right - 1.0  # in the cell's column
+    assert board.is_inside(Vector(x, CUT_EDGE - 0.05, 0))
+    assert not board.is_inside(Vector(x, CUT_EDGE + 0.05, 0))
+    assert board.is_inside(Vector(right - p.CELL_CUT[0] - 0.05, p.HALF_LENGTH - INSET - 1.0, 0))
+
+
+def test_the_cell_is_clear_of_half_b():
+    cell = model.cell_outline()
+    assert (model.board_outline("B") & cell).area == pytest.approx(0, abs=1e-6)
+    assert bounds(cell)[1] > CUT_EDGE
+
+
+def test_half_b_hinge_connector_keeps_its_tab_off_the_cut_edge():
+    # docs/schematic.md 3.7: J1's retention tab 0.5 from the cell cut-out.
+    # The 30-way's tab reaches 8.25 + 0.2 from its origin along y.
+    tab = p.HINGE_CONN_Y["B"] + 8.25 + 0.4 / 2
+    assert CUT_EDGE - tab >= 0.5
+    assert CUT_EDGE - tab < 0.6  # as high as that allows, to the 0.1 mm
+
+
+def test_the_hinge_connectors_stay_within_0_6_of_each_other():
+    # docs/schematic.md 3.7: J6 and J1 face each other across the spine
+    # within 0.6 mm of the same height, J6 the higher, as on Rev A.
+    assert p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"] == pytest.approx(0.6)
+
+
+def test_the_hinge_flex_is_the_30_way_width():
+    # Hirose FH34 catalogue p9: G 15.5 +/-0.05 for 30 positions (VERIFY 24).
+    assert p.HINGE_FLEX_WIDTH == 15.5

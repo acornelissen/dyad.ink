@@ -57,6 +57,9 @@ from build123d import (
 import model
 import params as p
 
+if p.REV_B:
+    raise ImportError("the print and CNC cases are built round Rev A's boards: unset DYADINK_REV")
+
 PARTS_FILE = Path(__file__).resolve().parent / "board_parts.json"
 
 W = p.MIN_WALL

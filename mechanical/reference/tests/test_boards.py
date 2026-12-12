@@ -37,25 +37,28 @@ def test_board_outline_clears_the_mec07_wall(half):
 
 def test_main_board_has_the_usb_c_notch():
     # J1 is a mid-mount receptacle made for a 0.8 mm board: it sits in a
-    # notch in the bottom edge, its face flush with the edge. SHOU HAN TYPE-C
-    # 16P CB0.8 drawing, recommended PCB layout: 9.24 wide, and 2.10 + 4.60 =
-    # 6.70 deep from the PCB edge.
+    # notch in the bottom edge. Rev A: SHOU HAN TYPE-C 16P CB0.8 drawing,
+    # recommended PCB layout: 9.24 wide, and 2.10 + 4.60 = 6.70 deep from
+    # the PCB edge, its face flush with the edge. Rev B: SHOU HAN TYPE-C
+    # 16PFS 2JCB0.8-H7.45 IPX8 (C3020051) drawing: 10.20 wide, 4.95 deep,
+    # its face 2.50 past the edge.
     from build123d import Vector
 
     outline = model.board_outline("A")
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     cx = p.USB_NOTCH_CENTRE_X
-    assert (p.USB_NOTCH_WIDTH, p.USB_NOTCH_DEPTH) == pytest.approx((9.24, 6.70))
+    width, depth = (10.20, 4.95) if p.REV_B else (9.24, 6.70)
+    assert (p.USB_NOTCH_WIDTH, p.USB_NOTCH_DEPTH) == pytest.approx((width, depth))
 
     def inside(x, y):
         return outline.is_inside(Vector(x, y, 0))
 
     assert not inside(cx, inset + 0.1)
-    assert not inside(cx, inset + 6.70 - 0.05)
-    assert inside(cx, inset + 6.70 + 0.05)
-    assert inside(cx - 9.24 / 2 - 0.05, inset + 1.0)
-    assert inside(cx + 9.24 / 2 + 0.05, inset + 1.0)
-    assert not inside(cx - 9.24 / 2 + 0.05, inset + 1.0)
+    assert not inside(cx, inset + depth - 0.05)
+    assert inside(cx, inset + depth + 0.05)
+    assert inside(cx - width / 2 - 0.05, inset + 1.0)
+    assert inside(cx + width / 2 + 0.05, inset + 1.0)
+    assert not inside(cx - width / 2 + 0.05, inset + 1.0)
     # The board's area, with this and the FPC notch, is asserted in test_fpc.py.
 
 
@@ -161,6 +164,7 @@ def test_half_b_cell_sits_in_the_top_spine_corner():
     )
 
 
+@pytest.mark.skipif(p.REV_B, reason="Rev A's L as ordered; test_revb.py has Rev B's")
 def test_half_b_board_is_the_l_as_ordered():
     # Rev A's half-b was ordered round the datasheet cell (51.5 x 66.0) with
     # a 1.0 mm gap. The measured cell must not move the board's outline. It
@@ -193,6 +197,7 @@ def _grow(box, d):
     return (x0 - d, x1 + d, y0 - d, y1 + d)
 
 
+@pytest.mark.skipif(p.REV != p.PLACE_REV, reason="place.toml holds the other revision's layout")
 def test_usb_notch_is_centred_on_j1_in_the_routed_layout():
     # The notch follows J1 in main's place.toml, the position the board is
     # routed with. Moving one means moving the other.

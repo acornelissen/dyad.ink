@@ -513,8 +513,8 @@ def cell_outline():
 def board_outline(half):
     """The board inside the MEC-07 wall, with a PLACEHOLDER clearance, and
     the notch the panel FPCs fold through. Half A's has the USB-C notch in
-    its bottom edge; Half B's is an L round the cell, cut REV_A_CELL_CUT as
-    ordered."""
+    its bottom edge; Half B's is an L round the cell, cut CELL_CUT (Rev A's
+    as ordered)."""
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     board = RectangleRounded(
         p.HALF_WIDTH - 2 * inset,
@@ -528,7 +528,7 @@ def board_outline(half):
             x0, x0 + p.USB_NOTCH_WIDTH, inset - 1.0, inset + p.USB_NOTCH_DEPTH
         )
     else:
-        across, down = p.REV_A_CELL_CUT
+        across, down = p.CELL_CUT
         board -= rect_between(
             p.HALF_WIDTH - inset - across, p.HALF_WIDTH,
             p.HALF_LENGTH - inset - down, p.HALF_LENGTH,

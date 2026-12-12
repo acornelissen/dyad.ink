@@ -9,6 +9,7 @@ A parametric model of the dyad.ink envelope, written in build123d. This model ex
 | `mechanical/exports/envelope.step` | Import into Fusion as a reference body |
 | `mechanical/exports/board-main.dxf` | KiCad board outline, Half A, with keep-out under the cover display |
 | `mechanical/exports/board-half-b.dxf` | KiCad board outline, Half B |
+| `mechanical/exports/board-main-revb.dxf`, `board-half-b-revb.dxf` | The same for Rev B (below) |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
 | `mechanical/exports/hinge-flex-<length>.dxf` | The hinge flex laid flat: the model's three, and the print case's 27 |
 
@@ -27,6 +28,16 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 | `model.py` | The solids and board outlines, built from `params.py` |
 | `build.py` | Writes the exports |
 | `tests/` | The spec, asserted |
+
+## Rev B
+
+`DYADINK_REV=B` builds Rev B's halves and boards (dip-lly); A, the default, is Rev A's, which both cases are built round. `mise run model` writes both revisions' board DXFs, and `scripts/check.sh` runs the tests that hold for both with Rev B's own (`tests/test_revb.py`). `case.py` refuses Rev B: Rev B's case is not built yet.
+
+- **Halves:** PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5): from the panel, the spine face 5.05, the fore face 10.15, each end face 7.0. The model's half is the MEC-07 box inside the CNC case's 4.4 mm end walls and its 3.8 mm magnet strip, 73.77 x 112.93; the boards keep Rev A's 1.7 inset, 70.37 x 109.53.
+- **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8).
+- **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the hinge connectors drop to J1 34.9 and J6 35.5, J1's tab 0.5 clear of the cut edge (dip-lly.11), and the flex is 15.5 wide.
+- **Not yet:** the placements in `place.toml` are Rev A's until the Rev B layout (`params.PLACE_REV`); the hinge, flex lengths and case.
+- **Open conflicts,** each an expected failure until decided: the cover display ends 6.9 mm from the antenna edge, MCU-03 wants 10 (dip-lly.22); the panel FPC folds reach into the bottom wall (dip-lly.23).
 
 ## Rev A print case
 
@@ -187,9 +198,9 @@ Neutral, provisional values so the exports build. None of them is decided.
 
 Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' outlines and placements follow from them, and the Rev A cases are built round those boards. They stay open for Rev B.
 
-- `HALF_WIDTH` = 75.0: PHY-01 says approximately 75 mm.
-- `HALF_LENGTH` = 118.0: PHY-01 says approximately 118 mm.
-- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the CNC case sets it.
+- `HALF_WIDTH` = 75.0: PHY-01 said approximately 75 mm. Rev B: 73.77, PHY-01's 77.57 less the magnet strip; the fore bosses (dip-lly.1) may move the board's fore edge.
+- `HALF_LENGTH` = 118.0: PHY-01 said approximately 118 mm. Rev B: 112.93, PHY-01's length less the end walls' excess over MEC-07.
+- `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the CNC case sets it. Rev B: PHY-01's 5.05.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
 - `FPC_THICKNESS` = 0.3: not stated at the fold; 0.3 is the thickness at the contacts, stiffener included (Good Display, 2026-10-08), so it errs thick.
 - `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. Good Display's minimum is 1.0 (2026-10-08), so this is only how loosely the real fold may set; if the fit check shows it sets looser, the connectors move down.

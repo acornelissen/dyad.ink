@@ -110,6 +110,7 @@ def test_cover_display_leaves_the_bottom_strip():
     assert model.cover_display().bounding_box().min.Y == pytest.approx(30.0)
 
 
+@pytest.mark.xfail(p.REV_B, strict=True, reason="dip-lly.22: Rev B's shorter half brings the antenna edge within 10 mm")
 def test_cover_display_clears_the_antenna_window():
     # 3.1 (v0.29) and MCU-03: the display's top edge at least 10 mm from the
     # antenna window in Half A's top edge.

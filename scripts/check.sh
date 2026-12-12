@@ -66,6 +66,17 @@ check_mechanical() {
     mechanical/reference/tests/test_case_small_hinge.py \
     mechanical/reference/tests/test_cover_glass.py \
     mechanical/reference/tests/test_case_sla.py || fail=1
+  # Rev B's halves and boards (params.REV): the tests of the model that
+  # don't build a case, which is Rev A's only, and Rev B's own.
+  echo "tests: Rev B"
+  DYADINK_REV=B uv run --quiet --only-group mechanical python -m pytest -q \
+    mechanical/reference/tests/test_boards.py \
+    mechanical/reference/tests/test_cover_display_fpc.py \
+    mechanical/reference/tests/test_exports.py \
+    mechanical/reference/tests/test_fpc.py \
+    mechanical/reference/tests/test_layout.py \
+    mechanical/reference/tests/test_placeholders.py \
+    mechanical/reference/tests/test_revb.py || fail=1
   # The flex clamp variant (params.FLEX_CLAMP): the case's own tests still
   # hold with the clamp in, and the clamp's.
   echo "tests: print case, flex clamp"

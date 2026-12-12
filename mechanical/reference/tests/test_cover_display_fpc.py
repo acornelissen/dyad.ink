@@ -73,6 +73,7 @@ def test_loop_zone_holds_the_longest_tails_fold():
     assert zone.max.Y == pytest.approx(model.cover_display_connector()[1] - p.FH34_COURTYARD)
 
 
+@pytest.mark.skipif(p.REV != p.PLACE_REV, reason="place.toml holds the other revision's layout")
 def test_main_places_j5_where_the_tail_ends():
     """The rough placement had J5 at y 33.5, which left the tail looping
     3.7 mm out over panel A's booster caps (dip-d9r)."""
