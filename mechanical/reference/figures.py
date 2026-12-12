@@ -10,6 +10,7 @@ here instead of by hand. hinge-pins.svg and the other figures are not.
 - case-plan.svg: both halves open flat from above, and the closure magnets'
   polarity.
 - sandwich.svg: building a half's sandwich and folding it in.
+- flex-clamp.svg: where the flex clamp variant's foam goes.
 """
 
 import math
@@ -42,6 +43,7 @@ STYLE = """
       .magnet { fill: #c62828; stroke: #7f0000; stroke-width: 1; }
       .ghost { fill: none; stroke: #888; stroke-width: 1; stroke-dasharray: 4 3; }
       .cloth { fill: #ede7f6; stroke: #b39ddb; stroke-width: 1; }
+      .foam { fill: #f8bbd0; stroke: #ad1457; stroke-width: 1; }
       .flex { fill: none; stroke: #e65100; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
       .lead { stroke: #222; stroke-width: 1; fill: none; }
       .arrow { stroke: #222; stroke-width: 1.5; fill: none; }
@@ -594,11 +596,113 @@ def sandwich():
     svg.write("sandwich.svg")
 
 
+# --------------------------------------------------------------------------
+# flex-clamp.svg
+# --------------------------------------------------------------------------
+
+
+def flex_clamp():
+    """The flex clamp variant (dip-3jm.46): Half A cut across the flex, and
+    the foam's place on the bezel's underside. The other figures are drawn
+    from the plain case, so the variant is switched on for this one only."""
+    clamp = p.FLEX_CLAMP
+    p.FLEX_CLAMP = True
+    case.bezel.cache_clear()
+    try:
+        _flex_clamp()
+    finally:
+        p.FLEX_CLAMP = clamp
+        case.bezel.cache_clear()
+
+
+def _flex_clamp():
+    svg = Svg(960, 1000, "Where the flex clamp's foam goes")
+    svg.text(20, 30, "The flex clamp (mise run case:clamp): foam beside the board, never on it", "head")
+    svg.text(940, 30, "From the model; flex and foam drawn by hand", "small", "end")
+    f0, f1 = case.flex_span()
+    y = p.HINGE_CONN_Y["A"]
+    zf = model.hinge_flex_z()
+    flex_top = zf + p.HINGE_FLEX_THICKNESS / 2
+    edge = case.board_local("A").bounding_box().min.X
+    foam_x = edge - p.BOARD_LIP_GAP
+    j6 = p.HINGE_CONN_FROM_SPINE + edge
+
+    # A: cut across the flex.
+    svg.text(20, 75, f"A  Half A cut across the flex (y = {y:g}), sandwich in, to scale", "head")
+    k = 40.0
+    v = View(svg, -1.5, 11.0, 0.5, case.Z_RIM + 0.3, 40, 100, k)
+    plane, proj = across(y)
+    for shape, cls in ((case.tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet")):
+        v.shape(shape, plane, proj, cls)
+    v.rect(0.0, foam_x, flex_top, case.Z_PCB_B, "foam")
+    jb = next(b for b in case.part_boxes("A") if b[2] < y < b[3] and b[0] < 8)
+    v.line([(-1.5, zf), (jb[0] + 0.8, zf)], "flex")
+    pts = {
+        1: (foam_x / 2, (flex_top + case.Z_PCB_B) / 2),
+        2: (foam_x / 2, zf - 1.0),
+        3: (-0.8, zf),
+        4: (edge, (case.Z_PCB_F + case.Z_PCB_B) / 2),
+        5: (jb[0] + 0.8, zf),
+    }
+    offsets = {1: (-30, -150), 2: (-40, 90), 3: (-10, 120), 4: (40, -150), 5: (60, 110)}
+    for n, (u, w) in pts.items():
+        px, py = v.pt(u, w)
+        dx, dy = offsets[n]
+        svg.num(px + dx, py + dy, n)
+        svg.lead(px + dx * 0.8, py + dy * 0.8, px, py)
+    bottom = 100 + (case.Z_RIM + 0.3 - 0.5) * k
+    lx, ly = 590, 120
+    for i, (title, lines) in enumerate((
+        ("Foam", [f", {p.FLEX_CLAMP_FOAM:g} mm tape, stuck to the bezel's", f"underside. It fills the {foam_x:.1f} mm between", f"the spine face and the board's edge, and", f"squeezes to {case.Z_PCB_B - flex_top:.2f} mm on the flex."]),
+        ("Clamp floor", [", printed in the spine wall's slot,", "level with the flex's underside."]),
+        ("Hinge flex", [", out through the slot to the barrels."]),
+        ("Board edge", [": the foam stops here. Past it the", "board itself covers the flex."]),
+        ("J6", [", where the flex plugs in, under the board."]),
+    )):
+        svg.num(lx, ly - 4 + i * 80, i + 1)
+        svg.block(lx + 20, ly + i * 80, title, lines)
+
+    # B: the bezel on the cloth, where to stick the foam.
+    t = bottom + 50
+    svg.text(20, t, "B  The sandwich on the cloth (section 6, step 3), board side up, at the spine edge", "head")
+    svg.text(20, t + 20, "Stick the foam here before the sandwich goes in: centred on J6, from the bezel's spine edge to the board's edge.", "note")
+    s = 24.0
+    m = 5.0
+    pv = View(svg, -2.0, 14.0, f0 - m, f1 + m, 60, t + 50, s)
+    pv.rect(0.0, 14.0, f0 - m, f1 + m, "bezel")
+    board = case.board_local("A").bounding_box()
+    pv.rect(board.min.X, 14.0, f0 - m, f1 + m, "board")
+    pv.rect(jb[0], jb[1], jb[2], jb[3], "parts")
+    pv.rect(0.0, foam_x, f0, f1, "foam")
+    w = p.HINGE_FLEX_WIDTH / 2
+    pv.rect(-2.0, jb[0] + 0.8, y - w, y + w, "ghost")
+    ox = 60 + 16.0 * s + 60
+    for i, (title, lines) in enumerate((
+        ("Foam", [f", {foam_x:.1f} x {f1 - f0:.1f} mm: {foam_x:.1f} mm from the bezel's spine", f"edge to the board's edge, {f1 - f0:.1f} mm along it, centred on", "J6. On the bezel only, never on the board."]),
+        ("Dashed", [": where the flex lies once it is plugged into J6", "and the sandwich is in."]),
+    )):
+        svg.num(ox, t + 86 + i * 80, i + 1)
+        svg.block(ox + 20, t + 90 + i * 80, title, lines)
+    fx, fy = pv.pt(foam_x / 2, f1 - 1.0)
+    svg.num(fx, fy, 1)
+    gx, gy = pv.pt(-1.0, y + w - 1.0)
+    svg.num(gx, gy, 2)
+    jx, jy = pv.pt((jb[0] + jb[1]) / 2, jb[3])
+    svg.text(jx, jy - 8, "J6", "small", "middle")
+    sx, sy = pv.pt(0.0, f0 - m)
+    svg.text(sx, sy + 20, "spine edge", "small", "middle")
+    bx, by = pv.pt(board.min.X + 4.0, f0 - m)
+    svg.text(bx, by + 20, "board", "small", "middle")
+    svg.height = int(t + 50 + (f1 - f0 + 2 * m) * s + 50)
+    svg.write("flex-clamp.svg")
+
+
 def main():
     case_stack()
     case_plan()
     sandwich()
-    print(f"wrote {[f.name for f in sorted(FIGURES.glob('*.svg')) if f.name in ('case-stack.svg', 'case-plan.svg', 'sandwich.svg')]}")
+    flex_clamp()
+    print(f"wrote {[f.name for f in sorted(FIGURES.glob('*.svg')) if f.name in ('case-stack.svg', 'case-plan.svg', 'sandwich.svg', 'flex-clamp.svg')]}")
 
 
 if __name__ == "__main__":
