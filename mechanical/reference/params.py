@@ -22,7 +22,7 @@ REV_B = REV == "B"
 # Which revision hardware/*/place.toml holds. The tests that hold a board's
 # placement to the model run only in that revision; it turns to B when the
 # Rev B layout moves the parts (dip-lly.11).
-PLACE_REV = "A"
+PLACE_REV = "B"
 
 # --------------------------------------------------------------------------
 # Panel: GDEQ0426T82-FL01C (DSP-04, README panel table)
@@ -249,6 +249,10 @@ RELAY_BOARD_SIZE = (16.0, 7.0)
 PAGE_PAIR_FRACTION_DOWN = 0.60  # ERG-02: pair centred about 60% down the edge
 # PLACEHOLDER: ERG-02 allows 10 to 15 mm from the outer top corner; midpoint until the prototype (ERG-05).
 FUNCTION_BUTTON_FROM_CORNER = 12.5
+if REV_B:
+    # Rev B's narrower half brings the antenna keep-out 0.6 nearer MENU, and
+    # at 12.5 SW1's inner pads stand 0.4 inside it: 11.5 clears them by 0.6.
+    FUNCTION_BUTTON_FROM_CORNER = 11.5
 
 # --------------------------------------------------------------------------
 # Closure magnets (MEC-17, MEC-18)
@@ -411,14 +415,17 @@ if REV_B:
     CELL_CUT = (REV_A_CELL_CUT[0], HALF_LENGTH - MIN_WALL - BOARD_TO_WALL - CELL_CUT_EDGE)
     # Rev B (dip-lly.11): half-b's J1, the 30-way FH34SRJ standing along y,
     # drops until its retention tab is HINGE_TAB_TO_CUT clear of the cut
-    # edge, as Rev A's was (docs/schematic.md 3.7), to the 0.1 mm below;
-    # main's J6 stays Rev A's 0.6 above it, which the flex's jog takes up.
+    # edge, as Rev A's was (docs/schematic.md 3.7), to the 0.1 mm below.
+    # Main's J6 stands HINGE_CONN_JOG above it, which the flex's jog takes
+    # up: Rev A's was 0.6, but Rev B's turned module reaches 27.6 under J6's
+    # courtyard, which starts 8.75 below its origin (Albert, 2026-12-12).
     # The tab: 8.25 from the origin, 0.4 wide (FFC-SMD_30P-P0.50_FH34SRJ-30S,
     # Hirose's land, FH34 catalogue p8).
     FH34_30_TAB_REACH = 8.25 + 0.4 / 2
     HINGE_TAB_TO_CUT = 0.5
     _j1 = math.floor((CELL_CUT_EDGE - HINGE_TAB_TO_CUT - FH34_30_TAB_REACH) * 10) / 10
-    HINGE_CONN_Y = {"A": round(_j1 + 0.6, 1), "B": _j1}
+    HINGE_CONN_JOG = 1.5
+    HINGE_CONN_Y = {"A": round(_j1 + HINGE_CONN_JOG, 1), "B": _j1}
 
 # --------------------------------------------------------------------------
 # Rev A print case (FDM on the H2D: PETG, with PLA as the support interface,

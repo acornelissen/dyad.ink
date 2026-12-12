@@ -74,6 +74,7 @@ check_mechanical() {
     mechanical/reference/tests/test_cover_display_fpc.py \
     mechanical/reference/tests/test_exports.py \
     mechanical/reference/tests/test_fpc.py \
+    mechanical/reference/tests/test_hinge_flex.py \
     mechanical/reference/tests/test_layout.py \
     mechanical/reference/tests/test_placeholders.py \
     mechanical/reference/tests/test_revb.py || fail=1
