@@ -1,0 +1,9 @@
+(version 1)
+# JLCPCB capabilities (jlcpcb.com/capabilities/pcb-capabilities, read
+# 2026-12-12): "Via hole to Track" 0.2 mm, which the board-wide hole
+# clearance carries, but "PTH to Track" 0.28 mm minimum (0.35 recommended).
+# Rev B's 0.45/0.3 vias (dip-lly.16) leave 0.23 from hole to copper at the
+# router's 0.15 clearance, inside the first and outside KiCad's 0.25 default.
+(rule "PTH hole to copper, JLCPCB"
+  (constraint hole_clearance (min 0.28mm))
+  (condition "A.Pad_Type == 'Through-hole'"))

@@ -406,3 +406,80 @@ key = "copper_edge_clearance:VBUS:36e1c5e7"
 board = "hardware/main"
 because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
 date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW1"
+board = "hardware/main"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW2"
+board = "hardware/main"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW3"
+board = "hardware/main"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW4"
+board = "hardware/main"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:J1"
+board = "hardware/main"
+because = "Meant: Rev B J1 (C3020051) is mid-mount in its notch and its mouth stands 2.50 past the board edge to meet the case's outer face (dip-lly.8). Order the bottom edge routed, not V-cut (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW1"
+board = "hardware/half-b"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW2"
+board = "hardware/half-b"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:SW3"
+board = "hardware/half-b"
+because = "Meant: a side-actuated switch's knob stands past the edge to meet its case bore, as on Rev A (dip-2o2). Order these edges routed, not V-cut, and check the working Gerbers' rails before approving (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "J1"
+board = "hardware/half-b"
+because = "Meant: half-b's J1, the hinge FH34SRJ-30S, opens to the spine edge, where the hinge flex enters; its courtyard's FPC side stands 0.24 from that edge, as on Rev A (HINGE_CONN_FROM_SPINE). Order the spine edge routed, not V-cut (dip-lly.16)."
+date = "2026-12-12"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "J4"
+board = "hardware/half-b"
+because = "Meant: J4 (ZX-SH1.0-4PWT) mates into its notch in the cut edge (dip-lly.2), set back 0.5 so its tabs keep the copper rule; its courtyard's front stands 0.25 from the notch. The notch is routed, not V-cut."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DN:c260982c"
+board = "hardware/main"
+because = "kforge board fanout's stub on Rev B J1's USB_DN pad starts at the pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"

@@ -32,11 +32,31 @@ stiffener_layer = "User.3"
 
 [boards.main]
 # JLCPCB quote of Rev A.2 against NextPCB's Rev A order (dip-lly.18, 2026-12-11).
-# Rev A.2 has no via in a pad and declares tented 0.2/0.4 vias (dip-jbn), so
-# JLCPCB's standard process with its small-via tier applies. NextPCB's
+# Rev A.2 had tented 0.2/0.4 vias (dip-jbn); Rev B's are 0.45/0.3 everywhere,
+# so no house charges for small vias or the 4-wire test (dip-lly.16). NextPCB's
 # package from the Rev A order stays in production/nextpcb.
 fab = "jlcpcb"
+# In1 is the GND plane and In2 the 3V3 plane (PCB-PLANE; Rev B, dip-lly.16).
+plane_layers = ["In1.Cu", "In2.Cu"]
+
+[boards.main.panel]
+# Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
+# (dip-2o2): hold pads and courtyards this far in. 0.5 is JLCPCB's copper
+# to routed edge; kforge has no V-cut figure. The side switches, J1 and J4
+# overhang on purpose and are recorded: order those edges routed, not
+# V-cut (dip-lly.16).
+edge_keepout_mm = 0.5
 
 [boards.half-b]
 # As main (dip-lly.18).
 fab = "jlcpcb"
+# In1 is the GND plane and In2 the 3V3 plane (PCB-PLANE; Rev B, dip-lly.16).
+plane_layers = ["In1.Cu", "In2.Cu"]
+
+[boards.half-b.panel]
+# Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
+# (dip-2o2): hold pads and courtyards this far in. 0.5 is JLCPCB's copper
+# to routed edge; kforge has no V-cut figure. The side switches, J1 and J4
+# overhang on purpose and are recorded: order those edges routed, not
+# V-cut (dip-lly.16).
+edge_keepout_mm = 0.5

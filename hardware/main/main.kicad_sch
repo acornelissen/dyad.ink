@@ -306,6 +306,102 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Mechanical:Fiducial"
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FID"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fiducial"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fiducial Marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fiducial marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Fiducial*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fiducial_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:PWR_FLAG"
 			(power global)
 			(pin_numbers
@@ -878,8 +974,293 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Mechanical:Fiducial")
+		(at 17.78 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d9502717-b980-5126-a059-8f543cbe0514")
+		(property "Reference" "FID1"
+			(at 17.78 44.3263 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Fiducial"
+			(at 17.78 49.6538 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
+			(at 17.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 17.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Fiducial Marker"
+			(at 17.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "FID1"
+			(at 17.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 17.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "FID1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:Fiducial")
+		(at 17.78 57.15 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3fd571fa-6848-5726-a379-e7ad27d16baf")
+		(property "Reference" "FID2"
+			(at 17.78 54.4863 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Fiducial"
+			(at 17.78 59.8138 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
+			(at 17.78 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 17.78 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Fiducial Marker"
+			(at 17.78 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "FID2"
+			(at 17.78 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 17.78 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "FID2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:Fiducial")
+		(at 17.78 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "422e77e6-34c0-564f-88b0-1801476726d6")
+		(property "Reference" "FID3"
+			(at 17.78 64.6463 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Fiducial"
+			(at 17.78 69.9737 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
+			(at 17.78 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 17.78 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Fiducial Marker"
+			(at 17.78 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "FID3"
+			(at 17.78 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 17.78 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "FID3")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(sheet
-		(at 12.7 48.26)
+		(at 12.7 78.74)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -894,7 +1275,7 @@
 		)
 		(uuid "ed01e567-d0b8-587d-948c-578ffe07606a")
 		(property "Sheetname" "cover_display"
-			(at 12.7 47.56 0)
+			(at 12.7 78.04 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -905,7 +1286,7 @@
 			)
 		)
 		(property "Sheetfile" "cover_display.kicad_sch"
-			(at 12.7 53.94 0)
+			(at 12.7 84.42 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -924,7 +1305,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 60.96)
+		(at 12.7 91.44)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -939,7 +1320,7 @@
 		)
 		(uuid "f11ea7ff-d8b5-5978-ae16-009186e8cf2d")
 		(property "Sheetname" "epd_panel"
-			(at 12.7 60.26 0)
+			(at 12.7 90.74 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -950,7 +1331,7 @@
 			)
 		)
 		(property "Sheetfile" "epd_panel.kicad_sch"
-			(at 12.7 66.64 0)
+			(at 12.7 97.12 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -969,7 +1350,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 73.66)
+		(at 12.7 104.14)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -984,7 +1365,7 @@
 		)
 		(uuid "4e8b8c56-349d-545b-9a1b-2a216832661e")
 		(property "Sheetname" "frontlight"
-			(at 12.7 72.96 0)
+			(at 12.7 103.44 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -995,7 +1376,7 @@
 			)
 		)
 		(property "Sheetfile" "frontlight.kicad_sch"
-			(at 12.7 79.34 0)
+			(at 12.7 109.82 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1014,7 +1395,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 86.36)
+		(at 12.7 116.84)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1029,7 +1410,7 @@
 		)
 		(uuid "a4d45a89-25a6-5f9e-b921-4480e3e500a6")
 		(property "Sheetname" "hinge"
-			(at 12.7 85.66 0)
+			(at 12.7 116.14 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1040,7 +1421,7 @@
 			)
 		)
 		(property "Sheetfile" "hinge.kicad_sch"
-			(at 12.7 92.04 0)
+			(at 12.7 122.52 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1059,7 +1440,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 99.06)
+		(at 12.7 129.54)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1074,7 +1455,7 @@
 		)
 		(uuid "024a4c1f-a761-59ab-af4f-cd8722527e57")
 		(property "Sheetname" "mcu"
-			(at 12.7 98.36 0)
+			(at 12.7 128.84 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1085,7 +1466,7 @@
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 12.7 104.74 0)
+			(at 12.7 135.22 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1104,7 +1485,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 111.76)
+		(at 12.7 142.24)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1119,7 +1500,7 @@
 		)
 		(uuid "68854589-cb0e-5511-b061-1eab646479d8")
 		(property "Sheetname" "peripherals"
-			(at 12.7 111.06 0)
+			(at 12.7 141.54 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1130,7 +1511,7 @@
 			)
 		)
 		(property "Sheetfile" "peripherals.kicad_sch"
-			(at 12.7 117.44 0)
+			(at 12.7 147.92 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1149,7 +1530,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 124.46)
+		(at 12.7 154.94)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1164,7 +1545,7 @@
 		)
 		(uuid "b63af514-ea87-5a6c-b881-79a7cb8a5076")
 		(property "Sheetname" "power"
-			(at 12.7 123.76 0)
+			(at 12.7 154.24 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1175,7 +1556,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 12.7 130.14 0)
+			(at 12.7 160.62 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects

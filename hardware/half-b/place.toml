@@ -165,7 +165,7 @@ rot = 270
 
 [place.TP1]
 x = 47.0
-y = 34.6
+y = 34.35
 rot = 0
 
 [place.TP2]
@@ -191,4 +191,19 @@ rot = 0
 [place.TP7]
 x = 26.035
 y = 19.465
+rot = 0
+
+[place.FID1]
+x = 4.7
+y = 108.28
+rot = 0
+
+[place.FID2]
+x = 4.7
+y = 4.28
+rot = 0
+
+[place.FID3]
+x = 69.2
+y = 4.28
 rot = 0

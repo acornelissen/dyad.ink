@@ -123,6 +123,14 @@ def _not_assembled(p):
     return p
 
 
+def fiducial(*, ref):
+    """A bare copper fiducial for the placement machine: three a side that
+    carries SMD parts (FAB-FIDUCIAL; Rev B, dip-lly.16). KiCad's 1 mm dot
+    in a 2 mm mask opening; no net, nothing to buy."""
+    return _not_assembled(_part("Mechanical", "Fiducial", value="Fiducial",
+                                footprint="Fiducial:Fiducial_1mm_Mask2mm", ref=ref))
+
+
 def test_pad(*, ref):
     return _not_assembled(_part("Connector", "TestPoint", value="TestPoint",
                                 footprint="TestPoint:TestPoint_Pad_D1.0mm", ref=ref))
