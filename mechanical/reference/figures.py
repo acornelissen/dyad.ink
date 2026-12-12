@@ -693,8 +693,61 @@ def _flex_clamp():
     svg.text(sx, sy + 20, "spine edge", "small", "middle")
     bx, by = pv.pt(board.min.X + 4.0, f0 - m)
     svg.text(bx, by + 20, "board", "small", "middle")
-    svg.height = int(t + 50 + (f1 - f0 + 2 * m) * s + 50)
+    t = t + 50 + (f1 - f0 + 2 * m) * s + 60
+    t = trim_foam(svg, t, y, edge)
+    svg.height = int(t + 20)
     svg.write("flex-clamp.svg")
+
+
+def trim_foam(svg, top, y, edge):
+    """C: the foam cut wide, laid against the board's edge and trimmed
+    flush with the bezel's spine edge, cut across on the cloth."""
+    svg.text(20, top, "C  Cutting it to width in place, cut across on the cloth, board side up, to scale", "head")
+    plane, proj = across(y)
+
+    def flipped(shape):
+        return shape.mirror(Plane.XY.offset(case.Z_RIM / 2))
+
+    under = case.Z_RIM - case.Z_PCB_B  # the bezel's underside, face up
+    wide = 4.0
+    k = 32.0
+    steps = (
+        ("1", "Lay a 4 mm strip against", "the board's edge"),
+        ("2", "Trim down the bezel's", "spine edge, cutting outwards"),
+        ("3", "Left: foam from the board's", "edge to the bezel's"),
+    )
+    for i, (n, l1, l2) in enumerate(steps):
+        x0 = 30 + i * 310
+        v = View(svg, -4.0, 4.5, 0.0, 8.5, x0, top + 70, k)
+        for shape, cls in ((case.bezel("A"), "bezel"), (case.board_slab("A"), "board")):
+            v.shape(flipped(shape), plane, proj, cls)
+        if i < 2:
+            v.rect(edge - wide, edge, under, under + p.FLEX_CLAMP_FOAM, "foam")
+        else:
+            v.rect(0.0, edge, under, under + p.FLEX_CLAMP_FOAM, "foam")
+            v.geom(sbox(edge - wide, under, 0.0, under + p.FLEX_CLAMP_FOAM).boundary.buffer(0.03), "ghost")
+        if i == 0:
+            ax0, ay0 = v.pt(edge - wide - 0.3, under + p.FLEX_CLAMP_FOAM / 2)
+            ax1, ay1 = v.pt(edge - 0.1, under + p.FLEX_CLAMP_FOAM / 2)
+            svg.arrow(f"M{ax0:.1f},{ay0:.1f} L{ax1:.1f},{ay1:.1f}")
+        if i == 1:
+            v.geom(Polygon([(-0.05, under + 0.05), (0.0, under), (0.35, under + 0.9), (0.35, 8.4), (-0.05, 8.4)]), "screw")
+            bx, by = v.pt(0.9, 8.0)
+            bx1, by1 = v.pt(0.9, under + p.FLEX_CLAMP_FOAM + 0.6)
+            svg.arrow(f"M{bx:.1f},{by:.1f} L{bx1:.1f},{by1:.1f}")
+        sx, sy = v.pt(0.0, 0.0)
+        svg.num(x0 + 12, top + 40, int(n))
+        svg.text(x0 + 30, top + 36, l1, "note")
+        svg.text(x0 + 30, top + 52, l2, "note")
+        if i == 0:
+            lx, ly = v.pt(edge - wide / 2, under + p.FLEX_CLAMP_FOAM)
+            svg.text(lx, ly - 8, "foam", "small", "middle")
+            bx, by = v.pt(edge + 1.4, under + 0.4)
+            svg.text(bx, by - 30, "board", "small", "middle")
+            ex, ey = v.pt(0.0, under)
+            svg.text(ex - 10, ey + 22, "bezel's spine edge", "small", "end")
+            svg.lead(ex - 12, ey + 14, ex, ey + 2)
+    return top + 70 + 8.5 * k + 10
 
 
 def main():
