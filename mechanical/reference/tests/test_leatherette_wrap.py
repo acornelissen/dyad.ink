@@ -9,8 +9,10 @@ import math
 
 import pytest
 import shapely
+from scipy.optimize import brentq
 
 import case
+import model
 import params as p
 
 HALVES = ["A", "B"]
@@ -22,15 +24,24 @@ def plan(face):
     return shapely.union_all(polys).buffer(0)
 
 
-def closed_belt():
-    """The leatherette's mid-plane, taut from one face's spine edge round
-    the barrels to the other's, closed: the convex hull of both edges and
-    the barrel, less the straight run between the edges."""
+def over_the_flex_closed():
+    """The leatherette's mid-plane, taut from one face's spine edge to the
+    other's, closed, over the hinge flex: no barrel lies under the tab, only
+    the flex, its spare bowed out of the spine as one circular arc between
+    its slots. The convex hull of both edges and the flex, less the straight
+    run between the edges."""
     ax, az = case.hinge_axis()
     z = case.Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
     p1, p2 = (0.0, z), (0.0, 2 * az - z)
-    barrel = shapely.Point(ax, az).buffer(case.BARREL_R + p.LEATHERETTE_THICKNESS / 2, 512)
-    hull = shapely.MultiPolygon([barrel]).union(shapely.MultiPoint([p1, p2])).convex_hull
+    fz = model.hinge_flex_z()
+    chord = 2 * (az - fz)
+    arc = p.PRINT_HINGE_FLEX_LENGTH - 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    th = brentq(lambda t: t / math.sin(t) - arc / chord, 1e-6, math.pi - 1e-6)
+    r = arc / (2 * th)
+    cx = r * math.cos(th)
+    out = r + p.HINGE_FLEX_THICKNESS / 2 + p.LEATHERETTE_THICKNESS / 2
+    flex = [(cx - out * math.cos(a), az + out * math.sin(a)) for a in [th * (2 * i / 400 - 1) for i in range(401)]]
+    hull = shapely.MultiPoint([p1, p2, *flex]).convex_hull
     return hull.length - math.dist(p1, p2)
 
 
@@ -49,11 +60,11 @@ def test_tab_covers_the_flex_between_the_knuckles():
     assert t1 - t0 >= p.HINGE_FLEX_WIDTH
 
 
-def test_tab_goes_round_the_barrels_closed_with_a_little_slack():
-    # Shorter and it holds the book open; much longer and it bulges.
-    run = case.leatherette_wrap_run()
-    assert run >= closed_belt() + 0.5
-    assert run <= closed_belt() + 1.5
+def test_tab_runs_taut_over_the_flex_closed():
+    # Albert, 2026-12-12: cut round the barrels, the tab looped out of the
+    # spine closed, as no barrel lies under it. Shorter than this it presses
+    # the flex or holds the book open; longer and it loops out.
+    assert case.leatherette_wrap_run() == pytest.approx(over_the_flex_closed(), abs=0.05)
 
 
 def test_tab_is_cut_to_its_run():

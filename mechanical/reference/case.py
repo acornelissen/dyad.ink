@@ -1675,21 +1675,38 @@ def leatherette_wrap_tab():
     return f0 + p.LEATHERETTE_REGISTRATION, f1 - p.LEATHERETTE_REGISTRATION
 
 
+def print_flex_closed_arc():
+    """(centre x, radius, half angle) of the hinge flex's middle closed,
+    in Half B's local frame: its length past the connectors bowed out of the
+    spine as one circular arc between the two halves' slots, centred level
+    with the hinge axis."""
+    _, az = hinge_axis()
+    chord = 2 * (az - model.hinge_flex_z())
+    arc = p.PRINT_HINGE_FLEX_LENGTH - 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    lo, hi = 1e-6, math.pi - 1e-6  # half the arc's angle: arc / chord = th / sin th
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if mid / math.sin(mid) < arc / chord else (lo, mid)
+    radius = arc / (2 * lo)
+    return radius * math.cos(lo), radius, lo
+
+
 def leatherette_wrap_run():
     """The tab's length between the two faces' spine edges: the leatherette's
-    mid-plane taut round the barrels closed, from one face's edge to the
-    other's, plus LEATHERETTE_WRAP_SLACK. Closed is its longest path; open
-    flat the edges stand only twice the axis's offset apart."""
-    ax, az = hinge_axis()
+    mid-plane taut over the hinge flex closed, from one face's edge to the
+    other's (Albert, 2026-12-12). No barrel lies under the tab, so cut round
+    one it looped out of the spine. Closed is its longest path; open flat
+    the edges stand only twice the axis's offset apart, and the spare folds
+    into the spine as the flex does."""
+    _, az = hinge_axis()
     z = Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
-    r = BARREL_R + p.LEATHERETTE_THICKNESS / 2
-    dx, dz = -ax, az - z
-    d = math.hypot(dx, dz)
-    # Closed, the edges mirror about the axis's plane; the belt goes round
-    # the barrel's far side from them.
-    between = 2 * math.atan2(dz, dx)
-    arc = 2 * math.pi - between - 2 * math.acos(r / d)
-    return 2 * math.sqrt(d * d - r * r) + r * arc + p.LEATHERETTE_WRAP_SLACK
+    p1, p2 = (0.0, z), (0.0, 2 * az - z)
+    cx, r, th = print_flex_closed_arc()
+    out = r + p.HINGE_FLEX_THICKNESS / 2 + p.LEATHERETTE_THICKNESS / 2
+    n = 256
+    flex = [(cx - out * math.cos(a), az + out * math.sin(a)) for a in (th * (2 * i / n - 1) for i in range(n + 1))]
+    hull = shapely.MultiPoint([p1, p2, *flex]).convex_hull
+    return hull.length - math.dist(p1, p2)
 
 
 def leatherette_wrap():
