@@ -172,3 +172,17 @@ def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
     assert board.is_inside(Vector(cx - p.USB_NOTCH_WIDTH / 2 - 0.3, INSET + 1.0, 0))
     fpc_notch_side = max(bb.max.X for bb in [model.fpc_notch("A").bounding_box()])
     assert cx - 6.31 - fpc_notch_side >= 0.5
+
+
+@pytest.mark.parametrize("half", ["A", "B"])
+def test_the_hinge_flex_has_a_path_from_the_spine_edge_to_its_connector(half):
+    # dip-lly.16 (8): the flex enters J6 (main) and J1 (half-b) from the
+    # spine edge; no part may sit between the edge and the connector's
+    # front, across the flex's 15.5 and FPC_CLEARANCE either side.
+    (zone,) = model.board_layers(half)["KEEPOUT_HINGE_FLEX"]
+    x0, y0, x1, y1 = bounds(zone)
+    front = p.HINGE_CONN_FROM_SPINE - p.FH34_COURTYARD  # from the spine
+    edge, reach = (x0, x1) if half == "A" else (p.HALF_WIDTH - x1, p.HALF_WIDTH - x0)
+    assert (edge, reach) == pytest.approx((INSET, front))
+    half_width = p.HINGE_FLEX_WIDTH / 2 + p.FPC_CLEARANCE
+    assert (y0, y1) == pytest.approx((p.HINGE_CONN_Y[half] - half_width, p.HINGE_CONN_Y[half] + half_width))

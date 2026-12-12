@@ -559,6 +559,17 @@ def board_layers(half):
     # No part under a tail on its way to the connector (Hirose FH34 p18).
     layers["KEEPOUT_FPC_TAIL"] = fpc_corridors(half)
 
+    if p.REV_B:
+        # Nor on the hinge flex's way in, from the spine edge to J6 (main)
+        # or J1 (half-b), which open towards it (dip-lly.16).
+        w = p.HINGE_FLEX_WIDTH / 2 + p.FPC_CLEARANCE
+        y = p.HINGE_CONN_Y[half]
+        edge = p.MIN_WALL + p.BOARD_TO_WALL
+        front = p.HINGE_CONN_FROM_SPINE - p.FH34_COURTYARD
+        layers["KEEPOUT_HINGE_FLEX"] = [
+            rect_between(to_board_x(half, edge), to_board_x(half, front), y - w, y + w)
+        ]
+
     # MEC-17 magnets near the fore-edge corners; MEC-18 keeps the
     # inductors 10 mm away. A circle of magnet radius plus that distance.
     radius = p.MAGNET_DIAMETER / 2 + p.MAGNET_TO_INDUCTOR
