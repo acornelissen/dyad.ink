@@ -560,15 +560,14 @@ rot = 0.0
 side = "F"
 
 [place.R13]
-x = 15.65
-y = 29.99
-rot = 90
+x = 15.6
+y = 38.0
+rot = 0
 
 [place.R14]
-x = 7.79
-y = 33.4
-rot = 90.0
-side = "F"
+x = 13.0
+y = 38.4
+rot = 0
 
 [place.R15]
 x = 57.025
@@ -582,12 +581,12 @@ y = 39.515
 rot = 0.0
 side = "F"
 [place.R6]
-x = 7.99
-y = 31.24
-rot = 270
+x = 7.9
+y = 35.6
+rot = 90
 [place.J8]
 x = 10.3
-y = 36.0
+y = 39.0
 rot = 0
 
 [place.FID1]

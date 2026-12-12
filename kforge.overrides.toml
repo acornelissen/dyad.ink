@@ -262,70 +262,14 @@ date = "2026-12-12"
 
 [[override]]
 gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_CC1:fd9eb13f"
-board = "hardware/main"
-because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_CC2:12ea3894"
-board = "hardware/main"
-because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DN:fb4e46ca"
-board = "hardware/main"
-because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DP:22c8081a"
-board = "hardware/main"
-because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:VBUS:f2271808"
-board = "hardware/main"
-because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:f8f1a87b"
 board = "hardware/main"
 because = "Rev B J1's right shell pad (C3020051) sits 0.37 mm above the bottom edge where it meets the board's rounded fore corner. SHOU HAN's recommended layout (drawing A0, 2021-10-27) puts the shell pad 1.40 long with its top 1.80 above the PCB edge, so 0.40 is the drawing's own; checked 2026-12-12."
 date = "2026-12-12"
 
 [[override]]
-gate = "PCB-PLACE"
-key = "island:GND:F.Cu@29,111"
-board = "hardware/main"
-because = "The F.Cu GND pour's 1.4 mm2 sliver beside J8 pad 1 (GND, a plated hole) and pad 2 (3V3), joined by its track; no 0.45/0.3 via fits in it (kforge board stitch finds no spot). DRC reports it connected, not isolated; checked 2026-12-12."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "starved_thermal:GND:65671a31"
-board = "hardware/main"
-because = "Rev B main, after routing (2026-12-12): one pour spoke fits at J8 pad 1 (F.Cu and B.Cu), U4 pad 1 and J2 pad 10. J8 pad 1 is a plated hole through the In1 GND plane; U4 pad 1 has two GND tracks and J2 pad 10 one, each to a plane via; so the spoke is extra copper, not the connection."
-date = "2026-12-12"
-
-[[override]]
 gate = "PCB-DRC"
 key = "starved_thermal:GND:a1071a1c"
-board = "hardware/main"
-because = "Rev B main, after routing (2026-12-12): one pour spoke fits at J8 pad 1 (F.Cu and B.Cu), U4 pad 1 and J2 pad 10. J8 pad 1 is a plated hole through the In1 GND plane; U4 pad 1 has two GND tracks and J2 pad 10 one, each to a plane via; so the spoke is extra copper, not the connection."
-date = "2026-12-12"
-
-[[override]]
-gate = "PCB-DRC"
-key = "starved_thermal:GND:066a477e"
 board = "hardware/main"
 because = "Rev B main, after routing (2026-12-12): one pour spoke fits at J8 pad 1 (F.Cu and B.Cu), U4 pad 1 and J2 pad 10. J8 pad 1 is a plated hole through the In1 GND plane; U4 pad 1 has two GND tracks and J2 pad 10 one, each to a plane via; so the spoke is extra copper, not the connection."
 date = "2026-12-12"
@@ -356,4 +300,81 @@ gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:637da5ad"
 board = "hardware/main"
 because = "kforge board stitch's tracks from Rev B J1's GND pads (A1B12, B1A12) to their vias start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the 0.25 track's edge is 0.375 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC1:60a4eb26"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC2:f2df1c42"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DN:c260982c"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DP:d24ece9f"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:VBUS:36e1c5e7"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:0564dc61"
+board = "hardware/main"
+because = "Rev B main, routed with the VBAT pour (2026-12-12): one pour spoke fits at U4 pads 1 and 4, J2 pad 10, U12 pad 2 and C4 pad 2; each is also joined to GND by its own track (U4 by two), so the spoke is extra copper, not the connection."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:17c0de33"
+board = "hardware/main"
+because = "Rev B main, routed with the VBAT pour (2026-12-12): one pour spoke fits at U4 pads 1 and 4, J2 pad 10, U12 pad 2 and C4 pad 2; each is also joined to GND by its own track (U4 by two), so the spoke is extra copper, not the connection."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:3b8631fa"
+board = "hardware/main"
+because = "Rev B main, routed with the VBAT pour (2026-12-12): one pour spoke fits at U4 pads 1 and 4, J2 pad 10, U12 pad 2 and C4 pad 2; each is also joined to GND by its own track (U4 by two), so the spoke is extra copper, not the connection."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:VBAT:F.Cu@33,113"
+board = "hardware/main"
+because = "The VBAT pour (hardware/main/pours.toml, dip-clc) is the current path itself, on F.Cu only: it takes J6's VBAT pins and is joined to U2 and C6 by tracks. There is no VBAT plane for a via to reach."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:GND:F.Cu@40,112"
+board = "hardware/main"
+because = "Two GND pour slivers on F.Cu (1.5 and 2.3 mm2, by L3 and between C4 and U2), each joined by its track; no 0.45/0.3 via fits (kforge board stitch finds no spot). DRC reports them connected, not isolated; checked 2026-12-12."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:GND:F.Cu@91,121"
+board = "hardware/main"
+because = "Two GND pour slivers on F.Cu (1.5 and 2.3 mm2, by L3 and between C4 and U2), each joined by its track; no 0.45/0.3 via fits (kforge board stitch finds no spot). DRC reports them connected, not isolated; checked 2026-12-12."
 date = "2026-12-12"
