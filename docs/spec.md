@@ -489,7 +489,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Main panels | 2× GDEQ0426T82-FL01C |
 | Frontlight drivers | 2× TPS61161DRVR (LCSC C324075) |
 | Cover display | LS032B7DD02 |
-| RTC | RV-3032-C7 (LCSC C5127802). The RV-3028-C7 has no JLCPCB stock (decided 2026-09-25) |
+| RTC | RV-3032-C7, the AEC-Q200 TA-QA grade (LCSC C5366550); the commercial TA-QC (C5127802) is the same part. The RV-3028-C7 has no JLCPCB stock (decided 2026-09-25) |
 | Charger | BQ25180 |
 | Regulator | TPS63802 |
 | Cover display 5 V | TPS61099 |
