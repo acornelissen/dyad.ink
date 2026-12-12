@@ -371,3 +371,38 @@ key = "copper_edge_clearance:GND:7bce1bda"
 board = "hardware/main"
 because = "Rev B J1's right shell pad (C3020051) sits 0.37 mm above the bottom edge where it meets the board's rounded fore corner. SHOU HAN's recommended layout (drawing A0, 2021-10-27) puts the shell pad 1.40 long with its top 1.80 above the PCB edge, so 0.40 is the drawing's own; checked 2026-12-12."
 date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC1:60a4eb26"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_CC2:f2df1c42"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DN:7cf5854d"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:USB_DP:d24ece9f"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:VBUS:36e1c5e7"
+board = "hardware/main"
+because = "kforge board fanout's stubs on Rev B J1's D+, D-, CC and VBUS pads start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the stub's edge is 0.425 mm from the notch only where it lies within its pad."
+date = "2026-12-12"
