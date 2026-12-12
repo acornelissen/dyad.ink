@@ -425,6 +425,21 @@ if REV_B:
     HINGE_TAB_TO_CUT = 0.5
     _j1 = math.floor((CELL_CUT_EDGE - HINGE_TAB_TO_CUT - FH34_30_TAB_REACH) * 10) / 10
     HINGE_CONN_JOG = 1.5
+    # J4 turns 90 degrees into a notch in the cut edge (dip-lly.2): the plug
+    # lies in the notch, mating parallel to the cell's PCM end and facing the
+    # spine, so the leads, which leave that end CELL_LEADS_FROM out, run
+    # straight into its back (Albert, 2026-12-12). Megastar ZX-SH1.0-4PJK
+    # (NPJK drawing, rev A): 5.00 long, 7.00 wide. Neither drawing gives the
+    # mated length, so the notch takes the whole plug, FPC_CLEARANCE beyond
+    # its lead end and either side. J4's mating face stands at the notch's
+    # spine end, 0.5 back for the copper-to-edge rule: the ZX-SH1.0-4PWT
+    # drawing's body front is level with its tabs' ends.
+    J4_PLUG = (5.00, 7.00)
+    J4_NOTCH = (
+        CELL_LEADS_FROM - J4_PLUG[0] - FPC_CLEARANCE,  # from the spine: the notch's end, by J4
+        CELL_LEADS_FROM,  # the plug's lead end
+        CELL_CUT_EDGE - J4_PLUG[1] - 2 * FPC_CLEARANCE,  # up from the bottom
+    )
     HINGE_CONN_Y = {"A": round(_j1 + HINGE_CONN_JOG, 1), "B": _j1}
 
 # --------------------------------------------------------------------------

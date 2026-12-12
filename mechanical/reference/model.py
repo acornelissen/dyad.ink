@@ -533,6 +533,12 @@ def board_outline(half):
             p.HALF_WIDTH - inset - across, p.HALF_WIDTH,
             p.HALF_LENGTH - inset - down, p.HALF_LENGTH,
         )
+        if p.REV_B:  # J4's plug lies in a notch in the cut edge (dip-lly.2)
+            face, lead_end, bottom = p.J4_NOTCH
+            board -= rect_between(
+                to_board_x("B", face), to_board_x("B", lead_end),
+                bottom, p.HALF_LENGTH,
+            )
     return board - fpc_notch(half)
 
 
