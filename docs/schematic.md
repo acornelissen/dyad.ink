@@ -89,7 +89,7 @@ Signal nets use the names in spec §4.9 (for example `SPI_SCLK`, `EPD_A_CS`, `FL
 | NT1 | Net tie | 2-pin, 0.5 mm SMD pad | | `BAT_NTC_RET` to GND at U2's GND ball (PWR-07, §3.9) |
 | TP7 to TP10, TP14 to TP16 | Test pads | | | `VBUS`, `VBAT`, `SYS`, `3V3`, GND, `I2C_SDA`, `I2C_SCL` (§3.9) |
 | R33 | Resistor | 10 kΩ 0402 | | `PWR_INT` pull-up to 3V3. TI allows 1 to 20 kΩ on /INT, so the earlier 100 kΩ was out of range. Costs 330 µA only while ALRT is latched low, until firmware clears it |
-| C4 to C9 | Decoupling | C4 4.7 µF 16 V 0603 X5R (U2 IN, ≥1 µF after DC bias, TI Table 9-2); C5 10 µF 25 V (U2 SYS); C6 4.7 µF 16 V 0603 X5R (U2 BAT); C7 10 µF 25 V (U3 VIN); C8 22 µF 25 V 0805 (U3 VOUT); C9 100 nF (U4 VDD) | C19666, C596327, C19666, C596327, C45783, C131394 | Effective capacitance under DC bias checked, VERIFY 19 |
+| C4 to C9 | Decoupling | C4 4.7 µF 16 V 0603 X5R (U2 IN, ≥1 µF after DC bias, TI Table 9-2); C5 10 µF 25 V (U2 SYS); C6 4.7 µF 16 V 0603 X5R (U2 BAT); C7 10 µF 25 V (U3 VIN); C8 22 µF 25 V 0805 (U3 VOUT); C9 100 nF (U4 VDD) | C19666, C596327, C19666, C596327, C45783, C307331 | Effective capacitance under DC bias checked, VERIFY 19 |
 
 Connections:
 
