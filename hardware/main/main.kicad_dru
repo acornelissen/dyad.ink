@@ -7,3 +7,22 @@
 (rule "PTH hole to copper, JLCPCB"
   (constraint hole_clearance (min 0.28mm))
   (condition "A.Pad_Type == 'Through-hole'"))
+
+# Rev B J1, SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 (C3020051), sits mid-mount
+# in its notch as the manufacturer's recommended layout draws it (drawing
+# A0, 2021-10-27; dip-lly.8): the signal pads run flush to the notch's end
+# and the shell pads straddle its sides. Checked against the drawing
+# 2026-12-12. Its pads, and the tracks inside its courtyard (fanout and
+# stitch stubs), keep no edge clearance; all other copper keeps the 0.5 mm.
+# Typed, so an Edge.Cuts segment through the courtyard exempts nothing.
+# KiCad still flags a pad that touches the edge (0.000) whatever the rule:
+# J1's signal and shell pads stay accepted in kforge.overrides.toml.
+(rule "J1 in its notch, C3020051"
+  (constraint edge_clearance (min 0mm))
+  (condition "(A.Type == 'Pad' && A.memberOfFootprint('J1')) || (A.Type == 'Track' && A.intersectsCourtyard('J1'))"))
+
+# J8 is a pogo landing, never fitted (docs/schematic.md 3.2): nothing is
+# soldered to it, so its pads join the pours solid, not through spokes.
+(rule "J8 pogo pads join the pours solid"
+  (constraint zone_connection solid)
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('J8')"))
