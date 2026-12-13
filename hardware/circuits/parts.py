@@ -254,13 +254,14 @@ def fpc_6(*, ref):
 
 def rtc_supercap(*, ref):
     """Seiko CPH3225A, 11 mF 3.3 V chip EDLC, the RTC's backup (Rev B,
-    dip-60s). Pad 1 is positive. Not at LCSC: sourced by MPN. Seiko spec
+    dip-60s). Pad 1 is positive. Seiko spec
     STDE-B-CPH3225A1AG-0019-1: 3.3 V max charge, 4.0 uAh nominal (3.5 min
     at 24 C, 2.1 at -20 and 60 C), 160 ohm; drawing 3048 CPH1 for the land.
     The RV-3032 charges it from VDD through its Schottky (DSM, TCM = 01), to
-    about 3.05 V, under the 3.3 V limit."""
+    about 3.05 V, under the 3.3 V limit. JLCPCB lists it as C6048128
+    (Extended, SMT; found 2026-12-13), which LCSC's own catalogue does not."""
     return _part("Device", "C_Polarized", value="CPH3225A 11mF 3.3V",
-                 footprint="dyadink:CPH3225A_Seiko", mpn="CPH3225A", ref=ref)
+                 footprint="dyadink:CPH3225A_Seiko", lcsc="C6048128", mpn="CPH3225A", ref=ref)
 
 
 def rtc(*, ref):
