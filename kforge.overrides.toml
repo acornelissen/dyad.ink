@@ -371,3 +371,24 @@ key = "island:GND:F.Cu@91,121"
 board = "hardware/main"
 because = "Two GND pour slivers on F.Cu (1.5 and 2.3 mm2, by L3 and between C4 and U2), each joined by its track; no 0.45/0.3 via fits (kforge board stitch finds no spot). DRC reports them connected, not isolated; checked 2026-12-12."
 date = "2026-12-12"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND:b3d57fb9"
+board = "hardware/main"
+because = "kforge board stitch's tracks from Rev B J1's GND pads (A1B12, B1A12) to their vias start at each pad's centre, inside the pad's own copper; the pads run flush to the notch as C3020051's recommended layout draws them (recorded 2026-12-12), and the 0.25 track's edge is 0.375 mm from the notch only where it lies within its pad. Re-keyed by the 2026-12-13 re-route."
+date = "2026-12-13"
+
+[[override]]
+gate = "PCB-DRC"
+key = "starved_thermal:GND:066a477e"
+board = "hardware/main"
+because = "Rev B main: one pour spoke fits at J8 pad 1 on F.Cu. J8 pad 1 is a plated hole through the In1 GND plane, so the spoke is extra copper, not the connection (as accepted 2026-12-12; re-keyed by the 2026-12-13 re-route)."
+date = "2026-12-13"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:GND:F.Cu@43,134"
+board = "hardware/main"
+because = "The island is the F.Cu pour sliver wrapping C2's GND pad 2 (C2 beside U1 pins 15-17), joined to it by thermal spokes; the pad has its own track to a GND via 0.75 mm away (44.45, 134.22), and the sliver, 0.6 mm wide beside the pad, has no room for a via of its own (2026-12-13)."
+date = "2026-12-13"
