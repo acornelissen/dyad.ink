@@ -2749,7 +2749,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C131394"
+		(property "LCSC" "C307331"
 			(at 78.74 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -2760,7 +2760,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0402KRX7R9BB104"
+		(property "MPN" "CL05B104KB54PNC"
 			(at 78.74 129.54 0)
 			(hide yes)
 			(show_name no)

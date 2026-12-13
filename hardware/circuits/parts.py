@@ -86,7 +86,9 @@ def cap(value, *, ref):
         "4.7uF 50V": ("Capacitor_SMD:C_0805_2012Metric", "C694229", "CGA4J1X7R1H475KT0Y0N"),
         "1uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C106858", "CC0603KRX7R8BB105"),
         "10uF 25V": ("Capacitor_SMD:C_0603_1608Metric", "C596327", "CC0603MRX5R8BB106"),
-        "100nF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C131394", "CC0402KRX7R9BB104"),
+        # Samsung, JLCPCB Basic, in place of Yageo CC0402KRX7R9BB104 (C131394,
+        # Extended): the same 100 nF 50 V X7R 0402 (2026-12-13, cost).
+        "100nF 50V": ("Capacitor_SMD:C_0402_1005Metric", "C307331", "CL05B104KB54PNC"),
         # BQ25180 IN and BAT: at least 1 uF must survive DC bias (TI Table 9-2).
         # Samsung's curve: 2.03 uF at 5.9 V (VBUS OVP), 2.76 uF at 4.2 V (VERIFY 19).
         "4.7uF 16V": ("Capacitor_SMD:C_0603_1608Metric", "C19666", "CL10A475KO8NNNC"),
