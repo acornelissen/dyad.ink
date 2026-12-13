@@ -301,12 +301,24 @@ uv run kforge board unroute --pcb $pcb --all
 # Escape the tight parts by hand-rule before the router sees them: the two
 # 0.4 mm-pitch BGAs, J1's VBUS pair (4.8 mm apart across the signal pads),
 # and the ground pads of the fine-pitch parts.
+# The battery path's last millimetres to its pours (hardware/main/pours.toml),
+# drawn and locked before the router sees them: it joins these to a pour in
+# some runs and not others. U2's 0.4 mm balls take 0.2 mm, the caps more.
+uv run kforge board fanout --pcb $pcb --ref U2 --net SYS --net VBAT --to-pour --width 0.2 --length 0.3 --reach 4 --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref C5 --net SYS --to-pour --width 0.5 --length 0.2 --reach 3 --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref U3 --net SYS --to-pour --width 0.25 --length 0.2 --reach 3 --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref C7 --net SYS --to-pour --width 0.6 --length 0.2 --reach 3 --clearance 0.15
 uv run kforge board fanout --pcb $pcb --ref U2 --ref U11 --clearance 0.15
+# The ground pads the pours box in, and U7's inner one (its outer one
+# sits between SD lines and takes no via): a via beside each.
+uv run kforge board stitch --pcb $pcb --net GND --pad U2:D2 --pad C5:2 --pad U4:6 --pad U7:8 --have 0.0 --search 1.5 --clearance 0.15 || true
+# R17's 3V3 pad: the router wraps RTC_INT round it from its other pad.
+uv run kforge board stitch --pcb $pcb --net 3V3 --pad R17:2 --have 0.0 --search 1.5 --clearance 0.15 || true
 uv run kforge board fanout --pcb $pcb --ref J1 --net VBUS --clearance 0.15
 # Rev B's J1 pads run flush to its notch, as its drawing lays them, and the
 # router will not start a trace from them: stub D+, D- and CC out first.
 uv run kforge board fanout --pcb $pcb --ref J1 --net USB_DP --net USB_DN --net USB_CC1 --net USB_CC2 --clearance 0.15
-uv run kforge board fanout --pcb $pcb --ref J3 --ref U7 --net GND --clearance 0.15
+uv run kforge board fanout --pcb $pcb --ref J3 --net GND --clearance 0.15
 # The hinge connector's GND and 3V3 pads sit between signal pads at 0.5 mm.
 uv run kforge board fanout --pcb $pcb --ref J6 --net GND --net 3V3 --clearance 0.15
 # R7 and R8 sit between the module's pads and its pull-up traces; left to
@@ -324,6 +336,9 @@ uv run kforge board clean --pcb $pcb
 # The battery path carries the whole load (VBAT, SYS); Rev B's floor is 0.8
 # load; the router leaves them at the Power class's 0.25 mm.
 uv run kforge board widen --pcb $pcb --net VBAT --net SYS --width 1.0
+# SYS at U3: its F.Cu pour joins the B.Cu column by vias beside C7's SYS pad.
+for i in 1 2 3; do uv run kforge board stitch --pcb $pcb --net SYS --pad C7:1 --have 0.0 --search 2 --clearance 0.15 || true; done
+uv run kforge board clean --pcb $pcb
 """
 
 [tasks."test:mech"]
@@ -336,7 +351,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.2.12
+# kforge:begin v0.2.13
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
