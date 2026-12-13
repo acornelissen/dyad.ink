@@ -5,15 +5,37 @@
 # VBAT, from J6 (the hinge, VBAT on pins 2-6) towards the charger U2:
 # 2 A peak (VERIFY 21); the routed tracks carried 0.86 A at a 10 K rise
 # (dip-clc, 2026-12-12). F.Cu only, so signals cross it on B.Cu. It stops
-# short of U2 and its caps (C4, C5, C6): U2's 0.4 mm-pitch top-row balls
-# (VBUS, SYS, VBAT, GND) can only escape upwards, so the router joins the
-# VBAT ball and C6 to it for the last few millimetres. Its top edge stays
-# below J6's ground pin 7, which needs its via.
+# short of U2, whose 0.4 mm-pitch top-row balls (VBUS, SYS, VBAT, GND) only
+# escape upwards: a band above C5 and a leg down onto C6's VBAT pad (C6 is
+# turned so it faces up). fanout --to-pour joins U2's VBAT ball to the leg.
+# Left of x 18.4 its top edge stays at 37.0: below J6's ground pin 7, which
+# needs its via, and clear of the channel J6's EPD_B lines take to the module.
 [[pour]]
 net = "VBAT"
 layers = ["F.Cu"]
 outline = [
-  [5.30, 29.40], [17.80, 29.40], [17.80, 35.40], [20.40, 35.40], [20.40, 37.00],
-  [12.00, 37.00], [12.00, 32.00], [8.60, 32.00], [8.60, 31.60], [6.30, 31.60],
-  [6.30, 31.85], [5.30, 31.85],
+  [5.30, 29.40], [17.80, 29.40], [17.80, 35.40], [20.40, 35.40], [20.40, 37.80],
+  [24.15, 37.80], [24.15, 34.20], [25.45, 34.20], [25.45, 39.40], [18.40, 39.40],
+  [18.40, 37.00], [12.00, 37.00], [12.00, 32.00], [8.60, 32.00], [8.60, 31.60], [6.30, 31.60], [6.30, 31.85],
+  [5.30, 31.85],
 ]
+
+# SYS, the charger U2's output to the buck-boost U3: the whole battery peak
+# (2 A) flows here too; routed, it carried 0.82 A by C5 and 1.01 A at U3
+# (dip-clc). On B.Cu, so the parts on F.Cu keep their room: a band above U2
+# with a tab down over its SYS ball (fanout --to-pour drops it straight in
+# by via), then a column down to U3, clear of the vias under U3's GND pad.
+[[pour]]
+net = "SYS"
+layers = ["B.Cu"]
+outline = [
+  [21.20, 34.10], [21.95, 34.10], [21.95, 34.60], [24.40, 34.60], [24.40, 19.60],
+  [25.80, 19.60], [25.80, 34.60], [27.40, 34.60], [27.40, 36.00], [21.20, 36.00],
+]
+
+# SYS at U3 on F.Cu: C7's SYS pad and U3's SYS pins 1 and 10, the free strip
+# left of U3, over the B.Cu column; vias beside C7 join the two.
+[[pour]]
+net = "SYS"
+layers = ["F.Cu"]
+outline = [[23.10, 19.60], [25.38, 19.60], [25.38, 21.94], [23.10, 21.94]]
