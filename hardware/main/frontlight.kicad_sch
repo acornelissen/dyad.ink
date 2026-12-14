@@ -2911,7 +2911,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF 25V"
+		(property "Value" "4.7uF 16V"
 			(at 92.71 120.2657 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -2954,7 +2954,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C106858"
+		(property "LCSC" "C19666"
 			(at 92.71 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -2965,7 +2965,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603KRX7R8BB105"
+		(property "MPN" "CL10A475KO8NNNC"
 			(at 92.71 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -3100,7 +3100,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF 25V"
+		(property "Value" "4.7uF 16V"
 			(at 139.7 69.4657 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -3143,7 +3143,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C106858"
+		(property "LCSC" "C19666"
 			(at 139.7 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -3154,7 +3154,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0603KRX7R8BB105"
+		(property "MPN" "CL10A475KO8NNNC"
 			(at 139.7 66.04 0)
 			(hide yes)
 			(show_name no)

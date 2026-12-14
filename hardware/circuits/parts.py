@@ -92,6 +92,10 @@ def cap(value, *, ref):
         # BQ25180 IN and BAT: at least 1 uF must survive DC bias (TI Table 9-2).
         # Samsung's curve: 2.03 uF at 5.9 V (VBUS OVP), 2.76 uF at 4.2 V (VERIFY 19).
         "4.7uF 16V": ("Capacitor_SMD:C_0603_1608Metric", "C19666", "CL10A475KO8NNNC"),
+        # TPS610997 VOUT under the cover display, which allows 1.0 mm (spec 3.3):
+        # TI SLVSD88M 8.2.2.5's own choice, two GRM188R60J106ME84 (0.8 mm thick,
+        # picked for its DC-bias capacitance), C3836354 being the J-reel of it.
+        "10uF 6.3V": ("Capacitor_SMD:C_0603_1608Metric", "C3836354", "GRM188R60J106ME84J"),
         # TPS63802 VOUT: one 22 uF, at least 7 uF effective above 2.3 V (TI 10.2.2.3).
         # TPS610997 VOUT: two, for 10 uF effective at 5 V (TI SLVSD88M 6.3).
         "22uF 25V": ("Capacitor_SMD:C_0805_2012Metric", "C45783", "CL21A226MAQNNNE"),
@@ -116,6 +120,20 @@ def ferrite_220r(*, ref):
 def power_flag(*, ref):
     """Tells ERC a net is driven where no power_out pin can, such as GND."""
     return _part("power", "PWR_FLAG", value="PWR_FLAG", footprint="", ref=ref)
+
+
+def r_0r(*, ref):
+    return resistor("0", ref=ref, lcsc="C17168", mpn="0402WGF0000TCE", size="0402")
+
+
+def extcomin_buffer(*, ref):
+    """Nexperia 74LVC1G17GM, a single Schmitt buffer in SOT886 (XSON6, 1 x 1.45
+    x 0.5 mm, so it fits under the cover display): 1 n.c., 2 A, 3 GND, 4 Y,
+    5 n.c., 6 VCC (datasheet Table 3). Squares the RTC's 60 to 100 ns CLKOUT
+    edges for the LS032's 50 ns EXTCOMIN limit (VERIFY 5)."""
+    return _part("dyadink", "74LVC1G17GM,115", value="74LVC1G17GM",
+                 footprint="dyadink:XSON-6_L1.5-W1.0-P0.50-BL", lcsc="C548294",
+                 mpn="74LVC1G17GM,115", ref=ref)
 
 
 def _not_assembled(p):

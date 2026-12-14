@@ -216,6 +216,10 @@ uv run kforge board clean --pcb $pcb
 # The cell's current crosses this board; the router leaves VBAT at the
 # Power class's 0.25 mm.
 uv run kforge board widen --pcb $pcb --net VBAT --width 1.0
+# The cell's ground contact and panel B's booster grounds, each with a via
+# within 1.5 mm, as Rev A had (the VBAT pour took them out, review 2026-12-14).
+uv run kforge board stitch --pcb $pcb --net GND --pad J4:4 --pad J4:5 --pad J4:6 --pad C10:2 --pad D2:1 --pad C11:2 --pad C12:2 --pad C20:2 --pad C1:2 --pad R10:2 --have 1.5 --search 2 --clearance 0.15 || true
+uv run kforge board clean --pcb $pcb
 """
 
 [tasks."board:flex"]
@@ -345,6 +349,10 @@ uv run kforge board clean --pcb $pcb
 # The battery path carries the whole load (VBAT, SYS); Rev B's floor is 0.8
 # load; the router leaves them at the Power class's 0.25 mm.
 uv run kforge board widen --pcb $pcb --net VBAT --net SYS --width 1.0
+# VBUS, about 70 mm from J1 to U2 at up to 1.05 A (review 2026-12-14).
+uv run kforge board widen --pcb $pcb --net VBUS --width 0.5
+# U3's ground and its caps' each reached the plane by one via (TI SLVSEU9D 12.1).
+uv run kforge board stitch --pcb $pcb --net GND --pad U3:8 --pad C7:2 --pad C8:2 --have 0.6 --search 1.5 --clearance 0.15 || true
 # SYS at U3: its F.Cu pour joins the B.Cu column by vias beside C7's SYS pad.
 for i in 1 2 3; do uv run kforge board stitch --pcb $pcb --net SYS --pad C7:1 --have 0.0 --search 2 --clearance 0.15 || true; done
 uv run kforge board clean --pcb $pcb
@@ -360,7 +368,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.2.15
+# kforge:begin v0.2.16
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"

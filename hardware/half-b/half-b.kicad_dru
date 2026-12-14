@@ -7,3 +7,12 @@
 (rule "PTH hole to copper, JLCPCB"
   (constraint hole_clearance (min 0.28mm))
   (condition "A.Pad_Type == 'Through-hole'"))
+
+# A tented via keeps 0.05 mm from every SMD pad's copper, so the mask web
+# between the pad's opening (no expansion on these boards) and the tent
+# does not vanish: at 0 it can break and wick solder off a fine-pitch pad
+# (review 2026-12-14: U3's under-body via, U2's ball D2). 0.1 left stitch
+# no room beside same-net pads in crowded ground areas.
+(rule "Tented via clear of SMD pads"
+  (constraint physical_clearance (min 0.05mm))
+  (condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD'"))
