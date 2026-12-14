@@ -314,3 +314,17 @@ key = "C6048128"
 board = "hardware/main"
 because = "Seiko CPH3225A (C38) is in JLCPCB's parts library but not its assembly catalogue; ordered by JLCPCB global sourcing, MOQ 14 (Albert, 2026-12-13, dip-60s)."
 date = "2026-12-14"
+
+[[override]]
+gate = "PCB-PLANE"
+key = "In1.Cu:stray:USB_DN"
+board = "hardware/main"
+because = "USB D-/D+ hop about 2 mm on In1 to cross the B.Cu VBUS run so both pass through U12 (flow-through ESD); a 2 mm slot in GND is immaterial at USB full speed, 12 Mbit/s"
+date = "2026-12-14"
+
+[[override]]
+gate = "PCB-PLANE"
+key = "In1.Cu:stray:USB_DP"
+board = "hardware/main"
+because = "USB D-/D+ hop about 2 mm on In1 to cross the B.Cu VBUS run so both pass through U12 (flow-through ESD); a 2 mm slot in GND is immaterial at USB full speed, 12 Mbit/s"
+date = "2026-12-14"
