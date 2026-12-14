@@ -131,6 +131,28 @@ The Jauch cell comes with two bare leads and no NTC. Its plug goes into half-b's
 
 At bring-up, measure the drop from the splice to J4's pad while charging (VERIFY 22): the contact figures are JST's, and only the measurement confirms them for the clone.
 
+### Rev B: the 4-pin plug
+
+Rev B's J4 is a 4-pin ZX-SH1.0-4PWT, and the NTC has its own return (PWR-07, dip-lly.6): **pin 1 VBAT, pin 2 BAT_NTC, pin 3 BAT_NTC_RET, pin 4 GND** (`schematic.md` J4, VERIFY 25). Pin 3 is no longer ground: a Rev A plug wired to Rev B's pins would put the black lead on the NTC's return. Nothing on the board protects against a reversed cell, so check with the meter before every first plug-in.
+
+| J4 pin | Tail (AWG28) | Joined to |
+|---|---|---|
+| 1 | One tail | Red cell lead |
+| 2 | One tail | One NTC leg (either: it isn't polarised) |
+| 3 | One tail | The other NTC leg, on its own: **not** spliced to the black lead |
+| 4 | One tail | Black cell lead |
+
+The steps are as above, with four tails and no splice:
+
+1. **Find pin 1 on the housing** against the **+** on half-b's silkscreen beside J4's pad 1, mated the way it will plug in.
+2. **Crimp four tails**, one wire per contact, and pull-test each.
+3. **Solder one lead at a time**, heatshrinking each joint before the next: red to pin 1, black to pin 4, one NTC leg to pin 2 and the other to pin 3. The NTC's return joins ground only on main, at U2 (NT1), so no charge current crosses the reading.
+4. **Check with a meter** before it goes near a board:
+   - Pin 1 to pin 4: the cell voltage, 3.0 to 4.2 V, with pin 1 positive.
+   - Pin 2 to pin 3: about 10 kΩ at room temperature.
+   - Pins 2 and 3 to pin 4: open. Either one reading low means the NTC is joined to the black lead.
+   - Pin 1 to pin 2: no short.
+
 ## 6. Build each half's sandwich
 
 Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then lowered into the tray (section 7). The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
