@@ -251,3 +251,45 @@ key = "copper_edge_clearance:unconnected-(J1-SBU2-PadB8):7b244a34"
 board = "hardware/main"
 because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
 date = "2026-12-13"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
+board = "hardware/hinge-flex"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the 24-way, Rev B 30 ways)."
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:P1"
+board = "hardware/hinge-flex"
+because = "Meant: each finger footprint's courtyard covers the FH34's mating depth past the flex tip, where the tip enters the connector; the flex is cut to its outline, not V-scored or tabbed there."
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:P2"
+board = "hardware/hinge-flex"
+because = "Meant: each finger footprint's courtyard covers the FH34's mating depth past the flex tip, where the tip enters the connector; the flex is cut to its outline, not V-scored or tabbed there."
+date = "2026-12-14"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
+board = "hardware/hinge-flex"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the 24-way, Rev B 30 ways)."
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:P1"
+board = "hardware/hinge-flex"
+because = "Meant: each finger footprint's courtyard covers the FH34's mating depth past the flex tip, where the tip enters the connector; the flex is cut to its outline, not V-scored or tabbed there."
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "overhang:P2"
+board = "hardware/hinge-flex"
+because = "Meant: each finger footprint's courtyard covers the FH34's mating depth past the flex tip, where the tip enters the connector; the flex is cut to its outline, not V-scored or tabbed there."
+date = "2026-12-14"
