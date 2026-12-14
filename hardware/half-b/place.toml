@@ -212,3 +212,21 @@ rot = 0
 x = 42.03
 y = 26.67
 rot = 180
+
+# dip-lly.1: M2 screws into the case's bosses along the fore edge, 2.35 mm
+# in from the board edge, clear of SW1 to SW3; H1 as main's, clear of
+# the closure magnet.
+[place.H1]
+x = 4.05
+y = 98.02
+rot = 0
+
+[place.H2]
+x = 4.05
+y = 57.02
+rot = 0
+
+[place.H3]
+x = 4.05
+y = 21.02
+rot = 0

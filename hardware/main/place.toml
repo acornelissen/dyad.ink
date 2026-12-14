@@ -628,3 +628,21 @@ rot = 90
 x = 42.79
 y = 41.0
 rot = 90
+
+# dip-lly.1: M2 screws into the case's bosses along the fore edge, 2.35 mm
+# in from the board edge, in the spans clear of SW1 to SW3, J2 and J1; H1 6.75 mm
+# from the closure magnet's centre (KEEPOUT_MAGNET), head and pocket apart.
+[place.H1]
+x = 69.76
+y = 98.02
+rot = 0
+
+[place.H2]
+x = 69.76
+y = 77.02
+rot = 0
+
+[place.H3]
+x = 69.76
+y = 57.02
+rot = 0
