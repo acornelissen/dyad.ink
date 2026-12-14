@@ -216,3 +216,48 @@ def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
     assert fingers["P1"] == pytest.approx((length, w + 1.5, 270))
     bb = model.hinge_flex_outline(length).bounding_box()
     assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, 15.5 + 1.5))
+
+
+def _place(board, ref):
+    import tomllib
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "hardware" / board / "place.toml"
+    return tomllib.loads(path.read_text())["place"][ref]
+
+
+# dip-lly.24: the case reads these positions, so each follows the Rev B
+# placement rather than Rev A's.
+def test_hall_sensor_is_u8_on_main():
+    u8 = _place("main", "U8")
+    assert p.HALL_SENSOR_XY == pytest.approx((u8["x"], u8["y"]))
+
+
+def test_reset_hole_is_sw4_on_main():
+    assert p.RESET_X == pytest.approx(_place("main", "SW4")["x"])
+
+
+def test_ufl_follows_the_module():
+    # Rev A had U1 at (12.5, 20.4) turned 180 and the U.FL at (6.5, 13.27):
+    # (6.0, 7.13) from the module's origin in its own frame. Rev B turns U1
+    # to 90, which carries that offset to (-7.13, 6.0).
+    u1 = _place("main", "U1")
+    assert u1["rot"] % 360 == 90
+    assert p.UFL_CENTRE == pytest.approx((u1["x"] - 7.13, u1["y"] + 6.0))
+
+
+def test_tall_parts_cover_their_parts():
+    (ax0, ax1, ay0, ay1), a_height, _ = p.TALL_PARTS["A"][0]
+    u1 = _place("main", "U1")
+    assert ax0 < u1["x"] < ax1 and ay0 < u1["y"] < ay1
+    assert ax0 < p.UFL_CENTRE[0] < ax1 and ay0 < p.UFL_CENTRE[1] < ay1
+    assert a_height == pytest.approx(3.35)
+    (bx0, bx1, by0, by1), b_height, _ = p.TALL_PARTS["B"][0]
+    j4 = _place("half-b", "J4")
+    assert bx0 < j4["x"] < bx1 and by0 < j4["y"] < by1
+    assert b_height == pytest.approx(3.35)  # Megastar ZX-SH1.0-4PWT v2.0: 3.15 +/- 0.2
+
+
+def test_sd_slot_is_in_the_fore_wall_not_the_bottom():
+    assert p.SD_CENTRE_X is None
+    assert p.SD_FORE_Y == pytest.approx(_place("main", "J2")["y"])

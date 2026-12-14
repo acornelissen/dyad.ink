@@ -300,7 +300,7 @@ if REV_B:
     USB_NOTCH_CENTRE_X = 64.78
     # The microSD (J2) then has no bottom-edge place: it turns 90 degrees
     # above J1, its card through the fore wall, centred this high (Albert,
-    # 2026-12-12; spec line 79). SD_CENTRE_X is Rev A's.
+    # 2026-12-12; spec line 79). SD_CENTRE_X is Rev A's alone.
     SD_FORE_Y = 20.2
 
 # --------------------------------------------------------------------------
@@ -865,7 +865,7 @@ SCALLOP = (17.0, 3.7, 0.4)  # 3.7: inside the band between the face's bevel and 
 # the knob is taken at mid-height.
 SWITCH_KNOB_HEIGHT = 1.35 / 2
 # SW4, the pinhole reset (EVQP7J01P) in main's bottom edge (main place.toml).
-RESET_X = 23.6
+RESET_X = 22.5 if REV_B else 23.6
 RESET_HOLE = 1.5 if SLA else 1.2  # print; sla: holes print up to 0.3 small
 
 # Openings in Half A's bottom wall (main place.toml).
@@ -896,7 +896,9 @@ USB_OVERMOULD_MAX = (12.35, 6.5)
 USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.2, USB_OVERMOULD_MAX[1] + 0.2)
 USB_OPENING_RADIUS = USB_OPENING[1] / 2
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
-SD_CENTRE_X = 66.3
+# Rev B: the card leaves through the fore wall at SD_FORE_Y, so there is no
+# bottom-wall slot.
+SD_CENTRE_X = None if REV_B else 66.3
 SD_CARD_WIDTH = 11.0  # microSD
 SD_SLOT_GAP = 0.3  # print
 # print (dip-3jm.31): a notch under the middle of the card slot, through the
@@ -958,8 +960,11 @@ ANTENNA_POCKET_GAP = 0.3
 # The antenna's cable plugs into U1's U.FL (dip-3jm.19). The receptacle's
 # centre in Half A's local frame: board_parts.json's box for it (5.10 to 7.90,
 # 11.87 to 14.66, from the board's STEP), 3 mm in from the module's edge as
-# Espressif's WROOM-1U datasheet v1.8 Figure 10-2 has it.
-UFL_CENTRE = (6.5, 13.27)
+# Espressif's WROOM-1U datasheet v1.8 Figure 10-2 has it. That is (6.0, 7.13)
+# from the module's origin in its own frame, U1 then at (12.5, 20.4) turned
+# 180; Rev B turns U1 to 90 at (12.75, 17.85) (main place.toml), which
+# carries the offset to (-7.13, 6.0).
+UFL_CENTRE = (12.75 - 7.13, 17.85 + 6.0) if REV_B else (6.5, 13.27)
 UFL_RECEPTACLE_HEIGHT = 1.25  # WROOM-1U datasheet v1.8 Figure 10-3: 1.25 +/- 0.15
 # Hirose U.FL catalogue p1, U.FL-R-SMT-1 with U.FL-LP-068 (1.13 mm cable):
 # mated height 2.4 (2.5 max); the plug reaches 4 from the receptacle's axis.
@@ -987,12 +992,21 @@ ANTENNA_GUTTER_WALL = 2.0
 # Parts that reach past the stack's 3.2 mm at their datasheet maximum: the
 # floor under them is pocketed (MEC-11, decided with Albert 2026-10-20,
 # dip-ayx). (board-view courtyard x0, x1, y0, y1; height max; source).
-TALL_PARTS = {
+TALL_PARTS_REV_A = {
     "A": [((2.70, 22.30, 10.25, 30.33), 3.2 + 0.15, "U1, Espressif ESP32-S3-WROOM-1U v1.8 10.1: 3.2 +/- 0.15")],
     # Which way J4's plug enters is not drawn, so its pocket reaches 4 mm
     # beyond the courtyard both ways (half-b courtyard).
     "B": [((37.01, 42.99, 42.66 - 4.0, 48.75 + 4.0), 3.15 + 0.2, "J4, Megastar ZX-SH1.0-3PWT v2.0: 3.15 +/- 0.2")],
 }
+# Rev B (dip-lly.24): the courtyards on the Rev B boards (main.kicad_pcb U1,
+# half-b.kicad_pcb J4, 2026-12-14). J4 turns 90 degrees into the cut edge's
+# notch (dip-lly.2) and its plug enters from the notch, the fore side, so
+# its pocket reaches 4 mm past the courtyard that way only.
+TALL_PARTS_REV_B = {
+    "A": [((2.62, 22.71, 8.08, 27.67), 3.2 + 0.15, "U1, Espressif ESP32-S3-WROOM-1U v1.8 10.1: 3.2 +/- 0.15")],
+    "B": [((49.49 - 4.0, 55.58, 36.42, 43.41), 3.15 + 0.2, "J4, Megastar ZX-SH1.0-4PWT v2.0: 3.15 +/- 0.2")],
+}
+TALL_PARTS = TALL_PARTS_REV_B if REV_B else TALL_PARTS_REV_A
 
 # Magnets. Closure (MEC-17): one in each of the bezel's fore-edge corners.
 # Beside a centred panel the corner has 4.9 mm between the panel pocket and
@@ -1012,7 +1026,7 @@ MAGNET_SIDE_SKIN = MIN_WALL  # print: to the outside faces and the cover pocket
 # N52 disc behind Half B's panel, facing U8, which main's place.toml puts at
 # (68.0, 70.0). The schematic sizes it for a 7.5 to 8.3 mm closed gap.
 TRIGGER_MAGNET = (5.0, 2.0)
-HALL_SENSOR_XY = (68.0, 70.0)  # main place.toml, U8; Half A's local frame is the board view
+HALL_SENSOR_XY = (66.735, 67.465) if REV_B else (68.0, 70.0)  # main place.toml, U8; Half A's local frame is the board view
 HALL_GAP_RANGE = (7.5, 8.3)  # docs/schematic.md U8
 # docs/schematic.md U8: the DRV5032FA trips at 4.8 mT; the 5 x 2 N52 disc's
 # Br is 1.43 T. The print's thicker bezels open the gap past HALL_GAP_RANGE,
