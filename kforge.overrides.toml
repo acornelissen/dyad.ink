@@ -328,3 +328,45 @@ key = "In1.Cu:stray:USB_DP"
 board = "hardware/main"
 because = "USB D-/D+ hop about 2 mm on In1 to cross the B.Cu VBUS run so both pass through U12 (flow-through ESD); a 2 mm slot in GND is immaterial at USB full speed, 12 Mbit/s"
 date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H1"
+board = "hardware/main"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H2"
+board = "hardware/main"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H3"
+board = "hardware/main"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H1"
+board = "hardware/half-b"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H2"
+board = "hardware/half-b"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"
+
+[[override]]
+gate = "FAB-PANEL"
+key = "H3"
+board = "hardware/half-b"
+because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
+date = "2026-12-14"

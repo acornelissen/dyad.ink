@@ -151,6 +151,16 @@ def fiducial(*, ref):
                                 footprint="Fiducial:Fiducial_1mm_Mask2mm", ref=ref))
 
 
+def mounting_hole(*, ref):
+    """A plated M2 hole on GND for a screw into the case's boss along the
+    fore edge (dip-lly.1). KiCad's ISO 7380 land: 2.2 mm drill, 3.5 mm pad,
+    so an M2 button head (3.5 mm) set 2.35 mm in from the board edge clears
+    the panel beside it. Nothing to buy or place."""
+    return _not_assembled(_part("Mechanical", "MountingHole_Pad", value="MountingHole",
+                                footprint="MountingHole:MountingHole_2.2mm_M2_ISO7380_Pad",
+                                ref=ref))
+
+
 def test_pad(*, ref):
     return _not_assembled(_part("Connector", "TestPoint", value="TestPoint",
                                 footprint="TestPoint:TestPoint_Pad_D1.0mm", ref=ref))

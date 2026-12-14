@@ -402,6 +402,129 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:PWR_FLAG"
 			(power global)
 			(pin_numbers
@@ -656,8 +779,401 @@
 	)
 	(wire
 		(pts
-			(xy 21.59 26.67)
-			(xy 19.05 26.67)
+			(xy 22.86 26.67)
+			(xy 25.4 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e20741bf-e22d-5b10-94d8-e7faa31ba003")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 25.4 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "189b8102-b3f0-5678-94a8-9791e288c83d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 25.4 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 20.32 26.67 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "aa74d496-aed2-50af-b51e-f3d1fbc10720")
+		(property "Reference" "H1"
+			(at 20.32 24.0062 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 20.32 29.3337 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_ISO7380_Pad"
+			(at 20.32 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 20.32 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 20.32 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "H1"
+			(at 20.32 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 20.32 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a5371a41-afab-5059-835b-63ab37ed0659")
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 22.86 36.83)
+			(xy 25.4 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a94b9301-1823-5266-ab84-070f37513b85")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 25.4 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "027ec6f0-0d3d-5f89-b9fe-363c9ea91df3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 25.4 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 20.32 36.83 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e09f5a94-2673-5e45-983e-15db7bc60c56")
+		(property "Reference" "H2"
+			(at 20.32 34.1662 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 20.32 39.4937 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_ISO7380_Pad"
+			(at 20.32 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 20.32 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 20.32 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "H2"
+			(at 20.32 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 20.32 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a48a3dae-57b7-5891-991d-e0641bcae5d1")
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 22.86 46.99)
+			(xy 25.4 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ebb886e7-887a-559f-a07d-81e19adff8f9")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 25.4 46.99 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2f41f396-39e9-5d4b-a25f-a1211988b559")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 25.4 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 20.32 46.99 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a7836ddd-5a7d-5e5f-8515-6b0a8759488a")
+		(property "Reference" "H3"
+			(at 20.32 44.3263 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 20.32 49.6538 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_ISO7380_Pad"
+			(at 20.32 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 20.32 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 20.32 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Tag" "H3"
+			(at 20.32 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "SKiDL Line" "parts.py:38"
+			(at 20.32 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9d45bb18-3e57-5077-9763-6c50146c6ef3")
+		)
+		(instances
+			(project "main"
+				(path "/c0aedd0c-5514-508f-bebb-e75c0a09dff0"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 21.59 57.15)
+			(xy 19.05 57.15)
 		)
 		(stroke
 			(width 0)
@@ -667,7 +1183,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 19.05 26.67 180)
+		(at 19.05 57.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -676,7 +1192,7 @@
 		)
 		(uuid "a205a4bc-348d-5fd7-99eb-f86dc8153b36")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 19.05 26.67 180)
+			(at 19.05 57.15 180)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -689,8 +1205,8 @@
 	)
 	(wire
 		(pts
-			(xy 26.67 26.67)
-			(xy 29.21 26.67)
+			(xy 26.67 57.15)
+			(xy 29.21 57.15)
 		)
 		(stroke
 			(width 0)
@@ -700,7 +1216,7 @@
 	)
 	(global_label "3V3_EPD_A"
 		(shape passive)
-		(at 29.21 26.67 0)
+		(at 29.21 57.15 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -709,7 +1225,7 @@
 		)
 		(uuid "56306173-d600-5120-bfa1-feef209f732a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 29.21 26.67 0)
+			(at 29.21 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -722,7 +1238,7 @@
 	)
 	(symbol
 		(lib_id "Device:FerriteBead_Small")
-		(at 24.13 26.67 90)
+		(at 24.13 57.15 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -732,7 +1248,7 @@
 		(dnp no)
 		(uuid "6821cc99-f577-5eb3-9b2b-05deca1118e6")
 		(property "Reference" "FB1"
-			(at 24.13 23.4475 90)
+			(at 24.13 53.9274 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -742,7 +1258,7 @@
 			)
 		)
 		(property "Value" "220R@100MHz"
-			(at 24.13 29.8925 90)
+			(at 24.13 60.3725 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -752,7 +1268,7 @@
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -763,7 +1279,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -774,7 +1290,7 @@
 			)
 		)
 		(property "Description" "Ferrite bead, small symbol"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -785,7 +1301,7 @@
 			)
 		)
 		(property "LCSC" "C80165"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -796,7 +1312,7 @@
 			)
 		)
 		(property "MPN" "BLM18PG221SN1D"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -807,7 +1323,7 @@
 			)
 		)
 		(property "SKiDL Tag" "FB1"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -818,7 +1334,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 24.13 26.67 0)
+			(at 24.13 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -845,8 +1361,8 @@
 	)
 	(wire
 		(pts
-			(xy 21.59 36.83)
-			(xy 24.13 36.83)
+			(xy 21.59 67.31)
+			(xy 24.13 67.31)
 		)
 		(stroke
 			(width 0)
@@ -856,7 +1372,7 @@
 	)
 	(global_label "3V3_EPD_A"
 		(shape passive)
-		(at 24.13 36.83 0)
+		(at 24.13 67.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -865,7 +1381,7 @@
 		)
 		(uuid "c20470b9-ce40-5cc3-a6c1-ad7d5e1a50b3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 24.13 36.83 0)
+			(at 24.13 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -878,7 +1394,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 21.59 36.83 90)
+		(at 21.59 67.31 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -888,7 +1404,7 @@
 		(dnp no)
 		(uuid "277181f4-0352-5ee0-a7c2-97ee025f2d44")
 		(property "Reference" "TP11"
-			(at 19.558 34.6743 90)
+			(at 19.558 65.1543 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -898,7 +1414,7 @@
 			)
 		)
 		(property "Value" "TestPoint"
-			(at 19.558 38.9857 90)
+			(at 19.558 69.4657 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -908,7 +1424,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 21.59 36.83 0)
+			(at 21.59 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -919,7 +1435,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 21.59 36.83 0)
+			(at 21.59 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -930,7 +1446,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 21.59 36.83 0)
+			(at 21.59 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -941,7 +1457,7 @@
 			)
 		)
 		(property "SKiDL Tag" "TP11"
-			(at 21.59 36.83 0)
+			(at 21.59 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -952,7 +1468,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 21.59 36.83 0)
+			(at 21.59 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -976,7 +1492,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:Fiducial")
-		(at 17.78 46.99 0)
+		(at 17.78 77.47 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -986,7 +1502,7 @@
 		(dnp no)
 		(uuid "d9502717-b980-5126-a059-8f543cbe0514")
 		(property "Reference" "FID1"
-			(at 17.78 44.3263 0)
+			(at 17.78 74.8063 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -996,7 +1512,7 @@
 			)
 		)
 		(property "Value" "Fiducial"
-			(at 17.78 49.6538 0)
+			(at 17.78 80.1337 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1006,7 +1522,7 @@
 			)
 		)
 		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 17.78 46.99 0)
+			(at 17.78 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1017,7 +1533,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 17.78 46.99 0)
+			(at 17.78 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1028,7 +1544,7 @@
 			)
 		)
 		(property "Description" "Fiducial Marker"
-			(at 17.78 46.99 0)
+			(at 17.78 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1039,7 +1555,7 @@
 			)
 		)
 		(property "SKiDL Tag" "FID1"
-			(at 17.78 46.99 0)
+			(at 17.78 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1050,7 +1566,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 17.78 46.99 0)
+			(at 17.78 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1071,7 +1587,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:Fiducial")
-		(at 17.78 57.15 0)
+		(at 17.78 87.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1081,7 +1597,7 @@
 		(dnp no)
 		(uuid "3fd571fa-6848-5726-a379-e7ad27d16baf")
 		(property "Reference" "FID2"
-			(at 17.78 54.4863 0)
+			(at 17.78 84.9663 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1091,7 +1607,7 @@
 			)
 		)
 		(property "Value" "Fiducial"
-			(at 17.78 59.8138 0)
+			(at 17.78 90.2938 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1101,7 +1617,7 @@
 			)
 		)
 		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 17.78 57.15 0)
+			(at 17.78 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1112,7 +1628,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 17.78 57.15 0)
+			(at 17.78 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1123,7 +1639,7 @@
 			)
 		)
 		(property "Description" "Fiducial Marker"
-			(at 17.78 57.15 0)
+			(at 17.78 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1134,7 +1650,7 @@
 			)
 		)
 		(property "SKiDL Tag" "FID2"
-			(at 17.78 57.15 0)
+			(at 17.78 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1145,7 +1661,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 17.78 57.15 0)
+			(at 17.78 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1166,7 +1682,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:Fiducial")
-		(at 17.78 67.31 0)
+		(at 17.78 97.79 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1176,7 +1692,7 @@
 		(dnp no)
 		(uuid "422e77e6-34c0-564f-88b0-1801476726d6")
 		(property "Reference" "FID3"
-			(at 17.78 64.6463 0)
+			(at 17.78 95.1262 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1186,7 +1702,7 @@
 			)
 		)
 		(property "Value" "Fiducial"
-			(at 17.78 69.9737 0)
+			(at 17.78 100.4538 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1196,7 +1712,7 @@
 			)
 		)
 		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 17.78 67.31 0)
+			(at 17.78 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1207,7 +1723,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 17.78 67.31 0)
+			(at 17.78 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1218,7 +1734,7 @@
 			)
 		)
 		(property "Description" "Fiducial Marker"
-			(at 17.78 67.31 0)
+			(at 17.78 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1229,7 +1745,7 @@
 			)
 		)
 		(property "SKiDL Tag" "FID3"
-			(at 17.78 67.31 0)
+			(at 17.78 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1240,7 +1756,7 @@
 			)
 		)
 		(property "SKiDL Line" "parts.py:38"
-			(at 17.78 67.31 0)
+			(at 17.78 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -1260,7 +1776,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 78.74)
+		(at 12.7 109.22)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1275,7 +1791,7 @@
 		)
 		(uuid "ed01e567-d0b8-587d-948c-578ffe07606a")
 		(property "Sheetname" "cover_display"
-			(at 12.7 78.04 0)
+			(at 12.7 108.52 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1286,7 +1802,7 @@
 			)
 		)
 		(property "Sheetfile" "cover_display.kicad_sch"
-			(at 12.7 84.42 0)
+			(at 12.7 114.9 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1305,7 +1821,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 91.44)
+		(at 12.7 121.92)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1320,7 +1836,7 @@
 		)
 		(uuid "f11ea7ff-d8b5-5978-ae16-009186e8cf2d")
 		(property "Sheetname" "epd_panel"
-			(at 12.7 90.74 0)
+			(at 12.7 121.22 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1331,7 +1847,7 @@
 			)
 		)
 		(property "Sheetfile" "epd_panel.kicad_sch"
-			(at 12.7 97.12 0)
+			(at 12.7 127.6 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1350,7 +1866,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 104.14)
+		(at 12.7 134.62)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1365,7 +1881,7 @@
 		)
 		(uuid "4e8b8c56-349d-545b-9a1b-2a216832661e")
 		(property "Sheetname" "frontlight"
-			(at 12.7 103.44 0)
+			(at 12.7 133.92 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1376,7 +1892,7 @@
 			)
 		)
 		(property "Sheetfile" "frontlight.kicad_sch"
-			(at 12.7 109.82 0)
+			(at 12.7 140.3 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1395,7 +1911,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 116.84)
+		(at 12.7 147.32)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1410,7 +1926,7 @@
 		)
 		(uuid "a4d45a89-25a6-5f9e-b921-4480e3e500a6")
 		(property "Sheetname" "hinge"
-			(at 12.7 116.14 0)
+			(at 12.7 146.62 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1421,7 +1937,7 @@
 			)
 		)
 		(property "Sheetfile" "hinge.kicad_sch"
-			(at 12.7 122.52 0)
+			(at 12.7 153 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1440,7 +1956,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 129.54)
+		(at 12.7 160.02)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1455,7 +1971,7 @@
 		)
 		(uuid "024a4c1f-a761-59ab-af4f-cd8722527e57")
 		(property "Sheetname" "mcu"
-			(at 12.7 128.84 0)
+			(at 12.7 159.32 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1466,7 +1982,7 @@
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 12.7 135.22 0)
+			(at 12.7 165.7 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1485,7 +2001,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 142.24)
+		(at 12.7 172.72)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1500,7 +2016,7 @@
 		)
 		(uuid "68854589-cb0e-5511-b061-1eab646479d8")
 		(property "Sheetname" "peripherals"
-			(at 12.7 141.54 0)
+			(at 12.7 172.02 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1511,7 +2027,7 @@
 			)
 		)
 		(property "Sheetfile" "peripherals.kicad_sch"
-			(at 12.7 147.92 0)
+			(at 12.7 178.4 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1530,7 +2046,7 @@
 		)
 	)
 	(sheet
-		(at 12.7 154.94)
+		(at 12.7 185.42)
 		(size 25.4 5.08)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1545,7 +2061,7 @@
 		)
 		(uuid "b63af514-ea87-5a6c-b881-79a7cb8a5076")
 		(property "Sheetname" "power"
-			(at 12.7 154.24 0)
+			(at 12.7 184.72 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1556,7 +2072,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 12.7 160.62 0)
+			(at 12.7 191.1 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
