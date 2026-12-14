@@ -163,6 +163,9 @@
 		(layer "F.SilkS")
 		(uuid "3e2db649-7957-4481-887b-07e90aea53f0")
 	)
+	(fp_text user "+" (at -2.55 -2.25 0) (layer "F.SilkS")
+		(effects (font (size 1 1) (thickness 0.15)))
+	)
 	(fp_rect (start -3.45 -2.8) (end 3.45 3.2) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
