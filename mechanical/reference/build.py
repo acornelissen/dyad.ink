@@ -75,21 +75,31 @@ def board_files():
     return {"A": f"board-main{suffix}.dxf", "B": f"board-half-b{suffix}.dxf"}
 
 
+def write_flex(length, path):
+    """One hinge flex's outline, laid flat."""
+    dxf = ExportDXF()
+    dxf.add_layer("OUTLINE")
+    dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")
+    dxf.write(path)
+
+
 def main():
     EXPORTS.mkdir(exist_ok=True)
     for half, name in board_files().items():
         write_board(half, EXPORTS / name)
     if p.REV_B:
-        print(f"wrote {sorted(board_files().values())}")
+        written = sorted(board_files().values())
+        for length in p.REV_B_HINGE_FLEX_LENGTHS:
+            name = f"hinge-flex-revb-{length:g}.dxf"
+            write_flex(length, EXPORTS / name)
+            written.append(name)
+        print(f"wrote {written}")
         return
     export_step(model.envelope(), EXPORTS / "envelope.step", timestamp=STEP_TIMESTAMP)
     export_stl(model.envelope_outer_body(), EXPORTS / "envelope.stl")
     # The print's flex as well as the model's three.
     for length in [*model.hinge_flex_lengths(), p.PRINT_HINGE_FLEX_LENGTH]:
-        dxf = ExportDXF()
-        dxf.add_layer("OUTLINE")
-        dxf.add_shape(model.hinge_flex_outline(length), layer="OUTLINE")
-        dxf.write(EXPORTS / f"hinge-flex-{length:g}.dxf")
+        write_flex(length, EXPORTS / f"hinge-flex-{length:g}.dxf")
     dxf = ExportDXF()
     dxf.add_layer("OUTLINE")
     dxf.add_shape(model.relay_board_outline(), layer="OUTLINE")

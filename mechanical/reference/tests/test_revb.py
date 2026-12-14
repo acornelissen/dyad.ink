@@ -186,3 +186,33 @@ def test_the_hinge_flex_has_a_path_from_the_spine_edge_to_its_connector(half):
     assert (edge, reach) == pytest.approx((INSET, front))
     half_width = p.HINGE_FLEX_WIDTH / 2 + p.FPC_CLEARANCE
     assert (y0, y1) == pytest.approx((p.HINGE_CONN_Y[half] - half_width, p.HINGE_CONN_Y[half] + half_width))
+
+
+def test_rev_b_keeps_rev_a_flex_path_across_the_spine():
+    # The flex's path across the hinge depends only on the spine side: the
+    # connector's origin from the board's spine edge, the board's inset, the
+    # half's thickness and the hinge axis. Rev B moves the connectors down
+    # (dip-lly.11) and widens the flex (dip-lly.7) but keeps every one of
+    # these, so each case's flex length carries over from Rev A.
+    assert (p.HINGE_CONN_FROM_SPINE, p.FH34_FPC_END, p.MIN_WALL + p.BOARD_TO_WALL) == (4.5, 1.25, 1.7)
+    assert model.hinge_flex_run() == pytest.approx(8.75)
+    assert model.half_body_thickness() == pytest.approx(8.6)
+    assert model.hinge_axis() == pytest.approx((-3.0, 8.6))
+
+
+def test_rev_b_flex_comes_in_each_case_length():
+    # The CNC case's 22.6 (cnc_case.flex_path 21.6 plus HINGE_FLEX_SLACK) and
+    # the print case's 27.0 (frames variant, dip-3jm.36), as on Rev A.
+    assert p.REV_B_HINGE_FLEX_LENGTHS == (22.6, 27.0)
+
+
+@pytest.mark.parametrize("length", [22.6, 27.0])
+def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
+    # P2 (half-b's J1) at the x = 0 tip on its centre line, P1 (main's J6)
+    # at the far tip, 1.5 higher: the jog between the two connectors.
+    fingers = model.hinge_flex_fingers(length)
+    w = p.HINGE_FLEX_WIDTH / 2
+    assert fingers["P2"] == pytest.approx((0.0, w, 90))
+    assert fingers["P1"] == pytest.approx((length, w + 1.5, 270))
+    bb = model.hinge_flex_outline(length).bounding_box()
+    assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, 15.5 + 1.5))

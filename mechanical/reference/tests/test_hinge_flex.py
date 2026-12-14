@@ -67,3 +67,10 @@ def test_connectors_are_where_the_flex_expects_them(board, ref, half):
     x = p.HINGE_CONN_FROM_SPINE if half == "A" else p.HALF_WIDTH - p.HINGE_CONN_FROM_SPINE
     rot = 270 if half == "A" else 90
     assert (place["x"], place["y"], place["rot"] % 360) == pytest.approx((x, p.HINGE_CONN_Y[half], rot))
+
+
+@pytest.mark.skipif(p.REV_B, reason="Rev A's flex boards")
+def test_rev_a_fingers_are_where_the_flex_boards_have_them():
+    # board:flex placed Rev A's fingers at these by hand before the model
+    # gave them; the model must give the same.
+    assert model.hinge_flex_fingers(27.0) == {"P2": (0.0, 6.25, 90), "P1": (27.0, 6.85, 270)}

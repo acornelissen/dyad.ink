@@ -152,6 +152,15 @@ def hinge_flex_outline(length):
     return fillet(tips, p.HINGE_FLEX_TIP_RADIUS)
 
 
+def hinge_flex_fingers(length):
+    """Each finger footprint's (x, y, rotation) on hinge_flex_outline:
+    P2, in half-b's J1, at the x = 0 tip; P1, in main's J6, at the far tip,
+    each on its connector's centre line, so finger n lands on pin n."""
+    cb = p.HINGE_FLEX_WIDTH / 2
+    ca = cb + p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"]
+    return {"P2": (0.0, round(cb, 4), 90), "P1": (length, round(ca, 4), 270)}
+
+
 def relay_board_outline():
     """M2's antenna relay board, from the origin, with the boards' corner
     radius. Its place in the case is set in Fusion."""
