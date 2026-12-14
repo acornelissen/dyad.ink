@@ -1,0 +1,17 @@
+lcsc = "C548294"
+rotation = 0
+measured_by = "kforge facts verify-rotation"
+residual_mm = 0.0
+footprint = "dyadink:XSON-6_L1.5-W1.0-P0.50-BL"
+note = "Nexperia 74LVC1G17GM (SOT886), measured on main U13 2026-12-14."
+verified_on = "2026-12-14"
+origin_dx_mm = 0.0
+origin_dy_mm = 0.0
+pads = [
+    ["1", -0.5, -0.38],
+    ["2", 0.0, -0.38],
+    ["3", 0.5, -0.38],
+    ["4", 0.5, 0.38],
+    ["5", 0.0, 0.38],
+    ["6", -0.5, 0.38],
+]
