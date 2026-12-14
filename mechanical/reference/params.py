@@ -1215,6 +1215,11 @@ CNC_FLEX_SLOT_BELOW = 0.3
 # 21.6 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
 # loops up between the spine faces, under the bezels.
 CNC_HINGE_FLEX_LENGTH = 22.6
+# Rev B's flex (dip-lly.11, 30 ways, dip-lly.7): one board per case, at each
+# case's Rev A length. The connectors move down, but the flex's path across
+# the spine (hinge_flex_run, the half's thickness, the axis) is Rev A's, so
+# the lengths carry over until the Rev B case says otherwise (test_revb.py).
+REV_B_HINGE_FLEX_LENGTHS = (CNC_HINGE_FLEX_LENGTH, PRINT_HINGE_FLEX_LENGTH)
 
 # Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
 # clear of the keep-outs with JLCCNC's cutter round every notch.
