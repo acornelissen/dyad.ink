@@ -1,0 +1,23 @@
+lcsc = "C548294"
+mpn = "74LVC1G17GM,115"
+source = "Nexperia 74LVC1G17 product data sheet, Rev. 16, 12 July 2024"
+verified_on = "2026-12-14"
+
+# SOT886 (XSON6), Table 3 Pin description: 1 and 5 n.c. (not connected),
+# 2 A data input, 3 GND, 4 Y data output, 6 VCC. Body 1 x 1.45 x 0.5 mm
+# (Fig. 12, A max 0.5).
+
+[[require]]
+pins = ["6"]
+connected = true
+why = "VCC is the supply voltage: Table 3"
+
+[[require]]
+pins = ["3"]
+connected = true
+why = "GND is ground (0 V): Table 3"
+
+[[require]]
+pins = ["2"]
+connected = true
+why = "A is the data input; a CMOS input is not left open: Table 3, Table 6 (VI 0 V to 5.5 V)"
