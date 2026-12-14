@@ -294,8 +294,8 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ### 4.10 Board requirements
 
-- Test points on every power rail, the SPI buses, I²C and UART0.
-- A 0 Ω or jumper link in series with the 3V3 rail for PPK2 measurements.
+- Test points on every power rail, I²C and the RTC's CLKOUT. UART0, EN and IO0 reach a never-fitted 1.27 mm pogo pad row (J8) by the module, for logs and UART flashing.
+- PPK2 measurements are taken at the battery connector. Rev A also had test points on the SPI buses and 0 Ω links in series with the 3V3 rail and each load; Rev B drops both (`schematic.md` §3.8, decided 2026-12-11, dip-3oz).
 - JLCPCB assembly parts wherever possible. The panels, cover display, cell and buttons are fitted by hand.
 - EDA is KiCad 10 with kicad-forge, the in-house KiCad toolkit. JLCPCB/LCSC symbols and footprints come from easyeda2kicad, and each is checked against its datasheet before layout review.
 
