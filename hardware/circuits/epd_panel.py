@@ -32,6 +32,11 @@ def epd_panel(v_bst, v_epd, gnd, sclk, mosi, dc, rst, cs, busy, *, conn_ref):
     j[8] += gnd  # BS1 low: 4-wire SPI
     j[9] += busy
     j[10] += rst
+    # RES# held high while the MCU's pin floats (reset, flashing, deep sleep):
+    # panel B's is on IO48, which has no RTC hold (review 2026-12-14).
+    r37 = resistor("100k", ref="R37", lcsc="C25741", mpn="0402WGF1003TCE", size="0402")
+    rst += r37[1]
+    v_epd += r37[2]
     j[11] += dc
     j[12] += cs
     j[13] += sclk

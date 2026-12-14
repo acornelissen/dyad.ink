@@ -14,7 +14,9 @@ from parts import NC, cap, fpc_6, led_diode, led_driver, led_inductor, r_rset
 def _chain(colour, refs, sys_, gnd, ctrl, out, ret):
     u_ref, l_ref, d_ref, r_ref, c_in, c_out, c_comp = refs
     u, l, d, r = led_driver(ref=u_ref), led_inductor(ref=l_ref), led_diode(ref=d_ref), r_rset(ref=r_ref)
-    cin, cout, ccomp = cap("1uF 25V", ref=c_in), cap("1uF 50V", ref=c_out), cap("220nF 16V", ref=c_comp)
+    # CIN: TI SLVS791E 6.3 asks 1 uF minimum; the 1 uF 25 V 0603 keeps about
+    # 0.9 uF at 4.2 V (VERIFY 19), so the 4.7 uF part, 2.35 uF at 5 V, as C4/C6.
+    cin, cout, ccomp = cap("4.7uF 16V", ref=c_in), cap("1uF 50V", ref=c_out), cap("220nF 16V", ref=c_comp)
     sw, comp = Net(f"FL_{colour}_SW"), Net(f"FL_{colour}_COMP")
     sys_ += u["VIN"], l[1], cin[1]
     gnd += u["GND"], u["EP"], cin[2], cout[2], ccomp[2], r[2]

@@ -24,7 +24,7 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     sda += u5["SDA"]
     scl += u5["SCL"]
     rtc_int += u5["INT"]
-    rtc_clkout += u5["CLKOUT"]
+    rtc_clkout += u5["CLKOUT"], test_pad(ref="TP17")[1]  # VERIFY 5: scope the edges
     evi += u5["EVI"]
     vbackup += u5["VBACKUP"]
     r31 = r_10k(ref="R31")

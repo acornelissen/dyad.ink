@@ -293,3 +293,24 @@ key = "overhang:P2"
 board = "hardware/hinge-flex"
 because = "Meant: each finger footprint's courtyard covers the FH34's mating depth past the flex tip, where the tip enters the connector; the flex is cut to its outline, not V-scored or tabbed there."
 date = "2026-12-14"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:VBAT:F.Cu@81,110"
+board = "hardware/half-b"
+because = "Half-b's VBAT pour joins J4 to J1 on F.Cu itself; VBAT has no plane, so a via would connect to nothing. It carries the cell's current between the two connectors' pads (ampacity checked, dip-clc)."
+date = "2026-12-14"
+
+[[override]]
+gate = "PCB-PLACE"
+key = "island:VBAT:F.Cu@35,112"
+board = "hardware/main"
+because = "Main's VBAT pour joins J6 to the charger U2 and C6 on F.Cu itself; VBAT has no plane, so a via would connect to nothing (ampacity from J6 3.35 A, from C6 4.37 A at 10 K, 2026-12-14)."
+date = "2026-12-14"
+
+[[override]]
+gate = "SRC-LIVE"
+key = "C6048128"
+board = "hardware/main"
+because = "Seiko CPH3225A (C38) is in JLCPCB's parts library but not its assembly catalogue; ordered by JLCPCB global sourcing, MOQ 14 (Albert, 2026-12-13, dip-60s)."
+date = "2026-12-14"

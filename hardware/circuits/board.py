@@ -76,7 +76,7 @@ def main_board():
                 n["BTN_MENU"], n["BTN_L_PREV"], n["BTN_L_NEXT"], tag="peripherals")
     frontlight(n["SYS"], gnd, n["FL_COOL_PWM"], n["FL_WARM_PWM"], n["FL_COOL_MID"],
                n["FL_COOL_RET"], n["FL_WARM_MID"], n["FL_WARM_RET"], tag="frontlight")
-    cover_display(n["SYS"], gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],
+    cover_display(n["SYS"], v3v3, gnd, n["SPI_SCLK"], n["SPI_MOSI"], n["LCD_SCS"], n["LCD_DISP"],
                   n["RTC_CLKOUT"], tag="cover_display")
     for i in (1, 2, 3):  # dip-lly.16: the placement machine's references
         fiducial(ref=f"FID{i}")
