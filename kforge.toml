@@ -39,6 +39,20 @@ fab = "jlcpcb"
 # In1 is the GND plane and In2 the 3V3 plane (PCB-PLANE; Rev B, dip-lly.16).
 plane_layers = ["In1.Cu", "In2.Cu"]
 
+# The DC voltage of each net a part fact asks for capacitance after DC bias
+# on (SCH-DATASHEET reads each capacitor's DC-bias curve there).
+[boards.main.nets.GND]
+volts = 0
+[boards.main.nets.3V3]
+# U3, the TPS63802, set to 3.3 V.
+volts = 3.3
+[boards.main.nets.SYS]
+# The BQ25180's SYS regulation at its reset default (docs/schematic.md, U2).
+volts = 4.5
+[boards.main.nets.VBUS]
+# USB 2.0's upper VBUS limit.
+volts = 5.25
+
 [boards.main.panel]
 # Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
 # (dip-2o2): hold pads and courtyards this far in. 0.5 is JLCPCB's copper
