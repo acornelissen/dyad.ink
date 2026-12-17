@@ -423,7 +423,7 @@ mechanical = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build123d", specifier = ">=0.9" },
-    { name = "kicad-forge", specifier = "==0.2.18" },
+    { name = "kicad-forge", specifier = "==0.2.19" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
@@ -431,7 +431,7 @@ dev = [
     { name = "skidl", specifier = "==2.3.0" },
 ]
 hardware = [
-    { name = "kicad-forge", specifier = "==0.2.18" },
+    { name = "kicad-forge", specifier = "==0.2.19" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "skidl", specifier = "==2.3.0" },
@@ -678,7 +678,7 @@ wheels = [
 
 [[package]]
 name = "kicad-forge"
-version = "0.2.18"
+version = "0.2.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openpyxl" },
@@ -686,9 +686,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "resvg-py" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/c7/7a18240ab982ca1323f59425620cdceddea197805ef92e2d04ea49bf46e0/kicad_forge-0.2.18.tar.gz", hash = "sha256:2c260de5dec491d74274d39afd390a77b5bc4f72f0399bf94cf1cb310d3195b3", size = 1288751, upload-time = "2026-12-17T10:37:48.138Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/e8/a0114abdc77b9391d9b9d7b5b9528917a7c8deda0bdd496916ebbf4a7115/kicad_forge-0.2.19.tar.gz", hash = "sha256:0964cbe5552305c13b79a056e739180567c415f3eee9889e48a51e6c70c84a1e", size = 1291595, upload-time = "2026-12-17T11:30:23.395Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/32/a0/b1b105ac1273e232fb09d27be4167ea99b64b2d5832b45022e8872f65853/kicad_forge-0.2.18-py3-none-any.whl", hash = "sha256:c9a650fe4d294278cff7e97654c981711b43ef85bcf21f2d8a1b443028b17cc4", size = 475610, upload-time = "2026-12-17T10:37:46.812Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/db/33e7485198a4987b5efc532d200a94b69635331ec881f720c9f9313d7fd5/kicad_forge-0.2.19-py3-none-any.whl", hash = "sha256:14e6b97af717413055fce18f64bc05398c23b7ef033634f692fdcbb15d973875", size = 477237, upload-time = "2026-12-17T11:30:22.011Z" },
 ]
 
 [[package]]
