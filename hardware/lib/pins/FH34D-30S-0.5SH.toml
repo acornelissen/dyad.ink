@@ -1,0 +1,38 @@
+symbol = "FH34D-30S-0.5SH"
+source = "Hirose FH34 series catalogue 2026-08-01, p7 FH34D Connector Dimensions and p10 Recommended PCB Mounting Pattern: 30 contacts, n+2 pads with a lock contact outside each end contact, and two solder tabs; easyeda2kicad numbers the lock contacts 31 (+x) and 32 (-x) and the tabs 33 (-x) and 34 (+x). All are passive: FPC contacts, and metal that only holds the flex or the housing"
+
+[pins]
+1 = { type = "passive", name = "1" }
+2 = { type = "passive", name = "2" }
+3 = { type = "passive", name = "3" }
+4 = { type = "passive", name = "4" }
+5 = { type = "passive", name = "5" }
+6 = { type = "passive", name = "6" }
+7 = { type = "passive", name = "7" }
+8 = { type = "passive", name = "8" }
+9 = { type = "passive", name = "9" }
+10 = { type = "passive", name = "10" }
+11 = { type = "passive", name = "11" }
+12 = { type = "passive", name = "12" }
+13 = { type = "passive", name = "13" }
+14 = { type = "passive", name = "14" }
+15 = { type = "passive", name = "15" }
+16 = { type = "passive", name = "16" }
+17 = { type = "passive", name = "17" }
+18 = { type = "passive", name = "18" }
+19 = { type = "passive", name = "19" }
+20 = { type = "passive", name = "20" }
+21 = { type = "passive", name = "21" }
+22 = { type = "passive", name = "22" }
+23 = { type = "passive", name = "23" }
+24 = { type = "passive", name = "24" }
+25 = { type = "passive", name = "25" }
+26 = { type = "passive", name = "26" }
+27 = { type = "passive", name = "27" }
+28 = { type = "passive", name = "28" }
+29 = { type = "passive", name = "29" }
+30 = { type = "passive", name = "30" }
+31 = { type = "passive", name = "LOCK" }
+32 = { type = "passive", name = "LOCK" }
+33 = { type = "passive", name = "TAB" }
+34 = { type = "passive", name = "TAB" }
