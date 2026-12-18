@@ -149,7 +149,20 @@ def hinge_flex_outline(length):
     face = Polygon(*pts, align=None)
     # Hirose FH34 catalogue p8: R0.2 on the tip's corners, for insertion.
     tips = [v for v in face.vertices() if abs(v.X) < 1e-6 or abs(v.X - length) < 1e-6]
-    return fillet(tips, p.HINGE_FLEX_TIP_RADIUS)
+    face = fillet(tips, p.HINGE_FLEX_TIP_RADIUS)
+    if p.HINGE_FLEX_NOTCH is None:
+        return face
+    # Rev B's FH34D (catalogue p10): the lock contacts catch a notch in each
+    # side of each tip.
+    depth, start, end = p.HINGE_FLEX_NOTCH
+    for x, c in [((start + end) / 2, cb), (length - (start + end) / 2, ca)]:
+        for y in (c - w, c + w):
+            face -= Rectangle(end - start, 2 * depth).moved(Location((x, y)))
+    notch = [
+        v for v in face.vertices()
+        if start - 1e-6 < min(v.X, length - v.X) < end + 1e-6
+    ]  # fmt: skip
+    return fillet(notch, p.HINGE_FLEX_NOTCH_RADIUS)
 
 
 def hinge_flex_fingers(length):
