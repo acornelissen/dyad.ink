@@ -1973,7 +1973,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadink:FPC_Fingers_30P_P0.50_FH34SRJ"
+		(property "Footprint" "dyadink:FPC_Fingers_30P_P0.50_FH34D"
 			(at 36.83 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -3119,7 +3119,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dyadink:FPC_Fingers_30P_P0.50_FH34SRJ"
+		(property "Footprint" "dyadink:FPC_Fingers_30P_P0.50_FH34D"
 			(at 36.83 138.43 0)
 			(hide yes)
 			(show_name no)
