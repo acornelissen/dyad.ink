@@ -29,6 +29,11 @@ fab = "nextpcb"
 fab = "jlcpcb-flex"
 layers = 1
 stiffener_layer = "User.3"
+# 0.25 mm PI on the side opposite the contacts, which are on F.Cu
+# (docs/schematic.md 3.7: decided 2026-10-06, Albert; docs/buy-list.md).
+stiffener_side = "B"
+stiffener_material = "PI"
+stiffener_thickness_mm = 0.25
 
 [boards.main]
 # JLCPCB quote of Rev A.2 against NextPCB's Rev A order (dip-lly.18, 2026-12-11).
