@@ -370,3 +370,73 @@ key = "H3"
 board = "hardware/half-b"
 because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
 date = "2026-12-14"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND_1:b4976f3e"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND_1:c37f59d4"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:FL_WARM_RET:55c1fe47"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND_1:02131a2a"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:FL_WARM_RET:0610e35c"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:FL_WARM_RET:d5eead5c"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "PCB-DRC"
+key = "copper_edge_clearance:GND_1:3912caad"
+board = "hardware/hinge-flex"
+because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
+date = "2026-12-18"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34D.kicad_mod:model"
+board = "hardware/hinge-flex"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the FH34SRJ fingers)."
+date = "2026-12-18"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34D.kicad_mod:model"
+board = "hardware/main"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the FH34SRJ fingers)."
+date = "2026-12-18"
+
+[[override]]
+gate = "FP-KLC"
+key = "FPC_Fingers_30P_P0.50_FH34D.kicad_mod:model"
+board = "hardware/half-b"
+because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the FH34SRJ fingers)."
+date = "2026-12-18"

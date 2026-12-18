@@ -429,9 +429,10 @@ def fpc_24(*, ref):
 
 def fpc_fingers_30(*, ref):
     """One contact end of Rev B's hinge flex: bare fingers that mate with an
-    FH34SRJ-30S. Part of the flex itself, so nothing to buy or place."""
+    FH34D-30S (dip-lly.25), whose notches are in the board outline. Part of
+    the flex itself, so nothing to buy or place."""
     return _not_assembled(_part("Connector_Generic", "Conn_01x30", value="FPC 30 fingers",
-                                footprint="dyadink:FPC_Fingers_30P_P0.50_FH34SRJ", ref=ref))
+                                footprint="dyadink:FPC_Fingers_30P_P0.50_FH34D", ref=ref))
 
 
 def fpc_30(*, ref):
