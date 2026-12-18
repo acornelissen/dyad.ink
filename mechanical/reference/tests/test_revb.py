@@ -80,23 +80,26 @@ def test_the_cell_is_clear_of_half_b():
 
 def test_half_b_hinge_connector_keeps_its_tab_off_the_cut_edge():
     # docs/schematic.md 3.7: J1's retention tab 0.5 from the cell cut-out.
-    # The 30-way's tab reaches 8.25 + 0.2 from its origin along y.
-    tab = p.HINGE_CONN_Y["B"] + 8.25 + 0.4 / 2
+    # The FH34D-30S's tab reaches 8.75 + 0.2 from its origin along y
+    # (FH34 catalogue p10, dip-lly.25).
+    tab = p.HINGE_CONN_Y["B"] + 8.75 + 0.4 / 2
     assert CUT_EDGE - tab >= 0.5
     assert CUT_EDGE - tab < 0.6  # as high as that allows, to the 0.1 mm
 
 
 def test_j6_stands_clear_of_the_turned_module():
     # Albert, 2026-12-12: main's module turns 90 degrees to fit under the
-    # display's 26.9 line, its courtyard up to 27.63 under J6, so J6 stands
-    # 1.5 above half-b's J1, not Rev A's 0.6 (docs/schematic.md 3.7).
-    assert p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"] == pytest.approx(1.5)
-    assert p.HINGE_CONN_Y["A"] - 8.75 >= 27.63
+    # display's 26.9 line, its courtyard up to 27.63 under J6. The FH34D-30S's
+    # courtyard starts 9.25 below its origin, so J6 stands 2.5 above half-b's
+    # J1 (Albert, 2026-12-18, dip-lly.25), not the FH34SRJ's 1.5.
+    assert p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"] == pytest.approx(2.5)
+    assert p.HINGE_CONN_Y["A"] - 9.25 >= 27.63
 
 
 def test_the_hinge_flex_is_the_30_way_width():
-    # Hirose FH34 catalogue p9: G 15.5 +/-0.05 for 30 positions (VERIFY 24).
-    assert p.HINGE_FLEX_WIDTH == 15.5
+    # Hirose FH34 catalogue p10: G 16.5 +/-0.05 for the FH34D-30S
+    # (dip-lly.25); the FH34SRJ-30S's was 15.5 (VERIFY 24).
+    assert p.HINGE_FLEX_WIDTH == 16.5
 
 
 def test_the_fold_pocket_leaves_mec07_at_the_outer_face():
@@ -178,7 +181,7 @@ def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
 def test_the_hinge_flex_has_a_path_from_the_spine_edge_to_its_connector(half):
     # dip-lly.16 (8): the flex enters J6 (main) and J1 (half-b) from the
     # spine edge; no part may sit between the edge and the connector's
-    # front, across the flex's 15.5 and FPC_CLEARANCE either side.
+    # front, across the flex's 16.5 and FPC_CLEARANCE either side.
     (zone,) = model.board_layers(half)["KEEPOUT_HINGE_FLEX"]
     x0, y0, x1, y1 = bounds(zone)
     front = p.HINGE_CONN_FROM_SPINE - p.FH34_COURTYARD  # from the spine
@@ -209,13 +212,30 @@ def test_rev_b_flex_comes_in_each_case_length():
 @pytest.mark.parametrize("length", [22.6, 27.0])
 def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
     # P2 (half-b's J1) at the x = 0 tip on its centre line, P1 (main's J6)
-    # at the far tip, 1.5 higher: the jog between the two connectors.
+    # at the far tip, 2.5 higher: the jog between the two connectors.
     fingers = model.hinge_flex_fingers(length)
     w = p.HINGE_FLEX_WIDTH / 2
     assert fingers["P2"] == pytest.approx((0.0, w, 90))
-    assert fingers["P1"] == pytest.approx((length, w + 1.5, 270))
+    assert fingers["P1"] == pytest.approx((length, w + 2.5, 270))
     bb = model.hinge_flex_outline(length).bounding_box()
-    assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, 15.5 + 1.5))
+    assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, 16.5 + 2.5), abs=1e-6)
+
+
+@pytest.mark.parametrize("length", [22.6, 27.0])
+def test_rev_b_flex_ends_have_the_fh34d_notches(length):
+    # Hirose FH34 catalogue p10 (dip-lly.25): each side of each tip is cut
+    # 0.73 deep from 0.65 to 1.17 back from the tip, for the FH34D's lock
+    # contacts; the ear between the notch and the tip stays.
+    face = model.hinge_flex_outline(length)
+    w = p.HINGE_FLEX_WIDTH
+    jog = p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"]
+    mid = (0.65 + 1.17) / 2
+    for x, y0 in [(mid, 0.0), (length - mid, jog)]:
+        for y, inward in [(y0, 1), (y0 + w, -1)]:
+            assert not face.is_inside(Vector(x, y + inward * 0.73 / 2))  # notch
+            assert face.is_inside(Vector(x, y + inward * 0.9))  # past its floor
+            assert face.is_inside(Vector(0.4 if x < 2 else length - 0.4, y + inward * 0.3))  # ear
+            assert face.is_inside(Vector(1.5 if x < 2 else length - 1.5, y + inward * 0.3))  # behind it
 
 
 def _place(board, ref):

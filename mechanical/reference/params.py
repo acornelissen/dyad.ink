@@ -358,8 +358,15 @@ HINGE_CONN_FROM_SPINE = 4.5  # each connector's origin from its board's spine ed
 HINGE_CONN_Y = {"A": 42.0, "B": 41.4}  # docs/schematic.md 3.7, flex pin order
 HINGE_FLEX_WIDTH = 12.5  # Hirose FH34 catalogue p9: G for 24 positions, +/-0.05
 if REV_B:
-    HINGE_FLEX_WIDTH = 15.5  # Hirose FH34 catalogue p9: G for 30 positions, +/-0.05 (VERIFY 24)
+    # Hirose FH34 catalogue p10: G for the FH34D-30S, +/-0.05 (dip-lly.25); the
+    # FH34SRJ-30S's was 15.5 (p9, VERIFY 24).
+    HINGE_FLEX_WIDTH = 16.5
 HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip corners
+# Rev B's FH34D-30S (dip-lly.25): a notch in each side of each tip for the
+# connector's lock contacts, (depth, from the tip, to the tip), its corners
+# R0.1 (Hirose FH34 catalogue p10, the FH34D's recommended FPC).
+HINGE_FLEX_NOTCH = (0.73, 0.65, 1.17) if REV_B else None
+HINGE_FLEX_NOTCH_RADIUS = 0.1
 # JLCPCB single-layer flex, 25 um PI, 0.5 oz copper, 12.5/15 um coverlay: 0.07 mm (order form, 2026-11-05; dip-3jm.23).
 # Rev A's 36 mm flexes are NextPCB's 0.1 mm build (dip-0qh).
 HINGE_FLEX_THICKNESS = 0.07
@@ -423,18 +430,21 @@ if REV_B:
     # study, dip-lly.5): 43.89 up from the half's bottom.
     CELL_CUT_EDGE = HALF_LENGTH - MIN_WALL + CELL_WALL_POCKET - CELL_SIZE[1] - CELL_TO_BOARD
     CELL_CUT = (REV_A_CELL_CUT[0], HALF_LENGTH - MIN_WALL - BOARD_TO_WALL - CELL_CUT_EDGE)
-    # Rev B (dip-lly.11): half-b's J1, the 30-way FH34SRJ standing along y,
+    # Rev B (dip-lly.11): half-b's J1, the 30-way FH34D standing along y,
     # drops until its retention tab is HINGE_TAB_TO_CUT clear of the cut
     # edge, as Rev A's was (docs/schematic.md 3.7), to the 0.1 mm below.
     # Main's J6 stands HINGE_CONN_JOG above it, which the flex's jog takes
     # up: Rev A's was 0.6, but Rev B's turned module reaches 27.6 under J6's
-    # courtyard, which starts 8.75 below its origin (Albert, 2026-12-12).
-    # The tab: 8.25 from the origin, 0.4 wide (FFC-SMD_30P-P0.50_FH34SRJ-30S,
-    # Hirose's land, FH34 catalogue p8).
-    FH34_30_TAB_REACH = 8.25 + 0.4 / 2
+    # courtyard (Albert, 2026-12-12). The tab-lock FH34D-30S (dip-lly.25) is
+    # 1.0 longer than the FH34SRJ-30S: its tab is 8.75 from the origin, 0.4
+    # wide (FPC-SMD_30P-P0.50_FH34D-30S-0.5SH-50, Hirose's land, FH34
+    # catalogue p10), and its courtyard starts 9.25 below it, so J1 drops 0.5
+    # and J6 rises 0.5: a 2.5 jog, the least that clears both (Albert,
+    # 2026-12-18). The FH34SRJ-30S's tab was at 8.25 and its jog 1.5.
+    FH34_30_TAB_REACH = 8.75 + 0.4 / 2
     HINGE_TAB_TO_CUT = 0.5
     _j1 = math.floor((CELL_CUT_EDGE - HINGE_TAB_TO_CUT - FH34_30_TAB_REACH) * 10) / 10
-    HINGE_CONN_JOG = 1.5
+    HINGE_CONN_JOG = 2.5
     # J4 turns 90 degrees into a notch in the cut edge (dip-lly.2): the plug
     # lies in the notch, mating parallel to the cell's PCM end and facing the
     # spine, so the leads, which leave that end CELL_LEADS_FROM out, run
