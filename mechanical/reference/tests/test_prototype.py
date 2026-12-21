@@ -164,3 +164,18 @@ def test_closed_wrap_is_continuous():
         for name in ("lower", "upper", "back"):
             obj = proto.parts(half)[name]
             assert (skin & (obj if half == "B" else c.place_a(obj, 0))).volume < 1e-6
+
+
+def test_close_fit_bridge_preserves_faces_and_clears_rails():
+    run = proto.tight_run()
+    assert run == pytest.approx(23.5)
+    flat = proto.wrap(tight=True)
+    assert len(flat.faces()) == 1 and len(flat.faces()[0].inner_wires()) == 2
+    assert proto.wrap().area - flat.area == pytest.approx((c.leatherette_wrap_run() - run) * 13.5)
+    skin = proto.closed_wrap(tight=True)
+    assert skin.is_valid and len(skin.solids()) == 1
+    assert skin.bounding_box().min.X > -2.6
+    for half in "AB":
+        for name in ("lower", "upper", "back"):
+            obj = proto.parts(half)[name]
+            assert (skin & (obj if half == "B" else c.place_a(obj, 0))).volume < 1e-6

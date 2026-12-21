@@ -1,5 +1,6 @@
 """Rear-loading Rev A study (dip-3jm.52). All dimensions in the print case frame."""
 
+import math
 from functools import cache
 
 import case as c
@@ -176,9 +177,47 @@ def skin(half):
     return outline - hole
 
 
-def wrap():
+def tight_bend(angle):
+    """Half a symmetric cable path, viewed in the opening bisector frame.
+
+    Round each exit from the slot tangent to a straight central span.
+    Return bend radius, half the straight span and the tangent angle.
+    This is a fit hypothesis, valid only while the span stays positive.
+    """
+    ax, az = c.hinge_axis()
+    t = math.radians(angle / 2)
+    height = az - c.model.hinge_flex_z()
+    chord = height * math.cos(t) - ax * math.sin(t)
+    free = p.PRINT_HINGE_FLEX_LENGTH / 2 - p.HINGE_CONN_FROM_SPINE - p.FH34_FPC_END
+    radius = (free - chord) / (math.pi / 2 - t - math.cos(t))
+    span = chord - radius * math.cos(t)
+    if radius < p.HINGE_FLEX_MIN_BEND or span < 0:
+        raise ValueError("The cable cannot follow two rounded exits at this angle")
+    reach = radius + (p.HINGE_FLEX_THICKNESS + p.LEATHERETTE_THICKNESS) / 2
+    distance = radius + c.model.hinge_flex_z() - c.Z_FACE + p.LEATHERETTE_TAPE + p.LEATHERETTE_THICKNESS / 2
+    return radius, span, math.asin(reach / distance) - t
+
+
+def tight_run():
+    """Round up the longest taut path before the bridge clears the bends."""
+    ax, az = c.hinge_axis()
+    height = az - c.Z_FACE + p.LEATHERETTE_TAPE + p.LEATHERETTE_THICKNESS / 2
+    # The direct gap never exceeds the diagonal, even later in the turn.
+    peak = 2 * math.hypot(ax, height)
+    for i in range(801):
+        r, span, turn = tight_bend(i / 10)
+        if turn <= 0:
+            continue
+        reach = r + (p.HINGE_FLEX_THICKNESS + p.LEATHERETTE_THICKNESS) / 2
+        distance = r + height - (az - c.model.hinge_flex_z())
+        tangent = math.sqrt(distance**2 - reach**2)
+        peak = max(peak, 2 * (tangent + turn * reach + span))
+    return math.ceil(10 * peak) / 10
+
+
+def wrap(*, tight=False):
     """As seen from outside. Back left, front right, same path over the flex."""
-    run = c.leatherette_wrap_run()
+    run = tight_run() if tight else c.leatherette_wrap_run()
     left = skin("B").mirror(Plane.YZ).moved(Location((-run / 2, 0, 0)))
     right = skin("A").moved(Location((run / 2, 0, 0)))
     face = left + rect(-run / 2, run / 2, *c.leatherette_wrap_tab()) + right
@@ -202,9 +241,8 @@ def fitted_skin(half):
 
 
 @cache
-def closed_wrap():
+def closed_wrap(*, tight=False):
     """Tangent bridge over the outward-bowing cable in the closed STEP."""
-    import math
 
     _, az = c.hinge_axis()
     cx, r, _ = c.print_flex_closed_arc()
@@ -214,7 +252,16 @@ def closed_wrap():
     radius = r + (p.HINGE_FLEX_THICKNESS + thickness) / 2
     turn = math.asin(radius / math.hypot(cx, dz)) - math.atan2(cx, dz)
 
+    if tight:
+        r, span, turn = tight_bend(0)
+        radius = r + (p.HINGE_FLEX_THICKNESS + thickness) / 2
+
     def contour(rad, z):
+        if tight:
+            angles = [turn * (1 - i / 24) for i in range(25)]
+            lower = [(0, z)] + [(-rad * math.cos(t), az - span - rad * math.sin(t)) for t in angles]
+            return lower + [(x, 2 * az - y) for x, y in reversed(lower)]
+
         arc = [turn * (i / 24 - 1) for i in range(49)]
         return [(0, z)] + [(cx - rad * math.cos(t), az + rad * math.sin(t)) for t in arc] + [(0, 2 * az - z)]
 

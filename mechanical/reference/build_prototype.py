@@ -79,6 +79,11 @@ def main():
                 part = c.place_a(obj, angle) if half == "A" else obj
                 part.label = f"{half} {name}"
                 parts.append(part)
+    trial = OUT / "fit-trials"
+    tight = proto.closed_wrap(tight=True)
+    tight.label = "Close-fitting wrap trial"
+    export_step(Compound(children=[*views[0], tight]), trial / "close-fit.step", timestamp=build.STEP_TIMESTAMP)
+    build.write_dxf(proto.wrap(tight=True), trial / "leatherette-close-fit.dxf")
     wrap = proto.closed_wrap()
     wrap.label = "One-piece leatherette"
     views[0].append(wrap)
