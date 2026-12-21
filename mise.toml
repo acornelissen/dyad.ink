@@ -368,7 +368,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> runs every board in turn.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.4.1
+# kforge:begin v0.5.1
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
