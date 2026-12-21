@@ -104,3 +104,15 @@ def test_wrap_rim_opens_where_the_tab_crosses(half):
     full = case.leatherette_rim(half)
     assert (full - crossing).volume == pytest.approx(rim.volume, rel=1e-6)
     assert (full & crossing).volume > 1.0
+
+
+def test_spine_strip_covers_flex_and_fits_bare_faces():
+    strip = case.leatherette_wrap(spine_only=True)
+    t0, t1 = case.leatherette_wrap_tab()
+    length = over_the_flex_closed() + 2 * 5.0
+    assert strip.bounding_box().size.X == pytest.approx(length, abs=0.01)
+    assert strip.bounding_box().size.Y == pytest.approx(t1 - t0)
+    assert strip.area == pytest.approx(length * (t1 - t0), abs=0.01)
+    pad = shapely.box(0, t0, 5.0, t1)
+    for obstacle in (case.front_frame_outline(), case.mark_window()):
+        assert pad.distance(plan(obstacle)) >= p.LEATHERETTE_REGISTRATION
