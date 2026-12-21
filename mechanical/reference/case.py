@@ -74,9 +74,9 @@ CAVITY_TOP = L + p.PLUG_ROOM - W
 # spine ends, MEC-07's wall from the cavity (behind the cell's pocket in the
 # top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21).
 _SCREW_REACH = max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2
-TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.INSERT_HOLE / 2
+TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.SCREW_LAYOUT_DIAMETER / 2
 TOP = TOP_SCREW_Y + _SCREW_REACH + W
-BOTTOM_SCREW_Y = -p.INSERT_HOLE / 2
+BOTTOM_SCREW_Y = -p.SCREW_LAYOUT_DIAMETER / 2
 # The print's bottom face, below the half's outline (y = 0).
 BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 
@@ -459,6 +459,13 @@ def hinge(half):
         for y0, y1 in drag_bands():
             band = along_y(bore / 2 + 0.1, y0, y1, ax, az) - along_y(p.PIN_BORE_DRAG / 2, y0, y1, ax, az)
             pins = [pin - band for pin in pins]
+    elif not p.SLA:
+        # Funnel each pin into both press fits, leaving the drag band alone.
+        lead = 0.25
+        for y0, y1 in knuckle_spans(half):
+            y, sign = (y0, 1) if y1 <= f0 else (y1, -1)
+            entry = Cone(bore / 2 + lead, bore / 2, lead, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            removed.append(entry.rotate(Axis.X, -90 * sign).moved(Location((ax, y, az))))
     removed += pins
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
@@ -468,6 +475,13 @@ def hinge(half):
     # wall is cut away there by the middle knuckle's sweep anyway, and open
     # flat the flex's spare length loops out over both walls (dip-3jm.23).
     removed.append(box(ax - BARREL_R, W + 1.0, f0, f1, z - h, Z_RIM + 1.0))
+    if not p.SLA and not p.FLEX_CLAMP:
+        # Ease the free slot like the clamp floor. Cut only the outer
+        # corner, keeping the original slot height at the board.
+        r = p.FLEX_CLAMP_EDGE_RADIUS
+        low = z - h - r
+        corner = box(-0.1, r, f0, f1, low, z - h + 0.1)
+        removed.append(corner - along_y(r, f0 - 1, f1 + 1, r, low))
     return added, removed
 
 
@@ -584,6 +598,10 @@ def board_mark(half):
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
     keep = p.SCREW_CLEARANCE / 2 + p.PRINT_MIN_FEATURE
     gaps = [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)]
+    if p.COMPACT:
+        # The fore keepouts just touch the groove's inner edge, leaving
+        # a non-manifold pinch. Stop the mark square either side instead.
+        gaps.extend(rect(insert_x() - keep - w, insert_x(), y - keep, y + keep) for y in p.FORE_SCREWS_Y)
     if p.FLEX_CLAMP:
         # The clamp's foam presses on the floor's underside over the flex
         # slot (flex_clamp_floor), so the groove stops either side of it.
@@ -1064,7 +1082,7 @@ def insert_x():
     """The fore-edge inserts' axis: MEC-07's wall between each hole and the
     board's lip."""
     board_edge_x = HW - W - p.BOARD_TO_WALL
-    return board_edge_x + p.BOARD_LIP_GAP + W + p.INSERT_HOLE / 2
+    return board_edge_x + p.BOARD_LIP_GAP + W + p.SCREW_LAYOUT_DIAMETER / 2
 
 
 def screw_points(half):
@@ -1475,6 +1493,9 @@ def frame_screw_points(half):
     line of its strip of bezel round the cover pocket."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
+    # Keep a full wall inside the chamfer even on the shorter end strips.
+    inset = p.RIM_CHAMFER + W + p.FRAME_COUNTERSINK / 2
+    top_y, bottom_y = min(top_y, TOP - inset), max(bottom_y, BOTTOM + inset)
     # The bezel's spine strip runs out to the spine face; each screw there stands MEC-07's wall in from it round its countersink.
     # sla: the wider glass pocket leaves the strip too narrow for that and
     # the pilot's two lines (0.8) to the glass, so the screw keeps the 0.8
@@ -1537,6 +1558,27 @@ def frame(half):
     shape -= bevel(Z_BEZEL_TOP, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
     shape.label = f"frame {half}"
     return shape
+
+
+def frame_guard():
+    """Reading-side lip across half the slot. The two lips stay on their
+    own sides of the axis, leaving the cable free to bow towards the wrap.
+    Round the underside where a lifting cable could touch the free edge.
+    """
+    ax, _ = hinge_axis()
+    y0, y1 = flex_span()
+    # Allow for frame play plus 0.15 growth per printed edge. The ends
+    # also see axial hinge play and growth of the facing knuckle.
+    seam = p.FRAME_PLAY + 0.25
+    end = p.KNUCKLE_GAP + p.FRAME_PLAY + 0.4
+    lip = box(ax + seam, p.FRAME_SPINE_SETBACK + W, y0 + end, y1 - end, Z_BEZEL_TOP, Z_RIM)
+    edge = lip.edges().filter_by(Axis.Y).group_by(Axis.Z)[0].sort_by(Axis.X)[0]
+    return fillet(edge, p.FLEX_CLAMP_EDGE_RADIUS)
+
+
+def guarded_frame(half):
+    """Optional inner frame for an outward-running flex (dip-3jm.50)."""
+    return frame(half) + frame_guard()
 
 
 def opening_chamfer(window, face_z, outward):

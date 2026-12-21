@@ -55,7 +55,9 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / ("case" + ("-sla" if p.SLA else "") + ("-clamp" if p.FLEX_CLAMP else ""))
+OUT = Path(__file__).resolve().parents[1] / "exports" / (
+    "case" + ("-compact" if p.COMPACT else "") + ("-sla" if p.SLA else "") + ("-clamp" if p.FLEX_CLAMP else "")
+)
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -75,11 +77,12 @@ def print_piece(half, name):
         "tray": lambda: case.tray(half),
         "bezel": lambda: case.bezel(half),
         "frame": lambda: case.frame(half),
+        "frame-guard": lambda: case.guarded_frame(half),
     }
     shape = pieces[name]()
     if half == "A":
         shape = case.place_a(shape, 180)
-    if name == "frame":
+    if name in ("frame", "frame-guard"):
         # Face down on the bed, for its finish and so each countersink opens
         # downwards and needs no support.
         shape = shape.rotate(Axis.Y, 180)
@@ -162,6 +165,8 @@ def main():
         write_print(on_bed(case.plunger_sprue()), "button-sprue")
         print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
         return
+    for half in ("A", "B"):
+        write_print(print_piece(half, "frame-guard"), f"frame-guard-{half.lower()}")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     for name, width, line in case.scoring_bars():

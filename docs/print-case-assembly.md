@@ -2,7 +2,16 @@
 
 How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
 
-This is the one case Albert chose (2026-11-29, dip-3jm.43): FDM PETG on the H2D, printed frames screwed over the glass (dip-3jm.36), flat outer faces with leatherette on them, and the small pin hinge (dip-3jm.40). `mise run case` writes it.
+The default case uses PETG-CF on the H2D, printed frames screwed over the glass (dip-3jm.36), flat outer faces with leatherette on them, and the small pin hinge (dip-3jm.40). `mise run case` writes it.
+
+**Choose one set of parts before printing.** The dimensions below exclude the hinge and buttons. Both sets use the same glass, boards, pins and magnets. The 3MF files contain geometry only.
+
+| Build | Body | Bezel fastening |
+|---|---|---|
+| `mise run case` | 79.7 × 133.5 mm | Heat-set inserts for repeated assembly |
+| `mise run case:compact` | 78.9 × 131.9 mm | Ten M2 × 5 mm pan-head self-tappers for plastic, five per tray |
+
+For the compact case use all parts and cutting patterns from `mechanical/exports/case-compact/`, including the shorter plungers. Skip the inserts and their tools throughout this guide. Check a screw in a spare 1.6 mm pilot before assembly. Stop if the plastic splits or the thread strips. Drive the bezel screws by hand until snug. The drawings show the insert version.
 
 Each half is three printed pieces: a **tray** (outer face, walls up to the board, the lip and ledges the board sits in, heat-set inserts, hinge knuckles), a **bezel** (sits on the tray's walls, holds the panel, its cover and the closure magnets, clamps the board, screws down) and an inner **frame** (screws over the bezel, the cover glass and the screw heads). Half A also has a **front frame** over its cover window. Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
@@ -14,13 +23,16 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 ## 1. What you need
 
+**H2D settings.** Use PETG-CF with a hardened 0.4 mm nozzle and 0.2 mm layers. Use PLA only for support interfaces. Set both PETG-CF to PLA and PLA to PETG-CF flushing volumes to 900 mm³. Keep purge material out of the parts and their infill.
+
 **Printed** (from `mise run case`, in `mechanical/exports/case/`; each piece comes as an `.stl` and a `.3mf`, the same mesh):
 
 | File | Orientation | Settings |
 |---|---|---|
-| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG, with PLA as the support interface so the supports come away cleanly; 0.4 mm nozzle. They turn on 1.5 mm piano wire pins (Albert, 2026-11-19). Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2). `tray-b`'s debossed mark is two layers into the bed face: the third layer bridges the letters, so no support there |
+| `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG-CF with PLA support interfaces. They turn on 1.5 mm piano wire pins (Albert, 2026-11-19). Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2). `tray-b`'s debossed mark is two layers into the bed face: the third layer bridges the letters, so no support there |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
 | `frame-a.stl`, `frame-b.stl` | Face down, as exported | The inner frames, 1.0 mm thick. Face down, so each countersink opens downwards. No support |
+| `frame-guard-a.stl`, `frame-guard-b.stl` | Face down, as exported | Optional pair **in place of** the two inner frames. Use only if the cable rolls towards the outside. Check it in section 7 before fitting the frames |
 | `frame-front.stl` | Face down, as exported | The frame over Half A's cover window, 1.5 mm proud of the face. No support |
 | `button-page.stl`, `button-top.stl` | Standing on the cap, as exported | Four page plungers and two square ones for MENU and SELECT. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -55,7 +67,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 ## 2. Prepare the prints
 
 1. **Check Half A's handedness** (dip-3jm.6). STLs exported before 28 October 2026 printed `tray-a` and `bezel-a` as mirror images; reprint them if yours are older. Lay `tray-a` inner face up with its bottom edge, the one with the USB-C and microSD openings, towards you: the knuckles must be on the right, and the USB-C opening near them. On `bezel-a`, floor down, the USB-C cut-out in its bottom edge must also be at the right-hand end. Half B's pieces and the jigs were never affected.
-2. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
+2. Remove the support under each barrel. Leave the 0.25 mm lead-ins at the entrances to the four press bores intact. Clean the pin bores at both ends of each tray. Check the 0.4 mm axial gaps between knuckles for strings or support residue.
 3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
    - Each of Half B's knuckles has a tight band, 2 mm long, in its middle, that gives the hinge a little friction. Wrap tape round the 1.6 mm drill 2 mm from its tip and run it into each end of each knuckle by hand, up to the tape, so the wire turns freely there.
    - Run the 1.5 mm drill through each knuckle. That sizes the band to the wire. Try the wire in Half B alone: it should turn with a light drag. Too stiff: run the 1.6 mm drill through the band as well, and the hinge turns free.
@@ -206,6 +218,10 @@ For each half:
 6. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Hold Half B's sandwich over its tray as in step 2, plug the flex into J1 and the cell's lead into J4, and lower it. Press it home as in step 3. Check the plug and its tails lie in the gap in front of the cell, then screw the bezel down with its five screws.
 7. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
+**Optional inside guards (dip-3jm.50).** First watch the 27 mm flex without the inner frames. It must bow towards the leatherette throughout the turn. If it rises towards the screens, use the standard inner frames. Never force the bow over or crease the cable. Check that the half-millimetre rounds at the slot exits are smooth and free of strings.
+
+Fit the two guarded frames with the usual frame screws. The short lips meet across a 1.1 mm seam when open flat. Centre them between the knuckle ends. Turn the hinge slowly through its range before attaching the wrap, then again with the wrap temporarily held in place. Stop if either lip touches the other, the cable rubs or pulls, or the cover springs open. Fit the standard frames if needed. The guard reduces exposure but leaves small gaps for movement. Use the continuous leatherette wrap outside with either pair.
+
 ## 8. Outside
 
 1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put thin double-sided tape, about 0.1 mm, on the pocket's floor round the aperture, never on the display, and press the window into its pocket in Half A's face. It sits about 0.1 mm below the face, never proud; the tape takes up the rest, so it can't rattle. Then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 countersunk screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread. The frame laps the glass's edge and holds it.
@@ -232,6 +248,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Antenna cable** (dip-3jm.19): that the plug clicks on to U1 and sits in its pocket; that the cable stays down in its groove, now only 0.7 mm deep (dip-3jm.38), as the sandwich goes in, with no kink at the plug or the antenna; how much spare lies in the gutter; whether the 10 mm left at the U1 end is enough to plug it in.
 - **Bottom edge** (dip-3jm.27): that a USB-C plug seats through its pocket in the straight bottom wall.
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04). The frames, the thicker bezels and the raised hinge open the closed gap past the schematic's 7.5 to 8.3, which leaves about 1.61 times the trip field with two 6 × 2 discs: check it trips every time.
+- **Closure** (dip-3jm.48). Dry-fit the empty shells, then check again with the frames screwed down and finally with the flex fitted. Close slowly through the last 10°. Check for lifted spine corners and rubbing at each knuckle. If the fore-edge springs open only with the flex fitted, check its routing and length before changing the hinge.
 - **Hinge** (dip-3jm.40): that the small pin hinge turns freely, and that nothing of it stands past the spine face beyond the barrels.
 - **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings, now it is the 27 mm flex.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat and a whole ledge under the display, now 0.5 mm thick; the window sits just below the face.

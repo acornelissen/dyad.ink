@@ -1572,3 +1572,18 @@ def test_guides_keep_off_the_cable_and_the_fpc():
         assert overlap(guides, cut) < 1e-3
     assert overlap(guides, case.slab(case.display_fpc_pocket(), case.Z_FLOOR - 1.0, case.Z_PCB_F)) < 1e-3
     assert overlap(guides, model.cover_display()) < 1e-3
+
+
+@pytest.mark.skipif(p.SLA or p.COMPACT, reason="standard FDM case")
+def test_standard_case_keeps_heat_set_inserts():
+    assert p.SCREW_HOLE == 3.2
+    assert (case.fore_face(), case.TOP - case.BOTTOM) == pytest.approx((79.7, 133.5))
+
+
+@pytest.mark.skipif(not p.COMPACT, reason="compact PETG-CF case")
+def test_compact_case_uses_direct_pilots_without_changing_glass():
+    assert case.fore_face() <= 78.9 + 1e-9
+    assert case.TOP - case.BOTTOM <= 131.9 + 1e-9
+    assert p.SCREW_HOLE == 1.6
+    assert p.TEMPERED_COVER == (65.0, 117.0)
+    assert p.TEMPERED_WINDOW == (50.0, 75.0)
