@@ -90,6 +90,10 @@ exit $rc
 description = "Write the Rev A print case (frames, small pin hinge) STLs, scoring bars, cover and leatherette DXFs and closed-book STEP into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
+[tasks."case:prototype"]
+description = "Write the separate Rev A rear-loading study into mechanical/exports/case-prototype"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/build_prototype.py"
+
 [tasks."case:compact"]
 description = "Write the smaller Rev A PETG-CF case with direct screw pilots into mechanical/exports/case-compact"
 env = { DYADINK_COMPACT = "1" }

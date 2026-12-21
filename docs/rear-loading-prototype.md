@@ -1,0 +1,24 @@
+# Rev A rear-loading prototype
+
+Run `mise run case:prototype`. Everything goes in `mechanical/exports/case-prototype/`. The normal `mise run case` build stays separate. Use the matching prototype parts together. The two STEP views show the book closed (0) and flat (180). They omit the flex, wrap, wiring and individual board components. The separate clearance tests use the component envelopes.
+
+**Try the small sections first.** This is an unprinted study. The unknowns are rail drag and retention, shell lift under the magnets, key alignment, and which way the flex rolls. The body is 79.7 × 129.5 mm, 22 mm thick closed before the wrap. Including the hinge and buttons the closed STEP spans 85.68 × 130.25 mm. The 0.8 mm relief on B is local to three grip areas.
+
+## Print and trial fit
+
+- H2D, PETG-CF, hardened 0.4 mm nozzle, 0.2 mm layers. Use PLA only for support interfaces with 900 mm³ flushing in each direction. Keep purge out of the parts. The 3MFs contain geometry only.
+- Start with the eight pieces under `fit-trials/`. They are sections of the actual parts. Use their exported orientation. Support the knuckles and rail returns, the projecting spine ledges on the backs, and the raised shell over A's two keys. Check the first layers in the slicer. Without supports, only the A shell’s key tips would touch the bed. Clear the pin bores, rail grooves and recesses of support material.
+- Pair each short back and shell. Slide its lower rail on from the bottom. The wide foot hooks under the back ledge and the small return engages the reading rim. The transverse holes should line up without levering. Fit the two samples together on one 1.5 × 16.5 mm steel pin. Check rotation before trying the cross locks.
+- Use 1.5 mm wire offcuts for the four transverse locks, each 3 mm long. The 1.7 mm rail hole clears the wire and the 1.4 mm blind hole grips it. Test on scrap first. With the halves separated, press from the flat stop face until recessed 0.1 mm. A proud pin blocks opening flat. **Removal is unproven.** A tight blind pin may mean sacrificing the printed rail to get a grip on the wire. Leave out the locks during dry assembly.
+- Face the two key samples together across a 1.2 mm spacer at the rims. A's tapered key should enter B's socket by 0.6 mm. Check it can disengage freely. The socket allows 0.45 mm on each side.
+- Use the key sample bosses to try the M2 inserts before heating the full shells. Keep the insert flush with the back of the boss. Check the reading surface for distortion.
+
+## Full prototype
+
+1. Print one of each shell, back, carrier and rail at the directory root, plus four page buttons and two top buttons. Use either STL or 3MF. Support the A window ledge and the three eased grip recesses on B as needed. Print the carriers flat on their floors. Keep the rails labelled by half and end.
+2. Fit three M2 × 4 mm heat-set inserts (3.5 mm OD) per reading shell from the rear. Keep the four closure magnets flush, in opposing pairs. Fit the trigger stack, button plungers, antenna and cell per the [Rev A assembly guide](print-case-assembly.md). Check the empty shells and backs together before installing electronics.
+3. Each carrier replaces the panel floor and glass pocket. Tape the panel at its border. Pass its tails through the carrier and board notch, then connect and retain the board against the carrier rear. Dry-align the board in the back lip before bonding. The prototype has no board-mark groove. Tape the 65 × 117 mm glass on the ledge, clear of the panel. The shell overlaps the glass. Seat the cassette from the rear. Keep the Sharp display on its measured rear foam pads. The 50 × 75 mm outer window relies on perimeter tape alone.
+4. Support both assemblies flat and close together. Connect the 27 mm flex to J6 on A and J1 on B before closing the backs. Route it under the inner guards and through the spine gaps. Check all leads, antenna, display guides and plungers as the backs come straight down. Use three M2 × 5 mm pan heads per half from the outside. Nominal thread engagement is 2 mm. Stop if there is a gap or the carrier rocks.
+5. Slide the lower rails on from the bottom and the upper rails from the top. Keep the flex clear. Trial-fit the barrels and check that the keys release and the magnets hold without lifting the shell. Fit the transverse locks before joining the knuckles permanently. Use the two original 1.5 × 16.5 mm steel hinge pins. The A knuckles grip the pins. B turns on them.
+6. Check the cable through the whole turn before fitting leatherette. It must bow outwards. If it rises into either guard, binds, or pulls at a socket, stop. The guards are integral. Use the existing 34.01 × 13.5 mm one-piece DXF, bonding only 5 mm at each end, and repeat the test.
+7. Confirm the card releases with fine tweezers and test the intended USB-C cables. The shortened port still leaves some of the flush Rev A board edge visible. No rigid lip has been added.

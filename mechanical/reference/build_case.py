@@ -130,12 +130,12 @@ def closed_book():
     return Compound(children=solids, label="dyadink print case, closed")
 
 
-def write_print(shape, stem):
+def write_print(shape, stem, out=OUT):
     """One printed piece as stem.stl and stem.3mf, meshed alike."""
-    export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
+    export_stl(shape, out / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
     mesher = Mesher()
     mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
-    mesher.write(OUT / f"{stem}.3mf")
+    mesher.write(out / f"{stem}.3mf")
 
 
 def write_dxf(face, path):
