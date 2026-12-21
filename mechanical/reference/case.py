@@ -149,17 +149,17 @@ def fore_corners(face, radius):
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2), radius)
 
 
-def outer_corner_radii():
+def outer_corner_radii(bottom=BOTTOM):
     """(bottom, top) radius of the outer fore corners: as large as keeps
     MEC-07's wall round the cavity's corner, whose arc shares each one's
     centre line (dip-3jm.21)."""
     inner = p.CASE_CORNER_RADIUS - W
-    return W + inner - BOTTOM, TOP - (CAVITY_TOP - inner)
+    return W + inner - bottom, TOP - (CAVITY_TOP - inner)
 
 
-def outer_outline():
-    rb, rt = outer_corner_radii()
-    face = rect(0, fore_face(), BOTTOM, TOP)
+def outer_outline(bottom=BOTTOM):
+    rb, rt = outer_corner_radii(bottom)
+    face = rect(0, fore_face(), bottom, TOP)
     face = fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y < L / 2), rb)
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y > TOP - 0.01), rt)
 
@@ -372,7 +372,7 @@ def flex_span():
     return min(ys) - w - p.FLEX_GAP, max(ys) + w + p.FLEX_GAP
 
 
-def knuckle_layout():
+def knuckle_layout(bottom=BOTTOM):
     """(owner, y0, y1) of every knuckle along the spine. Each end keeps the
     cartridge layout's three knuckles (MEC-04); the middle knuckle is open
     across the flex span."""
@@ -380,7 +380,7 @@ def knuckle_layout():
     own, oth = p.MIDDLE_KNUCKLE_HALF, other(p.MIDDLE_KNUCKLE_HALF)
     g = p.KNUCKLE_GAP
     f0, f1 = flex_span()
-    b = BOTTOM
+    b = bottom
     return [
         (own, b, b + e),
         (oth, b + e + g, b + 3 * e - g),
@@ -391,8 +391,8 @@ def knuckle_layout():
     ]
 
 
-def knuckle_spans(half):
-    return [(y0, y1) for owner, y0, y1 in knuckle_layout() if owner == half]
+def knuckle_spans(half, bottom=BOTTOM):
+    return [(y0, y1) for owner, y0, y1 in knuckle_layout(bottom) if owner == half]
 
 
 def pin_reach():
@@ -418,10 +418,10 @@ def pin_ends():
     return [BOTTOM + r - 0.5, TOP - r + 0.5]
 
 
-def drag_bands():
+def drag_bands(bottom=BOTTOM):
     """(y0, y1) of the tight band mid each of the run half's knuckles."""
     h = p.PIN_DRAG_BAND / 2
-    return [((y0 + y1) / 2 - h, (y0 + y1) / 2 + h) for y0, y1 in knuckle_spans(other(p.MIDDLE_KNUCKLE_HALF))]
+    return [((y0 + y1) / 2 - h, (y0 + y1) / 2 + h) for y0, y1 in knuckle_spans(other(p.MIDDLE_KNUCKLE_HALF), bottom)]
 
 
 def knuckle(y0, y1):
@@ -432,13 +432,13 @@ def knuckle(y0, y1):
     return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
 
 
-def hinge(half):
+def hinge(half, bottom=BOTTOM):
     """(added, removed) solids for this half's tray, on pins."""
     ax, az = hinge_axis()
     # Whole barrels: the board, at board height, stands outside their
     # radius, and the sandwich swings in about their axis, so they hang over
     # the bezel's spine edge and hold it down (dip-3jm.17).
-    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
+    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half, bottom)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). They
     # run up to the rim, so the barrel and the other half's sweep meet solid
     # and leave no crevice to support (dip-3jm.9). Opening turns them through
@@ -446,27 +446,34 @@ def hinge(half):
     # the CNC case's do: feet meeting there pinched the flex's spare length,
     # which loops down between the spine walls open flat (dip-3jm.39).
     f0, f1 = flex_span()
-    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
+    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((bottom, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
-    for y0, y1 in knuckle_spans(other(half)):
+    for y0, y1 in knuckle_spans(other(half), bottom):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
     bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
     r = pin_reach()
-    pins = [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
+    pins = [along_y(bore / 2, bottom - 1.0, bottom + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     if half != p.MIDDLE_KNUCKLE_HALF:
         # A little friction: the bore closes to PIN_BORE_DRAG mid each run knuckle.
-        for y0, y1 in drag_bands():
+        for y0, y1 in drag_bands(bottom):
             band = along_y(bore / 2 + 0.1, y0, y1, ax, az) - along_y(p.PIN_BORE_DRAG / 2, y0, y1, ax, az)
             pins = [pin - band for pin in pins]
     elif not p.SLA:
         # Funnel each pin into both press fits, leaving the drag band alone.
         lead = 0.25
-        for y0, y1 in knuckle_spans(half):
+        for y0, y1 in knuckle_spans(half, bottom):
             y, sign = (y0, 1) if y1 <= f0 else (y1, -1)
             entry = Cone(bore / 2 + lead, bore / 2, lead, align=(Align.CENTER, Align.CENTER, Align.MIN))
             removed.append(entry.rotate(Axis.X, -90 * sign).moved(Location((ax, y, az))))
     removed += pins
+    return added, removed + flex_slot_cuts()
+
+
+def flex_slot_cuts():
+    ax, _ = hinge_axis()
+    f0, f1 = flex_span()
+    removed = []
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -482,7 +489,7 @@ def hinge(half):
         low = z - h - r
         corner = box(-0.1, r, f0, f1, low, z - h + 0.1)
         removed.append(corner - along_y(r, f0 - 1, f1 + 1, r, low))
-    return added, removed
+    return removed
 
 
 def flex_clamp_floor(half):
@@ -687,13 +694,13 @@ def plunger_depths(half, name):
     return taper, taper + p.PLUNGER_BORE_GAP, end
 
 
-def plunger_local(half, name):
+def plunger_local(half, name, cap_chamfer=p.CAP_CHAMFER):
     """The plunger in its own frame: cap's outer end at z = 0, on the bed."""
     taper, _, end = plunger_depths(half, name)
     f_taper = p.PLUNGER_FLANGE[0]
     nose_w, nose_h, nose_len = p.PLUNGER_NOSE
     body = extrude(plunger_section(name), taper + 0.01)
-    body = chamfer(body.edges().group_by(Axis.Z)[0], p.CAP_CHAMFER)
+    body = chamfer(body.edges().group_by(Axis.Z)[0], cap_chamfer)
     full = plunger_flange_face(name)
     cone = extrude(full.moved(Location((0, 0, taper + f_taper))), f_taper, dir=(0, 0, -1), taper=45)
     straight = extrude(full.moved(Location((0, 0, taper + f_taper))), p.PLUNGER_FLANGE[1] - f_taper)
@@ -848,13 +855,13 @@ def sd_slot_z():
     return Z_PCB_F - sd_socket_height() - 0.15, Z_PCB_F + 0.15
 
 
-def sd_openings():
+def sd_openings(bottom=BOTTOM):
     """Bottom T-slot. On FDM the ends admit fine tips either side of
     the card and the lower notch funnels a tip under it (dip-3jm.27)."""
     z0, z1 = sd_slot_z()
     w = p.SD_CARD_WIDTH / 2 + (p.SD_SLOT_GAP if p.SLA else p.SD_JAW_GAP)
     x = p.SD_CENTRE_X
-    y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
+    y0, y1 = bottom - 1.0, W + p.BOARD_TO_WALL + 0.1
     slot = box(x - w, x + w, y0, y1, z0, z1)
     nw, depth = p.SD_TWEEZER_NOTCH
     if p.SLA:
@@ -867,7 +874,7 @@ def sd_openings():
         plane = Plane(origin=(x, y, z0 - depth + height / 2), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
         return plane * RectangleRounded(p.SD_TIP_WIDTH + 2 * flare, height, p.PRINT_NOZZLE)
 
-    notch = loft([throat(y0, 2 * p.SD_TIP_FLARE), throat(BOTTOM + 1, 0), throat(y1, 0)], ruled=True)
+    notch = loft([throat(y0, 2 * p.SD_TIP_FLARE), throat(bottom + 1, 0), throat(y1, 0)], ruled=True)
     return [slot, notch]
 
 
@@ -1339,20 +1346,20 @@ def floor_pockets(half):
 
 
 @functools.cache
-def bevel(z, c, rising, x_min=-30.0):
+def bevel(z, c, rising, x_min=-30.0, bottom=BOTTOM):
     """What a 45 degree chamfer of c takes off the fore, top and bottom edges
     where the outer outline meets the plane z (dip-3jm.31). rising: the
     solid lies above z (its bottom edge), else below. Nothing is taken
     spine side of x_min, so a bevel stops short of the barrels."""
-    reach = rect(-40.0, HW / 2, BOTTOM, TOP)
-    outline = outer_outline() + reach
+    reach = rect(-40.0, HW / 2, bottom, TOP)
+    outline = outer_outline(bottom) + reach
     if rising:
         body = extrude(outline.moved(Location((0, 0, z + c))), c, dir=(0, 0, -1), taper=45)
         z0, z1 = z - 1.0, z + c
     else:
         body = extrude(outline.moved(Location((0, 0, z - c))), c, dir=(0, 0, 1), taper=45)
         z0, z1 = z - c, z + 1.0
-    return box(x_min, fore_face() + 5.0, BOTTOM - 5.0, TOP + 5.0, z0, z1) - body
+    return box(x_min, fore_face() + 5.0, bottom - 5.0, TOP + 5.0, z0, z1) - body
 
 
 def spine_round():

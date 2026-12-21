@@ -46,6 +46,8 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 
 Assembly: `docs/print-case-assembly.md`.
 
+The [rear-loading prototype](../../docs/rear-loading-prototype.md) has its own parts, test sections and assembly sequence. Build it with `mise run case:prototype` (dip-3jm.52).
+
 Decided with Albert 2026-10-19 (dip-3jm): a printed case for the H2D, matte PLA at first and PETG from the third print (PLA as the support interface), built here in `case.py` rather than in Fusion, so it fits the Rev A boards as ordered and its fit is asserted by `tests/test_case.py`. It is extra to the JLC3DP fit check (MEC-09), not a replacement.
 
 ```sh
