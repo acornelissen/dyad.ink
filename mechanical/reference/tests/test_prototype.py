@@ -64,11 +64,9 @@ def test_electronics(half):
 
 
 def test_print_tolerance():
-    gap = 2 * p.PRINT_HINGE_RAISE
     error = 2 * 0.15
     assert proto.PLAY > error
-    assert error < proto.KEY_HEIGHT - gap < proto.KEY_DEPTH - error
-    assert proto.KEY_PLAY - error > 0.1
+    assert proto.MAGNET_SKIN > 0.15
 
 
 def test_relief_eases_in_and_spares_screw_lands():
@@ -105,14 +103,64 @@ def test_top_button_keeps_a_radius_after_chamfer(tmp_path):
         assert len({triangle[3:6], triangle[6:9], triangle[9:12]}) == 3
 
 
-def test_trial_sections_retain_the_whole_pin_and_keys():
+def test_trial_sections_retain_the_whole_pin_and_magnet():
     import build_prototype as build
 
     for half in "AB":
         cuts = build.trials(half)
         assert all(obj.is_valid and len(obj.solids()) == 1 for obj in cuts.values())
         assert cuts["lower"].bounding_box().size.Y > c.pin_reach()
-        y = proto.KEY_Y[0]
-        assert cuts["key"].is_inside((proto.KEY_X, y, c.Z_RIM + 0.5)) == (half == "A")
-        if half == "B":
-            assert not cuts["key"].is_inside((proto.KEY_X, y, c.Z_RIM - 0.5))
+        sample = cuts["edge"]
+        assert sample.is_inside((75, 5.1, c.Z_RIM - 0.2))
+        assert not sample.is_inside((75, 5.1, c.Z_RIM - 0.6))
+        assert not sample.is_inside((75, 5.1, c.Z_PCB_B + 0.1))
+
+
+@pytest.mark.parametrize("half", "AB")
+def test_reading_face_is_flat(half):
+    shell = proto.parts(half)["shell"]
+    assert shell.bounding_box().max.Z == pytest.approx(c.Z_RIM)
+    for y in (23, 99):
+        assert shell.is_inside((74.5, y, c.Z_RIM - 0.15))
+
+
+def test_wrap_covers_both_faces_and_clears_hardware():
+    from shapely.geometry import Point
+    from test_leatherette_wrap import plan
+
+    (face,) = proto.wrap().faces()
+    assert len(face.inner_wires()) == 2
+    for half in "AB":
+        cover = proto.skin(half)
+        area = plan(cover)
+        assert area.contains(Point(7, 70)) and area.contains(Point(69, 70))
+        assert all(
+            area.contains(Point(x, y))
+            and area.boundary.distance(Point(x, y)) >= p.SCREW_HEAD_BORE[0] / 2 + p.LEATHERETTE_REGISTRATION
+            for x, y in proto.bolts()
+        )
+        window = c.window_pocket() if half == "A" else c.mark_face()
+        assert area.distance(plan(window)) >= p.LEATHERETTE_REGISTRATION - 0.01
+        assert area.within(plan(c.outer_outline(proto.BOTTOM)))
+        assert (proto.fitted_skin(half) & proto.parts(half)["back"]).volume < 1e-5
+    assert face.area == pytest.approx(sum(proto.skin(h).area for h in "AB") + c.leatherette_wrap_run() * 13.5, abs=0.01)
+
+
+def test_covered_magnets_match_at_closure():
+    from build_prototype import assembly
+
+    a, b = [assembly(h) for h in "AB"]
+    for i in range(2):
+        m = a[f"magnet{i}"]
+        assert (m & a["shell"]).volume < 1e-6
+        assert c.place_a(m, 0).distance_to(b[f"magnet{i}"]) == pytest.approx(2.2)
+
+
+def test_closed_wrap_is_continuous():
+    skin = proto.closed_wrap()
+    assert skin.is_valid and len(skin.solids()) == 1
+    assert skin.bounding_box().size.Z == pytest.approx(23.2)
+    for half in "AB":
+        for name in ("lower", "upper", "back"):
+            obj = proto.parts(half)[name]
+            assert (skin & (obj if half == "B" else c.place_a(obj, 0))).volume < 1e-6
