@@ -31,3 +31,11 @@ Cut `leatherette-wrap.dxf` at 1:1 from 0.5 mm leatherette. The pattern is 182.01
 - Use 0.1 mm removable transfer adhesive. Keep the last 10 mm along each button edge independently peelable. Avoid adhesive over screw heads and leave a small dry lifting corner. Trial peel and reseal on scrap first.
 - Close the book, route the free 24.01 × 13.5 mm bridge over the flex and align the front to the window. Tape the faces only. Leave the bridge and rails free. Confirm the full turn before pressing down the adhesive.
 - To service, peel back the button edge just beyond the three screws on each side. Replace lifted tape before resealing. Removing the spine locks may still require sacrificing a rail.
+
+### Closer hinge fit
+
+The alternative `fit-trials/leatherette-close-fit.dxf` reduces the free bridge from 24.01 to 23.50 mm, keeping the same 13.5 mm width, face panels and cutouts. Cut only one pattern. Use the shorter one only if the 27 mm cable already lies close to the spine when shut. The accompanying `close-fit.step` shows the intended closed shape.
+
+This trial assumes two rounded cable exits with a flatter middle. The model needs 23.49 mm shut and peaks just under 23.50 mm in the first few degrees of opening. That leaves almost no allowance for placement or tape thickness. A cable with a continuous outward bow needs the original cut.
+
+Temporarily tape the faces with the case closed. Leave the entire crossing unbonded. Let it fold inward naturally as the case opens. Check the first 10 degrees especially, then go slowly to flat and back. If the cover lifts, the cable moves in its sockets or the fold catches a guard, release the tape and use the longer bridge. The actual fold and cable tension need a bench check.
