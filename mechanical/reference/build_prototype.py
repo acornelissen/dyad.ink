@@ -18,6 +18,7 @@ def plunger_piece(kind):
 
 def assembly(half):
     items = proto.parts(half).copy()
+    items["leatherette"] = proto.fitted_skin(half)
     items.update(board=c.board_slab(half), panel=c.panel(half), glass=proto.glass())
     if half == "B":
         items["cell"] = c.cell_solid()
@@ -41,8 +42,8 @@ def assembly(half):
         plane, _ = c.plunger_frame(half, name)
         kind = "button-top" if p.SWITCHES[half][name][0] == "top" else "button-page"
         items[name] = plunger_piece(kind).moved(Location(plane))
-    for i, (_, y) in enumerate(c.closure_magnet_centres()):
-        items[f"magnet{i}"] = c.magnet_solid(75, y, c.Z_RIM - 2, 5, 2)
+    for i, (x, y) in enumerate(proto.magnets()):
+        items[f"magnet{i}"] = c.magnet_solid(x, y, proto.MAGNET_TOP - p.CLOSURE_MAGNET[1], *p.CLOSURE_MAGNET)
     return items
 
 
@@ -51,7 +52,7 @@ def trials(half):
     parts = proto.parts(half)
     spine = c.box(-6, 10, proto.BOTTOM - 1, proto.BOTTOM + 21, -1, 15)
     cuts = {name: parts[name] & spine for name in ("lower", "back", "shell")}
-    cuts["key"] = parts["shell"] & c.box(71.5, 81, 9, 30, 4, 13)
+    cuts["edge"] = parts["shell"] & c.box(71.5, 81, -2, 20, 4, 13)
     return cuts
 
 
@@ -61,7 +62,7 @@ def write_set(half, pieces, directory):
         if not obj.is_valid or len(obj.solids()) != 1:
             raise ValueError(f"{half} {name} is not a single valid solid")
         piece = c.place_a(obj, 180) if half == "A" else obj
-        if name in ("shell", "key"):
+        if name in ("shell", "edge"):
             piece = piece.rotate(Axis.Y, 180)
         build.write_print(build.on_bed(piece), f"{name}-{half.lower()}", directory)
 
@@ -73,14 +74,19 @@ def main():
         write_set(half, trials(half), OUT / "fit-trials")
         for name, obj in assembly(half).items():
             for angle, parts in views.items():
+                if name == "leatherette" and angle == 0:
+                    continue
                 part = c.place_a(obj, angle) if half == "A" else obj
                 part.label = f"{half} {name}"
                 parts.append(part)
+    wrap = proto.closed_wrap()
+    wrap.label = "One-piece leatherette"
+    views[0].append(wrap)
     for kind in build.PLUNGER_KINDS:
         build.write_print(plunger_piece(kind), kind, OUT)
     for angle, parts in views.items():
         export_step(Compound(children=parts), OUT / f"prototype-{angle}.step", timestamp=build.STEP_TIMESTAMP)
-    build.write_dxf(c.leatherette_wrap(spine_only=True), OUT / "leatherette-wrap-spine.dxf")
+    build.write_dxf(proto.wrap(), OUT / "leatherette-wrap.dxf")
     print(f"Wrote {len(list(OUT.glob('*.3mf')))} printable meshes, open and closed STEP and wrap to {OUT}")
 
 

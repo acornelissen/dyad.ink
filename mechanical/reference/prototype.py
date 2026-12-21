@@ -4,7 +4,7 @@ from functools import cache
 
 import case as c
 import params as p
-from build123d import Axis, Location, Plane, Polygon, chamfer, extrude
+from build123d import Axis, Location, Plane, Polygon, extrude, fillet, offset
 from case import box, rect, slab
 from case import magnet_solid as post
 
@@ -13,13 +13,13 @@ INSERT_Z = 4.9
 HEAD_Z = 1.9
 CARRIER = (4.0, 71.0, 2.25, 121.25)
 PLAY = 0.35
-KEY_X = 74.5
-KEY_Y = (23, 99)
-KEY_HEIGHT = 1.8
-KEY_WIDTH = 1.8
-KEY_LENGTH = 6.0
-KEY_PLAY = 0.45
-KEY_DEPTH = 1.2
+MAGNET_SKIN = 0.4  # Two layers printed against the bed.
+MAGNET_TOP = c.Z_RIM - MAGNET_SKIN - p.MAGNET_GLUE
+BACK_BEVEL = 0.4  # Leave a flat peel edge outside the counterbores.
+
+
+def magnets():
+    return [(75, y) for _, y in c.closure_magnet_centres()]
 
 
 def bolts():
@@ -97,19 +97,9 @@ def shell(half):
     for x, y in bolts():
         shape += post(x, y, INSERT_Z, 5.6, c.Z_PCB_B - INSERT_Z)
         shape -= post(x, y, 4, p.INSERT_HOLE, INSERT_Z + p.INSERT_LENGTH + p.INSERT_HOLE_EXTRA - 4)
-    for _, y in c.closure_magnet_centres():
-        shape -= c.closure_magnet_pocket(75, y)
-    for y in KEY_Y:
-        if half == "A":
-            key = slab(
-                rect(KEY_X - KEY_WIDTH / 2, KEY_X + KEY_WIDTH / 2, y - KEY_LENGTH / 2, y + KEY_LENGTH / 2),
-                c.Z_RIM,
-                c.Z_RIM + KEY_HEIGHT,
-            )
-            shape += chamfer(key.edges().group_by(Axis.Z)[-1], 0.2)
-        else:
-            w, h = KEY_WIDTH / 2 + KEY_PLAY, KEY_LENGTH / 2 + KEY_PLAY
-            shape -= box(KEY_X - w, KEY_X + w, y - h, y + h, c.Z_RIM - KEY_DEPTH, 11)
+    for x, y in magnets():
+        diameter = p.CLOSURE_MAGNET[0] + 2 * p.MAGNET_POCKET_GAP
+        shape -= post(x, y, c.Z_PCB_B - 1, diameter, c.Z_RIM - MAGNET_SKIN - c.Z_PCB_B + 1)
     if half == "A":
         shape -= c.usb_opening(bottom=BOTTOM)
     return shape
@@ -162,7 +152,7 @@ def back(half):
         shape -= lock_bore(name, p.PIN_BORE_PRESS)
     for cut in c.flex_slot_cuts():
         shape -= cut
-    return shape - c.bevel(c.Z_FACE, p.FACE_CHAMFER, True, x_min=0.5, bottom=BOTTOM)
+    return shape - c.bevel(c.Z_FACE, BACK_BEVEL, True, x_min=0.5, bottom=BOTTOM)
 
 
 @cache
@@ -171,3 +161,66 @@ def parts(half):
         raise ValueError("Use the Rev A FDM heat-set profile")
     lower, upper = rails(half)
     return {"lower": lower, "upper": upper, "shell": shell(half), "carrier": carrier(half), "back": back(half)}
+
+
+@cache
+def skin(half):
+    """Half of the original one-piece pattern, up to the free bridge."""
+    inset = BACK_BEVEL + p.LEATHERETTE_REGISTRATION
+    outline = offset(c.outer_outline(BOTTOM), -inset)
+    # Keep the removable spine rails and the break at the grip edge clear.
+    outline = fillet(outline.vertices().filter_by(lambda v: v.X < 2), 2)
+    lo, hi = c.leatherette_wrap_tab()
+    outline += rect(0, 2, lo, hi)
+    hole = offset(c.window_pocket(), p.LEATHERETTE_REGISTRATION) if half == "A" else c.mark_window()
+    return outline - hole
+
+
+def wrap():
+    """As seen from outside. Back left, front right, same path over the flex."""
+    run = c.leatherette_wrap_run()
+    left = skin("B").mirror(Plane.YZ).moved(Location((-run / 2, 0, 0)))
+    right = skin("A").moved(Location((run / 2, 0, 0)))
+    face = left + rect(-run / 2, run / 2, *c.leatherette_wrap_tab()) + right
+    bb = face.bounding_box()
+    return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
+
+
+@cache
+def fitted_skin(half):
+    """Approximate the sheet draped into B's ramps at constant vertical thickness."""
+    top = c.Z_FACE - p.LEATHERETTE_TAPE
+    bottom = top - p.LEATHERETTE_THICKNESS
+    if half == "A":
+        return slab(skin(half), bottom, top)
+    sheet = slab(skin(half), bottom, 1)
+    backing = box(-1, 81, -2, 130, top, 2)
+    for ramp in grip():
+        sheet -= ramp.moved(Location((0, 0, bottom - c.Z_FACE)))
+        backing -= ramp.moved(Location((0, 0, top - c.Z_FACE)))
+    return sheet - backing
+
+
+@cache
+def closed_wrap():
+    """Tangent bridge over the outward-bowing cable in the closed STEP."""
+    import math
+
+    _, az = c.hinge_axis()
+    cx, r, _ = c.print_flex_closed_arc()
+    top = c.Z_FACE - p.LEATHERETTE_TAPE
+    thickness = p.LEATHERETTE_THICKNESS
+    dz = az - top + thickness / 2
+    radius = r + (p.HINGE_FLEX_THICKNESS + thickness) / 2
+    turn = math.asin(radius / math.hypot(cx, dz)) - math.atan2(cx, dz)
+
+    def contour(rad, z):
+        arc = [turn * (i / 24 - 1) for i in range(49)]
+        return [(0, z)] + [(cx - rad * math.cos(t), az + rad * math.sin(t)) for t in arc] + [(0, 2 * az - z)]
+
+    profile = Polygon(
+        *contour(radius + thickness / 2, top - thickness), *reversed(contour(radius - thickness / 2, top)), align=None
+    )
+    y0, y1 = c.leatherette_wrap_tab()
+    bridge = extrude(Plane.XZ * profile, y1 - y0, dir=(0, 1, 0)).moved(Location((0, y0, 0)))
+    return fitted_skin("B") + bridge + c.place_a(fitted_skin("A"), 0)
