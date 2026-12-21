@@ -177,6 +177,7 @@ def main():
     write_dxf(case.leatherette_cut("A"), OUT / "leatherette-front.dxf")
     write_dxf(case.leatherette_cut("B"), OUT / "leatherette-back.dxf")
     write_dxf(case.leatherette_wrap(), OUT / "leatherette-wrap.dxf")
+    write_dxf(case.leatherette_wrap(spine_only=True), OUT / "leatherette-wrap-spine.dxf")
     for half in ("A", "B"):
         write_print(rim_piece(half), f"rim-{half.lower()}")
         write_print(rim_piece(half, wrap=True), f"rim-{half.lower()}-wrap")

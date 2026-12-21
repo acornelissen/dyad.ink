@@ -1751,7 +1751,7 @@ def leatherette_wrap_run():
     return hull.length - math.dist(p1, p2)
 
 
-def leatherette_wrap():
+def leatherette_wrap(*, spine_only=False):
     """The leatherette wrap as it is cut, face up, seen from outside, at the
     origin: the back on the left, the front on the right, spines together,
     joined by the tab. The tab reaches over each face's bare spine edge,
@@ -1762,6 +1762,10 @@ def leatherette_wrap():
     t0, t1 = leatherette_wrap_tab()
     reach = run / 2 + p.LEATHERETTE_EDGE_INSET + p.LEATHERETTE_RIM_WIDTH
     wrap = front + back + rect(-reach, reach, t0, t1)
+    if spine_only:
+        # Keep the original crossing and just 5 mm of each face for tape.
+        end = run / 2 + 5.0
+        wrap = wrap & rect(-end, end, t0, t1)
     bb = wrap.bounding_box()
     return wrap.moved(Location((-bb.min.X, -bb.min.Y, 0)))
 
