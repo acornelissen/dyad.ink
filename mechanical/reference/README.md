@@ -50,13 +50,20 @@ Decided with Albert 2026-10-19 (dip-3jm): a printed case for the H2D, matte PLA 
 
 ```sh
 mise run case         # STLs, cover and leatherette DXFs and case-closed.step into mechanical/exports/case (not committed)
+mise run case:compact # PETG-CF with direct pilots into mechanical/exports/case-compact
 mise run case:sla     # the same case in resin for JLC3DP into mechanical/exports/case-sla
 mise run case:clamp   # the same case with the hinge flex clamped past its connectors into mechanical/exports/case-clamp
 mise run case:parts   # after a board changes: re-read part heights into board_parts.json
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
 
-One case (Albert, 2026-11-29, dip-3jm.43): printed frames over the glass, no leatherette recess, on the small pin hinge. Every other variant (vinyl covers, the FDM recess and its glued border rings, the 11 mm barrel, ST-5A hinge trays, MJF PA12 and the first SLA) was removed; git has them, up to b95772f.
+**PETG-CF on the H2D** (dip-3jm.49). The default keeps heat-set inserts. With `DYADINK_COMPACT=1` the 1.6 mm pilots for M2 x 5 pan-head self-tappers move the three fore screws and both end screws inward by 0.8 mm. This brings the body to 78.9 x 131.9 mm. The frame pilots move with the narrower strips to keep the countersinks clear of the magnets and rounded corners. The glass, hinge axis and 5 mm cell lead space stay fixed. Both FDM builds allow 0.4 mm between knuckle ends, leaving 0.1 mm if each grows by 0.15 mm. This is a design allowance pending a print. See [assembly](../../docs/print-case-assembly.md) for support settings and the closure check.
+
+**Printed hinge and optional inside guards** (dip-3jm.50). The 1.5 mm pins enter through 0.25 mm lead-ins at both press fits. Both free and clamped slot exits have a 0.5 mm radius. The optional `frame-guard-a` and `frame-guard-b` replace the inner frames and print face down. Each projects over the flex from its own side, leaving 1.1 mm between lips open flat and 1.1 mm at each knuckle end. This allows for 0.3 mm of frame play, axial play and print error. The closed STEP shows the standard frames.
+
+The guard check samples a 27 mm flex bowing outwards as a circular arc at each degree. It estimates clearance to the lips only. It cannot predict the cable's actual bend at the slots or how the leatherette folds. The inward loop in `print_flex_loop` would foul the lips. Observe the actual cable before choosing the frames and before bonding the wrap. Neither the optional guards nor the smaller pilot layout have been bench-tested.
+
+Default case (Albert, 2026-11-29, dip-3jm.43): printed frames over the glass, no leatherette recess, on the small pin hinge. Every other variant (vinyl covers, the FDM recess and its glued border rings, the 11 mm barrel, ST-5A hinge trays, MJF PA12 and the first SLA) was removed; git has them, up to b95772f.
 
 Each half is a **tray** (outer face, walls up to the board's back face, the lip and ledges the board sits in, inserts, knuckles, stop feet), a **bezel** on top of it and an **inner frame** on the bezel, the whole outline wide (panel, cover and closure magnet pockets on a 1.0 mm floor). Reworked after the first print, whose 0.3 mm bezel floor barely printed, whose snaps let go and whose boards rattled (dip-3jm.17), and again after the second, which had no room for the antenna's plug and cable (dip-3jm.19), whose boards were hard to place and keep in place (dip-3jm.20), whose bezels lifted at the spine end (dip-3jm.21), and which had no room for the cell's plug and leads (dip-3jm.22). The print is for feel and firmware, so it is thicker and longer than the spec's half where that helps.
 

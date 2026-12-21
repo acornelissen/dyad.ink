@@ -503,6 +503,11 @@ SLA = PROCESS == "sla"
 # fills the gap instead. DYADINK_FLEX_CLAMP=1 (`mise run case:clamp`)
 # chooses it, with either process.
 FLEX_CLAMP = os.environ.get("DYADINK_FLEX_CLAMP", "0") == "1"
+# Compact FDM keeps the glass and boards, trades the inserts for direct
+# pilots and moves the bezel screws inwards (dip-3jm.49).
+COMPACT = os.environ.get("DYADINK_COMPACT", "0") == "1"
+if COMPACT and SLA:
+    raise ValueError("the compact case is FDM only")
 SLA_TOLERANCE = (0.2, 100.0, 0.003)  # JLC3DP: mm up to this span, then this share of it
 #
 # Reworked 2026-11-03 (dip-3jm.17): the first print's 0.3 mm bezel floor
@@ -590,7 +595,8 @@ INSERT_HOLE_EXTRA = 0.5  # print: hole past the insert, for melt and the screw t
 # screws stay on the inserts' axes, so the outline is the FDM case's and
 # 2.0 stands round each pilot.
 SCREW_PILOT = 1.6
-SCREW_HOLE = SCREW_PILOT if SLA else INSERT_HOLE
+SCREW_HOLE = SCREW_PILOT if SLA or COMPACT else INSERT_HOLE
+SCREW_LAYOUT_DIAMETER = SCREW_PILOT if COMPACT else INSERT_HOLE
 SCREW_WALL = 1.5 if SLA else MIN_WALL  # round the screw's hole in the tray
 SCREW_LENGTH = 5.0  # M2 x 5, socket or pan head
 SCREW_CLEARANCE = 2.4  # print: through the bezel
@@ -747,13 +753,15 @@ FRAME_SCREW_SPINE_Y = (30.0, 85.0)
 # screws' counterbores, about 7 to 8 mm from the corner. On Half A's bottom
 # the USB-C opening and the board's parts under the bezel push it to 16.8
 # mm, still nearer than the 25.8 it had.
-FRAME_SCREW_SPINE_CORNER_Y = {"A": (11.5, 122.3), "B": (2.6, 122.3)}
+# The shorter top strip brings the bezel counterbore closer to both pilots.
+_FRAME_TOP_Y = 121.6 if COMPACT else 122.3
+FRAME_SCREW_SPINE_CORNER_Y = {"A": (11.5, _FRAME_TOP_Y), "B": (2.6, _FRAME_TOP_Y)}
 # (x, y) of the fore corners' screws, top then bottom, as near each corner
 # as MEC-07's wall allows round the countersink, to the frame's rounded
 # corner and to the closure magnet's hole, on either process (searched,
 # 2026-11-25): about 7 mm from the corner. Their own strips' middle lines
 # put the countersink 0.3 from the edge.
-FRAME_SCREW_CORNERS = ((74.4, 123.72), (74.0, -0.72))
+FRAME_SCREW_CORNERS = ((72.3, 123.6), (72.0, -0.48)) if COMPACT else ((74.4, 123.72), (74.0, -0.72))
 # (x, y) of the front frame's screws, in Half A's local frame: where Half
 # A's board has no part to clear a boss under it (dip-3jm.36). The spine
 # side's corners are taken by a tall part at the bottom and the antenna
@@ -793,7 +801,7 @@ PIN_BORE_RUN = 1.7  # print: in the other half's knuckles
 PIN_BORE_DRAG = PIN_BORE_RUN if SLA else 1.5
 PIN_DRAG_BAND = 2.0
 PIN_DEPTH = 6.0  # print: how far each pin reaches into the middle knuckle
-KNUCKLE_GAP = 0.5 if SLA else 0.3  # print: axial gap between knuckles; sla: JLC3DP moving
+KNUCKLE_GAP = 0.5 if SLA else 0.4  # print: axial gap between knuckles; sla: JLC3DP moving
 # 5.0, which leaves 1.65 mm round the run bore, four 0.4 mm lines (Albert,
 # 2026-11-27).
 PRINT_BARREL_DIAMETER = 5.0

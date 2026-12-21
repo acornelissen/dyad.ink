@@ -49,6 +49,8 @@ skidl_REPL.*
 
 # Rev A print case: build output for the printer (mise run case).
 /mechanical/exports/case/
+/mechanical/exports/case-compact/
+/mechanical/exports/case-compact-clamp/
 /mechanical/exports/case-sla/
 /mechanical/exports/case-clamp/
 /mechanical/exports/case-sla-clamp/

@@ -91,7 +91,7 @@ def test_frame_screws_along_the_spine(half):
             assert inside(bezel, x, y, bottom - 0.1)
 
 
-@pytest.mark.parametrize("angle", [20, 45, 70, 90, 110, 135, 160, 180])
+@pytest.mark.parametrize("angle", [0, 2, 5, 10, 20, 45, 70, 90, 110, 135, 160, 180])
 def test_halves_turn_clear_of_each_other(angle):
     """Every piece of each half, at every angle: nothing of one half meets
     the other."""
@@ -100,3 +100,25 @@ def test_halves_turn_clear_of_each_other(angle):
     for piece in a:
         moved = case.place_a(piece, angle)
         assert sum(s.volume for s in (moved & b).solids()) == pytest.approx(0.0, abs=1e-3), (angle, piece.label)
+
+
+@pytest.mark.skipif(p.SLA, reason="PETG-CF on the H2D")
+def test_knuckles_clear_with_print_error_on_both_ends():
+    # Allow 0.15 mm growth per end and retain 0.1 mm of running clearance.
+    spans = case.knuckle_layout()
+    for (owner, _, end), (other, start, _) in zip(spans, spans[1:]):
+        if owner != other:
+            assert start - end - 2 * 0.15 >= 0.1 - 1e-9
+
+
+@pytest.mark.skipif(p.SLA, reason="PETG-CF on the H2D")
+def test_lifted_frame_clears_oversize_barrel_and_opposite_frame():
+    # Allow the same 0.35 mm lift as the bezel check, plus 0.1 mm of
+    # thickness error. The barrel's circular envelope covers every angle.
+    lift = 0.35 + 0.1
+    edge_growth = 0.15
+    radius = R + edge_growth
+    x = p.FRAME_SPINE_SETBACK - edge_growth
+    z = case.Z_RIM + lift
+    assert math.hypot(x - AX, AZ - z) - radius >= 0.1
+    assert 2 * (AZ - z) >= 0.3 - 1e-9
