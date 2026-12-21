@@ -1053,6 +1053,48 @@ def test_usb_pocket_takes_the_plug_through_the_wall():
     assert not inside(tray("A"), x + w / 2 + p.USB_MOUTH_FLARE / 2, case.BOTTOM + 0.05, z)
 
 
+@pytest.mark.skipif(p.SLA, reason="FDM bottom edge")
+def test_sd_t_slot_guides_fine_tweezers_and_keeps_the_face_whole():
+    x = p.SD_CENTRE_X
+    z0, z1 = case.sd_slot_z()
+    body = tray("A")
+    edge = case.board_edge("A", "bottom")
+    # Two 0.6 mm wide, 0.7 mm high tips, open 0.2 mm off either
+    # edge of the card. Include 0.15 mm print growth on the outer faces.
+    for sign in (-1, 1):
+        jaw = case.box(x + sign * 5.7, x + sign * 6.45, case.BOTTOM - 1, edge + 2.0, 3.55, 4.55)
+        assert overlap(body, jaw) < 1e-6
+    # The lower tip finds a wider entrance, then a straight throat.
+    for y in (case.BOTTOM + 0.1, 0.0, p.MIN_WALL - 0.1):
+        assert not inside(body, x + 1.6, y, z0 - 0.8)
+        assert inside(body, x, y, z0 - 1.3)
+    assert not inside(body, x, edge, z0 - 0.8)  # open into the cavity
+    assert not inside(body, x + 2.3, case.BOTTOM + 0.1, z0 - 0.5)
+    assert inside(body, x + 2.3, 0, z0 - 0.5)
+    assert inside(body, x, case.BOTTOM + p.FACE_CHAMFER + 0.3, case.Z_FACE + 0.1)
+    assert inside(body, x, 0, (z1 + case.Z_PCB_B) / 2)
+
+
+@pytest.mark.skipif(p.SLA, reason="FDM bottom edge")
+def test_usb_mask_covers_board_shoulders_without_entering_the_socket():
+    x = p.USB_NOTCH_CENTRE_X
+    edge = case.board_edge("A", "bottom")
+    masks = case.usb_edge_masks()
+    assert len(masks) == 2
+    for side, mask in zip((-1, 1), masks):
+        bb = mask.bounding_box()
+        assert bb.min.Y >= edge - 0.05 - 1e-6
+        assert bb.max.Y == pytest.approx(edge)
+        assert mask.distance_to(case.board_slab("A")) < 1e-6
+        assert min(abs(bb.min.X - x), abs(bb.max.X - x)) >= p.USB_NOTCH_WIDTH / 2 - 1e-6
+        for dx in (4.65, 5.5, 6.25):
+            for z in (case.Z_PCB_F + 0.01, case.Z_PCB_B - 0.01):
+                assert inside(mask, x + side * dx, edge - 0.02, z)
+        assert overlap(mask, tray("A")) < 1e-6
+        assert overlap(mask, bezel("A")) < 1e-6
+
+
+@pytest.mark.skipif(not p.SLA, reason="resin retains the original straight notch")
 def test_sd_t_slot_takes_tweezers_under_the_card():
     # Albert, 2026-11-07 (dip-3jm.31): tweezers are fine for the card. A
     # notch under the middle of the slot lets one tip under the card's tail,

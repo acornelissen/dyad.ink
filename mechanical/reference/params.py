@@ -913,13 +913,20 @@ USB_OVERMOULD_MAX = (12.35, 6.5)
 # longer passes; the next FDM build tries his cables.
 USB_OPENING = (USB_OVERMOULD_MAX[0] + 0.2, USB_OVERMOULD_MAX[1] + 0.2)
 USB_OPENING_RADIUS = USB_OPENING[1] / 2
+USB_MASK_THICKNESS = 0.05  # maximum dry film on the exposed PCB edges only
 # J2, Molex 104031-0811, card slot centred on the socket (main place.toml).
 # Rev B: the card leaves through the fore wall at SD_FORE_Y, so there is no
 # bottom-wall slot.
 SD_CENTRE_X = None if REV_B else 66.3
 SD_CARD_WIDTH = 11.0  # microSD
 SD_SLOT_GAP = 0.3  # print
-# print (dip-3jm.31): a notch under the middle of the card slot, through the
+# Rev A FDM: side clearance for fine tweezer tips and a flared lower
+# notch for a tip beneath the card. The outer face stays intact.
+SD_JAW_GAP = 1.1  # each side of the card
+SD_JAW_REACH = 2.5  # in from the board's edge
+SD_TIP_WIDTH = 4.0
+SD_TIP_FLARE = 0.6  # each side, over the outermost 1 mm
+# SLA and CNC (dip-3jm.31): a notch under the middle of the card slot, through the
 # wall only, for a tweezer tip under the card's tail (Albert, 2026-11-07:
 # tweezers are fine). Width along the wall, depth below the slot.
 SD_TWEEZER_NOTCH = (3.0, 1.2)
