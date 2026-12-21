@@ -121,6 +121,8 @@ def closed_book():
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if half == "A":
             pieces.append(case.front_frame())
+            if not p.SLA:
+                pieces.extend(case.usb_edge_masks())
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"

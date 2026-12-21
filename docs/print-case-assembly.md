@@ -60,6 +60,9 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 - Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
+- For the FDM USB-C edge mask, black electrically insulating PCB coating and a fine applicator. Keep the cured film at or below 0.05 mm.
+- For the FDM card slot, fine flat tweezers that open to 11.4 mm. The model allows straight tips 0.6 mm wide by 0.7 mm high over the last 9 mm.
+
 **Tools:** a heat-set insert tip for the soldering iron (or a clean conical tip), a driver to suit the M2 screws, a pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
 
 ## 2. Prepare the prints
@@ -165,6 +168,8 @@ The steps are as above, with four tails and no splice:
 
 ## 6. Build each half's sandwich
 
+**Half A, before fitting the board.** On the unpowered board, dry-fit J1 in the USB-C pocket and check the plug seats. Remove the board. Mask the connector and apply the black insulating finish only to the two exposed 0.8 mm PCB edges beside J1, about 1.85 mm outwards from each side of the notch. Keep it off the shell, contacts, solder joints and board faces. Follow the coating maker's cure instructions, then recheck cable seating. The finish hides the board edge and leaves the printed opening unchanged.
+
 Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then lowered into the tray (section 7). The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
 
 For each half:
@@ -234,6 +239,10 @@ Use these instead of the spine strip only if covering the faces.
 2. **Rims** (2026-11-30). Glue `rim-a` round Half A's face and `rim-b` round Half B's, lip side down: the body on the bare strip, its outer edge on the flat's edge where the bevel starts, and the lip over the leatherette's edge. Glue the body only, with a thin line of gel superglue on the bare strip; keep glue off the leatherette and the lip. The rim stands 1.0 mm proud of the face, 0.5 mm of the leatherette.
    - **Wrap instead** (2026-12-05). Cut `leatherette-wrap.dxf` in place of the two pieces: back on the left, front on the right, seen from outside, joined by a tab across the flex span. Lay the back, close the book, run the tab round the spine and lay the front, so the tab runs round the spine, not across it. Tape the faces only, never the tab between them. Use `rim-a-wrap` and `rim-b-wrap`, open where the tab crosses each spine edge.
 
+### Using the FDM microSD slot
+
+J2 is push-pull. Slide the card in straight and use the closed tips to seat it gently. To remove it, grip the two short exposed sides of the card through the ends of the slot, about 2 mm in from its trailing edge. Pull straight out. The flared centre notch lets a tip find the tail. Avoid levering against the board or forcing a tip between the card and the PCB. The resin case retains the original narrower T-slot.
+
 ## 9. Taking it apart
 
 Open the book flat. Take the four screws out of the front frame, then lift it. On a half, take the ten screws out of the inner frame first, then the five out of the bezel, and lift the sandwich straight out of the tray. It comes out with the closure magnets in it. The board is taped to the bezel, so it comes out with it. Unplug the FPCs, and on Half A the antenna, and on Half B the cell, before lifting it clear.
@@ -258,7 +267,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat and a whole ledge under the display, now 0.5 mm thick; the window sits just below the face.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): that your cables seat in the 12.55 × 6.7 mm opening, sized for USB-IF's largest overmould; 11 × 5 was too small. Its ends are full round since 2026-11-25, to show less of the board: note any cable whose overmould has squarer corners and won't go in.
-- **microSD** (dip-3jm.31): that tweezers pull a card out through the T-slot, one tip in the notch under the card and one over it.
+- **microSD** (dip-3jm.27). Check the printed bridge for sag and strings. Confirm the card seats, the tips grip both sides and the card comes out without scraping the PCB.
 - **J4** (dip-3jm.22): that the battery plug and its tails fit the 5 mm between the cut-out edge and the cell, and the leads lie in the recess and along the cut edge without lifting the board.
 - **Antenna** (MCU-02): RSSI against the dev kit.
 - **Cover display** (dip-3jm.7): that it lands inside its guides without being pushed, that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.

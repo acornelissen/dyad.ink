@@ -810,6 +810,21 @@ def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS, bottom=BOTTOM):
     return body + extrude(plane * RectangleRounded(w, h, radius), f + 1.0, taper=-45)
 
 
+def usb_edge_masks():
+    """Black insulating finish on the two cut edges flanking J1. Stop
+    at the notch and extend just past the pocket on the outside."""
+    x = p.USB_NOTCH_CENTRE_X
+    edge = board_edge("A", "bottom")
+    masks = []
+    for side in (-1, 1):
+        inner = x + side * p.USB_NOTCH_WIDTH / 2
+        outer = x + side * (p.USB_OPENING[0] / 2 + p.BOARD_LIP_GAP)
+        mask = box(inner, outer, edge - p.USB_MASK_THICKNESS, edge, Z_PCB_F, Z_PCB_B)
+        mask.label = f"J1 board edge mask {side:+d}"
+        masks.append(mask)
+    return masks
+
+
 def usb_leg_reliefs():
     """In plan: one slot each side of J1 over its two through-hole shell
     legs, USB_LEG_RELIEF round their pads, running out into the USB-C
@@ -834,15 +849,26 @@ def sd_slot_z():
 
 
 def sd_openings():
-    """The card slot through the full bottom wall, and under its middle a
-    notch for a tweezer tip, through the wall only: a T in the end face
-    (dip-3jm.31)."""
+    """Bottom T-slot. On FDM the ends admit fine tips either side of
+    the card and the lower notch funnels a tip under it (dip-3jm.27)."""
     z0, z1 = sd_slot_z()
-    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
-    nw, depth = p.SD_TWEEZER_NOTCH
+    w = p.SD_CARD_WIDTH / 2 + (p.SD_SLOT_GAP if p.SLA else p.SD_JAW_GAP)
     x = p.SD_CENTRE_X
     y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
-    return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
+    slot = box(x - w, x + w, y0, y1, z0, z1)
+    nw, depth = p.SD_TWEEZER_NOTCH
+    if p.SLA:
+        return [slot, box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
+    slot = fillet(slot.edges().filter_by(Axis.Y), p.PRINT_NOZZLE)
+
+    # Round the lower corners. Bury the upper rounds inside the slot.
+    def throat(y, flare):
+        height = depth + p.PRINT_NOZZLE
+        plane = Plane(origin=(x, y, z0 - depth + height / 2), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+        return plane * RectangleRounded(p.SD_TIP_WIDTH + 2 * flare, height, p.PRINT_NOZZLE)
+
+    notch = loft([throat(y0, 2 * p.SD_TIP_FLARE), throat(BOTTOM + 1, 0), throat(y1, 0)], ruled=True)
+    return [slot, notch]
 
 
 def reset_hole(bottom=BOTTOM):
@@ -1206,6 +1232,11 @@ def keepouts(half, cell=None, swing=True):
         faces.append(rect(x - w, x + w, 0, W + p.BOARD_TO_WALL + p.USB_NOTCH_DEPTH + 1.5))
         sw = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP + c
         faces.append(rect(p.SD_CENTRE_X - sw, p.SD_CENTRE_X + sw, 0, 6.0))
+        if not p.SLA:
+            # Clear both ledges to the card's gripping depth. Run out to
+            # the FPC notch and past the far ledge so neither leaves a fin.
+            reach = board_edge("A", "bottom") + p.SD_JAW_REACH
+            faces.append(rect(notch.max.X - c, board_edge("A", "fore") + c, 0, reach))
         faces.append(rect(p.RESET_X - 2.5, p.RESET_X + 2.5, 0, 6.0))
         x0, x1, y0, y1 = antenna_pocket()
         faces.append(rect(x0 - c, x1 + c, y0 - c, y1 + c))
