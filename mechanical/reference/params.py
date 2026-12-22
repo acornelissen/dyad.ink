@@ -1212,11 +1212,11 @@ CNC_FRAME_SCREW_BOTTOM_X = {"A": (25.5, 45.0), "B": (13.0, 45.0)}
 CNC_FRAME_SCREW_SPINE_Y = (30.0, 85.0)
 # cnc: the front frame round the cover window, as the print's (MEC-13):
 # FRONT_FRAME_THICKNESS proud of Half A's face, lapping the window glass.
-# Four countersunk M1.6 x 5 from outside at FRONT_FRAME_SCREWS, tapped into
+# Four countersunk M1.6 x 4 from outside at FRONT_FRAME_SCREWS, tapped into
 # bosses from the tray's floor, blind CNC_FRONT_TAP_TOP_GAP under each boss's
 # top. The leather recess leaves a flat island under it, so the covering
 # butts its edge.
-CNC_FRONT_SCREW_LENGTH = 5.0
+CNC_FRONT_SCREW_LENGTH = 4.0
 CNC_FRONT_TAP_TOP_GAP = 0.5
 # cnc: the cover window, bare 0.3 mm tempered glass (Albert, 2026-11-25),
 # bonded flush on thin double-sided tape (MEC-13), so its pocket is 0.4 deep
@@ -1232,9 +1232,9 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # half's into the middle knuckle, CNC_KNUCKLE_END a knuckle as the print's.
 CNC_PIN = (1.5, 16.0)
 CNC_KNUCKLE_END = 3.5  # the print's knuckle, the cartridge layout's half length
-# PLACEHOLDER: the press bore for the dowel in the owning half; its fit and tolerance go on the MEC-02 drawing.
+# Nominal retaining diameter. The A-01 tray drawing specifies the finished fit.
 CNC_PIN_BORE_PRESS = 1.5
-# PLACEHOLDER: the running bore in the other half; its fit and tolerance go on the MEC-02 drawing.
+# Nominal running diameter. The A-01 tray drawing specifies the finished fit.
 CNC_PIN_BORE_RUN = 1.55
 CNC_KNUCKLE_GAP = 0.2  # cnc: axial, between knuckles
 CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles turn, the print's

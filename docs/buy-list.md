@@ -198,11 +198,11 @@ The plain tempered glass rectangles of MEC-23, both sizes as options on [one lis
 
 ## 12. JLCCNC and JLC3DP (M2 metal case, one book)
 
-**Use the [CNC release plan](cnc-release.md) for the current seven metal parts, drawings and checks. A fresh quote is required.**
+**Use the [CNC release plan](cnc-release.md) for the current seven metal parts, drawings and checks. A fresh quote is required.** See the [A-01 upload list](../mechanical/reference/jlccnc/ORDER.md).
 
 ### Historical quote for the retired ring design
 
-Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings came from the first `cnc_case.py` and `cnc_drawing.py`, removed on 2026-11-29 so the CNC case can be rebuilt from the print case: the rebuild needs a fresh quote. The rebuild (2026-11-30, dip-s5l.19, `mise run cnc`) is per half a tray, bezel and inner frame, plus the front frame and a resin plunger sprue; no rings. Its screws are M1.6 countersunk (ISO 7046): ten × 5 for the bezels, twenty × 2 for the inner frames ([Westfield](https://www.westfieldfasteners.co.uk/A2_ScrewBolt_PoziCsk_M1.6.html), A2 Pozi, ISO 7046-2), four × 5 for the front frame.
+Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings came from the first `cnc_case.py` and `cnc_drawing.py`, removed on 2026-11-29 so the CNC case can be rebuilt from the print case: the rebuild needs a fresh quote. The rebuild (2026-11-30, dip-s5l.19, `mise run cnc`) is per half a tray, bezel and inner frame, plus the front frame and a resin plunger sprue; no rings. Its screws are M1.6 countersunk (ISO 7046): ten × 5 for the bezels, twenty × 2 for the inner frames ([Westfield](https://www.westfieldfasteners.co.uk/A2_ScrewBolt_PoziCsk_M1.6.html), A2 Pozi, ISO 7046-2), four × 4 for the front frame (A-01).
 
 | Part | Finish | $ | £ (at 0.75) |
 |---|---|---|---|

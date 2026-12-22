@@ -1,6 +1,6 @@
 # First aluminium case
 
-**Hold the order (dip-s5l.8).** Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the [ordered resin set](buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
+**A-01 is ready for JLCCNC engineering review (dip-s5l.8).** [Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the [ordered resin set](buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
 
 ## Selected design and separate studies
 
@@ -43,10 +43,10 @@ Run `mise run cnc` and match the outputs to the [model notes](../mechanical/refe
 | Receiving part | M1.6 × 0.35 tapped holes | Mating part and screw | Nominal engagement |
 | --- | --- | --- | --- |
 | Each tray, from inside | 5 blind, 3.5 mm thread depth | Bezel, M1.6 × 5 | 3.0 mm |
-| Tray A, from outside | 4 blind, 4.0 mm modelled bore depth | Front frame, M1.6 × 5 | 3.5 mm |
+| Tray A, from outside | 4 blind, 3.0 mm usable in 4.0 mm | Front frame, M1.6 × 4 | 2.5 mm |
 | Each bezel | 10 through | Inner frame, M1.6 × 2 | 1.0 mm |
 
-- Reconcile 34 taps and 34 countersinks across seven metal parts. Verify usable full threads, drill tip and tap runout on the four outside bosses. Only 0.5 mm separates nominal screw reach from the bore bottom. Confirm flush heads on the 1 mm frames.
-- Agree finished limits for panel seats, button bores and coaxial hinge bores. The 1.50/1.55 mm press/running diameters are placeholders. Check actual 1.5 × 16 mm dowels and agree a fit after anodising. Ask how the shop will hold the thin frames flat and protect the 0.6 mm glass laps.
+- Reconcile 34 taps and 34 countersinks across seven metal parts. Verify usable full threads, drill tip and tap runout on the four outside bosses. The outside bosses now have 1.5 mm beyond nominal screw reach. The inside tray taps have just 0.5 mm below the specified full thread. Confirm flush heads on the 1 mm frames.
+- Agree finished limits for panel seats, button bores and coaxial hinge bores. The 1.50/1.55 mm CAD sizes have A-01 finished limits of 1.498–1.503 and 1.550–1.570 respectively. Check actual 1.5 × 16 mm dowels and agree a fit after anodising. Ask how the shop will hold the thin frames flat and protect the 0.6 mm glass laps.
 - Identify the accepted thin regions around USB-C and end threads. Review the microSD roof, magnet skins and cutter radii. Specify long-axis brush, clear anodise and masked ground contacts per MEC-01. Confirm the measured covering stack against the 0.6 mm recess.
 - Rehearse revised geometry under MEC-09. Keep drawings, inspection dimensions, quote and approved exceptions together. On the first metal set, inspect before assembly, then check hinge motion, continuity, Hall sensing and antenna RSSI against the same board outside the case.
