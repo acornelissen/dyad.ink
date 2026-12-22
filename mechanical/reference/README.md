@@ -150,7 +150,7 @@ See the [first aluminium case release plan](../../docs/cnc-release.md) for the R
 A port of the three-part print case to 6061-T6 at JLCCNC (MEC-01), on the print's small pin hinge (Albert, 2026-11-30, dip-s5l.19: the three-part print "works perfectly"), with the bezel open under the panel and the cover's pocket in the inner frame, so the book keeps PHY-02 (Albert chose this the same day over a floored bezel at 19.8 mm, 72ff14f). `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
 
 ```sh
-mise run cnc   # STEP and STL of every part, the coverings' DXFs and case-closed.step into mechanical/exports/cnc (not committed)
+mise run cnc   # STEP and STL of every part, the one-piece wrap DXF and case-closed.step into mechanical/exports/cnc (not committed)
 ```
 
 | Part | Made | What it is |
@@ -160,9 +160,13 @@ mise run cnc   # STEP and STL of every part, the coverings' DXFs and case-closed
 | `frame-a`, `frame-b` | 6061-T6, JLCCNC | The print's inner frame, 1.0 mm on the bezel, out to the spine face, with the cover in a seat in its underside under a 0.6 mm lap, its opening inside the active area (SUN-01); 0.4 mm of it over each closure magnet (MEC-17); ten countersunk M1.6 into the bezel |
 | `frame-front` | 6061-T6, JLCCNC | As the print's: 1.5 mm proud of Half A's face, lapping the cover window, four countersunk M1.6 from outside into bosses tapped from the face (MEC-13) |
 | `plunger-sprue` | JLC3DP resin | The print's six plungers at this case's lengths, on one runner |
+| `leatherette-wrap.dxf` | One-piece covering (MEC-14) | Outside up, window on the right, 0.4 mm clear of the front frame |
 
-Before the metal, the same STLs are printed once in resin at JLC3DP as a rehearsal, unchanged (dip-s5l.21): `docs/buy-list.md` section 12 lists the features under JLC3DP's resin rules and the hand finishing (tapped holes and pin bores drilled and tapped by hand).
-| `leather-front.dxf`, `leather-back.dxf` | Covering (MEC-14) | Each recess, seen from outside, Half A's open 0.4 round the front frame |
+The ordered resin rehearsal (dip-s5l.21) predates the one-piece wrap. Rehearse the revised tray pair before machining. [Buy list §12](../../docs/buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) covers hand finishing.
+
+**Hinge wrap (dip-s5l.27).** Cut the CNC pattern at 1:1 in mm. It measures 173.6 × 125.9 mm. The exposed bridge is 20.0 × 13.5 mm between the two spine faces. The outline includes the extra 2 mm across each border. Both trays now carry the 0.6 mm recess through the spine border at the flex. The 14.1 mm opening leaves 0.3 mm nominal clearance per end. Keep the R0.5 roots on the pattern and the recess.
+
+Start with a paper template. With the book closed, align the window and both inset panels. Use temporary tape on the faces only. Leave the strip across both borders and the entire hinge free. The closed STEP models 0.5 mm leatherette over 0.1 mm tape and two tangent bends. The 20 mm run is a trial length for the CNC stack. Check the [cable and fold](../../docs/cnc-release.md#one-piece-wrap-trial) before final bonding.
 
 Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734); ten M1.6 x 5 countersunk screws (ISO 7046) for the bezels, twenty M1.6 x 2 for the inner frames and four M1.6 x 5 for the front frame; four 5 x 2 N52 closure magnets and one for the trigger; the 22.6 mm hinge flex (`CNC_HINGE_FLEX_LENGTH`); thin transfer tape; epoxy. The print's display jig (`jig-5-display.stl`, `mise run case`) places the cover display: it registers on the board.
 
@@ -184,7 +188,7 @@ How it departs from the print, and why:
 - **Every inside corner takes JLCCNC's cutter.** The lip and the ledges stand a cutter's radius (1.2) off every keep-out, not on it, so the ledges are shorter than the print's (three sides or more still hold each board). The panel's pocket is dog-boned; the cover's seat follows the glass's R1 corners (the print's pocket is square, for square-cut acrylic); the flanges' pockets are a cutter's radius wider than the flanges; the display guides stop 1.3 short of the display pocket's corners, so its dog-bones clear them, and fill to the front frame's bosses where the gap between was under a cutter.
 - **The folds' openings run through the bezel**, under the cover. The board's groove is the print's, kept MEC-07 off every thread and 0.5 off the panel's pocket and the folds.
 - **The stop feet stand 0.1 off the spine face above the walls** (CNC_FRAME_GAP), so the bezel and frame go in past them at JLCCNC's tolerance; the print's meet at zero.
-- **Kept from the two-part build, not the print**: the panel's back taped to the board and the cover in the frame's seat (above), the leather recess and its DXFs (MEC-10, MEC-11), the antenna in a window through the floor (MEC-03; the print's lies on its plastic floor) and its cable route on the floor, the U.FL opening through the floor, the cell's guides (the cutter's radius round the cell's keep-out leaves the print's ledges none there), the hinge on dowels (`CNC_PIN_BORE_PRESS` and `CNC_PIN_BORE_RUN` placeholders, CNC_HINGE_RAISE 0.1), the plungers on a sprue, the microSD slot's full round ends (1.89 tall, R0.94), the window pocket for bare 0.3 mm glass, the front frame, the 22.6 mm flex and the single trigger disc.
+- **Kept from the two-part build, not the print**: the panel's back taped to the board and the cover in the frame's seat (above), the leather recess depth (MEC-10, MEC-11), the antenna in a window through the floor (MEC-03; the print's lies on its plastic floor) and its cable route on the floor, the U.FL opening through the floor, the cell's guides (the cutter's radius round the cell's keep-out leaves the print's ledges none there), the hinge on dowels (`CNC_PIN_BORE_PRESS` and `CNC_PIN_BORE_RUN` placeholders, CNC_HINGE_RAISE 0.1), the plungers on a sprue, the microSD slot's full round ends (1.89 tall, R0.94), the window pocket for bare 0.3 mm glass, the front frame, the 22.6 mm flex and the single trigger disc.
 - **Dropped from the two-part build**: the panel jigs (the bezel's pocket places the panel), the hat, skirt and corner blocks, the top switches' bosses (the lip carries the top bores), the end walls' second screws.
 
 How it departs from the spec, and why:

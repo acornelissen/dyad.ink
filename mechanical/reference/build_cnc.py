@@ -13,23 +13,21 @@ MEC-02 drawing and the JLCCNC order, and as STL for a look or a print:
 - plunger-sprue: the six plungers on one runner, for JLC3DP resin.
 
 case-closed.step is the closed book with both boards, panels, covers,
-plungers and the pins, for a look in Fusion. The print's display jig
+plungers, pins and the one-piece wrap. The print's display jig
 (jig-5-display.stl from `mise run case`) places the cover display here too:
-it registers on the board, which is the same. leather-front.dxf and
-leather-back.dxf are the coverings for the recesses (MEC-14), seen from
+it registers on the board, which is the same. leatherette-wrap.dxf
+is the single covering for both recesses (MEC-14), seen from
 outside: Half A's open round the front frame.
 """
 
 from pathlib import Path
 
-from build123d import ExportDXF, Location, Plane, export_step, export_stl, offset
+from build123d import ExportDXF, export_step, export_stl
 
 import build_case
 import cnc_case
 
 OUT = Path(__file__).resolve().parents[1] / "exports" / "cnc"
-# MEC-14: the covering's aperture this far clear of the front frame.
-COVERING_CLEARANCE = 0.4
 
 
 def book_piece(shape, half):
@@ -51,18 +49,6 @@ def pieces():
     return out
 
 
-def covering(half):
-    """The covering for a half's recess, face up, seen from outside, at the
-    origin (as case.leatherette_cut)."""
-    face = cnc_case.recess()
-    if half == "A":
-        face -= offset(cnc_case.front_frame_outline(), COVERING_CLEARANCE)
-    else:
-        face = face.mirror(Plane.YZ)
-    bb = face.bounding_box()
-    return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
-
-
 def write_dxf(face, path):
     dxf = ExportDXF()
     dxf.add_layer("OUTLINE")
@@ -77,8 +63,7 @@ def main():
             export_step(shape, OUT / f"{stem}.step", timestamp=build_case.STEP_TIMESTAMP)
         export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
     export_step(cnc_case.closed_book(), OUT / "case-closed.step", timestamp=build_case.STEP_TIMESTAMP)
-    write_dxf(covering("A"), OUT / "leather-front.dxf")
-    write_dxf(covering("B"), OUT / "leather-back.dxf")
+    write_dxf(cnc_case.wrap_pattern(), OUT / "leatherette-wrap.dxf")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

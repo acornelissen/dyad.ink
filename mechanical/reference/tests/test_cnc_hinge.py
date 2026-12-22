@@ -239,3 +239,32 @@ def test_flex_loop_stays_inside_the_book_open_flat():
     ring = ring & case.box(AX - 10, AX + 10, y0, y1, z + 0.2, cnc_case.Z_RIM + 5)
     assert overlap(ring, tray("B")) < 1e-3
     assert overlap(ring, cnc_case.place_a(tray("A"), 180)) < 1e-3
+
+
+def test_wrap_covers_both_cable_exits_and_clears_the_feet():
+    low, high = cnc_case.flex_span()
+    a, b = cnc_case.wrap_tab()
+    assert high - low == pytest.approx(14.1)
+    assert b - a == pytest.approx(13.5)
+    assert (a - low, high - b) == pytest.approx((0.3, 0.3))
+    for y in p.HINGE_CONN_Y.values():
+        assert a < y - p.HINGE_FLEX_WIDTH / 2 < y + p.HINGE_FLEX_WIDTH / 2 < b
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_wrap_channel_breaks_only_the_spine_border(half):
+    a, b = cnc_case.wrap_tab()
+    for y in (a, (a + b) / 2, b):
+        for x in (0.8, 1.5, 2.1):
+            assert not inside(tray(half), x, y, 0.59)
+            assert inside(tray(half), x, y, 0.61)
+    for y in (a - 1, b + 1):
+        assert inside(tray(half), 1.5, y, 0.3)
+
+
+def test_closed_sheet_is_continuous_and_clear_of_both_trays():
+    sheet = cnc_case.closed_wrap()
+    assert sheet.is_valid and len(sheet.solids()) == 1
+    assert overlap(sheet, tray("B")) < 1e-4
+    assert overlap(sheet, cnc_case.place_a(tray("A"), cnc_case.closed_angle())) < 1e-4
+    assert sheet.volume == pytest.approx(cnc_case.wrap_pattern().area * 0.5, abs=0.01)

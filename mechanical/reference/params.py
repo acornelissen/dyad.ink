@@ -1248,7 +1248,8 @@ CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles tur
 CNC_HINGE_RAISE = 0.1
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
-CNC_FLEX_GAP = 0.25
+CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
+CNC_WRAP_RUN = 20.0  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
 # cnc: the hinge flex for this case: its worst path (cnc_case.flex_path),
 # 21.6 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
