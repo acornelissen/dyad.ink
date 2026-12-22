@@ -1157,18 +1157,13 @@ CNC_RADIUS_DEEP = 1.2
 # the 1.0 mm chamfer (FACE_CHAMFER) and a 1.0 mm brushed flat.
 LEATHER_BORDER = 2.0
 MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
-# cnc (PHY-02, Albert, 2026-11-30, dip-s5l.19): three metal parts with a
-# floor under the panel make the book 19.8 mm, so the bezel is open under
-# the panel, whose back is taped to the board inside the bezel's pocket
-# walls, and the cover's pocket moves from the bezel into the inner frame's
-# underside, a seat as wide as the glass under a lap over its border, as the
-# two-part case had it. The bezel is the panel's height, its top level with
-# the thickest panel's front, and the cover lies on it, taped to the lap.
-# Both tapes are the thin transfer tape the panels use.
+# A-02: tape the panel to a raised perimeter ledge on A and directly to
+# the PCB on B. The cover sits in the frame on both halves.
 CNC_PANEL_TAPE = 0.1
+CNC_A_LEDGE = 0.5  # Rev A J1 clearance, under the panel adhesive on A only
 CNC_COVER_TAPE = 0.1
-# PLACEHOLDER: how far J1's upper shell-leg joints stand proud of the board's back face, under the panel's glass; unmeasured, so taken as CNC_PANEL_TAPE, the most the panel's tape leaves them. Measure a board.
-USB_LEG_PROUD = 0.1
+# Untrimmed joint design envelope, not an as-built measurement.
+USB_LEG_PROUD = 0.50
 # cnc: between metal parts that slide past each other: the bezel's and the
 # inner frame's spine faces to the stop feet, which stand beside them above
 # the tray's walls. The print's meet at zero.
@@ -1232,9 +1227,9 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # half's into the middle knuckle, CNC_KNUCKLE_END a knuckle as the print's.
 CNC_PIN = (1.5, 16.0)
 CNC_KNUCKLE_END = 3.5  # the print's knuckle, the cartridge layout's half length
-# Nominal retaining diameter. The A-01 tray drawing specifies the finished fit.
+# Nominal retaining diameter. The A-02 tray drawing specifies the finished fit.
 CNC_PIN_BORE_PRESS = 1.5
-# Nominal running diameter. The A-01 tray drawing specifies the finished fit.
+# Nominal running diameter. The A-02 tray drawing specifies the finished fit.
 CNC_PIN_BORE_RUN = 1.55
 CNC_KNUCKLE_GAP = 0.2  # cnc: axial, between knuckles
 CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles turn, the print's
@@ -1249,17 +1244,14 @@ CNC_HINGE_RAISE = 0.1
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
 CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
-CNC_WRAP_RUN = 20.0  # trial free length between x=0 exits, measured on the sheet mid-plane
+CNC_WRAP_RUN = 20.5  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
 # cnc: the hinge flex for this case: its worst path (cnc_case.flex_path),
-# 21.6 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
+# 22.048 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
 # loops up between the spine faces, under the bezels.
-CNC_HINGE_FLEX_LENGTH = 22.6
-# Rev B's flex (dip-lly.11, 30 ways, dip-lly.7): one board per case, at each
-# case's Rev A length. The connectors move down, but the flex's path across
-# the spine (hinge_flex_run, the half's thickness, the axis) is Rev A's, so
-# the lengths carry over until the Rev B case says otherwise (test_revb.py).
-REV_B_HINGE_FLEX_LENGTHS = (CNC_HINGE_FLEX_LENGTH, PRINT_HINGE_FLEX_LENGTH)
+CNC_HINGE_FLEX_LENGTH = 23.1
+# Existing Rev B cable drawings predate the Rev A CNC ledge.
+REV_B_HINGE_FLEX_LENGTHS = (22.6, PRINT_HINGE_FLEX_LENGTH)
 
 # Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
 # clear of the keep-outs with JLCCNC's cutter round every notch.
@@ -1285,7 +1277,6 @@ CNC_CELL_GUIDE_WIDTH = 1.0
 CNC_CELL_GUIDE_TOP = 3.0
 CNC_CELL_RECESS_Z = 1.1
 # cnc: the trigger magnet for U8: one 5 x 2 N52 disc, as docs/schematic.md
-# sizes it. The closed gap (cnc_case.hall_gap, 8.23 mm) is inside its 7.5 to
-# 8.3, and the disc gives 2.18 times U8's trip field there, past the print's
-# PRINT_HALL_MARGIN (case.hall_field).
+# sizes it. A-02's 8.73 mm exceeds the 8.3 mm gap target. Verify U8 in
+# hardware despite the nominal field margin.
 CNC_TRIGGER_MAGNET = TRIGGER_MAGNET

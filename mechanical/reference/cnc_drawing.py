@@ -18,7 +18,7 @@ from matplotlib.patches import Circle, Rectangle
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 PARTS = ("tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front")
-ISSUE = "A-01"
+ISSUE = "A-02"
 INK, BLUE, RED, LIGHT = "#172938", "#006b79", "#a6361c", "#eaf1f3"
 
 
@@ -62,15 +62,16 @@ def inspect_part(name, solid):
     family = name if name.startswith("tray") or name == "frame-front" else name.split("-")[0]
     if tuple(sum(h.kind == k for h in axes) for k in "TFC") != expected[family]:
         raise ValueError(f"{name}: unexpected hole count")
+    tap_depth = 4 if name.startswith("tray") else 2.5 if name == "bezel-a" else 2
     for h in axes:
         if h.kind == "C":
             cones.remove((h.x, h.y, 0.0 if name == "frame-front" else h.depth))
-        elif h.depth != (4 if name.startswith("tray") else 2):
+        elif h.depth != tap_depth:
             raise ValueError(f"{name}: tap depth changed")
     if cones:
         raise ValueError(f"{name}: unmatched countersink")
     if name.startswith("tray"):
-        want = [(1.5, 8.7, d) for d in (3.5, 3.5, 6, 6)] if name == "tray-a" else [(1.55, 8.7, 6.6)] * 2
+        want = [(1.5, 9.2, d) for d in (3.5, 3.5, 6, 6)] if name == "tray-a" else [(1.55, 8.7, 6.6)] * 2
         fore = bb.min.X if name == "tray-a" else bb.max.X
         if sorted(v[:3] for v in pins) != want or any(abs(abs(v[3] - fore) - 81.073) > 0.001 for v in pins):
             raise ValueError(f"{name}: hinge changed")
@@ -134,7 +135,7 @@ def notes(name):
             )
         yield (
             "COMMON HINGE AXIS",
-            "81.073 from fore edge, 8.700 above outside face, both ±0.02.",
+            f"81.073 from fore edge, {9.2 if name == 'tray-a' else 8.7:.3f} above outside face, both ±0.02.",
             "All lands within one Ø0.010 axis zone parallel to Y. Report sizes.",
         )
         yield (
@@ -149,19 +150,28 @@ def notes(name):
                 "Protect 0.56 roof at card opening. Keep J1 and card openings burr-free.",
             )
     elif bezel:
+        stock = 2.50 if name == "bezel-a" else 2.00
         yield (
             "T   /   THROUGH",
-            "10 × M1.6 × 0.35–6H THRU. Full thread through 2.00 stock.",
+            f"10 × M1.6 × 0.35–6H THRU. Full thread through {stock:.2f} stock.",
             "Ø1.25 model pilots. Do not countersink or add inserts at T.",
         )
         yield (
             "PANEL SEAT",
             "62.87 × 105.93 clear between straight faces, +0.05 / 0.",
-            "Keep corner reliefs and tail cutouts. Seat thickness 2.00 ±0.03.",
+            "Keep corner reliefs and tail cutouts. Stock 2.00 ±0.03."
+            if stock == 2
+            else "Pocket 2.00 ±0.03 from +Z. Leave ledge 0.50 ±0.03 above −Z.",
         )
+        if name == "bezel-a":
+            yield (
+                "USB SHELL CLEARANCE   /   −Z",
+                "4 reliefs, depth 0.60 +0.05 / 0. Breakthrough at ledge per STEP.",
+                "Keep 2 mm support band clear of burrs. Preserve 0.70 port roof.",
+            )
         yield (
             "MAGNET FLOORS",
-            "2 × Ø5.20 pockets from +Z. Leave 0.50 nominal floor.",
+            f"2 × Ø5.20 pockets from +Z. Leave {stock - 1.50:.2f} nominal floor.",
             "Do not break through. Protect thin webs and panel edges.",
         )
     elif name != "frame-front":
