@@ -113,6 +113,11 @@ run = "uv run --quiet --only-group mechanical python mechanical/reference/build_
 description = "Write the M2 CNC case (trays, bezels, inner frames, front frame, plunger sprue, one-piece wrap, closed book) as STEP, STL and DXF into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
 
+[tasks."cnc:order"]
+description = "Rebuild the Rev A STEP models and seven paired JLCCNC drawings"
+depends = ["cnc"]
+run = "uv run --quiet --only-group mechanical python mechanical/reference/cnc_drawing.py"
+
 [tasks.figures]
 description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
