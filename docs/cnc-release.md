@@ -1,16 +1,16 @@
 # First aluminium case
 
-**Hold the order (dip-s5l.8).** The fastest candidate is the existing Rev A three-part design. Check the [ordered resin set](buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
+**Hold the order (dip-s5l.8).** Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the [ordered resin set](buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
 
-## Choose what to build
+## Selected design and separate studies
 
-| Candidate | What carries the load | What still needs proof |
+| Design | What carries the load | What still needs proof |
 | --- | --- | --- |
 | Rev A CNC, 78.8 × 129.9 mm | Tray knuckles and steel dowels. Five screws seat each bezel and ten hold each inner frame. | Check the spine corners, cable and panel clearance on the actual stack. Body 17.2 mm at the fore-edge, 17.4 at the spine, up to 18.9 over the window frame. |
 | Rev A rear-loading print, 79.7 × 129.5 mm | Two sliding rails per half capture frame and back. Three rear screws per half. | Body 22 mm before wrapping. Reaching the 17.5 mm body limit would take at least 4.5 mm out of the stack. Prove rail retention, removal, cutter access and a thinner stack before considering this route in metal. |
 | Rev B, 77.6 × 119.3 mm target | Board retention and connector positions are changing (dip-lly.1, .8, .11, .25). | Freeze board outlines, mounting, connector exits, cell and seated J4. Rebuild the case and repeat the fit checks. The Rev A STEP set cannot qualify Rev B. |
 
-Record the chosen board and case revision on dip-s5l before releasing drawings. Keep the 65 × 117 mm covers and 50 × 75 mm window. Measure the actual sheets, tape and covering. Keep the [spec](spec.md) as the authority for finish, thickness and exceptions.
+Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 × 117 mm covers and 50 × 75 mm window. Measure the actual sheets, tape and covering. Keep the [spec](spec.md) as the authority for finish, thickness and exceptions.
 
 ## Evidence to collect
 
