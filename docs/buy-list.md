@@ -198,6 +198,10 @@ The plain tempered glass rectangles of MEC-23, both sizes as options on [one lis
 
 ## 12. JLCCNC and JLC3DP (M2 metal case, one book)
 
+**Use the [CNC release plan](cnc-release.md) for the current seven metal parts, drawings and checks. A fresh quote is required.**
+
+### Historical quote for the retired ring design
+
 Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't affordable; the other books stay in printed cases. All 6061, quantity 1, ±0.10 mm, Standard appearance. The STEPs and thread drawings came from the first `cnc_case.py` and `cnc_drawing.py`, removed on 2026-11-29 so the CNC case can be rebuilt from the print case: the rebuild needs a fresh quote. The rebuild (2026-11-30, dip-s5l.19, `mise run cnc`) is per half a tray, bezel and inner frame, plus the front frame and a resin plunger sprue; no rings. Its screws are M1.6 countersunk (ISO 7046): ten × 5 for the bezels, twenty × 2 for the inner frames ([Westfield](https://www.westfieldfasteners.co.uk/A2_ScrewBolt_PoziCsk_M1.6.html), A2 Pozi, ISO 7046-2), four × 5 for the front frame.
 
 | Part | Finish | $ | £ (at 0.75) |
@@ -215,11 +219,10 @@ Quoted with Albert on 2026-11-27 (dip-s5l.8): one book only, since four aren't a
 - **Rate:** no dated rate for 2026-11-27 was found; recent quotes run 0.74 to 0.76 £ per $, so the metal is £176 to £180. JLC bills in dollars, so a card's foreign exchange fee applies.
 - **Import VAT:** over £135, so it isn't charged at checkout. The courier collects 20% on goods plus shipping, and a fee of about £11 to £13: budget about £220 to £230 landed for the metal, plus JLC's shipping.
 - **Caps in resin, not metal:** milled separately they quoted $118 for six, and $48 as one aluminium sprue. JLC3DP won't print a resin part under 5 × 5 × 5 mm, so the caps come on one sprue (`cap-sprue`); snip and sand each gate flush.
-- **Before ordering:** threads set to Yes on both trays and both lower frames, with their thread PDFs attached; the rings' finish includes anodise, with "both faces, fine media" in the remarks so the 0.7 mm rings don't curl; the trays on Matte.
 
 ### Resin rehearsal of the CNC case (before the metal)
 
-Albert, 2026-11-30 (dip-s5l.21): the three-part CNC case has never been made, so print its exact geometry in resin at JLC3DP before ordering it in aluminium (MEC-09). The parts are `mise run cnc`'s STLs, unchanged: `tray-a`, `tray-b`, `bezel-a`, `bezel-b`, `frame-a`, `frame-b`, `frame-front`, `plunger-sprue`. One of each in Imagine Black (Albert, 2026-11-30): JLC3DP's uploader takes every part in it, where 9600 refused `frame-front` (9600's minimum part is 2 × 2 × 10 mm, and the frames are 1.0 and 1.5 mm plates). It is brittle (6 to 9 % elongation), so tap gently and don't overtighten. Quote needed: upload the STLs.
+Albert, 2026-11-30 (dip-s5l.21): the three-part CNC case has never been made, so print its exact geometry in resin at JLC3DP before ordering it in aluminium (MEC-09). The parts are `mise run cnc`'s STLs, unchanged: `tray-a`, `tray-b`, `bezel-a`, `bezel-b`, `frame-a`, `frame-b`, `frame-front`, `plunger-sprue`. One of each in Imagine Black (Albert, 2026-11-30): JLC3DP's uploader takes every part in it, where 9600 refused `frame-front` (9600's minimum part is 2 × 2 × 10 mm, and the frames are 1.0 and 1.5 mm plates). It is brittle (6 to 9 % elongation), so tap gently and don't overtighten. Ordered 2026-11-30 (dip-s5l.21). Record the fit under dip-s5l.22.
 
 It tests the fit of the boards, panels, glass and display in the pockets, the assembly order, the screws, the hinge's sweep and stops, and the flex's path once a 22.6 mm flex exists. Resin is held to ±0.2 mm where JLCCNC hold ±0.1, so a tight fit that binds in resin isn't proof the metal will; a part that misses by more than 0.3 is.
 
@@ -245,32 +248,29 @@ With VAT and delivery, in GBP, at HMRC's October 2026 rate where the price is in
 |---|---|
 | NextPCB boards and flex (ordered) | £602 |
 | NextPCB import VAT and courier fee | about £134 |
-| JLC3DP case and JLCCNC PMMA covers | quote needed (upload the STEP from `case.py`) |
 | Good Display panels and shipping (ordered) | £57 |
 | Good Display import VAT and courier fee | about £25 |
 | DigiKey, 2 displays, 3 NTCs, 2 antennas (ordered, list price, free delivery) | £80.33 |
 | Jauch cells (DigiKey Marketplace, ordered) | £20.47 plus their shipping |
 | Farnell PPK2 (to order) | £87.56 |
-| Southco cartridges | £8.71 each |
+| CNC hinge | Two 1.5 × 16 mm hardened dowels, price pending |
 | Amazon analyser and header | £120.21 |
 | Magnets | about £25 |
 | Inserts and screws | about £33 plus Accu's delivery |
 | Cover test pieces | £48.50 (LION) plus the film quote |
 | **Everything except the boards, case and covers** | **about £500**, plus the unread charges above |
 | Plus leatherette | £23.09 |
-| M2 metal case, one book (JLCCNC, quoted) | about £178 at 0.75 £/$, plus shipping, import VAT and fee (section 12) |
-| M2 caps, resin (JLC3DP, quoted) | £4.82 for 30 |
-| CNC case rehearsal in resin (JLC3DP) | quote needed (upload `mise run cnc`'s STLs, section 12) |
+| M2 metal case, one book | Fresh quote needed for the seven-part design (section 12) |
+| Resin plunger sprue | Requote the current geometry if more are needed |
+| CNC case rehearsal in resin (JLC3DP) | Ordered 2026-11-30 (section 12) |
 
 ---
 
 ## Checklist
 
-- [ ] JLCCNC asked about 0.7 mm PMMA
 - [x] Hinge flex fab package ready (dip-jky)
 - [x] NextPCB order placed: main, half-b, hinge flex 36 mm (32, 34 and antenna relay dropped)
 - [ ] NextPCB courier's VAT and clearance fee paid (about £135)
-- [ ] JLC3DP case and JLCCNC PMMA covers ordered
 - [x] JLC3DP resin rehearsal of the CNC case ordered (section 12, 2026-11-30, Imagine Black, no finish, no threads)
 - [ ] JLCCNC metal case ordered, one book (section 12)
 - [ ] JLC3DP resin cap sprues ordered (section 12)

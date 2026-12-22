@@ -145,6 +145,8 @@ Choose an opaque resin (SUN-02): JLC Black, Imagine Black or 9600 matte white, n
 
 ## M2 CNC case
 
+See the [first aluminium case release plan](../../docs/cnc-release.md) for the Rev A drawing review, physical checks and Rev B differences.
+
 A port of the three-part print case to 6061-T6 at JLCCNC (MEC-01), on the print's small pin hinge (Albert, 2026-11-30, dip-s5l.19: the three-part print "works perfectly"), with the bezel open under the panel and the cover's pocket in the inner frame, so the book keeps PHY-02 (Albert chose this the same day over a floored bezel at 19.8 mm, 72ff14f). `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
 
 ```sh
