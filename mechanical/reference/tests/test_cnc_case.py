@@ -558,7 +558,6 @@ def test_face_edges_are_chamfered(half):
     k = math.sqrt(0.5)
     r = cnc_case.R_CORNER * (1 - k)
     points = (
-        (0.0, FLEX_Y, (1, 0)),  # across the flex span; elsewhere the feet carry it
         (cnc_case.AX, 20.0, (1, 0)),
         (30.0, BOTTOM, (0, 1)),
         (TOP_EDGE_X, TOP, (0, -1)),
@@ -566,6 +565,11 @@ def test_face_edges_are_chamfered(half):
         (FORE - r, BOTTOM + r, (-k, k)),
         (FORE - r, TOP - r, (-k, -k)),
     )
+    # At the bridge the 0.6 mm recess cuts through the top of the bevel.
+    # The remainder still follows the original 45 degree line.
+    depth = cnc_case.Z_RECESS + d
+    assert not inside(tray(half), c - depth - 0.05, FLEX_Y, depth)
+    assert inside(tray(half), c - depth + 0.05, FLEX_Y, depth)
     for x, y, inward in points:
         assert not inside(tray(half), x + inward[0] * cut, y + inward[1] * cut, d), (x, y)
         assert inside(tray(half), x + inward[0] * kept, y + inward[1] * kept, d), (x, y)

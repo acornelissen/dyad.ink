@@ -62,6 +62,7 @@ import math
 from build123d import (
     Align,
     Axis,
+    CenterArc,
     Circle,
     Compound,
     Cone,
@@ -323,7 +324,7 @@ AX, AZ = hinge_axis()
 
 def flex_span():
     """y span where the hinge flex crosses the spine: both connectors, with
-    CNC_FLEX_GAP, tighter than the print's (case.flex_span)."""
+    CNC_FLEX_GAP to make room for the one-piece wrap."""
     ys = p.HINGE_CONN_Y.values()
     w = p.HINGE_FLEX_WIDTH / 2
     return min(ys) - w - p.CNC_FLEX_GAP, max(ys) + w + p.CNC_FLEX_GAP
@@ -1129,12 +1130,78 @@ def recess():
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y > L / 2), rt - t)
 
 
+def wrap_tab():
+    """Leave registration room at both ends of the moving strip."""
+    lo, hi = flex_span()
+    return lo + p.LEATHERETTE_REGISTRATION, hi - p.LEATHERETTE_REGISTRATION
+
+
+def wrap_outline(start, span):
+    """Reach the spine from the face recess. Round the roots on both the
+    cutting pattern and the slightly wider milled channel."""
+    face = recess() + case.rect(start, p.LEATHER_BORDER + 1, *span)
+    roots = [
+        v for v in face.vertices()
+        if abs(v.X - p.LEATHER_BORDER) < 1e-6 and any(abs(v.Y - y) < 1e-6 for y in span)
+    ]
+    return fillet(roots, R_SHALLOW)
+
+
+def wrap_panel(half):
+    """Include the tongue to the spine and leave 0.4 mm around the window frame."""
+    face = wrap_outline(0, wrap_tab())
+    return face - offset(front_frame_outline(), 0.4) if half == "A" else face
+
+
+def wrap_pattern():
+    """Outside up, B on the left, A on the right. One aperture and one perimeter."""
+    d = p.CNC_WRAP_RUN / 2
+    back = Pos(-d, 0) * wrap_panel("B").mirror(Plane.YZ)
+    front = Pos(d, 0) * wrap_panel("A")
+    sheet = back + case.rect(-d, d, *wrap_tab()) + front
+    return Pos(-sheet.bounding_box().min.X, -sheet.bounding_box().min.Y) * sheet
+
+
+def closed_wrap():
+    """Trial constant-thickness bend, tangent to both panels at the closed stop."""
+    thickness = p.LEATHERETTE_THICKNESS
+    mid = Z_RECESS - p.LEATHERETTE_TAPE - thickness / 2
+    angle = closed_angle()
+    t = math.radians(angle / 2)
+    # Half chord between exits. Each end arc replaces r*cos(t) of the chord.
+    half = (AZ - mid) * math.cos(t) - AX * math.sin(t)
+    turn = math.pi / 2 - t
+    r = (p.CNC_WRAP_RUN / 2 - half) / (turn - math.cos(t))
+    if r <= thickness / 2 or r * math.cos(t) >= half:
+        raise ValueError("CNC wrap length cannot form two tangent bends")
+
+    def skin(side):
+        return case.slab(wrap_panel(side), mid - thickness / 2, mid + thickness / 2)
+
+    def contour(radius):
+        arc = Plane.XZ * CenterArc((0, mid + r), radius, -90, -math.degrees(turn))
+        other = place_a(arc, angle)
+        return [arc, Edge.make_line(arc @ 1, other @ 1), other]
+
+    outer, inner = (contour(r + delta) for delta in (thickness / 2, -thickness / 2))
+    ends = [Edge.make_line(outer[i] @ 0, inner[i] @ 0) for i in (0, 2)]
+    section = Face(Wire.combine(outer + inner + ends)[0])
+    lo, hi = wrap_tab()
+    bridge = Pos(0, lo, 0) * extrude(section, hi - lo, dir=(0, 1, 0))
+    sheet = skin("B") + bridge + place_a(skin("A"), angle)
+    sheet.label = "CNC one-piece leatherette"
+    return sheet
+
+
 def recess_floor(half):
     """Where the recess is cut to its full depth: Half A's leaves an island
     under the front frame, flush with the face, with the window's pocket in
     it CNC_WINDOW_POCKET deep, so the bare 0.3 mm glass on its tape lies
     flush and the frame laps it (2026-11-25)."""
-    return recess() - front_frame_outline() if half == "A" else recess()
+    # Run out through the chamfer. The full opening leaves 0.3 each side
+    # of the strip, with additional relief where its rounded roots widen.
+    face = wrap_outline(-1, flex_span())
+    return face - front_frame_outline() if half == "A" else face
 
 
 def window_outline():
@@ -1592,4 +1659,5 @@ def closed_book():
             placed.label = name if name.endswith(f" {half}") else f"{name} {half}"
             solids.append(placed)
     solids += pins()
+    solids.append(closed_wrap())
     return Compound(children=solids, label="dyadink M2 CNC case, closed")

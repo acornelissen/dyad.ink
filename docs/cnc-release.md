@@ -30,9 +30,15 @@ Rev A CNC's nominal shortest path peaks at 21.59 mm near 49° and falls to 16.05
 
 The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B with a 1.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before choosing a straight flex length. Do not transfer the print's 27 mm length, guards or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
+### One-piece wrap trial
+
+The CNC wrap supersedes the two separate skins. Use the [CNC pattern and fitting instructions](../mechanical/reference/README.md#m2-cnc-case). Check the trays against the revision with the 14.1 mm opening and the local break through each 2 mm border. The earlier resin set cannot validate these features.
+
+For dip-s5l.25, check cable retention first without the wrap, then with it taped in place. The 20 mm trial bridge assumes a 22.6 mm cable with 11.1 mm between exits. Watch the first few degrees for tension. Open slowly through 90° to 180° and watch for a crease, chafing, socket movement or a trapped edge. Try it on a table too. The illustrated flat fold stands about 1.48 mm above the rear face and leaves only about 0.1 mm between sheet and cable in the centre section. Those numbers describe one possible fold. Measure the actual assembly before approving the cut length or ordering metal.
+
 ## Rev A drawing review
 
-Run `mise run cnc` and match the outputs to the [model notes](../mechanical/reference/README.md#m2-cnc-case). Record the commit and file hashes. Supply one STEP and matching drawing per metal part. The closed assembly, leather DXFs and resin plunger sprue are separate references or jobs.
+Run `mise run cnc` and match the outputs to the [model notes](../mechanical/reference/README.md#m2-cnc-case). Record the commit and file hashes. Supply one STEP and matching drawing per metal part. The closed assembly, leatherette DXF and resin plunger sprue are separate references or jobs.
 
 | Receiving part | M1.6 × 0.35 tapped holes | Mating part and screw | Nominal engagement |
 | --- | --- | --- | --- |

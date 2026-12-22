@@ -33,13 +33,12 @@ def test_half_a_lies_turned_about_the_hinge():
     assert b.bounding_box().max.X == pytest.approx(cnc_case.FORE, abs=1e-3)
 
 
-def test_coverings_fit_their_recesses():
-    """MEC-14: one piece each, the recess's size, Half A's open round the
-    front frame."""
-    for half in ("A", "B"):
-        face = build_cnc.covering(half)
-        rec = cnc_case.recess().bounding_box()
-        bb = face.bounding_box()
-        assert (bb.size.X, bb.size.Y) == pytest.approx((rec.size.X, rec.size.Y), abs=1e-3)
-    assert len(build_cnc.covering("A").faces()) == 1
-    assert build_cnc.covering("A").area < cnc_case.recess().area - cnc_case.front_frame_outline().area
+def test_one_wrap_with_a_single_window_on_the_right():
+    sheet = cnc_case.wrap_pattern()
+    assert len(sheet.faces()) == 1
+    assert len(sheet.wires()) == 2
+    bb = sheet.bounding_box()
+    assert (bb.size.X, bb.size.Y) == pytest.approx((173.6, 125.9))
+    window = sheet.faces()[0].inner_wires()[0].bounding_box()
+    assert window.min.X > bb.size.X / 2
+    assert window.size.X == pytest.approx(cnc_case.front_frame_outline().bounding_box().size.X + 0.8)

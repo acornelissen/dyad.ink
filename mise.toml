@@ -110,7 +110,7 @@ env = { DYADINK_FLEX_CLAMP = "1" }
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
 [tasks.cnc]
-description = "Write the M2 CNC case (trays, inner frames, front frame, plunger sprue, panel jigs, coverings, closed book) as STEP and STL into mechanical/exports/cnc"
+description = "Write the M2 CNC case (trays, bezels, inner frames, front frame, plunger sprue, one-piece wrap, closed book) as STEP, STL and DXF into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
 
 [tasks.figures]
