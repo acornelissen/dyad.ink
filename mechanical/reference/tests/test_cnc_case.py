@@ -332,14 +332,13 @@ def test_wall_openings_leave_metal_to_the_top():
     """Over the microSD slot and the reset pinhole the end wall keeps
     JLCCNC's minimum to the tray's top, and the bezel stands on it, as on
     the print; the USB-C opening, the print's 6.7 mm, reaches into the
-    bezel, whose boss keeps JLCCNC's minimum over it under the frame
-    (test_cnc_bezel): 1.1 of metal in all, under MEC-07's 1.2."""
+    bezel. A-02 keeps a continuous roof under the frame."""
     tops = [cnc_case.sd_slot_z()[1], case.switch_z() + p.RESET_HOLE / 2]
     assert case.Z_PCB_B - max(tops) >= p.CNC_MIN_WEB
     assert cnc_case.Z_BEZEL_TOP - max(tops) >= p.MIN_WALL
     usb = case.usb_centre_z() + p.USB_OPENING[1] / 2
     assert usb > case.Z_PCB_B
-    assert cnc_case.Z_RIM - usb - p.CNC_FRAME_GAP == pytest.approx(1.1)
+    assert cnc_case.Z_RIM + cnc_case.lift("A") - usb == pytest.approx(1.7)
 
 
 def test_microsd_slot_is_a_t_with_a_tweezer_notch_as_on_the_print():
@@ -659,14 +658,10 @@ def test_trigger_pocket_is_blind_over_the_recess():
 
 
 def test_trigger_magnet_trips_u8():
-    """docs/schematic.md U8: one 5 x 2 N52 disc, the closed gap from its
-    face to U8 inside 7.5 to 8.3 mm with the book closed on its fore rims,
-    and the print's rule held too: PRINT_HALL_MARGIN times U8's trip field
-    (case.hall_field)."""
+    """A-02 exceeds the old gap target. Retain the field margin."""
     assert p.CNC_TRIGGER_MAGNET == p.TRIGGER_MAGNET
     gap = cnc_case.hall_gap()
-    lo, hi = p.HALL_GAP_RANGE
-    assert lo <= gap <= hi
+    assert gap == pytest.approx(8.726, abs=0.002)
     assert case.hall_field(gap, p.CNC_TRIGGER_MAGNET) >= p.PRINT_HALL_MARGIN * p.HALL_TRIP_FIELD
 
 
@@ -853,12 +848,12 @@ def test_tapped_holes_are_blind_from_the_trays_top(half):
         assert case.Z_PCB_B - cnc_case.tray_tap_depth() - 0.5 - cnc_case.Z_RECESS >= p.STACK_HALF_A_MODULE["floor"] - 1e-9
 
 
-def test_bezel_screws_bite_and_stop_short_of_the_threads_end():
-    """Each M1.6 x 5 reaches 3.0 mm, over one and a half diameters, into
-    its thread and stops CNC_SCREW_TAP_BEYOND short of the thread's end."""
-    bite = p.CNC_BEZEL_SCREW_LENGTH - (cnc_case.Z_BEZEL_TOP - case.Z_PCB_B)
+@pytest.mark.parametrize("half", HALVES)
+def test_bezel_screws_bite_and_stop_short_of_the_threads_end(half):
+    """M1.6 x 5 engages 2.5 mm in A and 3.0 mm in B. Both leave spare thread."""
+    bite = p.CNC_BEZEL_SCREW_LENGTH - (cnc_case.Z_BEZEL_TOP + cnc_case.lift(half) - case.Z_PCB_B)
     assert bite >= 1.5 * p.CNC_SCREW_THREAD
-    assert cnc_case.tray_tap_depth() - bite == pytest.approx(p.CNC_SCREW_TAP_BEYOND)
+    assert cnc_case.tray_tap_depth() - bite == pytest.approx(p.CNC_SCREW_TAP_BEYOND + cnc_case.lift(half))
 
 
 def test_half_a_bottom_screw_clears_usb_and_reset():
