@@ -123,7 +123,7 @@ description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
 
 [tasks.wireframes]
-description = "Redraw the website's wireframes in site/img from the print case model"
+description = "Redraw the website's wireframes in site/img and the README header from the print case model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/wireframes.py"
 
 [tasks."case:parts"]
