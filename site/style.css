@@ -73,64 +73,6 @@ img { max-width: 100%; display: block; }
   max-width: 38em;
 }
 
-/* ---- gallery ------------------------------------------------------------ */
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.gallery-wide {
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-}
-
-.gallery-item {
-  margin: 0;
-}
-
-.gallery-item img {
-  width: 100%;
-  height: auto;
-  border: 2px solid var(--ink);
-  background: #ddd;
-}
-
-.gallery-item figcaption {
-  font-size: 0.72rem;
-  font-weight: 700;
-  margin-top: 0.3rem;
-}
-
-@media (max-width: 40rem) {
-  .gallery { grid-template-columns: 1fr 1fr; }
-  .gallery-item:last-child:nth-child(odd) { grid-column: span 2; max-width: 50%; }
-}
-
-/* ---- wireframes --------------------------------------------------------- */
-
-.wireframes {
-  margin-top: 1rem;
-}
-
-.wireframe {
-  margin: 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.wireframe img {
-  max-width: 100%;
-  height: auto;
-}
-
-.wireframe figcaption {
-  font-size: 0.72rem;
-  font-weight: 700;
-  margin-top: 0.3rem;
-}
-
 /* ---- sections ----------------------------------------------------------- */
 
 .section {
