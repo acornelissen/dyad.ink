@@ -87,26 +87,7 @@ exit $rc
 '''
 
 [tasks.case]
-description = "Write the Rev A print case (frames, small pin hinge) STLs, scoring bars, cover and leatherette DXFs and closed-book STEP into mechanical/exports/case"
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
-
-[tasks."case:prototype"]
-description = "Write the separate Rev A rear-loading study into mechanical/exports/case-prototype"
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build_prototype.py"
-
-[tasks."case:compact"]
-description = "Write the smaller Rev A PETG-CF case with direct screw pilots into mechanical/exports/case-compact"
-env = { DYADINK_COMPACT = "1" }
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
-
-[tasks."case:sla"]
-description = "Write the print case for resin at JLC3DP (self-tappers, plungers on a sprue) into mechanical/exports/case-sla"
-env = { DYADINK_PROCESS = "sla" }
-run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
-
-[tasks."case:clamp"]
-description = "Write the print case with the hinge flex clamped past its connectors (foam under the bezel) into mechanical/exports/case-clamp"
-env = { DYADINK_FLEX_CLAMP = "1" }
+description = "Write the 9 December Rev A FDM field case, foam-clamp trays, frames, jigs and one-piece wrap into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
 [tasks.cnc]

@@ -10,7 +10,7 @@ here instead of by hand. hinge-pins.svg and the other figures are not.
 - case-plan.svg: both halves open flat from above, and the closure magnets'
   polarity.
 - sandwich.svg: building a half's sandwich and folding it in.
-- flex-clamp.svg: where the flex clamp variant's foam goes.
+- flex-clamp.svg: where the flex clamp's foam goes.
 """
 
 import math
@@ -602,22 +602,9 @@ def sandwich():
 
 
 def flex_clamp():
-    """The flex clamp variant (dip-3jm.46): Half A cut across the flex, and
-    the foam's place on the bezel's underside. The other figures are drawn
-    from the plain case, so the variant is switched on for this one only."""
-    clamp = p.FLEX_CLAMP
-    p.FLEX_CLAMP = True
-    case.bezel.cache_clear()
-    try:
-        _flex_clamp()
-    finally:
-        p.FLEX_CLAMP = clamp
-        case.bezel.cache_clear()
-
-
-def _flex_clamp():
+    """Show both the clamped slot and the foam on the bezel."""
     svg = Svg(960, 1000, "Where the flex clamp's foam goes")
-    svg.text(20, 30, "The flex clamp (mise run case:clamp): foam beside the board, never on it", "head")
+    svg.text(20, 30, "The flex clamp (mise run case): foam beside the board, never on it", "head")
     svg.text(940, 30, "From the model; flex and foam drawn by hand", "small", "end")
     f0, f1 = case.flex_span()
     y = p.HINGE_CONN_Y["A"]

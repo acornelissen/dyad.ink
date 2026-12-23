@@ -182,7 +182,7 @@ def wire_hinge(half):
     y0, y1 = sorted(EXIT_Y.values())
     removed.append(case.along_y(BORE / 2, y0 - EXIT_WIDTH, y1 + EXIT_WIDTH, ax, az))
     removed += exit_cut(half)
-    return added, removed
+    return added, removed, []  # The bundle needs the whole exit slot.
 
 
 def bundle(half_a_angle=None):
@@ -214,9 +214,8 @@ def twist_strain(radius, length, turn=math.pi):
 
 
 def main():
-    case.hinge = wire_hinge  # case.tray looks it up at call time
     OUT.mkdir(parents=True, exist_ok=True)
-    trays = {h: case.tray(h) for h in "AB"}
+    trays = {h: case.tray(h, build_hinge=wire_hinge) for h in "AB"}
 
     run = abs(EXIT_Y["B"] - EXIT_Y["A"])
     outer = COPPER_RADIUS
