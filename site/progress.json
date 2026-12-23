@@ -1,18 +1,32 @@
 [
   {
     "month": "2026-12",
-    "text": "<strong>Rev B boards routed and quoted.</strong> Both layouts passed electrical connectivity checks. Tab locks hold the 30-way cable, and each panel has its own reset line. The USB-C cutout and cable notches need supplier review. Rev A keeps its 5.47 mm printed hinge gap. The A-05 aluminium design uses a 4.55 mm gap. Both folds need wear testing."
+    "text": "<strong>Rev A hinge checks.</strong> The printed case keeps its 5.47 mm hinge gap. The A-05 aluminium design uses a 4.55 mm gap. Both folds need wear testing.",
+    "revision": "A"
+  },
+  {
+    "month": "2026-12",
+    "revision": "B",
+    "text": "<strong>Rev B boards routed and quoted.</strong> Both boards passed connectivity checks. The fabrication review covers the USB-C cutout and the notches in the 30-way flex."
   },
   {
     "month": "2026-11",
-    "text": "<strong>Pin hinge replaces Southco cartridges.</strong> CNC case designed: three parts per half (tray, bezel, inner frame). Closure magnets sized. Glass covers measured and fitted. 45-degree chamfers, leather recesses and antenna window decided. Print case iterated with PETG-CF and SLA resin."
+    "text": "<strong>Pin hinge replaces Southco cartridges.</strong> CNC case designed: three parts per half (tray, bezel, inner frame). Closure magnets sized. Glass covers measured and fitted. 45-degree chamfers, leather recesses and antenna window decided. Print case iterated with PETG-CF and SLA resin.",
+    "revision": "A"
+  },
+  {
+    "month": "2026-11",
+    "revision": "B",
+    "text": "<strong>Connector and reset changes.</strong> The design gained separate display resets, a dedicated battery temperature return and a 30-way hinge connection."
   },
   {
     "month": "2026-10",
-    "text": "<strong>Rev A boards ordered.</strong> Cell measured (Jauch LP305166JH, 67.34 mm with protection board). Magnet pockets and covering recesses sized. FPC contact sides verified against datasheets. Good Display confirms the frontlight covers the driver IC."
+    "text": "<strong>Rev A boards ordered.</strong> Cell measured (Jauch LP305166JH, 67.34 mm with protection board). Magnet pockets and covering recesses sized. FPC contact sides verified against datasheets. Good Display confirms the frontlight covers the driver IC.",
+    "revision": "A"
   },
   {
     "month": "2026-09",
-    "text": "<strong>Repo scaffold.</strong> Spec v0.27, golden netlist, CI pipeline, parametric build123d model. First schematic capture: 5 V boost, panel FET, NTC return. Panel and FPC geometry confirmed from datasheets. VERIFY list started."
+    "text": "<strong>Repo scaffold.</strong> Spec v0.27, golden netlist, CI pipeline, parametric build123d model. First schematic capture: 5 V boost, panel FET, NTC return. Panel and FPC geometry confirmed from datasheets. VERIFY list started.",
+    "revision": "A"
   }
 ]

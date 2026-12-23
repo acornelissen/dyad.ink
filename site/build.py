@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the dyad.ink project site.
+"""Build the dyad.ink project site for Rev A and Rev B.
 
 Generates the progress section from progress.json (curated entries) and
-git history (auto-generated for months without a curated entry), then
+revision-tagged git history for months without a curated entry, then
 writes the result to _build/.
 
 Run from the repo root:  python3 site/build.py
@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 from collections import defaultdict
+from itertools import count
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
@@ -94,12 +95,15 @@ def month_label(ym):
     return f"{MONTHS[m]} {y}"
 
 
-def build_progress_html(curated, log_entries):
+def build_progress_html(curated, log_entries, revision):
     curated_months = {e["month"] for e in curated}
 
     by_month = defaultdict(list)
     for month, subject in log_entries:
-        by_month[month].append(parse_subject(subject))
+        # Historical commits mix both revisions. Only include explicitly
+        # tagged changes when a month has no curated progress entry.
+        if {r.upper() for r in re.findall(r"\brev[ -]?([ab])\b", subject, re.I)} == {revision}:
+            by_month[month].append(parse_subject(subject))
 
     all_months = sorted(set(by_month) | curated_months, reverse=True)
 
@@ -108,8 +112,10 @@ def build_progress_html(curated, log_entries):
         label = month_label(ym)
 
         if ym in curated_months:
-            entry = next(e for e in curated if e["month"] == ym)
-            text = entry["text"]
+            text = " ".join(e["text"] for e in curated
+                            if e["month"] == ym and e.get("revision", revision) == revision)
+            if not text:
+                continue
         elif ym in by_month:
             text = auto_entry(by_month[ym])
         else:
@@ -125,28 +131,41 @@ def build_progress_html(curated, log_entries):
     return "\n".join(rows)
 
 
+def render(template, revision, progress):
+    """Publish only this revision's sections, including its assets and history."""
+    def select(match):
+        return match[2] if match[1] == revision else ""
+
+    page = re.sub(r"<!-- REV ([AB]) -->\n(.*?)<!-- END REV -->\n", select, template, flags=re.S)
+    if "<!-- REV " in page or "<!-- END REV" in page:
+        raise ValueError("Unpaired revision marker")
+    page = page.replace("{{REV}}", revision)
+    for name in ("A", "B"):
+        current = ' aria-current="page"' if name == revision else ""
+        page = page.replace("{{CURRENT_" + name + "}}", current)
+    numbers = count(1)
+    page = re.sub(r"\{\{NUM\}\}", lambda _: str(next(numbers)), page)
+    if "{{" in page:
+        raise ValueError("Unresolved template variable")
+    return page.replace("    <!-- PROGRESS -->", progress)
+
+
 def main():
     curated = json.loads((SITE / "progress.json").read_text())
     log_entries = git_log()
-
-    progress_html = build_progress_html(curated, log_entries)
-
-    index_text = (SITE / "index.html").read_text()
-    index_text = re.sub(
-        r"(<!-- PROGRESS -->).*?(<!-- /PROGRESS -->)",
-        rf"\1\n{progress_html}\n    \2",
-        index_text,
-        flags=re.DOTALL,
-    )
-
+    template = (SITE / "index.html").read_text()
     if BUILD.exists():
         shutil.rmtree(BUILD)
     BUILD.mkdir()
 
-    (BUILD / "index.html").write_text(index_text)
+    for revision, filename in (("A", "index.html"), ("B", "rev-b.html")):
+        progress = build_progress_html(curated, log_entries, revision)
+        page = render(template, revision, progress)
+        (BUILD / filename).write_text(page)
+        print(f"Rev {revision}: built {filename} ({len(page)} characters)")
 
     for f in SITE.iterdir():
-        if f.name in ("_build", "build.py", "progress.json"):
+        if f.name in ("_build", "__pycache__", "build.py", "progress.json"):
             continue
         if f.name == "index.html":
             continue
@@ -155,10 +174,6 @@ def main():
             shutil.copytree(f, dest)
         else:
             shutil.copy2(f, dest)
-
-    print(f"Built {len(index_text)} bytes to {BUILD / 'index.html'}")
-    months_shown = len(re.findall(r'class="log-entry"', progress_html))
-    print(f"Progress: {months_shown} months")
 
 
 if __name__ == "__main__":
