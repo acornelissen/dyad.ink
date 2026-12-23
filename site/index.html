@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="emulator.js" defer></script>
 </head>
 <body>
 
@@ -21,46 +22,21 @@
     <p class="hero-lede">dyad.ink is a pocketable e-reader with two 4.26-inch e-ink panels facing each other across a 180-degree hinge. A memory LCD on the front cover shows the time and the book's cover while it sleeps.</p>
     <p class="hero-sub">Brushed aluminium and leather, physical buttons only, weeks on a charge. Inspired by the Polaroid SX-70. An ongoing project with a working prototype you can build today.</p>
 
-    <div class="device-wrap" role="img" aria-label="Illustration of dyad.ink open like a book: two panels with text lines, connected by a metal spine with hinge pins at each end">
-      <div class="device-book">
-        <div class="device-panel panel-l">
-          <div class="panel-head"><span>Chapter 4</span><span>p. 72</span></div>
-          <div class="panel-lines">
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-          </div>
-          <div class="panel-label">Panel A</div>
+    <div class="emu-wrap" aria-label="Interactive emulator of dyad.ink: two e-ink panels showing text, with page-turn buttons">
+      <div class="emu-device">
+        <div class="emu-edge emu-edge-l">
+          <button class="emu-btn emu-prev" aria-label="Previous page">PREV</button>
+          <button class="emu-btn emu-next" aria-label="Next page">NEXT</button>
         </div>
-        <div class="device-spine"></div>
-        <div class="device-panel panel-r">
-          <div class="panel-head"><span>p. 73</span><span></span></div>
-          <div class="panel-lines">
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-            <div class="panel-line"></div>
-          </div>
-          <div class="panel-label">Panel B</div>
+        <div class="emu-panel" id="emu-a"></div>
+        <div class="emu-spine"><div class="emu-pin"></div><div class="emu-pin"></div></div>
+        <div class="emu-panel" id="emu-b"></div>
+        <div class="emu-edge emu-edge-r">
+          <button class="emu-btn emu-prev" aria-label="Previous page">PREV</button>
+          <button class="emu-btn emu-next" aria-label="Next page">NEXT</button>
         </div>
       </div>
+      <p class="emu-hint">Press the buttons to turn pages</p>
     </div>
   </header>
 
@@ -78,7 +54,7 @@
       <div>
         <h3>What you can build today</h3>
         <dl class="specs">
-          <dt>Boards</dt><dd>Rev A main board, daughterboard and hinge FPC from JLCPCB</dd>
+          <dt>Boards</dt><dd>Rev A main board, daughterboard and hinge FPC from NextPCB</dd>
           <dt>Case</dt><dd>FDM-printed PETG case with glass covers and pin hinge</dd>
           <dt>Firmware</dt><dd>CrossPoint Reader fork, spread mode, cover display, frontlight</dd>
         </dl>
@@ -208,10 +184,56 @@
     </div>
   </section>
 
+  <!-- Gallery: firmware and hardware -->
+  <section class="section" id="gallery">
+    <div class="section-head">
+      <span class="num">4</span>
+      <h2>In use</h2>
+    </div>
+    <div class="gallery">
+      <figure class="gallery-item">
+        <img src="img/reading-3.webp" alt="dyad.ink showing a page of text on its e-ink panel" loading="lazy" width="495" height="800">
+        <figcaption>Reading view</figcaption>
+      </figure>
+      <figure class="gallery-item">
+        <img src="img/chapter-menu.webp" alt="Chapter selection menu on the e-ink panel" loading="lazy" width="504" height="800">
+        <figcaption>Chapter menu</figcaption>
+      </figure>
+      <figure class="gallery-item">
+        <img src="img/menu.webp" alt="File browser showing EPUBs and fonts on the e-ink panel" loading="lazy" width="489" height="800">
+        <figcaption>File browser</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="margin-top:2rem;">CAD</h3>
+    <div class="gallery gallery-wide">
+      <figure class="gallery-item">
+        <img src="img/exploded.webp" alt="Exploded view of one half: tray, bezel and inner frame" loading="lazy" width="1008" height="1200">
+        <figcaption>Exploded half (CNC design)</figcaption>
+      </figure>
+      <figure class="gallery-item">
+        <img src="img/case-90.webp" alt="Device at 90 degrees, reading angle, showing cover display and leather" loading="lazy" width="1200" height="960">
+        <figcaption>Reading angle</figcaption>
+      </figure>
+      <figure class="gallery-item">
+        <img src="img/closed.webp" alt="Closed device showing cover display window, buttons and leather panels" loading="lazy" width="1200" height="1132">
+        <figcaption>Closed</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="margin-top:2rem;">Cross-sections</h3>
+    <div class="wireframes">
+      <figure class="wireframe">
+        <img src="img/sandwich.svg" alt="Assembly sequence: how the panel, board and bezel sandwich goes together" loading="lazy">
+        <figcaption>Assembly sequence</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- Software: Cover display layouts -->
   <section class="section">
     <div class="section-head">
-      <span class="num">4</span>
+      <span class="num">5</span>
       <h2>Cover display layouts</h2>
     </div>
     <p style="max-width:42em; margin-bottom:0.4rem;">Five layouts for the front cover's memory LCD, each with optional elements: clock, battery, charging indicator, progress. The ULP updates the clock band each minute at negligible power.</p>
@@ -260,7 +282,7 @@
   <!-- Controls -->
   <section class="section">
     <div class="section-head">
-      <span class="num">5</span>
+      <span class="num">6</span>
       <h2>Controls</h2>
     </div>
     <div class="cols">
@@ -285,7 +307,7 @@
   <!-- Progress log -->
   <section class="section" id="log">
     <div class="section-head">
-      <span class="num">6</span>
+      <span class="num">7</span>
       <h2>Progress</h2>
     </div>
     <div class="log">
@@ -297,7 +319,7 @@
   <!-- Roadmap -->
   <section class="section" id="roadmap">
     <div class="section-head">
-      <span class="num">7</span>
+      <span class="num">8</span>
       <h2>Roadmap</h2>
     </div>
 
@@ -307,7 +329,7 @@
         <span class="milestone-title">Rev A + FDM case</span>
         <span class="milestone-status active">Working build</span>
       </div>
-      <p>JLCPCB main board, daughterboard and hinge FPC in an FDM-printed PETG case with glass covers and a pin hinge. This is a complete, usable reader.</p>
+      <p>NextPCB main board, daughterboard and hinge FPC in an FDM-printed PETG case with glass covers and a pin hinge. This is a complete, usable reader.</p>
       <ul>
         <li>Spread mode: two pages, parallel refresh, page turns by button</li>
         <li>Cover display with dithered book cover and live ULP clock</li>
@@ -349,8 +371,8 @@
   <!-- Footer -->
   <footer class="foot">
     <p class="licence">Open hardware under CERN-OHL-P-2.0</p>
-    <p>A personal project with a working build. The Rev A boards and FDM case produce a usable reader today; the aluminium case and Rev B refine it. KiCad schematics, a build123d reference model and the full engineering spec live in the hardware repo. Firmware is a separate repo forking CrossPoint Reader (MIT). Both will be published when they are ready.</p>
-    <p>EDA is KiCad 10 with <a href="https://github.com/gastownhall/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Fabrication through JLCPCB, JLC3DP and JLCCNC.</p>
+    <p>A personal project with a working build. The Rev A boards and FDM case produce a usable reader today; the aluminium case and Rev B refine it. KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
+    <p>EDA is KiCad 10 with <a href="https://github.com/gastownhall/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Boards from NextPCB, case printing and CNC through JLC3DP and JLCCNC.</p>
   </footer>
 
 </div>

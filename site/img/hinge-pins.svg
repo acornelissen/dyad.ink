@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+  <title>The hinge knuckles along the spine, and how each pin goes in</title>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#222"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .ka { fill: #b0bec5; stroke: #546e7a; stroke-width: 1; }
+      .kb { fill: #ffcc80; stroke: #b26a00; stroke-width: 1; }
+      .pin { fill: #424242; }
+      .bore { fill: #fff; stroke: #777; stroke-width: 0.8; stroke-dasharray: 3 2; }
+      .flex { fill: #e65100; opacity: 0.85; }
+      .lead { stroke: #222; stroke-width: 1; fill: none; }
+      .dim { stroke: #555; stroke-width: 1; fill: none; }
+      .head { font-size: 16px; font-weight: 600; }
+      .cap { font-size: 13.5px; font-weight: 600; }
+      .note { font-size: 12.5px; fill: #444; }
+      .small { font-size: 11.5px; fill: #555; }
+    </style>
+  </defs>
+  <rect width="960" height="600" fill="#ffffff"/>
+<text x="20.0" y="30.0" class="head">A  The barrel, seen from the spine with the book closed</text>
+<text x="940.0" y="30.0" class="small" text-anchor="end">To scale along the spine</text>
+<rect x="60.0" y="110.0" width="24.5" height="44.0" rx="4" class="ka"/>
+<rect x="86.6" y="110.0" width="44.8" height="44.0" rx="4" class="kb"/>
+<rect x="133.5" y="110.0" width="169.0" height="44.0" rx="4" class="ka"/>
+<rect x="401.2" y="110.0" width="411.2" height="44.0" rx="4" class="ka"/>
+<rect x="814.6" y="110.0" width="44.8" height="44.0" rx="4" class="kb"/>
+<rect x="861.5" y="110.0" width="24.5" height="44.0" rx="4" class="ka"/>
+<rect x="60.0" y="129.0" width="115.5" height="6" class="pin"/>
+<rect x="770.5" y="129.0" width="115.5" height="6" class="pin"/>
+<rect x="310.2" y="104.0" width="87.5" height="56.0" class="flex"/>
+<text x="60.0" y="218.0" class="small">bottom edge</text>
+<text x="886.0" y="218.0" class="small" text-anchor="end">top edge</text>
+<text x="307.4" y="92.0" class="note" text-anchor="middle">Half A's middle knuckle, open where the flex crosses</text>
+<text x="351.9" y="194.0" class="note" text-anchor="middle">hinge flex, in the gap</text>
+<line x1="351.9" y1="182.0" x2="351.9" y2="158.0" class="lead" marker-end="url(#dot)"/>
+<text x="74.0" y="92.0" class="cap">Half A</text>
+<line x1="66.0" y1="98.0" x2="71.9" y2="118.0" class="lead" marker-end="url(#dot)"/>
+<text x="109.0" y="194.0" class="cap" text-anchor="middle">Half B</text>
+<line x1="109.0" y1="182.0" x2="109.0" y2="148.0" class="lead" marker-end="url(#dot)"/>
+<text x="828.2" y="194.0" class="cap" text-anchor="middle">pin</text>
+<line x1="828.2" y1="182.0" x2="828.2" y2="134.0" class="lead" marker-end="url(#dot)"/>
+<line x1="60.0" y1="70.0" x2="175.5" y2="70.0" class="dim" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="117.8" y="64.0" class="small" text-anchor="middle">16.5 mm</text>
+<text x="20.0" y="260.0" class="head">B  One end, cut along the axis</text>
+<text x="940.0" y="260.0" class="small" text-anchor="end">To scale along the axis</text>
+<rect x="110.0" y="338.4" width="98.0" height="123.2" rx="3" class="ka"/>
+<rect x="216.4" y="338.4" width="179.2" height="123.2" rx="3" class="kb"/>
+<rect x="404.0" y="338.4" width="434.0" height="123.2" rx="3" class="ka"/>
+<rect x="110.0" y="380.4" width="98.0" height="39.2" class="bore"/>
+<rect x="216.4" y="376.2" width="179.2" height="47.6" class="bore"/>
+<rect x="404.0" y="380.4" width="168.0" height="39.2" class="bore"/>
+<rect x="110.0" y="379.0" width="462.0" height="42.0" class="pin" opacity="0.85"/>
+<line x1="60.0" y1="400.0" x2="102.0" y2="400.0" class="lead" marker-end="url(#arrow)"/>
+<text x="80.0" y="388.0" class="small" text-anchor="middle">push in</text>
+<text x="80.0" y="422.0" class="small" text-anchor="middle">flush</text>
+<text x="80.0" y="436.0" class="small" text-anchor="middle">with the end</text>
+<path d="M838.0,330.4 l-8,30.8 l16,30.8 l-16,30.8 l16,30.8 l-8,46.8" fill="none" stroke="#888" stroke-width="1.2"/>
+<text x="852.0" y="404.0" class="small">continues</text>
+<line x1="159.0" y1="481.6" x2="159.0" y2="453.6" class="lead" marker-end="url(#dot)"/>
+<text x="149.0" y="495.6" class="cap">Half A's end knuckle</text>
+<text x="149.0" y="511.6" class="note">1.4 mm bore: the pin presses in.</text>
+<text x="149.0" y="527.6" class="note">Too tight: drill 1.5 and add CA</text>
+<line x1="366.0" y1="547.6" x2="336.0" y2="453.6" class="lead" marker-end="url(#dot)"/>
+<text x="366.0" y="559.6" class="cap">Half B's knuckle</text>
+<text x="366.0" y="575.6" class="note">1.7 mm bore: it turns on the pin. Run the 1.6 mm drill through</text>
+<line x1="632.0" y1="481.6" x2="552.0" y2="453.6" class="lead" marker-end="url(#dot)"/>
+<text x="622.0" y="495.6" class="cap">Half A's middle knuckle</text>
+<text x="622.0" y="511.6" class="note">Blind hole: the pin stops 6 mm in</text>
+<line x1="110.0" y1="316.4" x2="572.0" y2="316.4" class="dim" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="341.0" y="310.4" class="small" text-anchor="middle">pin: 1.5 mm piano wire, 16.5 mm, ends filed square</text>
+<text x="20.0" y="584.0" class="small">Barrel height not to scale in B. The other end is the mirror image.</text>
+</svg>
