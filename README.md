@@ -18,7 +18,7 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 
 [See the FDM hinge through its travel](docs/images/fdm-hinge.png) · [See the CNC hinge through its travel](docs/images/cnc-hinge.png)
 
-**Rev B boards are routed and quoted.** The [board review](docs/rev-b-order.md) covers the 30-way tab-lock connector, revised power connections and JLCPCB checks. The estimated electronics cost is **£111.27 per set** at five sets, including estimated delivery and VAT. Displays, battery, case and any extra review or fitting fees cost more. No order has been placed. Rev B needs its own case and firmware build.
+**Rev B boards are routed and quoted.** The [board review](docs/rev-b-order.md) covers the 30-way tab-lock connector, revised power connections and JLCPCB checks. The estimated electronics cost is **£111.27 per set** at five sets, including estimated delivery and VAT. Displays, battery, case and any extra review or fitting fees cost more. No order has been placed. The [Rev B FDM case](docs/rev-b-fdm.md) is a CAD prototype. Rev B needs its own firmware build.
 
 ## Repository layout
 

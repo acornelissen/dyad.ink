@@ -1,6 +1,6 @@
 # dyad.ink documentation
 
-**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. For the smaller routed boards, start with the [Rev B board review and quote](rev-b-order.md). Rev B needs its own enclosure and firmware.
+**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. For the smaller routed boards, start with the [Rev B board review and quote](rev-b-order.md). The [Rev B FDM prototype](rev-b-fdm.md) awaits a physical fit test. Rev B needs its own firmware.
 
 ## Choose a Rev A case
 
