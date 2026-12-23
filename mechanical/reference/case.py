@@ -40,11 +40,11 @@ from build123d import (
     RectangleRounded,
     SlotOverall,
     Sphere,
-    Text,
     Vector,
     chamfer,
     extrude,
     fillet,
+    import_brep,
     loft,
     offset,
 )
@@ -1285,12 +1285,13 @@ def bevel_x_min():
 
 
 def mark_face():
-    """In plan: the mark, MARK_TEXT, laid mirrored so it reads from outside
-    Half B's back, where local x runs right to left (dip-3jm.31)."""
-    text = Text(p.MARK_TEXT, p.MARK_SIZE).mirror(Plane.YZ)
-    bb = text.bounding_box()
-    x, y = p.MARK_CENTRE
-    return text.moved(Location((x - bb.center().X, y - bb.center().Y)))
+    """The mirrored 7 mm dyad.ink wordmark from the field build.
+
+    The wrap cutout follows the glyph bounds. Use the original outlines
+    so a different system font cannot move the cut line.
+    """
+    mark = import_brep(Path(__file__).parent / "patterns/dyad-ink.brep")
+    return mark.moved(Location((*p.MARK_CENTRE, 0)))
 
 
 def mark_window():
