@@ -102,6 +102,29 @@ img { max-width: 100%; display: block; }
   .wires { grid-template-columns: 1fr; }
 }
 
+/* ---- firmware screenshots ---------------------------------------------- */
+
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; }
+.shot-main { margin-top: 2rem; max-width: 640px; }
+
+.shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.shot figcaption {
+  font-size: 0.8rem;
+  color: var(--soft);
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .shots { grid-template-columns: 1fr; }
+}
+
 /* ---- sections ----------------------------------------------------------- */
 
 .section {
