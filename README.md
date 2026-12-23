@@ -34,7 +34,7 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 | `hardware/circuits/` | SKiDL circuits that generate the schematics |
 | `hardware/tests/` | Golden netlist and hardware checks |
 | `mechanical/reference/` | Parametric reference model (build123d): envelope, board outlines, print case, CNC case |
-| `site/` | Project website, served at [dyad.ink](https://dyad.ink) |
+| `site/` | Project website for [Rev A](https://dyad.ink/) and [Rev B](https://dyad.ink/rev-b.html) |
 
 Schematics are generated from SKiDL circuits, not drawn by hand. The parametric model produces the board outlines that KiCad and the case designs work from.
 

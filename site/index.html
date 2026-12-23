@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dyad.ink</title>
-<meta name="description" content="A dual-panel e-ink reader: two frontlit displays across a hinge, a memory LCD on the cover, tempered glass and a leatherette wrap, buttons only. Open hardware.">
+<title>dyad.ink · Rev {{REV}}</title>
+<meta name="description" content="dyad.ink Rev {{REV}}. An open hardware e-reader with two frontlit e-ink panels, physical buttons and a memory LCD on the cover.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -16,13 +16,31 @@
 
   <!-- Hero -->
   <header class="hero">
-    <p class="hero-mark">Open hardware</p>
+    <div class="hero-bar">
+      <p class="hero-mark">Open hardware</p>
+      <nav class="revisions" aria-label="Hardware revision">
+        <a href="./"{{CURRENT_A}}>Rev A</a>
+        <a href="rev-b.html"{{CURRENT_B}}>Rev B</a>
+      </nav>
+    </div>
     <h1>An e-reader that feels like a book</h1>
     <p class="hero-lede">dyad.ink is a pocketable e-reader with two 4.26-inch e-ink panels facing each other across a 180-degree hinge. A memory LCD on the front cover shows the time and the book's cover while it sleeps.</p>
+<!-- REV A -->
     <p class="hero-sub">A printed case, tempered glass and physical buttons. Inspired by the Polaroid SX-70. The first printed reader is working.</p>
     <figure class="wire wire-hero">
       <img src="img/wire-open.svg" alt="Wireframe of dyad.ink open like a book: two e-ink panels either side of a pin hinge" width="900" height="788">
     </figure>
+<!-- END REV -->
+<!-- REV B -->
+    <p class="hero-sub">Rev B fits the electronics onto smaller boards and locks the hinge cable in place. Both boards are routed and quoted.</p>
+    <figure class="wire wire-hero">
+        <div class="board-pair">
+          <img src="img/rev-b-half-b.svg" width="744" height="1135" alt="Half B component side with a large cutout for the battery">
+          <img src="img/rev-b-main.svg" width="744" height="1135" alt="Main board component side with the USB-C notch at the bottom">
+        </div>
+        <figcaption>Rev B, component side. Half B on the left, main on the right.</figcaption>
+    </figure>
+<!-- END REV -->
     <nav class="repos" aria-label="Project repositories">
       <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">Hardware on GitHub <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">Firmware on GitHub <span aria-hidden="true">↗</span></a>
@@ -37,22 +55,31 @@
     </div>
     <div class="cols">
       <div>
+<!-- REV A -->
         <p>The Rev A reader works in its original printed case. The two panels show facing pages. The cover clock runs while the reader sleeps. Lid detection, USB mass storage and WiFi work on the assembled reader.</p>
+        <p>The aluminium case is ready for a fit review. Both case designs still need a wear test with the hinge cable taped in place.</p>
+<!-- END REV -->
+<!-- REV B -->
         <p>Both Rev B boards are routed. JLCPCB has quoted five sets. The new hinge sockets catch tabs in the cable to keep it seated as the book opens. The boards still need supplier review and a physical build.</p>
+<!-- END REV -->
       </div>
       <div>
+<!-- REV A -->
         <h3>The working reader</h3>
         <dl class="specs">
           <dt>Boards</dt><dd>Rev A main board, daughterboard and 24-way hinge flex</dd>
           <dt>Case</dt><dd>FDM-printed PETG-CF, tempered glass and a one-piece leatherette wrap</dd>
           <dt>Firmware</dt><dd>CrossPoint Reader fork, spread mode, cover display, frontlight</dd>
         </dl>
-        <h3>What is next</h3>
+<!-- END REV -->
+<!-- REV B -->
+        <h3>Before assembly</h3>
         <dl class="specs">
-          <dt>CNC case</dt><dd>A-05 trays, bezels and frames in brushed aluminium</dd>
-          <dt>Rev B</dt><dd>Check the USB-C cutout and flex notches with JLCPCB</dd>
-          <dt>Hinge</dt><dd>Test the fold and cable wear on the printed reader</dd>
+          <dt>Boards</dt><dd>Confirm USB-C cutout and panel rails with JLCPCB</dd>
+          <dt>Hinge</dt><dd>Check notch clearance and cable retention</dd>
+          <dt>Parts</dt><dd>Source the RTC backup capacitor before assembly</dd>
         </dl>
+<!-- END REV -->
       </div>
     </div>
   </section>
@@ -60,7 +87,7 @@
   <!-- Hardware: Displays -->
   <section class="section">
     <div class="section-head">
-      <span class="num">1</span>
+      <span class="num">{{NUM}}</span>
       <h2>Hardware</h2>
     </div>
     <div class="cols">
@@ -78,6 +105,7 @@
         <p>A Sharp LS032B7DD02 memory LCD on the front cover: 336 &times; 536 at 200 ppi, 1-bit, drawing microwatts to hold a static image. The RTC's 1 Hz CLKOUT toggles EXTCOMIN; the ULP updates the clock band each minute without waking the main cores.</p>
       </div>
       <div>
+<!-- REV A -->
         <h3>Rev A cases</h3>
         <p>Both cases use the same <a href="https://www.aliexpress.com/item/1005012988087817.html">AliExpress tempered glass</a>. Each inner frame holds a 117 &times; 65 mm protector. The front window measured 75 &times; 50 mm, sold as 75 &times; 49 mm. Before fitting, warm each loose protector with a hot air gun away from the reader, peel off the softened silicone adhesive and measure the cooled glass.</p>
         <dl class="specs">
@@ -90,8 +118,21 @@
 
         <h3>Hinge</h3>
         <p>Three knuckles at each end turn on 1.5 mm steel pins. A single piece of leatherette covers both backs and folds inward over the 24-way cable. Open flat, the printed case has a 5.47 mm gap and a 25 mm cable. The aluminium case has a 4.55 mm gap and a 20.5 mm cable.</p>
+<!-- END REV -->
+<!-- REV B -->
+        <h3>Rev B boards</h3>
+        <p>Both boards measure 70.37 &times; 109.53 mm and have M2 mounting holes. A 30-way Hirose FH34D connector at each end holds the flex by its tabs. The panels now reset independently, so Rev B needs its own firmware and enclosure.</p>
+        <dl class="specs">
+          <dt>Construction</dt><dd>Four layers, 0.8 mm FR-4 with ENIG finish</dd>
+          <dt>Hinge flex</dt><dd>16.5 mm wide with a 2.5 mm offset</dd>
+          <dt>Battery</dt><dd>Four-pin plug with a separate temperature sensor return</dd>
+        </dl>
+        <h3>Enclosure</h3>
+        <p>The target is 77.6 &times; 119.3 mm per half. The frame needs more space around the 117 &times; 65 mm glass for the end walls and screws. The case design is still open.</p>
+<!-- END REV -->
       </div>
     </div>
+<!-- REV A -->
     <div class="wires">
       <figure class="wire">
         <img src="img/wire-closed.svg" alt="Wireframe of dyad.ink closed, showing the cover display window, USB-C port and page buttons" width="900" height="661" loading="lazy">
@@ -102,12 +143,13 @@
         <figcaption>Exploded view of one half</figcaption>
       </figure>
     </div>
+<!-- END REV -->
   </section>
 
   <!-- Hardware: Electronics -->
   <section class="section">
     <div class="section-head">
-      <span class="num">2</span>
+      <span class="num">{{NUM}}</span>
       <h2>Electronics</h2>
     </div>
     <div class="cols">
@@ -116,7 +158,12 @@
         <p>ESP32-S3-WROOM-1U-N16R8: 16 MB flash, 8 MB octal PSRAM, pre-certified WiFi module with a U.FL connector for an external adhesive antenna behind the front cover's leatherette. The ULP-RISC-V co-processor drives the cover display clock through deep sleep.</p>
 
         <h3>Power targets</h3>
-        <p>The working reader uses a 1,200 mAh cell, a BQ25180 charger and a TPS63802 regulator. A MAX17048 measures charge. Rev B adds a separate return wire for the battery temperature sensor. The figures below are targets for a 1,500 mAh cell.</p>
+<!-- REV A -->
+        <p>The working reader uses a 1,200 mAh cell, a BQ25180 charger and a TPS63802 regulator. A MAX17048 measures charge. The figures below are targets for a 1,500 mAh cell.</p>
+<!-- END REV -->
+<!-- REV B -->
+        <p>The BQ25180 charges the cell, a TPS63802 regulates the supply and the MAX17048 tracks charge. A supercapacitor keeps the clock running while the battery is disconnected. These targets assume a 1,500 mAh cell.</p>
+<!-- END REV -->
         <dl class="specs">
           <dt>Standby</dt><dd>&le; 75 &micro;A with the clock running</dd>
           <dt>Reading life</dt><dd>&ge; 100 h at one spread per minute</dd>
@@ -142,28 +189,22 @@
         </div>
 
         <h3>Ports</h3>
-        <p>USB-C handles charging and mass storage. The microSD slot moves from the bottom on Rev A to the outer edge on Rev B. Hold MENU and press the pinhole reset to enter download mode.</p>
+<!-- REV A -->
+        <p>USB-C handles charging and mass storage. The microSD slot sits on the bottom edge. Hold MENU and press the pinhole reset to enter download mode.</p>
+<!-- END REV -->
+<!-- REV B -->
+        <p>USB-C handles charging and mass storage. The microSD slot sits on the outer edge. Hold MENU and press the pinhole reset to enter download mode.</p>
+<!-- END REV -->
       </div>
     </div>
-    <div class="cols board-review" id="rev-b">
-      <figure class="wire">
-        <div class="board-pair">
-          <img src="img/rev-b-half-b.svg" width="744" height="1135" loading="lazy" alt="Half B component side with a large cutout for the battery">
-          <img src="img/rev-b-main.svg" width="744" height="1135" loading="lazy" alt="Main board component side with the USB-C notch at the bottom">
-        </div>
-        <figcaption>Rev B, component side. Half B on the left, main on the right.</figcaption>
-      </figure>
-      <div>
-        <h3>Rev B boards</h3>
-        <p>Both boards measure 70.37 &times; 109.53 mm and have M2 mounting holes. A 30-way Hirose FH34D connector at each end holds the flex by its tabs. The panels now reset independently, so Rev B needs its own firmware and enclosure.</p>
-      </div>
-    </div>
+
   </section>
 
+<!-- REV A -->
   <!-- Software: Firmware -->
   <section class="section">
     <div class="section-head">
-      <span class="num">3</span>
+      <span class="num">{{NUM}}</span>
       <h2>Firmware</h2>
     </div>
     <p style="max-width:42em; margin-bottom:0.5rem;">A fork of <a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">CrossPoint Reader</a> (MIT), the open-source ESP32-S3 EPUB engine. The HAL isolates device-specific code; generic improvements go back upstream. New code is written test-first, with domain logic in host unit tests under CI.</p>
@@ -261,7 +302,7 @@
   <!-- Software: Cover display layouts -->
   <section class="section">
     <div class="section-head">
-      <span class="num">4</span>
+      <span class="num">{{NUM}}</span>
       <h2>Cover display layouts</h2>
     </div>
     <p style="max-width:42em; margin-bottom:0.4rem;">Ten layouts for the front cover's memory LCD: cover and clock, cover only, a custom image, a large clock, book info, a highlight, if found, the last line read, a literary clock, and a word you looked up. The ULP draws the clock band each minute at negligible power.</p>
@@ -289,17 +330,41 @@
     </div>
     <p class="screens-note">The clock band and pet are simulated. The ULP draws them in deep sleep, so they never reach a capture. Here the firmware's own drawing code adds them to real captures, with a made-up time, date and battery.</p>
   </section>
+<!-- END REV -->
+<!-- REV B -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">{{NUM}}</span>
+      <h2>Firmware</h2>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Independent panel resets</h3>
+        <p>GPIO16 resets the main panel. GPIO48 resets the second panel across the hinge. This lets one display start up while the other is refreshing.</p>
+      </div>
+      <div>
+        <h3>Bring-up</h3>
+        <p>Rev B needs a dedicated board profile and firmware image. The microSD socket no longer has a wired card-detect signal. The existing firmware image is incompatible.</p>
+      </div>
+    </div>
+  </section>
+<!-- END REV -->
 
   <!-- Controls -->
   <section class="section">
     <div class="section-head">
-      <span class="num">5</span>
+      <span class="num">{{NUM}}</span>
       <h2>Controls</h2>
     </div>
     <div class="cols">
       <div>
+<!-- REV A -->
         <p>Six physical buttons. A page pair on each outer edge (PREV above NEXT, where the fingers rest in a normal grip), MENU on the top-left and SELECT on the top-right. Square caps for the function buttons, elongated for pages, so they can be told apart by touch.</p>
         <p>Both page pairs behave identically, so either hand can turn pages.</p>
+<!-- END REV -->
+<!-- REV B -->
+        <p>Each outer edge has a pair of page buttons. MENU and SELECT sit on the top edge. These are the planned controls for the first firmware build.</p>
+<!-- END REV -->
       </div>
       <div>
         <dl class="specs">
@@ -318,7 +383,7 @@
   <!-- Progress log -->
   <section class="section" id="log">
     <div class="section-head">
-      <span class="num">6</span>
+      <span class="num">{{NUM}}</span>
       <h2>Progress</h2>
     </div>
     <div class="log">
@@ -330,10 +395,11 @@
   <!-- Roadmap -->
   <section class="section" id="roadmap">
     <div class="section-head">
-      <span class="num">7</span>
+      <span class="num">{{NUM}}</span>
       <h2>Roadmap</h2>
     </div>
 
+<!-- REV A -->
     <div class="milestone">
       <div class="milestone-head">
         <span class="milestone-id">M1</span>
@@ -373,17 +439,37 @@
       <p>Planned testing includes two weeks of daily reading with the one-piece wrap fitted and power consumption measured.</p>
       <ul>
         <li>Power targets met and measured</li>
-        <li>Check cable retention and battery draw before building Rev B</li>
+        <li>Check cable retention and battery draw on the printed reader</li>
         <li>Check the wrap for wear at the hinge</li>
       </ul>
     </div>
+<!-- END REV -->
+<!-- REV B -->
+    <div class="milestone">
+      <div class="milestone-head">
+        <span class="milestone-title">First build</span>
+        <span class="milestone-status next">Next</span>
+      </div>
+      <p>Check the first pair of boards before fitting the displays. Test the power rails, USB-C socket and hinge cable, then bring up each panel separately.</p>
+      <ul>
+        <li>Measure peak battery current with both displays refreshing and WiFi active</li>
+        <li>Check plug clearance, card access and glass fit in the new enclosure</li>
+        <li>Cycle the hinge and inspect the cable for wear or movement</li>
+      </ul>
+    </div>
+<!-- END REV -->
   </section>
 
   <!-- Footer -->
   <footer class="foot">
     <p class="licence">Open hardware under CERN-OHL-P-2.0</p>
-    <p>A personal project with a working build. The original Rev A print is in use. The aluminium case awaits a physical fit check. KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
-    <p>EDA is KiCad 10 with <a href="https://github.com/acornelissen/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. NextPCB made Rev A. JLCPCB has quoted Rev B. The printed case uses a Bambu Lab H2D, with machining planned through JLCCNC.</p>
+    <p>KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
+<!-- REV A -->
+    <p>EDA is KiCad 10 with <a href="https://github.com/acornelissen/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. NextPCB made Rev A. The printed case uses a Bambu Lab H2D, with machining planned through JLCCNC.</p>
+<!-- END REV -->
+<!-- REV B -->
+    <p>EDA is KiCad 10 with <a href="https://github.com/acornelissen/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. JLCPCB has quoted the boards for five readers.</p>
+<!-- END REV -->
   </footer>
 
 </div>
