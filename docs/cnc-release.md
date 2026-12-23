@@ -2,14 +2,13 @@
 
 **A-02 supersedes A-01 for JLCCNC engineering review (dip-s5l.28).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
 
-[Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
+[Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version.
 
-## Selected design and separate studies
+## Case revisions
 
 | Design | What carries the load | What still needs proof |
 | --- | --- | --- |
 | Rev A CNC, 78.8 × 129.9 mm | Tray knuckles and steel dowels. Five screws seat each bezel and ten hold each inner frame. | Check the spine corners, cable and panel clearance on the actual stack. Body 17.7 mm at the fore-edge, 17.9 at the spine, about 19.4 over the window frame. |
-| Rev A rear-loading print, 79.7 × 129.5 mm | Two sliding rails per half capture frame and back. Three rear screws per half. | Body 22 mm before wrapping. Reaching the 17.5 mm body limit would take at least 4.5 mm out of the stack. Prove rail retention, removal, cutter access and a thinner stack before considering this route in metal. |
 | Rev B, 77.6 × 119.3 mm target | Board retention and connector positions are changing (dip-lly.1, .8, .11, .25). | Freeze board outlines, mounting, connector exits, cell and seated J4. Rebuild the case and repeat the fit checks. The Rev A STEP set cannot qualify Rev B. |
 
 Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 × 117 mm covers and 50 × 75 mm window. Measure the actual sheets, tape and covering. Keep the [spec](spec.md) as the authority for finish, thickness and exceptions.
@@ -24,15 +23,13 @@ Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 ×
 | dip-s5l.25 | Mark both cable ends at the sockets. Photograph closed, part open around 50°, 90° and flat. Cycle both directions with the intended covering and record cycle count, displacement and continuity. | No pull-out, pinch, abrasion or intermittent connection. Record the actual cable drawing, free length and connector type. |
 | dip-s5l.26 | Review the revision and drawing pack below against the rehearsed parts. | Obtain a fresh quote for the same geometry and resolve machining exceptions before ordering. |
 
-For the **print now on the H2D**, note rail sliding effort, frame lift against the back with magnets engaged, and whether the hook or foot shows wear after removal. Leave out the permanent cross-pins for the dry fit. Observe the cable separately from the inward fold of the leatherette. Record these results on dip-3jm.50 and the prototype bead dip-3jm.53. A sliding fit with 0.35 mm clearance at the hook and foot does not establish clamping force in metal.
-
 ### Cable choice
 
 Rev A CNC's nominal shortest path peaks at 22.048 mm near 46.6° and falls to 16.073 mm flat (`cnc_case.flex_path`, sampled every 0.1°). The 23.1 mm trial target leaves 1.05 mm at the peak and 7.03 mm flat. The peak has only 0.05 mm above the model's 1 mm slack allowance. This calculation cannot predict walkout. The printed case already showed a mismatch between predicted and observed slack (dip-3jm.39).
 
 The path is a planar estimate. The two socket centres differ by 0.60 mm along the spine. The simple circular open loop enters the bezels. A tangent U fold at full length clears the metal with R0.55 at the exits and R1.35 at the crown. Both fall short of 30 times the 0.07 mm trial thickness. Verify actual cable construction, folding and fatigue before treating this as a production design.
 
-The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B with a 1.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before choosing a straight flex length. Do not transfer the print's 27 mm length, guards or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
+The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before choosing a straight flex length. Do not transfer the print's 27 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
 ### One-piece wrap trial
 

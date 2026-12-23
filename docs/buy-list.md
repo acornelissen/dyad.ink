@@ -76,21 +76,24 @@ Print the case from the STLs this repo generates. Run `mise run case` to build t
 | bezel-a, bezel-b | 1 each | Hold the panels and board |
 | frame-a, frame-b | 1 each | Inner frames over the glass covers |
 | frame-front | 1 | Front frame over the cover display window |
-| frame-guard-a, frame-guard-b | 1 each | Guard strips |
-| rim-a, rim-b | 1 each | Outer rims |
+| rim-a-wrap, rim-b-wrap | 1 each | Rims open across the hinge bridge |
 | button-page | 4 | Page turn buttons (2 per side) |
 | button-top | 2 | MENU and SELECT |
 
-Assembly: `docs/print-case-assembly.md`.
+Use the [assembly guide](print-case-assembly.md) for the field build with the foam clamp and one-piece wrap.
 
 ### Case hardware
 
 | Item | Source | Qty | Notes |
 |---|---|---|---|
-| Heat-set inserts, M2 x 3 | [CNC Kitchen M2 Standard](https://www.3djake.uk/cnc-kitchen/threaded-inserts-m2-standard), 3.6 mm OD | ~20 per device | 3.2 mm holes, 0.5 mm deeper than the insert |
-| Screws, M2 x 4 | [Accu SSB-M2-4-A2](https://www.accu.co.uk/socket-button-screws/8081-SSB-M2-4-A2), ISO 7380-1 button head, A2 | ~10 per device | Snug, no more |
-| Hinge pins | 1.5 mm piano wire or hardened steel dowel pins, 16 mm long | 2 | Cut from wire; file the ends |
-| Magnets, 5 x 2 mm | N52 neodymium disc, e.g. [Magnet Store MS0149](https://magnetstore.co.uk/disc-magnets/5mm-x-2mm-neodymium-disc-magnet-black-nickel-plated-n52-0-59kg-pull/) | 6 | 4 for closure (2 per half), 2 stacked as the hall trigger behind Half B's panel |
+| Heat-set inserts, M2 × 4 | 3.5 mm OD | 10 | Five per tray, 3.2 mm holes |
+| M2 × 5 screws | Socket or pan head | 10 | Bezels |
+| M2 countersunk self-tappers | 4 mm long for inner frames, 5 mm for front | 20 short, 4 long | No frame inserts |
+| Hinge pins | 1.5 mm piano wire | 2 | Cut to 16.5 mm and file ends square |
+| Closure magnets | N52 discs, 5 × 2 mm | 4 | Two per half |
+| Hall trigger magnets | N52 discs, 6 × 2 mm | 2 | Stack in Half B |
+| Clamp pads | 2 mm foam tape | 2 | Trim beside the boards |
+| Outer wrap | 0.5 mm leatherette | 1 | Cut from `leatherette-wrap.dxf` |
 
 ---
 

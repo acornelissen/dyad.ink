@@ -425,10 +425,9 @@ def test_bezel_shows_where_the_board_is_taped(half):
     # floor down, so the groove is in the first layers on the bed: two 0.2 mm
     # layers deep, so first-layer squish can't close it, and over two lines
     # wide, with most of the floor left above it.
-    # sla: one 0.2 mm groove is crisp in resin, and leaves JLC3DP's 0.8.
     w, depth = p.BOARD_MARK
-    assert depth >= (0.2 if p.SLA else 2 * 0.2)
-    assert p.PRINT_BEZEL_FLOOR - depth >= (0.8 if p.SLA else 0.4)
+    assert depth >= 2 * 0.2
+    assert p.PRINT_BEZEL_FLOOR - depth >= 0.4
     assert w >= 2 * p.PRINT_NOZZLE
     assert p.PRINT_BEZEL_FLOOR - depth >= 3 * 0.2 - 1e-9
     z = case.Z_PCB_B + depth / 2
@@ -680,44 +679,6 @@ def test_pin_runs_through_every_knuckle(half):
         y = (y0 + y1) / 2
         assert not inside(tray(half), x, y, z), f"no bore at y {y}"
         assert inside(tray(half), x, y, z + r - 0.5), f"no knuckle at y {y}"
-
-
-def test_pin_drags_in_a_tight_band_mid_run_knuckle():
-    """A little friction (Albert, 2026-12-10): in the middle of each run
-    knuckle the bore closes to PIN_BORE_DRAG for PIN_DRAG_BAND, so the pin
-    drags there and turns free in the rest."""
-    x, z = case.hinge_axis()
-    run = case.other(p.MIDDLE_KNUCKLE_HALF)
-    spans = case.knuckle_spans(run)
-    assert len(spans) == 2
-    if p.SLA:
-        # No band in resin: the run bore turns free its whole length.
-        for y0, y1 in spans:
-            for y in (y0 + 0.2, (y0 + y1) / 2, y1 - 0.2):
-                assert not inside(tray(run), x, y, z + p.PIN_BORE_RUN / 2 - 0.05), f"run bore tight at y {y}"
-        return
-    probe = (p.PIN_BORE_DRAG + p.PIN_BORE_RUN) / 4  # between the two bores' radii
-    for y0, y1 in spans:
-        mid = (y0 + y1) / 2
-        half_band = p.PIN_DRAG_BAND / 2
-        for y in (mid, mid - half_band + 0.1, mid + half_band - 0.1):
-            assert inside(tray(run), x, y, z + probe), f"no drag band at y {y}"
-            assert not inside(tray(run), x, y, z + p.PIN_BORE_DRAG / 2 - 0.05), f"band closes on the pin at y {y}"
-        for y in (mid - half_band - 0.2, mid + half_band + 0.2, y0 + 0.2, y1 - 0.2):
-            assert not inside(tray(run), x, y, z + probe), f"run bore tight at y {y}"
-
-
-def test_drag_band_is_a_light_fit_on_the_wire():
-    # Tighter than the run bore, no tighter than the wire, so a 1.5 drill
-    # through it takes the friction back out.
-    if p.SLA:
-        # Resin holes print up to 0.3 small and resin cracks under a press:
-        # the SLA print keeps the free run bore.
-        assert p.PIN_BORE_DRAG == p.PIN_BORE_RUN
-    else:
-        assert p.PIN_BORE_PRESS < p.PIN_BORE_DRAG < p.PIN_BORE_RUN
-        assert p.PIN_BORE_DRAG == pytest.approx(1.5)
-    assert 1.0 <= p.PIN_DRAG_BAND <= 3.0
 
 
 def test_pin_reaches_the_middle_knuckle():
@@ -1053,48 +1014,6 @@ def test_usb_pocket_takes_the_plug_through_the_wall():
     assert not inside(tray("A"), x + w / 2 + p.USB_MOUTH_FLARE / 2, case.BOTTOM + 0.05, z)
 
 
-@pytest.mark.skipif(p.SLA, reason="FDM bottom edge")
-def test_sd_t_slot_guides_fine_tweezers_and_keeps_the_face_whole():
-    x = p.SD_CENTRE_X
-    z0, z1 = case.sd_slot_z()
-    body = tray("A")
-    edge = case.board_edge("A", "bottom")
-    # Two 0.6 mm wide, 0.7 mm high tips, open 0.2 mm off either
-    # edge of the card. Include 0.15 mm print growth on the outer faces.
-    for sign in (-1, 1):
-        jaw = case.box(x + sign * 5.7, x + sign * 6.45, case.BOTTOM - 1, edge + 2.0, 3.55, 4.55)
-        assert overlap(body, jaw) < 1e-6
-    # The lower tip finds a wider entrance, then a straight throat.
-    for y in (case.BOTTOM + 0.1, 0.0, p.MIN_WALL - 0.1):
-        assert not inside(body, x + 1.6, y, z0 - 0.8)
-        assert inside(body, x, y, z0 - 1.3)
-    assert not inside(body, x, edge, z0 - 0.8)  # open into the cavity
-    assert not inside(body, x + 2.3, case.BOTTOM + 0.1, z0 - 0.5)
-    assert inside(body, x + 2.3, 0, z0 - 0.5)
-    assert inside(body, x, case.BOTTOM + p.FACE_CHAMFER + 0.3, case.Z_FACE + 0.1)
-    assert inside(body, x, 0, (z1 + case.Z_PCB_B) / 2)
-
-
-@pytest.mark.skipif(p.SLA, reason="FDM bottom edge")
-def test_usb_mask_covers_board_shoulders_without_entering_the_socket():
-    x = p.USB_NOTCH_CENTRE_X
-    edge = case.board_edge("A", "bottom")
-    masks = case.usb_edge_masks()
-    assert len(masks) == 2
-    for side, mask in zip((-1, 1), masks):
-        bb = mask.bounding_box()
-        assert bb.min.Y >= edge - 0.05 - 1e-6
-        assert bb.max.Y == pytest.approx(edge)
-        assert mask.distance_to(case.board_slab("A")) < 1e-6
-        assert min(abs(bb.min.X - x), abs(bb.max.X - x)) >= p.USB_NOTCH_WIDTH / 2 - 1e-6
-        for dx in (4.65, 5.5, 6.25):
-            for z in (case.Z_PCB_F + 0.01, case.Z_PCB_B - 0.01):
-                assert inside(mask, x + side * dx, edge - 0.02, z)
-        assert overlap(mask, tray("A")) < 1e-6
-        assert overlap(mask, bezel("A")) < 1e-6
-
-
-@pytest.mark.skipif(not p.SLA, reason="resin retains the original straight notch")
 def test_sd_t_slot_takes_tweezers_under_the_card():
     # Albert, 2026-11-07 (dip-3jm.31): tweezers are fine for the card. A
     # notch under the middle of the slot lets one tip under the card's tail,
@@ -1616,16 +1535,24 @@ def test_guides_keep_off_the_cable_and_the_fpc():
     assert overlap(guides, model.cover_display()) < 1e-3
 
 
-@pytest.mark.skipif(p.SLA or p.COMPACT, reason="standard FDM case")
+def test_field_tray_retains_december_board_clearance():
+    """The populated 9 December board needs this break in the fore ledge."""
+    assert not inside(tray("A"), 72.45, 18.25, 3.0)
+    for y in (17.5, 19.0):
+        assert inside(tray("A"), 72.45, y, 3.0)
+
+
+def test_field_hinge_dimensions():
+    assert p.PIN_BORE_RUN == pytest.approx(1.7)
+    assert p.KNUCKLE_GAP == pytest.approx(0.3)
+    assert case.leatherette_wrap_run() == pytest.approx(26.3, abs=0.01)
+    for start, end in case.knuckle_spans("B"):
+        x, z = case.hinge_axis()
+        for y in (start + 0.2, (start + end) / 2, end - 0.2):
+            assert not inside(tray("B"), x, y, z + 0.80)
+            assert inside(tray("B"), x, y, z + 0.90)
+
+
 def test_standard_case_keeps_heat_set_inserts():
     assert p.SCREW_HOLE == 3.2
     assert (case.fore_face(), case.TOP - case.BOTTOM) == pytest.approx((79.7, 133.5))
-
-
-@pytest.mark.skipif(not p.COMPACT, reason="compact PETG-CF case")
-def test_compact_case_uses_direct_pilots_without_changing_glass():
-    assert case.fore_face() <= 78.9 + 1e-9
-    assert case.TOP - case.BOTTOM <= 131.9 + 1e-9
-    assert p.SCREW_HOLE == 1.6
-    assert p.TEMPERED_COVER == (65.0, 117.0)
-    assert p.TEMPERED_WINDOW == (50.0, 75.0)

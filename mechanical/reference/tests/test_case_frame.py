@@ -191,7 +191,7 @@ def test_frame_stands_back_from_the_spine_face(half):
     # Albert, 2026-12-05: the frame's spine corner caught the other half's
     # knuckles closing, so it stands FRAME_SPINE_SETBACK in from the spine
     # face, and the knuckles turn that much further clear of it.
-    assert p.FRAME_SPINE_SETBACK == pytest.approx(0.0 if p.SLA else 0.2)
+    assert p.FRAME_SPINE_SETBACK == pytest.approx(0.2)
     frame = case.frame(half)
     s = p.FRAME_SPINE_SETBACK
     for y in (5.0, 42.0, 100.0):
@@ -209,14 +209,12 @@ def test_frame_countersinks_keep_a_wall_to_the_frames_edge(half):
     top = [f for f in frame.faces().filter_by(Axis.Z) if abs(f.center().Z - case.Z_RIM) < 1e-6]
     face = shapely.union_all([plan(f) for f in top])
     outline = shapely.Polygon(max(getattr(face, "geoms", [face]), key=lambda g: g.area).exterior)
-    # sla: the spine screws stand nearer the spine face, JLC3DP's 0.8 or
-    # more from it, so their pilots keep 0.8 to the wider glass pocket.
     # The frame's spine edge stands FRAME_SPINE_SETBACK back and the spine
     # screws can't follow, so they keep that much less (Albert, 2026-12-05).
     x0 = case.cover_pocket()[0]
     for x, y in case.frame_screw_points(half):
         edge = outline.exterior.distance(shapely.Point(x, y))
-        least = (0.8 if p.SLA else p.MIN_WALL) - p.FRAME_SPINE_SETBACK if x < x0 else p.MIN_WALL
+        least = p.MIN_WALL - p.FRAME_SPINE_SETBACK if x < x0 else p.MIN_WALL
         assert edge - p.FRAME_COUNTERSINK / 2 >= least - 0.01, ((x, y), edge)
 
 

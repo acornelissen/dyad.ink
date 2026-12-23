@@ -1,9 +1,7 @@
-"""The flex clamp variant (2026-12-05, dip-3jm.39): the hinge flex kept
+"""The flex clamp (2026-12-05, dip-3jm.39): the hinge flex kept
 working out of its connectors. Each tray's flex slot gets a floor at the
 flex's underside, just past the connector, and a strip of foam tape on the
 flex fills the gap to the bezel's flat underside, which presses it down.
-
-Run with DYADINK_FLEX_CLAMP=1 (scripts/check.sh does).
 """
 
 import pytest
@@ -12,8 +10,6 @@ from build123d import Vector
 import case
 import model
 import params as p
-
-pytestmark = pytest.mark.skipif(not p.FLEX_CLAMP, reason="DYADINK_FLEX_CLAMP=1 only")
 
 HALVES = ["A", "B"]
 FLEX_Z = model.hinge_flex_z()

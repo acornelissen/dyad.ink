@@ -74,9 +74,9 @@ CAVITY_TOP = L + p.PLUG_ROOM - W
 # spine ends, MEC-07's wall from the cavity (behind the cell's pocket in the
 # top wall, dip-3jm.13) and round the bezel's counterbore (dip-3jm.21).
 _SCREW_REACH = max(p.INSERT_HOLE, p.SCREW_HEAD_BORE[0]) / 2
-TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.SCREW_LAYOUT_DIAMETER / 2
+TOP_SCREW_Y = CAVITY_TOP + p.CELL_WALL_POCKET + W + p.INSERT_HOLE / 2
 TOP = TOP_SCREW_Y + _SCREW_REACH + W
-BOTTOM_SCREW_Y = -p.SCREW_LAYOUT_DIAMETER / 2
+BOTTOM_SCREW_Y = -p.INSERT_HOLE / 2
 # The print's bottom face, below the half's outline (y = 0).
 BOTTOM = BOTTOM_SCREW_Y - _SCREW_REACH - W
 
@@ -149,17 +149,17 @@ def fore_corners(face, radius):
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2), radius)
 
 
-def outer_corner_radii(bottom=BOTTOM):
+def outer_corner_radii():
     """(bottom, top) radius of the outer fore corners: as large as keeps
     MEC-07's wall round the cavity's corner, whose arc shares each one's
     centre line (dip-3jm.21)."""
     inner = p.CASE_CORNER_RADIUS - W
-    return W + inner - bottom, TOP - (CAVITY_TOP - inner)
+    return W + inner - BOTTOM, TOP - (CAVITY_TOP - inner)
 
 
-def outer_outline(bottom=BOTTOM):
-    rb, rt = outer_corner_radii(bottom)
-    face = rect(0, fore_face(), bottom, TOP)
+def outer_outline():
+    rb, rt = outer_corner_radii()
+    face = rect(0, fore_face(), BOTTOM, TOP)
     face = fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y < L / 2), rb)
     return fillet(face.vertices().filter_by(lambda v: v.X > HW / 2 and v.Y > TOP - 0.01), rt)
 
@@ -372,7 +372,7 @@ def flex_span():
     return min(ys) - w - p.FLEX_GAP, max(ys) + w + p.FLEX_GAP
 
 
-def knuckle_layout(bottom=BOTTOM):
+def knuckle_layout():
     """(owner, y0, y1) of every knuckle along the spine. Each end keeps the
     cartridge layout's three knuckles (MEC-04); the middle knuckle is open
     across the flex span."""
@@ -380,7 +380,7 @@ def knuckle_layout(bottom=BOTTOM):
     own, oth = p.MIDDLE_KNUCKLE_HALF, other(p.MIDDLE_KNUCKLE_HALF)
     g = p.KNUCKLE_GAP
     f0, f1 = flex_span()
-    b = bottom
+    b = BOTTOM
     return [
         (own, b, b + e),
         (oth, b + e + g, b + 3 * e - g),
@@ -391,8 +391,8 @@ def knuckle_layout(bottom=BOTTOM):
     ]
 
 
-def knuckle_spans(half, bottom=BOTTOM):
-    return [(y0, y1) for owner, y0, y1 in knuckle_layout(bottom) if owner == half]
+def knuckle_spans(half):
+    return [(y0, y1) for owner, y0, y1 in knuckle_layout() if owner == half]
 
 
 def pin_reach():
@@ -418,12 +418,6 @@ def pin_ends():
     return [BOTTOM + r - 0.5, TOP - r + 0.5]
 
 
-def drag_bands(bottom=BOTTOM):
-    """(y0, y1) of the tight band mid each of the run half's knuckles."""
-    h = p.PIN_DRAG_BAND / 2
-    return [((y0 + y1) / 2 - h, (y0 + y1) / 2 + h) for y0, y1 in knuckle_spans(other(p.MIDDLE_KNUCKLE_HALF), bottom)]
-
-
 def knuckle(y0, y1):
     """One knuckle's barrel, its ends chamfered (dip-3jm.31). Where it meets
     the stop foot and the walls the chamfer fills in again, so only its top
@@ -432,13 +426,13 @@ def knuckle(y0, y1):
     return chamfer(barrel.edges().filter_by(GeomType.CIRCLE), p.KNUCKLE_END_CHAMFER)
 
 
-def hinge(half, bottom=BOTTOM):
-    """(added, removed) solids for this half's tray, on pins."""
+def hinge(half):
+    """Return additions, cuts and the clamp floor fitted after cutting."""
     ax, az = hinge_axis()
     # Whole barrels: the board, at board height, stands outside their
     # radius, and the sandwich swings in about their axis, so they hang over
     # the bezel's spine edge and hold it down (dip-3jm.17).
-    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half, bottom)]
+    added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). They
     # run up to the rim, so the barrel and the other half's sweep meet solid
     # and leave no crevice to support (dip-3jm.9). Opening turns them through
@@ -446,34 +440,14 @@ def hinge(half, bottom=BOTTOM):
     # the CNC case's do: feet meeting there pinched the flex's spare length,
     # which loops down between the spine walls open flat (dip-3jm.39).
     f0, f1 = flex_span()
-    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((bottom, f0), (f1, TOP))]
+    added += [box(ax, 0.0, y0, y1, Z_FACE, Z_RIM) for y0, y1 in ((BOTTOM, f0), (f1, TOP))]
     removed = []
     g = p.KNUCKLE_GAP
-    for y0, y1 in knuckle_spans(other(half), bottom):
+    for y0, y1 in knuckle_spans(other(half)):
         removed.append(along_y(BARREL_R + p.SWEEP_GAP, y0 - g, y1 + g, ax, az))
     bore = p.PIN_BORE_PRESS if half == p.MIDDLE_KNUCKLE_HALF else p.PIN_BORE_RUN
     r = pin_reach()
-    pins = [along_y(bore / 2, bottom - 1.0, bottom + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
-    if half != p.MIDDLE_KNUCKLE_HALF:
-        # A little friction: the bore closes to PIN_BORE_DRAG mid each run knuckle.
-        for y0, y1 in drag_bands(bottom):
-            band = along_y(bore / 2 + 0.1, y0, y1, ax, az) - along_y(p.PIN_BORE_DRAG / 2, y0, y1, ax, az)
-            pins = [pin - band for pin in pins]
-    elif not p.SLA:
-        # Funnel each pin into both press fits, leaving the drag band alone.
-        lead = 0.25
-        for y0, y1 in knuckle_spans(half, bottom):
-            y, sign = (y0, 1) if y1 <= f0 else (y1, -1)
-            entry = Cone(bore / 2 + lead, bore / 2, lead, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            removed.append(entry.rotate(Axis.X, -90 * sign).moved(Location((ax, y, az))))
-    removed += pins
-    return added, removed + flex_slot_cuts()
-
-
-def flex_slot_cuts():
-    ax, _ = hinge_axis()
-    f0, f1 = flex_span()
-    removed = []
+    removed += [along_y(bore / 2, BOTTOM - 1.0, BOTTOM + r, ax, az), along_y(bore / 2, TOP - r, TOP + 1.0, ax, az)]
     # The flex leaves its connector under the board and crosses the spine
     # wall at hinge_flex_z.
     z = model.hinge_flex_z()
@@ -482,18 +456,11 @@ def flex_slot_cuts():
     # wall is cut away there by the middle knuckle's sweep anyway, and open
     # flat the flex's spare length loops out over both walls (dip-3jm.23).
     removed.append(box(ax - BARREL_R, W + 1.0, f0, f1, z - h, Z_RIM + 1.0))
-    if not p.SLA and not p.FLEX_CLAMP:
-        # Ease the free slot like the clamp floor. Cut only the outer
-        # corner, keeping the original slot height at the board.
-        r = p.FLEX_CLAMP_EDGE_RADIUS
-        low = z - h - r
-        corner = box(-0.1, r, f0, f1, low, z - h + 0.1)
-        removed.append(corner - along_y(r, f0 - 1, f1 + 1, r, low))
-    return removed
+    return added, removed, [flex_clamp_floor(half)]
 
 
 def flex_clamp_floor(half):
-    """The flex clamp variant's floor in the spine wall's flex slot (FLEX_CLAMP):
+    """The clamp floor in the spine wall's flex slot:
     at the flex's underside, from the spine face to the board's lip, across
     the flex span. Foam tape on the flex fills the gap above it to the
     bezel's underside. Its outer top edge is rounded, where the flex turns
@@ -605,15 +572,10 @@ def board_mark(half):
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
     keep = p.SCREW_CLEARANCE / 2 + p.PRINT_MIN_FEATURE
     gaps = [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)]
-    if p.COMPACT:
-        # The fore keepouts just touch the groove's inner edge, leaving
-        # a non-manifold pinch. Stop the mark square either side instead.
-        gaps.extend(rect(insert_x() - keep - w, insert_x(), y - keep, y + keep) for y in p.FORE_SCREWS_Y)
-    if p.FLEX_CLAMP:
-        # The clamp's foam presses on the floor's underside over the flex
-        # slot (flex_clamp_floor), so the groove stops either side of it.
-        f0, f1 = flex_span()
-        gaps.append(rect(-1.0, board_local(half).bounding_box().min.X, f0, f1))
+    # The clamp's foam presses on the floor's underside over the flex
+    # slot (flex_clamp_floor), so the groove stops either side of it.
+    f0, f1 = flex_span()
+    gaps.append(rect(-1.0, board_local(half).bounding_box().min.X, f0, f1))
     return subtract_all(groove, gaps)
 
 
@@ -694,40 +656,19 @@ def plunger_depths(half, name):
     return taper, taper + p.PLUNGER_BORE_GAP, end
 
 
-def plunger_local(half, name, cap_chamfer=p.CAP_CHAMFER):
+def plunger_local(half, name):
     """The plunger in its own frame: cap's outer end at z = 0, on the bed."""
     taper, _, end = plunger_depths(half, name)
     f_taper = p.PLUNGER_FLANGE[0]
     nose_w, nose_h, nose_len = p.PLUNGER_NOSE
     body = extrude(plunger_section(name), taper + 0.01)
-    body = chamfer(body.edges().group_by(Axis.Z)[0], cap_chamfer)
+    body = chamfer(body.edges().group_by(Axis.Z)[0], p.CAP_CHAMFER)
     full = plunger_flange_face(name)
     cone = extrude(full.moved(Location((0, 0, taper + f_taper))), f_taper, dir=(0, 0, -1), taper=45)
     straight = extrude(full.moved(Location((0, 0, taper + f_taper))), p.PLUNGER_FLANGE[1] - f_taper)
     nose = extrude(rect(-nose_w / 2, nose_w / 2, -nose_h / 2, nose_h / 2).moved(Location((0, 0, end - nose_len - 0.01))), nose_len + 0.01)
     shape = body + cone + straight + nose
     shape.label = f"plunger {name}"
-    return shape
-
-
-def plunger_sprue():
-    """SLA: the six plungers standing on their caps in a row, four page and
-    two top, each hung by a gate from the middle of its flange's lower edge
-    on to a straight rail, the flanges' middles level with it."""
-    names = [n for half in ("A", "B") for n, (wall, _) in p.SWITCHES[half].items() if wall == "fore"][:4]
-    names += [n for half in ("A", "B") for n, (wall, _) in p.SWITCHES[half].items() if wall == "top"][:2]
-    halves = {n: h for h in ("A", "B") for n in p.SWITCHES[h]}
-    d, run = p.SPRUE_GATE
-    r = p.SPRUE_RAIL / 2
-    level = max(plunger_depths(halves[n], n)[0] + p.PLUNGER_FLANGE[1] / 2 for n in names)
-    shape = box(-p.SPRUE_PITCH / 2, (len(names) - 0.5) * p.SPRUE_PITCH, -r, r, level - r, level + r)
-    for i, name in enumerate(names):
-        piece = plunger_local(halves[name], name)
-        mid = plunger_depths(halves[name], name)[0] + p.PLUNGER_FLANGE[1] / 2
-        x, y = i * p.SPRUE_PITCH, r + run - piece.bounding_box().min.Y
-        shape += piece.moved(Location((x, y, level - mid)))
-        shape += along_y(d / 2, r - 0.1, r + run + 0.1, x, level)
-    shape.label = "plunger sprue"
     return shape
 
 
@@ -817,21 +758,6 @@ def usb_opening(size=p.USB_OPENING, radius=p.USB_OPENING_RADIUS, bottom=BOTTOM):
     return body + extrude(plane * RectangleRounded(w, h, radius), f + 1.0, taper=-45)
 
 
-def usb_edge_masks():
-    """Black insulating finish on the two cut edges flanking J1. Stop
-    at the notch and extend just past the pocket on the outside."""
-    x = p.USB_NOTCH_CENTRE_X
-    edge = board_edge("A", "bottom")
-    masks = []
-    for side in (-1, 1):
-        inner = x + side * p.USB_NOTCH_WIDTH / 2
-        outer = x + side * (p.USB_OPENING[0] / 2 + p.BOARD_LIP_GAP)
-        mask = box(inner, outer, edge - p.USB_MASK_THICKNESS, edge, Z_PCB_F, Z_PCB_B)
-        mask.label = f"J1 board edge mask {side:+d}"
-        masks.append(mask)
-    return masks
-
-
 def usb_leg_reliefs():
     """In plan: one slot each side of J1 over its two through-hole shell
     legs, USB_LEG_RELIEF round their pads, running out into the USB-C
@@ -855,27 +781,16 @@ def sd_slot_z():
     return Z_PCB_F - sd_socket_height() - 0.15, Z_PCB_F + 0.15
 
 
-def sd_openings(bottom=BOTTOM):
-    """Bottom T-slot. On FDM the ends admit fine tips either side of
-    the card and the lower notch funnels a tip under it (dip-3jm.27)."""
+def sd_openings():
+    """The card slot through the full bottom wall, and under its middle a
+    notch for a tweezer tip, through the wall only: a T in the end face
+    (dip-3jm.31)."""
     z0, z1 = sd_slot_z()
-    w = p.SD_CARD_WIDTH / 2 + (p.SD_SLOT_GAP if p.SLA else p.SD_JAW_GAP)
-    x = p.SD_CENTRE_X
-    y0, y1 = bottom - 1.0, W + p.BOARD_TO_WALL + 0.1
-    slot = box(x - w, x + w, y0, y1, z0, z1)
+    w = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP
     nw, depth = p.SD_TWEEZER_NOTCH
-    if p.SLA:
-        return [slot, box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
-    slot = fillet(slot.edges().filter_by(Axis.Y), p.PRINT_NOZZLE)
-
-    # Round the lower corners. Bury the upper rounds inside the slot.
-    def throat(y, flare):
-        height = depth + p.PRINT_NOZZLE
-        plane = Plane(origin=(x, y, z0 - depth + height / 2), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
-        return plane * RectangleRounded(p.SD_TIP_WIDTH + 2 * flare, height, p.PRINT_NOZZLE)
-
-    notch = loft([throat(y0, 2 * p.SD_TIP_FLARE), throat(bottom + 1, 0), throat(y1, 0)], ruled=True)
-    return [slot, notch]
+    x = p.SD_CENTRE_X
+    y0, y1 = BOTTOM - 1.0, W + p.BOARD_TO_WALL + 0.1
+    return [box(x - w, x + w, y0, y1, z0, z1), box(x - nw / 2, x + nw / 2, y0, y1, z0 - depth, z0 + 0.01)]
 
 
 def reset_hole(bottom=BOTTOM):
@@ -1115,7 +1030,7 @@ def insert_x():
     """The fore-edge inserts' axis: MEC-07's wall between each hole and the
     board's lip."""
     board_edge_x = HW - W - p.BOARD_TO_WALL
-    return board_edge_x + p.BOARD_LIP_GAP + W + p.SCREW_LAYOUT_DIAMETER / 2
+    return board_edge_x + p.BOARD_LIP_GAP + W + p.INSERT_HOLE / 2
 
 
 def screw_points(half):
@@ -1217,7 +1132,13 @@ def keepouts(half, cell=None, swing=True):
     its swing_shift; the CNC case's board drops straight in."""
     c = p.PART_CLEARANCE
     faces = []
-    for x0, x1, y0, y1, h in part_boxes(half):
+    parts = part_boxes(half)
+    if half == "A":
+        # Local component envelope on the 9 December board (6748918).
+        # It disappeared from board_parts.json in 3275498. Keep its relief
+        # on the printed tray without changing the CNC component set.
+        parts = [*parts, (71.26, 72.26, 18.0, 18.5, 0.34)]
+    for x0, x1, y0, y1, h in parts:
         extra = swing_shift(x1, h) if swing else 0.0
         faces.append(rect(x0 - c, x1 + c + extra, y0 - c, y1 + c))
     notch = model.fpc_notch(half).bounding_box()
@@ -1239,11 +1160,6 @@ def keepouts(half, cell=None, swing=True):
         faces.append(rect(x - w, x + w, 0, W + p.BOARD_TO_WALL + p.USB_NOTCH_DEPTH + 1.5))
         sw = p.SD_CARD_WIDTH / 2 + p.SD_SLOT_GAP + c
         faces.append(rect(p.SD_CENTRE_X - sw, p.SD_CENTRE_X + sw, 0, 6.0))
-        if not p.SLA:
-            # Clear both ledges to the card's gripping depth. Run out to
-            # the FPC notch and past the far ledge so neither leaves a fin.
-            reach = board_edge("A", "bottom") + p.SD_JAW_REACH
-            faces.append(rect(notch.max.X - c, board_edge("A", "fore") + c, 0, reach))
         faces.append(rect(p.RESET_X - 2.5, p.RESET_X + 2.5, 0, 6.0))
         x0, x1, y0, y1 = antenna_pocket()
         faces.append(rect(x0 - c, x1 + c, y0 - c, y1 + c))
@@ -1346,20 +1262,20 @@ def floor_pockets(half):
 
 
 @functools.cache
-def bevel(z, c, rising, x_min=-30.0, bottom=BOTTOM):
+def bevel(z, c, rising, x_min=-30.0):
     """What a 45 degree chamfer of c takes off the fore, top and bottom edges
     where the outer outline meets the plane z (dip-3jm.31). rising: the
     solid lies above z (its bottom edge), else below. Nothing is taken
     spine side of x_min, so a bevel stops short of the barrels."""
-    reach = rect(-40.0, HW / 2, bottom, TOP)
-    outline = outer_outline(bottom) + reach
+    reach = rect(-40.0, HW / 2, BOTTOM, TOP)
+    outline = outer_outline() + reach
     if rising:
         body = extrude(outline.moved(Location((0, 0, z + c))), c, dir=(0, 0, -1), taper=45)
         z0, z1 = z - 1.0, z + c
     else:
         body = extrude(outline.moved(Location((0, 0, z - c))), c, dir=(0, 0, 1), taper=45)
         z0, z1 = z - c, z + 1.0
-    return box(x_min, fore_face() + 5.0, bottom - 5.0, TOP + 5.0, z0, z1) - body
+    return box(x_min, fore_face() + 5.0, BOTTOM - 5.0, TOP + 5.0, z0, z1) - body
 
 
 def spine_round():
@@ -1393,7 +1309,7 @@ def mark_window():
     return fillet(face.vertices(), g)
 
 
-def tray(half):
+def tray(half, *, build_hinge=hinge):
     """Outer face, walls up to the board's back face, lip, ledges, inserts,
     knuckles and feet."""
     shape = slab(outer_outline(), Z_FACE, Z_PCB_B) - slab(cavity_outline(), Z_FLOOR, Z_PCB_B + 1.0)
@@ -1403,13 +1319,13 @@ def tray(half):
         shape += display_guides()
         for boss in front_bosses():
             shape += boss
-    added, removed = hinge(half)
+    added, removed, after_cuts = build_hinge(half)
     for solid in added:
         shape += solid
     for solid in removed:
         shape -= solid
-    if p.FLEX_CLAMP:
-        shape += flex_clamp_floor(half)
+    for solid in after_cuts:
+        shape += solid
     for hole in insert_holes(half):
         shape -= hole
     for name in p.SWITCHES[half]:
@@ -1460,11 +1376,6 @@ def bezel(half):
         bb = zone.bounding_box()
         f = p.FPC_FOLD_GAP
         shape -= box(bb.min.X - f, bb.max.X + f, bb.min.Y - f, bb.max.Y + f, Z_PCB_B - 1.0, Z_PANEL_FRONT)
-        if p.SLA:
-            # The cover's ledge would stand over the fold as a 0.5 mm skin,
-            # under JLC3DP's 0.8, so under the cover the opening runs up to it.
-            y0 = max(cover_pocket()[2], bb.min.Y - f)
-            shape -= box(bb.min.X - f, bb.max.X + f, y0, bb.max.Y + f, Z_PANEL_FRONT - 0.01, cover_ledge_z() + 0.01)
     # The closure magnets, pocketed from the rim, through the frame too, so
     # they still close flush (closure_magnet_pocket).
     for x, y in closure_magnet_centres():
@@ -1531,13 +1442,7 @@ def frame_screw_points(half):
     line of its strip of bezel round the cover pocket."""
     x0, x1, y0, y1 = cover_pocket()
     top_y, bottom_y, fore_x = (y1 + TOP) / 2, (BOTTOM + y0) / 2, (x1 + fore_face()) / 2
-    # Keep a full wall inside the chamfer even on the shorter end strips.
-    inset = p.RIM_CHAMFER + W + p.FRAME_COUNTERSINK / 2
-    top_y, bottom_y = min(top_y, TOP - inset), max(bottom_y, BOTTOM + inset)
     # The bezel's spine strip runs out to the spine face; each screw there stands MEC-07's wall in from it round its countersink.
-    # sla: the wider glass pocket leaves the strip too narrow for that and
-    # the pilot's two lines (0.8) to the glass, so the screw keeps the 0.8
-    # and stands nearer the spine face, JLC3DP's 0.8 or more from it.
     spine_x = min(W + p.FRAME_COUNTERSINK / 2, x0 - 0.8 - p.FRAME_SCREW_PILOT / 2)
     return (
         [(p.FRAME_SCREW_END_X, top_y), (p.FRAME_SCREW_END_X, bottom_y)]
@@ -1596,27 +1501,6 @@ def frame(half):
     shape -= bevel(Z_BEZEL_TOP, p.SEAM_CHAMFER, rising=True, x_min=bevel_x_min())
     shape.label = f"frame {half}"
     return shape
-
-
-def frame_guard():
-    """Reading-side lip across half the slot. The two lips stay on their
-    own sides of the axis, leaving the cable free to bow towards the wrap.
-    Round the underside where a lifting cable could touch the free edge.
-    """
-    ax, _ = hinge_axis()
-    y0, y1 = flex_span()
-    # Allow for frame play plus 0.15 growth per printed edge. The ends
-    # also see axial hinge play and growth of the facing knuckle.
-    seam = p.FRAME_PLAY + 0.25
-    end = p.KNUCKLE_GAP + p.FRAME_PLAY + 0.4
-    lip = box(ax + seam, p.FRAME_SPINE_SETBACK + W, y0 + end, y1 - end, Z_BEZEL_TOP, Z_RIM)
-    edge = lip.edges().filter_by(Axis.Y).group_by(Axis.Z)[0].sort_by(Axis.X)[0]
-    return fillet(edge, p.FLEX_CLAMP_EDGE_RADIUS)
-
-
-def guarded_frame(half):
-    """Optional inner frame for an outward-running flex (dip-3jm.50)."""
-    return frame(half) + frame_guard()
 
 
 def opening_chamfer(window, face_z, outward):
@@ -1755,41 +1639,24 @@ def leatherette_wrap_tab():
     return f0 + p.LEATHERETTE_REGISTRATION, f1 - p.LEATHERETTE_REGISTRATION
 
 
-def print_flex_closed_arc():
-    """(centre x, radius, half angle) of the hinge flex's middle closed,
-    in Half B's local frame: its length past the connectors bowed out of the
-    spine as one circular arc between the two halves' slots, centred level
-    with the hinge axis."""
-    _, az = hinge_axis()
-    chord = 2 * (az - model.hinge_flex_z())
-    arc = p.PRINT_HINGE_FLEX_LENGTH - 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
-    lo, hi = 1e-6, math.pi - 1e-6  # half the arc's angle: arc / chord = th / sin th
-    for _ in range(100):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if mid / math.sin(mid) < arc / chord else (lo, mid)
-    radius = arc / (2 * lo)
-    return radius * math.cos(lo), radius, lo
-
-
 def leatherette_wrap_run():
     """The tab's length between the two faces' spine edges: the leatherette's
-    mid-plane taut over the hinge flex closed, from one face's edge to the
-    other's (Albert, 2026-12-12). No barrel lies under the tab, so cut round
-    one it looped out of the spine. Closed is its longest path; open flat
-    the edges stand only twice the axis's offset apart, and the spare folds
-    into the spine as the flex does."""
-    _, az = hinge_axis()
+    mid-plane taut round the barrels closed, from one face's edge to the
+    other's, plus LEATHERETTE_WRAP_SLACK. Closed is its longest path; open
+    flat the edges stand only twice the axis's offset apart."""
+    ax, az = hinge_axis()
     z = Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
-    p1, p2 = (0.0, z), (0.0, 2 * az - z)
-    cx, r, th = print_flex_closed_arc()
-    out = r + p.HINGE_FLEX_THICKNESS / 2 + p.LEATHERETTE_THICKNESS / 2
-    n = 256
-    flex = [(cx - out * math.cos(a), az + out * math.sin(a)) for a in (th * (2 * i / n - 1) for i in range(n + 1))]
-    hull = shapely.MultiPoint([p1, p2, *flex]).convex_hull
-    return hull.length - math.dist(p1, p2)
+    r = BARREL_R + p.LEATHERETTE_THICKNESS / 2
+    dx, dz = -ax, az - z
+    d = math.hypot(dx, dz)
+    # Closed, the edges mirror about the axis's plane; the belt goes round
+    # the barrel's far side from them.
+    between = 2 * math.atan2(dz, dx)
+    arc = 2 * math.pi - between - 2 * math.acos(r / d)
+    return 2 * math.sqrt(d * d - r * r) + r * arc + p.LEATHERETTE_WRAP_SLACK
 
 
-def leatherette_wrap(*, spine_only=False):
+def leatherette_wrap():
     """The leatherette wrap as it is cut, face up, seen from outside, at the
     origin: the back on the left, the front on the right, spines together,
     joined by the tab. The tab reaches over each face's bare spine edge,
@@ -1800,10 +1667,6 @@ def leatherette_wrap(*, spine_only=False):
     t0, t1 = leatherette_wrap_tab()
     reach = run / 2 + p.LEATHERETTE_EDGE_INSET + p.LEATHERETTE_RIM_WIDTH
     wrap = front + back + rect(-reach, reach, t0, t1)
-    if spine_only:
-        # Keep the original crossing and just 5 mm of each face for tape.
-        end = run / 2 + 5.0
-        wrap = wrap & rect(-end, end, t0, t1)
     bb = wrap.bounding_box()
     return wrap.moved(Location((-bb.min.X, -bb.min.Y, 0)))
 

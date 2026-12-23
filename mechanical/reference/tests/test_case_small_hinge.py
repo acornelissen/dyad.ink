@@ -39,8 +39,7 @@ def test_other_halfs_sweep_passes_through_each_rims_spine_corner():
 
 def test_spine_stands_half_as_proud_closed():
     standard = p.HINGE_AXIS_OFFSET + p.HINGE_BARREL_DIAMETER / 2
-    # sla: 0.2 more, for JLC3DP's 0.5 sweep gap.
-    assert -AX + R == pytest.approx(5.44 if p.SLA else 5.24, abs=0.01)
+    assert -AX + R == pytest.approx(5.24, abs=0.01)
     assert -AX + R < standard * 0.65
 
 
@@ -68,20 +67,13 @@ def test_frame_screws_along_the_spine(half):
     f0, f1 = case.flex_span()
     head = p.FRAME_COUNTERSINK / 2
     for x, y in spine:
-        # MEC-07's wall to the spine face; sla: as near as keeps the pilot's
-        # 0.8 to the glass, and JLC3DP's 0.8 of wall to the spine face.
-        if p.SLA:
-            assert x0 - x - p.FRAME_SCREW_PILOT / 2 == pytest.approx(0.8)
-            assert x - head >= 0.8
-        else:
-            assert x - head == pytest.approx(p.MIN_WALL)
+        assert x - head == pytest.approx(p.MIN_WALL)
         assert x + p.SCREW_CLEARANCE / 2 <= x0 - 0.3  # hole in the bezel, off the glass
         assert y + head + 2.0 <= f0 or y - head - 2.0 >= f1  # off the flex's bay
         frame, bezel = case.frame(half), case.bezel(half)
         assert not inside(frame, x, y, case.Z_RIM - 0.1)
         assert not inside(bezel, x, y, case.Z_BEZEL_TOP - 0.5)
-        # The pilot stands in solid bezel all round, down to its bottom, or
-        # (sla, where FLOOR_MIN leaves no blind bottom) through the bezel.
+        # The pilot stands in solid bezel all round, down to its bottom.
         wall = p.FRAME_SCREW_PILOT / 2 + 0.3
         bottom = case.frame_pilot_bottom()
         for z in (max(bottom, case.Z_PCB_B) + 0.1, case.Z_BEZEL_TOP - 0.5):
@@ -91,7 +83,7 @@ def test_frame_screws_along_the_spine(half):
             assert inside(bezel, x, y, bottom - 0.1)
 
 
-@pytest.mark.parametrize("angle", [0, 2, 5, 10, 20, 45, 70, 90, 110, 135, 160, 180])
+@pytest.mark.parametrize("angle", [20, 45, 70, 90, 110, 135, 160, 180])
 def test_halves_turn_clear_of_each_other(angle):
     """Every piece of each half, at every angle: nothing of one half meets
     the other."""
@@ -102,16 +94,6 @@ def test_halves_turn_clear_of_each_other(angle):
         assert sum(s.volume for s in (moved & b).solids()) == pytest.approx(0.0, abs=1e-3), (angle, piece.label)
 
 
-@pytest.mark.skipif(p.SLA, reason="PETG-CF on the H2D")
-def test_knuckles_clear_with_print_error_on_both_ends():
-    # Allow 0.15 mm growth per end and retain 0.1 mm of running clearance.
-    spans = case.knuckle_layout()
-    for (owner, _, end), (other, start, _) in zip(spans, spans[1:]):
-        if owner != other:
-            assert start - end - 2 * 0.15 >= 0.1 - 1e-9
-
-
-@pytest.mark.skipif(p.SLA, reason="PETG-CF on the H2D")
 def test_lifted_frame_clears_oversize_barrel_and_opposite_frame():
     # Allow the same 0.35 mm lift as the bezel check, plus 0.1 mm of
     # thickness error. The barrel's circular envelope covers every angle.

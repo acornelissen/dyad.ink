@@ -23,27 +23,14 @@ bed:
 case-closed.step is the closed book, with both boards and panels, for a
 look in Fusion. inner-cover.dxf (two) and cover-window.dxf are the covers'
 outlines: MEC-23's tempered glass, or 0.6 mm picture-frame acrylic cut to
-it. leatherette-front.dxf (Half A's outer face, open round the front frame)
-and leatherette-back.dxf (Half B's, open round the mark) are the 0.5 mm
-leatherette on each flat outer face, seen from outside. rim-a and rim-b are
-the rims glued round each face over the leatherette's edge, printed visible
-face down, so the lip is the first two layers. No support.
-
-leatherette-wrap.dxf is the alternative to those two (Albert, 2026-12-05):
+it. leatherette-wrap.dxf is the 0.5 mm leatherette,
 back and front in one piece, seen from outside, joined by a tab across the
 spine over the flex span, so closed it covers the hinge flex. Tape it on
 each face only; the tab between the faces stays free. Its rims are
 rim-a-wrap and rim-b-wrap, open where the tab crosses the spine edge.
 
-With DYADINK_PROCESS=sla (`mise run case:sla`) the same case is written
-for resin at JLC3DP into mechanical/exports/case-sla (dip-3jm.44): the
-trays, bezels, frames, button-sprue (the six plungers on one runner) and
-the closed book. The jigs and cut sheets are the FDM run's.
-
-With DYADINK_FLEX_CLAMP=1 (`mise run case:clamp`) the trays clamp the hinge
-flex just past its connectors (dip-3jm.39), into mechanical/exports/case-clamp
-(case-sla-clamp with sla too). Only the trays and the bezels' board-mark
-groove differ: cut 2 mm foam tape to the flex's width and about 1.5 mm
+The trays clamp the hinge flex just past its connectors. Cut 2 mm foam
+tape to the flex width and about 1.5 mm
 across, and stick it to each bezel's underside over the flex slot.
 """
 
@@ -55,9 +42,7 @@ import case
 import model
 import params as p
 
-OUT = Path(__file__).resolve().parents[1] / "exports" / (
-    "case" + ("-compact" if p.COMPACT else "") + ("-sla" if p.SLA else "") + ("-clamp" if p.FLEX_CLAMP else "")
-)
+OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
 
 
@@ -77,12 +62,11 @@ def print_piece(half, name):
         "tray": lambda: case.tray(half),
         "bezel": lambda: case.bezel(half),
         "frame": lambda: case.frame(half),
-        "frame-guard": lambda: case.guarded_frame(half),
     }
     shape = pieces[name]()
     if half == "A":
         shape = case.place_a(shape, 180)
-    if name in ("frame", "frame-guard"):
+    if name == "frame":
         # Face down on the bed, for its finish and so each countersink opens
         # downwards and needs no support.
         shape = shape.rotate(Axis.Y, 180)
@@ -121,8 +105,6 @@ def closed_book():
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if half == "A":
             pieces.append(case.front_frame())
-            if not p.SLA:
-                pieces.extend(case.usb_edge_masks())
         for piece in pieces:
             placed = case.place_a(piece, 0) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
@@ -130,12 +112,12 @@ def closed_book():
     return Compound(children=solids, label="dyadink print case, closed")
 
 
-def write_print(shape, stem, out=OUT):
+def write_print(shape, stem):
     """One printed piece as stem.stl and stem.3mf, meshed alike."""
-    export_stl(shape, out / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
+    export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
     mesher = Mesher()
     mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
-    mesher.write(out / f"{stem}.3mf")
+    mesher.write(OUT / f"{stem}.3mf")
 
 
 def write_dxf(face, path):
@@ -145,12 +127,12 @@ def write_dxf(face, path):
     dxf.write(path)
 
 
-def rim_piece(half, wrap=False):
+def rim_piece(half):
     """A leatherette rim as it goes on the bed: its visible face down, so
     the lip is the first layers. Half A's local frame is mirrored, so its
     rim is mirrored back to come out true. With wrap, the rim open where
     the wrap's tab crosses the spine edge."""
-    rim = case.leatherette_rim_wrap(half) if wrap else case.leatherette_rim(half)
+    rim = case.leatherette_rim_wrap(half)
     if half == "A":
         rim = rim.mirror(Plane.YZ)
     return on_bed(rim)
@@ -163,12 +145,6 @@ def main():
             write_print(print_piece(half, name), f"{name}-{half.lower()}")
     write_print(front_frame_piece(), "frame-front")
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
-    if p.SLA:
-        write_print(on_bed(case.plunger_sprue()), "button-sprue")
-        print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
-        return
-    for half in ("A", "B"):
-        write_print(print_piece(half, "frame-guard"), f"frame-guard-{half.lower()}")
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
     for name, width, line in case.scoring_bars():
@@ -176,13 +152,9 @@ def main():
     write_print(display_jig_piece(), "jig-5-display")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
-    write_dxf(case.leatherette_cut("A"), OUT / "leatherette-front.dxf")
-    write_dxf(case.leatherette_cut("B"), OUT / "leatherette-back.dxf")
     write_dxf(case.leatherette_wrap(), OUT / "leatherette-wrap.dxf")
-    write_dxf(case.leatherette_wrap(spine_only=True), OUT / "leatherette-wrap-spine.dxf")
     for half in ("A", "B"):
-        write_print(rim_piece(half), f"rim-{half.lower()}")
-        write_print(rim_piece(half, wrap=True), f"rim-{half.lower()}-wrap")
+        write_print(rim_piece(half), f"rim-{half.lower()}-wrap")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 

@@ -2,16 +2,7 @@
 
 How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
 
-The default case uses PETG-CF on the H2D, printed frames screwed over the glass (dip-3jm.36), bare outer faces with one leatherette strip over the hinge flex, and the small pin hinge (dip-3jm.40). `mise run case` writes it.
-
-**Choose one set of parts before printing.** The dimensions below exclude the hinge and buttons. Both sets use the same glass, boards, pins and magnets. The 3MF files contain geometry only.
-
-| Build | Body | Bezel fastening |
-|---|---|---|
-| `mise run case` | 79.7 × 133.5 mm | Heat-set inserts for repeated assembly |
-| `mise run case:compact` | 78.9 × 131.9 mm | Ten M2 × 5 mm pan-head self-tappers for plastic, five per tray |
-
-For the compact case use all parts and cutting patterns from `mechanical/exports/case-compact/`, including the shorter plungers. Skip the inserts and their tools throughout this guide. Check a screw in a spare 1.6 mm pilot before assembly. Stop if the plastic splits or the thread strips. Drive the bezel screws by hand until snug. The drawings show the insert version.
+The 9 December Rev A field build uses printed frames over the glass, 0.5 mm leatherette on the flat outer faces and a small pin hinge. The body measures 79.7 × 133.5 mm per half, excluding the hinge and buttons. Run `mise run case` for the heat-set insert design.
 
 Each half is three printed pieces: a **tray** (outer face, walls up to the board, the lip and ledges the board sits in, heat-set inserts, hinge knuckles), a **bezel** (sits on the tray's walls, holds the panel, its cover and the closure magnets, clamps the board, screws down) and an inner **frame** (screws over the bezel, the cover glass and the screw heads). Half A also has a **front frame** over its cover window. Half A carries the main board, the cover display, USB-C, microSD and the long middle knuckle. Half B carries half-b, the cell and the trigger magnet.
 
@@ -32,7 +23,6 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 | `tray-a.stl`, `tray-b.stl` | Outer face down, as exported | PETG-CF with PLA support interfaces. They turn on 1.5 mm piano wire pins (Albert, 2026-11-19). Tree support from the plate under the outside of the hinge barrel, and on `tray-a`, painted support from the plate in the window pocket, under the display's ledge. Nothing else. The inserts go in after printing (section 2). `tray-b`'s debossed mark is two layers into the bed face: the third layer bridges the letters, so no support there |
 | `bezel-a.stl`, `bezel-b.stl` | Floor down, as exported | 0.2 mm layers are fine: the floor is 1.0 mm, five layers. The closure magnet pockets and the screw counterbores open upwards. No support |
 | `frame-a.stl`, `frame-b.stl` | Face down, as exported | The inner frames, 1.0 mm thick. Face down, so each countersink opens downwards. No support |
-| `frame-guard-a.stl`, `frame-guard-b.stl` | Face down, as exported | Optional pair **in place of** the two inner frames. Use only if the cable rolls towards the outside. Check it in section 7 before fitting the frames |
 | `frame-front.stl` | Face down, as exported | The frame over Half A's cover window, 1.5 mm proud of the face. No support |
 | `button-page.stl`, `button-top.stl` | Standing on the cap, as exported | Four page plungers and two square ones for MENU and SELECT. The flange's underside is a 45 degree taper, so no support. A brim helps them stay put |
 | `jig-1-strip.stl` to `jig-4-window-width.stl` | As exported, hook up | Scoring bars for the clear sheet (section 2). No support |
@@ -45,7 +35,8 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 - Inner covers, `inner-cover.dxf`, twice (65 × 117 mm). All three parts are rectangles, scored by hand along the printed scoring bars and snapped (section 2). Acrylic is past the H2D blade's 0.5 mm limit ([H2D tech specs](https://bambulab.com/en/h2d/tech-specs): 45° × 0.35 mm blade, 50 to 600 gf, 0.5 mm maximum, read 2026-10-25) and does not cut on a blue diode laser, which Bambu lists for dark acrylic only (0.5 mm PETG does cut on the blade). Keep the protective film on until the last step.
 - Cover window, `cover-window.dxf`, once (50 × 75 mm, 1.5 mm wider than the display each side), from the same sheet.
 - Don't use 1 mm sheet for the inner covers: it stands above the rim and the covers would press into each other when the book closes.
-- One piece of 0.5 mm leatherette from `leatherette-wrap-spine.dxf`, 34.01 × 13.5 mm. Leave the outer faces bare and omit both printed rims. The full-face patterns and rims are optional alternatives in section 8.
+- Cut one 0.5 mm leatherette wrap from `leatherette-wrap.dxf`. Print `rim-a-wrap.stl` and `rim-b-wrap.stl` visible face down without supports (section 8).
+- Use 2 mm foam tape for the hinge flex clamps (section 7).
 
 **Bench parts:**
 
@@ -60,18 +51,14 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 - Never put tape or glue on the cover display's face, and never let it hang by its FPC (Sharp LD-29205C handling precaution 12 and note 8-1-3, DSP-12).
 - For the cell: AWG28 stranded wire, 1.5 mm heatshrink, Kapton tape.
 
-- For the FDM USB-C edge mask, black electrically insulating PCB coating and a fine applicator. Keep the cured film at or below 0.05 mm.
-- For the FDM card slot, fine flat tweezers that open to 11.4 mm. The model allows straight tips 0.6 mm wide by 0.7 mm high over the last 9 mm.
-
 **Tools:** a heat-set insert tip for the soldering iron (or a clean conical tip), a driver to suit the M2 screws, a pin vice with 1.5 and 1.6 mm drills, a cut-off disc or hardened cutters for the wire, a fine file, tweezers, a thin blade, an acrylic scoring knife or a sturdy craft knife, calipers, a soldering iron, an SH 1.0 crimp tool, a multimeter.
 
 ## 2. Prepare the prints
 
 1. **Check Half A's handedness** (dip-3jm.6). STLs exported before 28 October 2026 printed `tray-a` and `bezel-a` as mirror images; reprint them if yours are older. Lay `tray-a` inner face up with its bottom edge, the one with the USB-C and microSD openings, towards you: the knuckles must be on the right, and the USB-C opening near them. On `bezel-a`, floor down, the USB-C cut-out in its bottom edge must also be at the right-hand end. Half B's pieces and the jigs were never affected.
-2. Remove the support under each barrel. Leave the 0.25 mm lead-ins at the entrances to the four press bores intact. Clean the pin bores at both ends of each tray. Check the 0.4 mm axial gaps between knuckles for strings or support residue.
+2. Remove the support under each barrel. Clean the pin bores at both ends of each tray.
 3. **Pin bores.** Half A's knuckles (the two end knuckles and the ends of the middle knuckle) hold the pins tight; Half B's two knuckles turn on them.
-   - Each of Half B's knuckles has a tight band, 2 mm long, in its middle, that gives the hinge a little friction. Wrap tape round the 1.6 mm drill 2 mm from its tip and run it into each end of each knuckle by hand, up to the tape, so the wire turns freely there.
-   - Run the 1.5 mm drill through each knuckle. That sizes the band to the wire. Try the wire in Half B alone: it should turn with a light drag. Too stiff: run the 1.6 mm drill through the band as well, and the hinge turns free.
+   - Run the 1.6 mm drill through Half B's knuckles by hand, so the wire turns freely.
    - Try the wire in Half A's bores. It should press in firmly. If it will not go, open them with the 1.5 mm drill and plan to fix the pins with a drop of CA.
 4. **Buttons.** Each button is a printed plunger in a bore through the wall. Clear any strings from the bores with the blade, and push each plunger in from inside the tray, cap first: the four elongated ones go in the fore-edges, the two square ones in the top edges. Each should slide freely and stop on its flange. They stay in from here on; the board holds them once it is in.
 5. **Inserts.** Each tray has five holes in the top of the wall the bezel sits on: three in its fore-edge, and one at the spine end of the top and of the bottom wall. On Half A the bottom one stands just fore of the USB-C opening. Press an M2 × 4 insert into each with the iron at the insert maker's setting for PETG, straight down, until its top is flush with the wall's top face; don't push it below. Let them cool, then run a screw into each and out again, so the threads are known to work before there is a panel to break. The frames' screws need no inserts.
@@ -85,21 +72,12 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
    ![Using the scoring bars: the bar in section, the cut order, and the snap](figures/scoring-jig.svg)
 
-### If it is the resin case (`mise run case:sla`)
-
-The same steps, with these changes (dip-3jm.44; the reference model README's "SLA resin" section has the reasons):
-
-- **No inserts.** Heat-set inserts crack resin. Drill each of the ten 1.6 mm pilots in the trays to 1.6, and each frame pilot too: resin holes print small. The bezel screws are M2 × 5 pan-head self-tappers for plastic; drive them snug, no more.
-- **Buttons come on a sprue.** Cut each plunger off `button-sprue` at its gate with flush cutters and sand the nub flush with the flange's edge; it sits hidden in the wall. Four elongated, two square, as above.
-- **Pin bores.** Expect to open Half B's with the 1.6 mm drill and Half A's with the 1.5, then fix the pins with a drop of CA if they go in loose.
-- The glass pockets are 0.1 mm a side larger, so a cover can sit slightly off centre: centre it by eye before the frame goes on.
-
 ## 3. Join the trays
 
 1. Cut two pins 16.5 mm long and file the ends square.
 2. Lay the trays open flat, inner faces up, and mesh the knuckles: at each end, Half A's outer knuckle, Half B's knuckle, then Half A's middle knuckle.
 3. Push a pin in from each end face until it is flush. It runs through Half B's knuckle into a blind hole in Half A's middle knuckle.
-4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180, either side of the gap the flex loops into. Nothing should bind on the way. The pins give the hinge no friction: the closure magnets hold the book shut, and nothing holds it part open.
+4. Swing the hinge from closed to flat. The rims meet at 0 degrees and the stop feet under the barrel meet at 180, either side of the gap the flex loops into. Nothing should bind on the way. Half B should turn freely on the pins. The closure magnets hold the book shut.
 
 ![The knuckles along the spine, and one end cut along the axis showing the pin through Half A's end knuckle and Half B's knuckle into a blind hole in Half A's middle knuckle](figures/hinge-pins.svg)
 
@@ -168,8 +146,6 @@ The steps are as above, with four tails and no splice:
 
 ## 6. Build each half's sandwich
 
-**Half A, before fitting the board.** On the unpowered board, dry-fit J1 in the USB-C pocket and check the plug seats. Remove the board. Mask the connector and apply the black insulating finish only to the two exposed 0.8 mm PCB edges beside J1, about 1.85 mm outwards from each side of the notch. Keep it off the shell, contacts, solder joints and board faces. Follow the coating maker's cure instructions, then recheck cable seating. The finish hides the board edge and leaves the printed opening unchanged.
-
 Each half goes in as one sandwich: bezel, panel and board, plugged together upside down on the bench, then lowered into the tray (section 7). The FPCs plug into connectors on the board's component side, which faces the floor once installed, so they have to be plugged before the board goes in.
 
 For each half:
@@ -205,7 +181,7 @@ For each half:
 
 ## 7. Hinge flex and install
 
-**If it is the clamp case** (`mise run case:clamp`, dip-3jm.46), stick on each half's foam before the flex goes in. Each tray's slot in the spine wall has a printed floor level with the flex's underside, and the foam presses the flex on to it, so the flex can't work out of its connector.
+**Fit the foam before inserting the flex** (dip-3jm.46). Each tray has a floor in the spine slot. Foam on the bezel presses the flex against this floor to keep it seated in the connector.
 
 - With the sandwich on the cloth, board side up (section 6, step 3), cut a strip of 2 mm foam tape about 4 × 14 mm. Don't try to cut it 1.5 mm wide: a strip that narrow curls and stretches as it comes off the liner.
 - Peel it and lay it on the bezel's underside, centred on the hinge connector (J6 on Half A, J1 on Half B), with one long edge pressed against the board's edge, which acts as a fence. The rest overhangs the bezel's spine edge.
@@ -221,27 +197,12 @@ For each half:
 6. Lay the flex across the gap in the barrel and drop the free end into **Half B's spine notch** (open to the rim). Hold Half B's sandwich over its tray as in step 2, plug the flex into J1 and the cell's lead into J4, and lower it. Press it home as in step 3. Check the plug and its tails lie in the gap in front of the cell, then screw the bezel down with its five screws.
 7. Close and open the book slowly a few times, watching the flex in the barrel gap: it should roll round the axis, never kink or pull on a connector. The figure at the top, C, shows its path when closed.
 
-**Optional inside guards (dip-3jm.50).** First watch the 27 mm flex without the inner frames. It must bow towards the leatherette throughout the turn. If it rises towards the screens, use the standard inner frames. Never force the bow over or crease the cable. Check that the half-millimetre rounds at the slot exits are smooth and free of strings.
-
-Fit the two guarded frames with the usual frame screws. The short lips meet across a 1.1 mm seam when open flat. Centre them between the knuckle ends. Turn the hinge slowly through its range before attaching the wrap, then again with the wrap temporarily held in place. Stop if either lip touches the other, the cable rubs or pulls, or the cover springs open. Fit the standard frames if needed. The guard reduces exposure but leaves small gaps for movement. Use the one-piece leatherette strip outside with either pair.
-
 ## 8. Outside
 
 1. **Cover window.** The display is already held by its pads; the window only covers the aperture. Blow dust off the display's face through the aperture with an air blower; if it still needs cleaning, wipe it lightly with IPA (Sharp LD-29205C handling precaution 11). Put thin double-sided tape, about 0.1 mm, on the pocket's floor round the aperture, never on the display, and press the window into its pocket in Half A's face. It sits about 0.1 mm below the face, never proud; the tape takes up the rest, so it can't rattle. Then lay `frame-front` over it, its opening on the display, and drive its four M2 × 5 countersunk screws through it and the face into the bosses inside the tray. Snug, no more: they cut their own thread. The frame laps the glass's edge and holds it.
 2. **Inner covers and inner frames.** Last of the inside work, to keep dust off the panels. Clean each panel's face, peel the cover's film, put transfer tape on the bezel's 1 mm step round the pocket (not on the panel), and press the cover in. It sits flush with the rim. Lay the inner frame on the bezel, the closure magnets coming up through its holes, and drive its ten M2 × 4 countersunk screws: one near each of the four corners (Half A's bottom spine one 11.5 mm up the spine, above the USB-C opening), one midway along the top strip and one along the bottom, two along the fore-edge between the bezel screws, and two along the spine at y 30 and 85. Start with the corners. The frame's spine edge stands 0.2 mm in from the spine face, so the other half's knuckles pass it closing. Snug, no more. The frame covers the bezel's screw heads, the panel's border and the glass's edge.
-3. **Spine strip.** Cut `leatherette-wrap-spine.dxf` at 1:1. Mark 5 mm from each short end on the underside. Apply thin transfer tape to those two ends only. Centre the strip between the knuckles with the book shut, leaving 0.3 mm at either end of the gap. Align the marks with the two spine edges and leave the middle 24.01 mm free over the flex. Temporarily secure both ends and check the full opening motion before bonding. The strip must roll freely without pulling the cable or holding the book open.
-
-### Optional full-face coverings
-
-Use these instead of the spine strip only if covering the faces.
-
-1. **Leatherette** (dip-3jm.36). `leatherette-front.dxf` goes on Half A's outer face and `leatherette-back.dxf` on Half B's, each drawn as seen from outside, one piece each. Each lies on the face's flat, 1.3 mm inside the flat's edges, where its bevel starts, leaving a bare 1.0 mm strip round it for the rim. The front's opening goes round the front frame, which stands 1.0 mm proud of it; the back's window leaves the debossed mark bare.
-2. **Rims** (2026-11-30). Glue `rim-a` round Half A's face and `rim-b` round Half B's, lip side down: the body on the bare strip, its outer edge on the flat's edge where the bevel starts, and the lip over the leatherette's edge. Glue the body only, with a thin line of gel superglue on the bare strip; keep glue off the leatherette and the lip. The rim stands 1.0 mm proud of the face, 0.5 mm of the leatherette.
-   - **Wrap instead** (2026-12-05). Cut `leatherette-wrap.dxf` in place of the two pieces: back on the left, front on the right, seen from outside, joined by a tab across the flex span. Lay the back, close the book, run the tab round the spine and lay the front, so the tab runs round the spine, not across it. Tape the faces only, never the tab between them. Use `rim-a-wrap` and `rim-b-wrap`, open where the tab crosses each spine edge.
-
-### Using the FDM microSD slot
-
-J2 is push-pull. Slide the card in straight and use the closed tips to seat it gently. To remove it, grip the two short exposed sides of the card through the ends of the slot, about 2 mm in from its trailing edge. Pull straight out. The flared centre notch lets a tip find the tail. Avoid levering against the board or forcing a tip between the card and the PCB. The resin case retains the original narrower T-slot.
+3. **One-piece wrap.** Cut `leatherette-wrap.dxf` at 1:1. Seen from outside, the back lies on the left and the front on the right. Dry-fit the back, close the book and lay the 13.5 mm wide tab over the flex with 26.3 mm free between the two spine edges. Align the front around the window frame. Tape only the flat faces. Leave the tab free to fold and check that the book opens fully without pulling the cable.
+4. **Rims.** Fit `rim-a-wrap` and `rim-b-wrap` lip down over the leatherette edges. Align their gaps with the hinge tab. Glue only the rim bodies to the bare 1 mm strip around each face with a thin line of gel superglue. Keep adhesive off the lips, leatherette and flex.
 
 ## 9. Taking it apart
 
@@ -267,7 +228,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat and a whole ledge under the display, now 0.5 mm thick; the window sits just below the face.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): that your cables seat in the 12.55 × 6.7 mm opening, sized for USB-IF's largest overmould; 11 × 5 was too small. Its ends are full round since 2026-11-25, to show less of the board: note any cable whose overmould has squarer corners and won't go in.
-- **microSD** (dip-3jm.27). Check the printed bridge for sag and strings. Confirm the card seats, the tips grip both sides and the card comes out without scraping the PCB.
+- **microSD** (dip-3jm.31): that tweezers pull a card out through the T-slot, one tip in the notch under the card and one over it.
 - **J4** (dip-3jm.22): that the battery plug and its tails fit the 5 mm between the cut-out edge and the cell, and the leads lie in the recess and along the cut edge without lifting the board.
 - **Antenna** (MCU-02): RSSI against the dev kit.
 - **Cover display** (dip-3jm.7): that it lands inside its guides without being pushed, that it doesn't rattle when the book is shaken, that the whole active area shows through the aperture, and that no uneven patches appear over the pads.
