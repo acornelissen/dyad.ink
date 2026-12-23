@@ -110,7 +110,7 @@ Things to check on the print: that each board drops into its lip without forcing
 Printed black frames screwed down over the glass (Albert, 2026-11-14, dip-3jm.36), in place of the black vinyl masks the case had before. Each frame prints face down, so its countersinks open downwards.
 
 - **Inner frames**, 1.0 mm thick, out to the bezel's edges. Each opens inside the panel's active area at every tolerance (0.75 mm in across, 0.8 along, about six pixels a side), since a grey band runs inside the drawing's viewing area up to the pixels (Albert's photo of a bare panel, 2026-11-24; `case.frame_window`). Each laps its cover glass at least 5.4 mm a side and covers the bezel's screw heads, the panel's grey border, the frontlight strip and the FPC folds. The glass sits flush with the bezel's top and the frame bears on it.
-- **The halves meet on the frames**, so the rim, the hinge axis and everything set from them stand 1.0 mm higher: 22.0 mm closed. The hinge flex's worst path is 26.0 mm, so the case takes a 27 mm flex (`PRINT_HINGE_FLEX_LENGTH`). The trigger magnet sits 2.0 further from U8, so it is two 6 x 2 N52 discs (1.61 times the trip field; two 5 x 2 would give 1.14). The closure magnets come up through the frames, flush.
+- **The halves meet on the frames**, so the rim, the hinge axis and everything set from them stand 1.0 mm higher: 22.0 mm closed. The field build used 27 mm artwork. See the [revised hinge lengths](#rev-a-hinge-flex-lengths) before ordering. The trigger magnet sits 2.0 further from U8, so it is two 6 x 2 N52 discs (1.61 times the trip field; two 5 x 2 would give 1.14). The closure magnets come up through the frames, flush.
 - **Inner frame screws**: ten M2 x 4 countersunk self-tappers each, straight into 1.6 mm pilots in the bezel (Albert: screws into the plastic, no inserts): one in each fore corner, where the six-screw frames lifted (Albert, 2026-11-25), one near each spine corner, where the ten-screw frames lifted and caught the other half's knuckles (Albert, 2026-12-05; Half A's bottom one 16.8 mm off, past the USB-C opening), one midway along the top strip and one along the bottom, two along the fore-edge between the bezel screws, and two along the spine (below). Each frame's spine edge stands 0.2 mm in from the spine face (FRAME_SPINE_SETBACK; FDM only), so the knuckles turn 0.5 clear of it, and the spine countersinks keep 1.0 to it rather than MEC-07's 1.2 (Albert accepted). The pilots stop 0.3 past the screw's tip, over 0.4 mm of bezel.
 - **Front frame**, 1.5 mm proud of Half A's face round the cover window, so it guards the glass's face too. It laps the window glass 2.0 mm or more a side and opens over the aperture; the glass lies 0.2 mm below the face under it. Four M2 x 5 countersunk self-tappers come in from outside, through the face, into blind pilots in bosses that stand from the tray's floor to 0.3 mm under the board, where the board has no part: at y 53 and 100, 9.5 from the spine and at 65.5. The spine side's corners are taken by a tall part and the antenna cable's channel. The front frame stands 1.0 mm proud of the leatherette.
 - **Leatherette.** The one-piece wrap covers both flat faces. Glue the printed rims around the outer edges, leaving the tab free across the hinge. The lips stand 0.6 mm off the face and overlap the wrap by 0.7 mm.
@@ -120,7 +120,27 @@ Printed black frames screwed down over the glass (Albert, 2026-11-14, dip-3jm.36
 
 Albert, 2026-11-27 (dip-3jm.40): thin frames bulged at the spine and kept the book from closing on the 11 mm barrel. The knuckles are a 5.0 mm barrel on the 1.5 mm pins, 1.65 mm (four lines) round the 1.7 run bore. The axis stands 0.6 above the rim and 2.73 outside the spine edge, as near as the other half's knuckles allow: their sweep passes 0.3 clear of each rim's spine corner, so nothing of the hinge turns inside the spine face. Closed, the spine stands 5.2 mm proud of the spine edge; open flat the spine edges are 5.5 apart. The bezels and frames have no spine arc and run out to the spine face, and the sandwich drops straight in. Each frame takes two screws along the spine, 1.2 mm in from the spine face round the countersink (x 3.2), at y 30 and 85; each countersink stands 2 mm off the flex span. The strip is 4.8 wide, too narrow for MEC-07 both ways: beside the glass's 0.4 mm ledge at the bezel's top each pilot keeps 0.8 (two lines) towards the glass (Albert).
 
-**Hinge flex clamp** (dip-3jm.46). The slot floor supports the flex up to 1.45 mm from the connector mouth, with an R0.5 outer edge. Stick 2 mm foam tape under the bezel beside the board. It compresses to about 1.27 mm against the flex. Check the actual connector height because `FH34_SLOT_HEIGHT` is a placeholder.
+**Hinge flex clamp** (dip-3jm.46). The slot floor supports the flex up to 1.45 mm from the connector mouth, with an R0.5 outer edge. Stick 2 mm foam tape under the bezel beside the board. It compresses to about 1.27 mm against the flex. The printed clamp retains its original 0.50 mm slot height. Check compression on the assembled boards.
+
+### Rev A hinge flex lengths
+
+![Socket section and hinge sweep](../exports/rev-a-hinge-fit.png)
+
+Measure tip to tip including both stiffened ends. At J6 and J1 the footprint origin is 4.50 mm inside the case spine. The [24-pin STEP](../../hardware/lib/dyadink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step) has a mouth at Y = −1.55 and a stop at −0.05 mm, checked between contacts and near the slot edge. Full seating gives 1.50 mm insertion and 4.45 mm from spine to tip on each half. The old 5.75 mm estimate added 2.60 mm overall. The nominal slot centre is 0.494 mm above the mounting plane.
+
+The [Hirose FH34SRJ catalogue](https://www.hirose.com/product/p/CL0580-1255-6-50) shows 1.50 ± 0.30 mm of exposed contact and a 2.50 ± 0.30 mm stiffener on pp. 8–9. Those dimensions do not specify insertion tolerance. Check the seating line as shown on p. 17. The [Rev B FH34D](https://www.hirose.com/en/product/p/CL0580-1279-0-50) has only a box model here. Its seat remains unverified.
+
+Shortest planar path in mm at 0.01° intervals, allowing R0.42 bends in the 0.07 mm body. The CNC sweep includes the 0.50 mm ledge.
+
+| Case | Closed | Peak | Flat | Trial length | Spare at peak |
+|---|---:|---:|---:|---:|---:|
+| 9 December FDM | 22.57 | 23.40 at 40.65° | 14.37 | 24.50 | 1.10 |
+| CNC A-02 | 18.67 | 19.44 at 46.63° | 13.47 | 20.50 | 1.06 |
+
+The 25 and 27 mm cables leave 1.60 and 3.60 mm respectively at the FDM peak. Try the existing 25 mm cable first. Keep the 0.60 mm lateral jog when making samples. The planar sweep ignores twist, foam compression and seating variation. With the R2.10 repeated-bend target the minimum peaks rise to 24.57 and 20.60 mm before slack. Neither shorter trial meets that target. Check bends and cycle life before ordering a batch.
+
+Mark each end at the socket mouth fully seated. Check for movement and continuity through 40–50°, then check for pinching closed and a protruding loop flat. Repeat with the one-piece wrap temporarily taped on. The trial lengths have no released artwork.
+
 
 ## M2 CNC case
 
@@ -149,7 +169,7 @@ The ordered resin rehearsal (dip-s5l.21) predates the one-piece wrap. Rehearse t
 
 Start with a paper template. With the book closed, align the window and both inset panels. Use temporary tape on the faces only. Leave the strip across both borders and the entire hinge free. The closed STEP models 0.5 mm leatherette over 0.1 mm tape and two tangent bends. The 20.5 mm run is a trial length for the CNC stack. Check the [cable and fold](../../docs/cnc-release.md#one-piece-wrap-trial) before final bonding.
 
-Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734); ten M1.6 x 5 countersunk screws (ISO 7046) for the bezels, twenty M1.6 x 2 for the inner frames and four M1.6 x 4 for the front frame; four 5 x 2 N52 closure magnets and one for the trigger; a trial 23.1 mm straight Rev A hinge flex (`CNC_HINGE_FLEX_LENGTH`); thin transfer tape; epoxy. The print's display jig (`jig-5-display.stl`, `mise run case`) places the cover display: it registers on the board.
+Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734); ten M1.6 x 5 countersunk screws (ISO 7046) for the bezels, twenty M1.6 x 2 for the inner frames and four M1.6 x 4 for the front frame; four 5 x 2 N52 closure magnets and one for the trigger; a trial 20.5 mm Rev A hinge flex (`CNC_HINGE_FLEX_LENGTH`); thin transfer tape; epoxy. The print's display jig (`jig-5-display.stl`, `mise run case`) places the cover display: it registers on the board.
 
 How it goes together: the closure magnets are epoxied into the bezels' pockets, poles opposite between the halves, and the trigger magnet into Half B's boss. The plungers go into their bores from inside the tray. Each board is taped to its bezel's underside, on the groove; the panel goes into the bezel's pocket, tape down, on to the 2 mm perimeter ledge on A or the board on B, its tails through the bezel into the board; the sandwich drops into the tray on to the ledges, inside the lip, and five screws hold it. The cover goes on the bezel round the panel; the inner frame over it, the cover's border taped to its lap, ten screws. The halves join on the two dowels, pressed through Half A's end knuckle and Half B's into Half A's middle knuckle at each end. Then the cover window on its tape into its pocket and the front frame over it.
 
@@ -210,8 +230,7 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `FPC_THICKNESS` = 0.3: not stated at the fold; 0.3 is the thickness at the contacts, stiffener included (Good Display, 2026-10-08), so it errs thick.
 - `FPC_BEND_RADIUS_MAX` = 2.5: the largest bend radius the connector positions take. Each tail ends where it would at this radius with no straight drop, and a tighter bend drops further before it turns. Good Display's minimum is 1.0 (2026-10-08), so this is only how loosely the real fold may set; if the fit check shows it sets looser, the connectors move down.
 - `FPC_CLEARANCE` = 0.5: from each FPC to the notch it folds through, from the fold to the case wall, and the margin on its part keep-out.
-- `FH34_FPC_END` = 1.25: where an inserted FPC's end sits above the FH34SRJ footprint origin. The catalogue gives no insertion depth; the fold's straight drop takes up the error.
-- `FH34_SLOT_HEIGHT` = 0.5: the FPC's mid-plane below the board inside an FH34SRJ, which is 1.0 mm high. Not drawn. Sets where the hinge flex leaves each connector.
+- `FH34_FPC_END` = 1.25 and `FH34_SLOT_HEIGHT` = 0.5 remain legacy layout assumptions. The Rev A hinge sweep uses the STEP seat above.
 - `HINGE_FLEX_END_LENGTH` = 4.0: the straight, stiffened length at each end of the hinge flex, Hirose's 2.5 mm stiffener plus 1.5 mm.
 - `HINGE_FLEX_SLACK` = 1.0: hinge flex length over its tightest closed path. The printed prototype sets the real slack (MEC-09), and three lengths are made: `HINGE_FLEX_VARIANTS`.
 - `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.

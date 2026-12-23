@@ -40,7 +40,7 @@ This is the third design. The second (dip-3jm.17) fixed the first print's 0.3 mm
 
 **Bench parts:**
 
-- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, the 27 mm hinge flex in black (JLCPCB; the 36 mm one creases and stands out of the spine, dip-3jm.23, and the 25 mm one is 1.2 mm short once the frames are on), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
+- Both Rev A boards, both panels (GDEQ0426T82-FL01C), the cover display (LS032B7DD02), the cell (Jauch LP305166JH+PCM) and its NTC (Semitec 103JT-075), a clone SH 1.0 3-pin housing and three contacts, a Rev A hinge flex (27 mm field artwork, 25 mm for a fit check or [24.5 mm for a shorter trial](../mechanical/reference/README.md#rev-a-hinge-flex-lengths)), the M1 antenna (Kyocera AVX W3P35X8W04-U150D3B0A).
 - 1.5 mm piano wire for two pins, each 16.5 mm long, plus a spare.
 - Six N52 discs: four 5 × 2 mm for closure, two 6 × 2 mm stacked to trigger the hall sensor.
 - Ten M2 × 4 mm heat-set inserts, 3.5 mm OD, and ten M2 × 5 screws, socket or pan head, for the bezels: five of each per half.
@@ -224,7 +224,7 @@ Record findings on dip-3jm.1, and on the bead named. dip-3jm.19, .20 and .21 are
 - **Lid sensor** (INP-03): U8 trips only when fully closed (INP-04). The frames, the thicker bezels and the raised hinge open the closed gap past the schematic's 7.5 to 8.3, which leaves about 1.61 times the trip field with two 6 × 2 discs: check it trips every time.
 - **Closure** (dip-3jm.48). Dry-fit the empty shells, then check again with the frames screwed down and finally with the flex fitted. Close slowly through the last 10°. Check for lifted spine corners and rubbing at each knuckle. If the fore-edge springs open only with the flex fitted, check its routing and length before changing the hinge.
 - **Hinge** (dip-3jm.40): that the small pin hinge turns freely, and that nothing of it stands past the spine face beyond the barrels.
-- **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings, now it is the 27 mm flex.
+- **Hinge flex** (dip-1qi): how exposed it looks in the barrel gap, and how it behaves over a few hundred openings with the chosen length.
 - **Print** (dip-3jm.9, dip-3jm.11): no support trapped under the knuckles; the support in the window pocket comes away clean and leaves a flat seat and a whole ledge under the display, now 0.5 mm thick; the window sits just below the face.
 - **Cell leads** (dip-3jm.10): the leads and NTC leads lie flat past the ledge.
 - **USB-C** (dip-ul1): that your cables seat in the 12.55 × 6.7 mm opening, sized for USB-IF's largest overmould; 11 × 5 was too small. Its ends are full round since 2026-11-25, to show less of the board: note any cable whose overmould has squarer corners and won't go in.

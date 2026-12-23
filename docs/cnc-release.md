@@ -25,17 +25,17 @@ Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 ×
 
 ### Cable choice
 
-Rev A CNC's nominal shortest path peaks at 22.048 mm near 46.6° and falls to 16.073 mm flat (`cnc_case.flex_path`, sampled every 0.1°). The 23.1 mm trial target leaves 1.05 mm at the peak and 7.03 mm flat. The peak has only 0.05 mm above the model's 1 mm slack allowance. This calculation cannot predict walkout. The printed case already showed a mismatch between predicted and observed slack (dip-3jm.39).
+The [Rev A connector section and sweep](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) give 1.50 mm nominal insertion per end. The A-02 path peaks at 19.44 mm near 46.6° and falls to 13.47 mm flat. A 20.5 mm trial leaves 1.06 mm at peak and 7.03 mm flat. The margin over the 1 mm allowance is only 0.06 mm. Check for walkout on the bench (dip-3jm.39).
 
 The path is a planar estimate. The two socket centres differ by 0.60 mm along the spine. The simple circular open loop enters the bezels. A tangent U fold at full length clears the metal with R0.55 at the exits and R1.35 at the crown. Both fall short of 30 times the 0.07 mm trial thickness. Verify actual cable construction, folding and fatigue before treating this as a production design.
 
-The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before choosing a straight flex length. Do not transfer the print's 27 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
+The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 27 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
 ### One-piece wrap trial
 
 The CNC wrap supersedes the two separate skins. Use the [CNC pattern and fitting instructions](../mechanical/reference/README.md#m2-cnc-case). Check the trays against the revision with the 14.1 mm opening and the local break through each 2 mm border. The earlier resin set cannot validate these features.
 
-For dip-s5l.25, check cable retention first without the wrap, then with it taped in place. The 20.5 mm trial bridge assumes a 23.1 mm cable with 11.6 mm between exits. Watch the first few degrees for tension. Open slowly through 90° to 180° and watch for a crease, chafing, socket movement or a trapped edge. Try it on a table too. The old fold study predates the asymmetric stack. Measure the actual assembly before approving the cut length or ordering metal.
+For dip-s5l.25, check cable retention first without the wrap, then with it taped in place. The 20.5 mm trial bridge assumes a 20.5 mm cable with 11.6 mm between exits. Watch the first few degrees for tension. Open slowly through 90° to 180° and watch for a crease, chafing, socket movement or a trapped edge. Try it on a table too. The old fold study predates the asymmetric stack. Measure the actual assembly before approving the cut length or ordering metal.
 
 ## Rev A drawing review
 
