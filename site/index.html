@@ -184,20 +184,42 @@
     <div class="screens">
       <div class="screen">
         <div class="spread">
-          <img src="img/fw-home-a.png" alt="Panel A: date, time and where you stopped" width="480" height="800" loading="lazy">
+          <img src="img/fw-reading-a.png" alt="Panel A: a page of The Count of Monte Cristo" width="480" height="800" loading="lazy">
+          <span class="spread-spine" aria-hidden="true"></span>
+          <img src="img/fw-reading-b.png" alt="Panel B: the next page, with the chapter title above" width="480" height="800" loading="lazy">
+        </div>
+        <div class="screen-text">
+          <h3>Reading</h3>
+          <p>Two pages at a time. The book's title runs over panel A and the chapter over panel B, with the page, time and progress along the bottom.</p>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="spread">
+          <img src="img/fw-home-a.png" alt="Panel A: the date, time and the last line read" width="480" height="800" loading="lazy">
           <span class="spread-spine" aria-hidden="true"></span>
           <img src="img/fw-home-b.png" alt="Panel B: the current book with its cover, progress and the main menu" width="480" height="800" loading="lazy">
         </div>
         <div class="screen-text">
           <h3>Home</h3>
-          <p>The day, the time and where you stopped on the left. The book you're reading and the menu on the right.</p>
+          <p>The day and the last line you read on the left. The book you're reading and the menu on the right.</p>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="spread">
+          <img src="img/fw-lookup-a.png" alt="Panel A: the page with the word “with” selected" width="480" height="800" loading="lazy">
+          <span class="spread-spine" aria-hidden="true"></span>
+          <img src="img/fw-lookup-b.png" alt="Panel B: the dictionary entry for “with”" width="480" height="800" loading="lazy">
+        </div>
+        <div class="screen-text">
+          <h3>Look up</h3>
+          <p>Pick a word on the page and its dictionary entry opens on panel B, beside the text.</p>
         </div>
       </div>
       <div class="screen">
         <div class="spread">
           <img src="img/fw-menu-a.png" alt="Panel A: the reader menu" width="480" height="800" loading="lazy">
           <span class="spread-spine" aria-hidden="true"></span>
-          <img src="img/fw-menu-b.png" alt="Panel B: the book's title, author and progress" width="480" height="800" loading="lazy">
+          <img src="img/fw-menu-b.png" alt="Panel B: the book's title, author, chapter and progress" width="480" height="800" loading="lazy">
         </div>
         <div class="screen-text">
           <h3>Reader menu</h3>
@@ -225,47 +247,26 @@
       <span class="num">4</span>
       <h2>Cover display layouts</h2>
     </div>
-    <p style="max-width:42em; margin-bottom:0.4rem;">Five layouts for the front cover's memory LCD, each with optional elements: clock, battery, charging indicator, progress. The ULP updates the clock band each minute at negligible power.</p>
-    <div class="layouts">
-      <div class="layout-card">
-        <div class="lcd">
-          <div class="lcd-cover"></div>
-          <div class="lcd-time">14:32</div>
-        </div>
-        <div class="layout-name">Cover + clock</div>
-      </div>
-      <div class="layout-card">
-        <div class="lcd">
-          <div class="lcd-cover" style="height:70%"></div>
-        </div>
-        <div class="layout-name">Cover only</div>
-      </div>
-      <div class="layout-card">
-        <div class="lcd">
-          <div class="lcd-time-lg">14:32</div>
-          <div class="lcd-bar short"></div>
-          <div class="lcd-bar"></div>
-        </div>
-        <div class="layout-name">Clock</div>
-      </div>
-      <div class="layout-card">
-        <div class="lcd">
-          <div class="lcd-bar"></div>
-          <div class="lcd-bar short"></div>
-          <div class="lcd-bar"></div>
-          <div class="lcd-bar"></div>
-        </div>
-        <div class="layout-name">Book info</div>
-      </div>
-      <div class="layout-card">
-        <div class="lcd">
-          <div class="lcd-cover"></div>
-          <div class="lcd-time">14:32</div>
-          <div class="lcd-pet">~(&gt;_&lt;)~</div>
-        </div>
-        <div class="layout-name">With cover pet</div>
-      </div>
+    <p style="max-width:42em; margin-bottom:0.4rem;">Ten layouts for the front cover's memory LCD: cover and clock, cover only, a custom image, a large clock, book info, a highlight, if found, the last line read, a literary clock, and a word you looked up. The ULP draws the clock band each minute at negligible power.</p>
+    <div class="lcd-shots">
+      <figure class="lcd-shot">
+        <img src="img/fw-cover-only.png" alt="The book's cover art, dithered to one bit" width="336" height="536" loading="lazy">
+        <figcaption>Cover only</figcaption>
+      </figure>
+      <figure class="lcd-shot">
+        <img src="img/fw-cover-book-info.png" alt="Title, authors and a progress bar at 19%" width="336" height="536" loading="lazy">
+        <figcaption>Book info</figcaption>
+      </figure>
+      <figure class="lcd-shot">
+        <img src="img/fw-cover-last-line.png" alt="The book's title above the last line read" width="336" height="536" loading="lazy">
+        <figcaption>Last line read</figcaption>
+      </figure>
+      <figure class="lcd-shot">
+        <img src="img/fw-cover-if-found.png" alt="A note asking for contact details in if_found.txt on the SD card" width="336" height="536" loading="lazy">
+        <figcaption>If found</figcaption>
+      </figure>
     </div>
+    <p class="screens-note">Captured from the device. The clock band and cover pet are drawn by the ULP, so they aren't in these captures.</p>
   </section>
 
   <!-- Controls -->

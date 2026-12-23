@@ -279,46 +279,30 @@ img { max-width: 100%; display: block; }
 
 .block.primary .block-part { color: var(--rule); }
 
-/* ---- cover display layouts ---------------------------------------------- */
+/* ---- cover display captures --------------------------------------------- */
 
-.layouts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.8rem;
-  margin-top: 1rem;
-}
-
-.layout-card {
-  border: 2px solid var(--ink);
-  padding: 0.65rem;
-  text-align: center;
-}
-
-.lcd {
-  width: 48px;
-  height: 76px;
-  margin: 0 auto 0.5rem;
-  border: 1.5px solid var(--ink);
-  background: var(--lit);
+/* The LCD is 336 px wide at 200 ppi, about 43 mm: 160 CSS px. */
+.lcd-shots {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px;
-  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 1.2rem;
 }
 
-.lcd-cover { width: 70%; height: 50%; background: var(--rule); }
-.lcd-time { font-size: 6px; font-weight: 700; }
-.lcd-time-lg { font-size: 10px; font-weight: 700; }
-.lcd-bar { width: 80%; height: 1.5px; background: var(--rule); }
-.lcd-bar.short { width: 50%; }
-.lcd-pet { font-size: 7px; color: var(--soft); }
+.lcd-shot { margin: 0; }
 
-.layout-name {
+.lcd-shot img {
+  width: 160px;
+  height: auto;
+  border: 2px solid var(--ink);
+  background: var(--lit);
+  mix-blend-mode: multiply;
+}
+
+.lcd-shot figcaption {
   font-size: 0.72rem;
   font-weight: 700;
+  margin-top: 0.4rem;
 }
 
 /* ---- firmware features -------------------------------------------------- */
