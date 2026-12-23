@@ -73,6 +73,35 @@ img { max-width: 100%; display: block; }
   max-width: 38em;
 }
 
+/* ---- wireframes --------------------------------------------------------- */
+
+.wire { margin: 0; }
+.wire img { display: block; width: 100%; height: auto; }
+.wire-hero { margin-top: 2.5rem; max-width: 520px; }
+
+.wires {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.wire figcaption {
+  font-size: 0.8rem;
+  color: var(--soft);
+  margin-top: 0.5rem;
+}
+
+.wire-note {
+  font-size: 0.8rem;
+  color: var(--soft);
+  margin-top: 1.2rem;
+}
+
+@media (max-width: 40rem) {
+  .wires { grid-template-columns: 1fr; }
+}
+
 /* ---- sections ----------------------------------------------------------- */
 
 .section {
