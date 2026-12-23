@@ -1,0 +1,459 @@
+/* dyad.ink project site. Shares the Kindle installer's e-ink design system:
+   cool paper, true black ink, Archivo, sharp edges. */
+
+:root {
+  --paper: #e6e7e3;
+  --lit: #f7f7f5;
+  --ink: #000;
+  --soft: #4d4e4a;
+  --rule: #a9aaa5;
+  --alert: #9e1c14;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html { font-size: 106.25%; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+img { max-width: 100%; display: block; }
+
+.wrap {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+}
+
+/* ---- hero --------------------------------------------------------------- */
+
+.hero {
+  padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 4rem);
+}
+
+.hero-mark {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+  margin-bottom: 1.2rem;
+}
+
+.hero-lede {
+  font-size: 1.15rem;
+  line-height: 1.45;
+  max-width: 38em;
+  margin-bottom: 0.5rem;
+}
+
+.hero-sub {
+  color: var(--soft);
+  max-width: 38em;
+}
+
+/* ---- device illustration ------------------------------------------------ */
+
+.device-wrap {
+  margin: 2.5rem 0 0;
+  display: flex;
+  justify-content: center;
+}
+
+.device-book {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: 480px;
+  height: 260px;
+}
+
+.device-panel {
+  flex: 1;
+  border: 2px solid var(--ink);
+  background: var(--lit);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 0.75rem;
+}
+
+.device-spine {
+  width: 6px;
+  background: var(--ink);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.device-spine::before,
+.device-spine::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.device-spine::before { top: 6px; }
+.device-spine::after { bottom: 6px; }
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.65rem;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.panel-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+
+.panel-line {
+  height: 3px;
+  background: var(--rule);
+}
+
+.panel-line:nth-child(1) { width: 55%; background: var(--ink); height: 5px; }
+.panel-line:nth-child(2) { width: 100%; }
+.panel-line:nth-child(3) { width: 92%; }
+.panel-line:nth-child(4) { width: 100%; }
+.panel-line:nth-child(5) { width: 85%; }
+.panel-line:nth-child(6) { width: 100%; }
+.panel-line:nth-child(7) { width: 70%; }
+.panel-line:nth-child(8) { width: 100%; }
+.panel-line:nth-child(9) { width: 95%; }
+.panel-line:nth-child(10) { width: 100%; }
+.panel-line:nth-child(11) { width: 60%; }
+.panel-line:nth-child(12) { width: 100%; }
+
+.panel-r .panel-line:nth-child(1) { width: 100%; background: var(--rule); height: 3px; }
+
+.panel-label {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-top: 0.4rem;
+  text-align: right;
+}
+
+.panel-r .panel-label { text-align: left; }
+
+/* ---- sections ----------------------------------------------------------- */
+
+.section {
+  border-top: 2px solid var(--ink);
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.section-head h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--ink);
+  color: var(--lit);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+@media (max-width: 40rem) {
+  .cols { grid-template-columns: 1fr; }
+}
+
+.cols h3 {
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 1.3rem 0 0.3rem;
+}
+
+.cols h3:first-child { margin-top: 0; }
+
+.cols p {
+  max-width: 36em;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.cols p + p { margin-top: 0.6rem; }
+
+/* ---- spec grid ---------------------------------------------------------- */
+
+.specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+}
+
+.specs dt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.specs dd { color: var(--soft); }
+
+/* ---- system block diagram ----------------------------------------------- */
+
+.blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.block {
+  border: 2px solid var(--ink);
+  padding: 0.5rem 0.75rem;
+  min-width: 110px;
+  text-align: center;
+}
+
+.block-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.block-part {
+  font-size: 0.7rem;
+  color: var(--soft);
+  letter-spacing: 0.03em;
+}
+
+.block.primary {
+  background: var(--ink);
+  color: var(--lit);
+}
+
+.block.primary .block-part { color: var(--rule); }
+
+/* ---- cover display layouts ---------------------------------------------- */
+
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.layout-card {
+  border: 2px solid var(--ink);
+  padding: 0.65rem;
+  text-align: center;
+}
+
+.lcd {
+  width: 48px;
+  height: 76px;
+  margin: 0 auto 0.5rem;
+  border: 1.5px solid var(--ink);
+  background: var(--lit);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.lcd-cover { width: 70%; height: 50%; background: var(--rule); }
+.lcd-time { font-size: 6px; font-weight: 700; }
+.lcd-time-lg { font-size: 10px; font-weight: 700; }
+.lcd-bar { width: 80%; height: 1.5px; background: var(--rule); }
+.lcd-bar.short { width: 50%; }
+.lcd-pet { font-size: 7px; color: var(--soft); }
+
+.layout-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ---- firmware features -------------------------------------------------- */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.feature h3 {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 0.25rem;
+}
+
+.feature p {
+  font-size: 0.88rem;
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+/* ---- progress log ------------------------------------------------------- */
+
+.log {
+  margin-top: 1rem;
+}
+
+.log-entry {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+}
+
+.log-entry:first-child { border-top: none; }
+
+.log-date {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.log-text { color: var(--soft); }
+.log-text strong { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 30rem) {
+  .log-entry {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
+/* ---- roadmap ------------------------------------------------------------ */
+
+.milestone {
+  border: 2px solid var(--ink);
+  padding: 1rem 1.2rem;
+  margin-top: 0.8rem;
+}
+
+.milestone:first-of-type { margin-top: 1rem; }
+
+.milestone-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.milestone-id {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.milestone-title {
+  font-weight: 700;
+}
+
+.milestone-status {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.milestone-status.active { color: var(--ink); }
+.milestone-status.next { color: var(--soft); }
+
+.milestone p {
+  font-size: 0.9rem;
+  color: var(--soft);
+  max-width: 42em;
+}
+
+.milestone ul {
+  margin: 0.4rem 0 0 1.2rem;
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+
+.milestone li { margin-bottom: 0.15rem; }
+
+/* ---- footer ------------------------------------------------------------- */
+
+.foot {
+  border-top: 2px solid var(--ink);
+  padding: 1.5rem 0 3rem;
+  margin-top: 2rem;
+}
+
+.foot p {
+  max-width: 42em;
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+
+.foot p + p { margin-top: 0.6rem; }
+
+.foot .licence {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+/* ---- utilities ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
