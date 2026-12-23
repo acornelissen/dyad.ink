@@ -16,7 +16,6 @@ from build123d import (
     Mesher,
     Plane,
     export_step,
-    export_stl,
 )
 
 import case
@@ -104,9 +103,10 @@ def closed_book():
 
 def write_print(shape, stem):
     """One printed piece as stem.stl and stem.3mf, meshed alike."""
-    export_stl(shape, OUT / f"{stem}.stl", tolerance=0.01, angular_tolerance=0.1)
     mesher = Mesher()
     mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.1)
+    # Mesher skips collapsed triangles when it merges coincident vertices.
+    mesher.write(OUT / f"{stem}.stl")
     mesher.write(OUT / f"{stem}.3mf")
 
 
