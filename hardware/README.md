@@ -15,13 +15,15 @@ Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts ch
 
 ## Manufacturing
 
-See the [Rev B board review](../docs/rev-b-order.md) for the FH34D connector, flex notch limits and JLCPCB quote settings.
+Both Rev B boards are routed. KiCad reports zero open connections. The fabrication checks retain documented USB-C and flex edge exceptions. JLCPCB has quoted five sets. No boards have been ordered. See the [Rev B board review](../docs/rev-b-order.md) for the FH34D connector, flex notch limits and JLCPCB quote settings.
 
 The relay remains in schematic regression checks for reference. Rev B fabrication includes main, half-b and the 22.6 and 27 mm 30-contact flex layouts only. Do not pair the older 24-contact layouts with this schematic.
 
 - `mise run fab:plan` lists each layout, supplier and destination.
 - `mise run gate:layout` and `mise run gate:fab` check the active layouts. Generated `kforge:gate-*` tasks also find historical layouts.
 - `mise run fab` requires a clean checkout. It checks a temporary copy of the commit and stages all four packages before publishing under `hardware/releases/production/rev-b/<commit>/<board>/<supplier>/`. Existing releases are protected. Inspect the generated files and confirm the connector and flex drawings before ordering.
+
+Use `mise exec -- python scripts/board-views.py` to regenerate the component-side illustrations from the KiCad mask, silkscreen and outline layers. These drawings omit copper routing.
 
 ## Capture order
 

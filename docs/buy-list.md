@@ -8,7 +8,7 @@ You will also need: a microSD card, USB-C cable, a multimeter, a soldering iron 
 
 ## Boards and flex
 
-The original Rev A NextPCB packages are local order records, excluded from Git. For a repeat order use the verified files from that order. If unavailable, rebuild from `rev-a.2` in a separate checkout and review the Gerbers, BOM and placements before quoting. The current `mise run fab` targets Rev B only.
+The original Rev A NextPCB packages are local order records, excluded from Git. For a repeat order use the verified files from that order. If unavailable, rebuild from `rev-a.2` in a separate checkout and review the Gerbers, BOM and placements before quoting. The current `mise run fab` targets Rev B only. See the [Rev B board estimate](rev-b-order.md) for the 30-way tab-lock design. Keep the Rev A cable and three-pin battery harness with the Rev A boards.
 
 | Item | Source | Qty per device |
 |---|---|---|

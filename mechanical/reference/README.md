@@ -34,6 +34,8 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 
 `DYADINK_REV=B` builds Rev B's halves and boards (dip-lly); A, the default, is Rev A's, which both cases are built round. `mise run model` writes both revisions' board DXFs, and `scripts/check.sh` runs the tests that hold for both with Rev B's own (`tests/test_revb.py`). `case.py` refuses Rev B: Rev B's case is not built yet.
 
+The [Rev B board pair](../../docs/rev-b-order.md) is routed and quoted. The following dimensions distinguish the PCB envelope from the proposed housing. The case target remains open for a fit check. At 119.33 mm, a centred 117.4 mm glass pocket leaves 0.965 mm per end. MEC-07 needs 1.2 mm per wall before adding fasteners. At the spine, the 5.05 mm panel margin leaves 3.54 mm beside the pocket, short of the 4.8 mm screw land used on Rev A.
+
 - **Halves:** PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5): from the panel, the spine face 5.05, the fore face 10.15, each end face 7.0. The model's half is the MEC-07 box inside the CNC case's 4.4 mm end walls and its 3.8 mm magnet strip, 73.77 x 112.93; the boards keep Rev A's 1.7 inset, 70.37 x 109.53.
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8), at x 64.78 between the FPC notch and the fore edge: under the turned module its pads had 0.70 to route through (Albert, 2026-12-12). The microSD (J2) turns 90 degrees above it, its card through the fore wall centred 20.2 up (`SD_FORE_Y`).
 - **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the FH34D hinge connectors sit at y 34.4 (J1) and 36.9 (J6), giving a 2.5 mm jog on the 16.5 mm wide flex (dip-lly.25).
@@ -211,7 +213,7 @@ Neutral, provisional values so the exports build. None of them is decided.
 
 Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' outlines and placements follow from them, and the Rev A cases are built round those boards. They stay open for Rev B.
 
-- `HALF_WIDTH` = 75.0: PHY-01 said approximately 75 mm. Rev B: 73.77, PHY-01's 77.57 less the magnet strip; the fore bosses (dip-lly.1) may move the board's fore edge.
+- `HALF_WIDTH` = 75.0: PHY-01 said approximately 75 mm. Rev B: 73.77, PHY-01's 77.57 less the magnet strip; the board mounting holes (dip-lly.1) constrain the board's fore edge.
 - `HALF_LENGTH` = 118.0: PHY-01 said approximately 118 mm. Rev B: 112.93, PHY-01's length less the end walls' excess over MEC-07.
 - `PANEL_HINGE_MARGIN` = 6.315: the width beyond the panel, split evenly between spine and fore-edge. The hinge (2026-09-27) was sized round this split; the CNC case sets it. Rev B: PHY-01's 5.05.
 - `PANEL_BOTTOM_MARGIN` = 6.335: the length beyond the panel, split evenly between top and bottom.
