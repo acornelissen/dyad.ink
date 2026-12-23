@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2870" viewBox="0 0 960 2870" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+  <title>How each half of the print case goes together, and what holds each layer</title>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#222"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .tray { fill: #cfd8dc; stroke: #546e7a; stroke-width: 1; }
+      .trayb { fill: #ffcc80; stroke: #a0700a; stroke-width: 1; }
+      .bezel { fill: #ffd98a; stroke: #a0700a; stroke-width: 1; }
+      .board { fill: #7cb342; stroke: #33691e; stroke-width: 1; }
+      .parts { fill: #2e5d18; stroke: #1b3d0f; stroke-width: 0.8; }
+      .panel { fill: #455a64; stroke: #263238; stroke-width: 1; }
+      .sheet { fill: #bfe6f3; stroke: #2f7287; stroke-width: 1; }
+      .display { fill: #7e57c2; stroke: #4527a0; stroke-width: 1; }
+      .cell { fill: #fff176; stroke: #9e9d24; stroke-width: 1; }
+      .plunger { fill: #ef6c00; stroke: #8a3c00; stroke-width: 1; }
+      .insert { fill: #d4a017; stroke: #7a5c00; stroke-width: 1; }
+      .screw { fill: #78909c; stroke: #37474f; stroke-width: 1; }
+      .magnet { fill: #c62828; stroke: #7f0000; stroke-width: 1; }
+      .ghost { fill: none; stroke: #888; stroke-width: 1; stroke-dasharray: 4 3; }
+      .cloth { fill: #ede7f6; stroke: #b39ddb; stroke-width: 1; }
+      .flex { fill: none; stroke: #e65100; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .lead { stroke: #222; stroke-width: 1; fill: none; }
+      .arrow { stroke: #222; stroke-width: 1.5; fill: none; }
+      .axis { stroke: #888; stroke-width: 1; stroke-dasharray: 6 3 1 3; fill: none; }
+      .head { font-size: 16px; font-weight: 600; }
+      .cap { font-size: 13.5px; font-weight: 600; }
+      .note { font-size: 12.5px; fill: #444; }
+      .small { font-size: 11.5px; fill: #555; }
+      .num { font-size: 12px; font-weight: 700; fill: #fff; }
+    </style>
+  </defs>
+  <rect width="960" height="2870" fill="#ffffff"/>
+<text x="20.0" y="30.0" class="head">A  One half, cut across the middle (Half A at y = 72, through a screw)</text>
+<text x="940.0" y="30.0" class="small" text-anchor="end">To scale, heights 3 times widths. Seen from the top edge, outer face down</text>
+<path d="M39.8,359.9 L39.8,355.9 L39.9,351.9 L40.0,347.9 L40.1,343.8 L40.2,339.8 L40.4,335.8 L40.6,331.9 L40.9,327.9 L41.2,324.0 L41.5,320.0 L41.8,316.1 L42.2,312.3 L42.6,308.4 L43.1,304.6 L43.5,300.9 L44.0,297.1 L44.6,293.4 L45.1,289.8 L45.7,286.2 L46.4,282.6 L47.0,279.1 L47.7,275.6 L48.4,272.2 L49.2,268.9 L49.9,265.5 L50.7,262.3 L51.6,259.1 L52.4,256.0 L53.3,252.9 L54.2,250.0 L55.1,247.0 L56.1,244.2 L57.0,241.4 L58.0,238.7 L59.1,236.1 L60.1,233.5 L61.2,231.0 L62.2,228.7 L63.3,226.3 L64.5,224.1 L65.6,222.0 L66.7,219.9 L67.9,217.9 L69.1,216.0 L70.3,214.3 L71.5,212.6 L72.8,210.9 L73.5,210.0 L113.9,210.0 L114.6,210.9 L115.9,212.5 L117.1,214.3 L118.3,216.0 L119.5,217.9 L120.6,219.9 L121.8,222.0 L122.9,224.1 L124.1,226.3 L125.2,228.6 L126.2,231.0 L127.3,233.5 L128.3,236.1 L129.4,238.7 L130.4,241.4 L131.3,244.2 L132.3,247.0 L133.2,250.0 L134.1,252.9 L135.0,256.0 L135.8,259.1 L136.7,262.3 L137.5,265.5 L138.2,268.8 L139.0,272.2 L139.7,275.6 L140.4,279.1 L141.0,282.6 L141.7,286.2 L142.3,289.8 L142.8,293.4 L143.4,297.1 L143.9,300.9 L144.3,304.6 L144.8,308.4 L145.2,312.3 L145.6,316.1 L145.9,320.0 L146.2,324.0 L146.5,327.9 L146.8,331.9 L147.0,335.8 L147.2,339.8 L147.3,343.8 L147.4,347.9 L147.5,351.9 L147.6,355.9 L147.6,359.9 L147.6,364.0 L147.5,368.0 L147.4,372.0 L147.3,376.0 L147.2,380.0 L147.0,384.0 L146.8,388.0 L146.5,392.0 L146.2,395.9 L145.9,399.8 L145.6,403.7 L145.2,407.6 L144.8,411.4 L144.3,415.2 L143.9,419.0 L143.4,422.7 L142.8,426.4 L142.3,430.1 L141.7,433.7 L141.0,437.3 L140.4,440.8 L139.7,444.3 L139.0,447.7 L138.2,451.0 L137.5,454.3 L136.7,457.6 L135.8,460.8 L135.0,463.9 L134.1,466.9 L133.2,469.9 L132.3,472.8 L131.3,475.7 L130.4,478.5 L129.4,481.2 L128.3,483.8 L127.3,486.4 L137.8,486.4 L137.8,509.9 L149.6,509.9 L149.6,604.0 L152.5,604.0 L152.5,624.5 L169.5,624.5 L169.5,604.0 L242.6,604.0 L242.6,568.7 L250.4,568.7 L258.2,592.2 L258.2,621.6 L278.1,621.6 L278.1,642.2 L243.2,642.2 L243.2,653.9 L103.5,653.9 L103.3,653.9 L103.0,653.9 L102.8,653.9 L102.5,653.8 L102.3,653.7 L102.0,653.6 L101.8,653.5 L101.6,653.4 L101.3,653.2 L101.1,653.0 L100.8,652.8 L100.6,652.6 L100.4,652.4 L100.1,652.2 L99.9,651.9 L99.7,651.6 L99.5,651.3 L99.2,651.0 L99.0,650.7 L98.8,650.4 L98.6,650.0 L98.4,649.6 L98.2,649.2 L98.0,648.8 L97.8,648.4 L97.6,648.0 L97.4,647.5 L97.2,647.1 L97.0,646.6 L96.8,646.1 L96.7,645.6 L96.5,645.1 L96.3,644.5 L96.2,644.0 L96.0,643.4 L95.8,642.9 L95.7,642.3 L95.5,641.7 L95.4,641.1 L95.3,640.5 L95.1,639.9 L95.0,639.2 L94.9,638.6 L94.8,638.0 L94.7,637.3 L94.6,636.6 L94.5,636.0 L94.4,635.3 L94.3,634.6 L94.2,633.9 L94.1,633.2 L94.1,632.5 L94.0,631.8 L93.9,631.1 L93.9,630.4 L93.8,629.6 L93.8,628.9 L93.8,628.2 L93.7,627.5 L93.7,626.7 L93.7,626.0 L93.7,625.3 L93.7,624.5 L93.7,521.6 L92.4,521.6 L91.0,521.4 L89.7,521.2 L88.3,520.8 L87.0,520.4 L85.7,519.8 L84.3,519.2 L83.0,518.4 L81.7,517.6 L80.4,516.6 L79.1,515.6 L77.8,514.5 L76.5,513.2 L75.3,511.9 L74.0,510.5 L72.8,508.9 L71.5,507.3 L70.3,505.6 L69.1,503.8 L67.9,501.9 L66.8,500.0 L65.6,497.9 L64.5,495.8 L63.3,493.5 L62.2,491.2 L61.2,488.8 L60.1,486.4 L59.1,483.8 L58.0,481.2 L57.0,478.5 L56.1,475.7 L55.1,472.8 L54.2,469.9 L53.3,466.9 L52.4,463.9 L51.6,460.8 L50.7,457.6 L49.9,454.3 L49.2,451.0 L48.4,447.7 L47.7,444.3 L47.0,440.8 L46.4,437.3 L45.7,433.7 L45.1,430.1 L44.6,426.4 L44.0,422.8 L43.5,419.0 L43.1,415.2 L42.6,411.4 L42.2,407.6 L41.8,403.7 L41.5,399.8 L41.2,395.9 L40.9,392.0 L40.6,388.0 L40.4,384.0 L40.2,380.0 L40.1,376.0 L40.0,372.0 L39.9,368.0 L39.8,364.0 L39.8,359.9 Z M703.1,642.2 L703.1,621.6 L723.0,621.6 L723.0,592.2 L730.8,568.7 L738.6,568.7 L738.6,604.0 L831.6,604.0 L831.6,509.9 L843.4,509.9 L843.4,486.4 L855.2,486.4 L855.2,618.7 L886.5,618.7 L886.5,486.4 L900.2,486.4 L904.2,498.1 L904.2,624.5 L894.4,653.9 L738.1,653.9 L738.1,642.2 L703.1,642.2 Z" class="tray" fill-rule="evenodd"/>
+<path d="M137.1,474.6 L138.0,471.3 L138.9,468.0 L139.8,464.6 L140.7,461.1 L141.5,457.6 L142.3,454.0 L143.0,450.4 L143.8,446.7 L144.5,442.9 L145.1,439.1 L145.8,435.3 L146.4,431.4 L147.0,427.4 L147.5,423.4 L148.0,419.4 L148.5,415.4 L148.9,411.3 L149.3,407.1 L149.7,403.0 L150.1,398.8 L150.4,394.6 L150.6,390.4 L150.9,386.1 L151.1,381.9 L151.2,377.6 L170.1,377.6 L170.1,389.3 L182.5,389.3 L182.5,457.0 L798.7,457.0 L798.7,389.3 L811.1,389.3 L811.1,377.6 L849.3,377.6 L849.3,442.3 L859.1,442.3 L859.1,486.4 L851.2,486.4 L851.2,474.6 L843.4,474.6 L843.4,486.4 L137.8,486.4 L137.8,474.6 L137.1,474.6 Z M882.6,486.4 L882.6,442.3 L892.4,442.3 L892.4,377.6 L899.3,377.6 L904.2,392.3 L904.2,474.6 L900.2,486.4 L882.6,486.4 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M139.8,509.9 L139.8,486.4 L841.4,486.4 L841.4,509.9 L139.8,509.9 Z" class="board" fill-rule="evenodd"/>
+<path d="M185.0,457.0 L185.0,404.0 L796.2,404.0 L796.2,457.0 L185.0,457.0 Z" class="panel" fill-rule="evenodd"/>
+<path d="M172.1,389.3 L172.1,380.5 L809.1,380.5 L809.1,389.3 L172.1,389.3 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M245.6,651.0 L245.6,642.2 L735.6,642.2 L735.6,651.0 L245.6,651.0 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M260.2,621.6 L260.2,600.9 L721.0,600.9 L721.0,621.6 L260.2,621.6 Z" class="display" fill-rule="evenodd"/>
+<path d="M853.7,604.0 L853.7,486.4 L888.0,486.4 L888.0,604.0 L853.7,604.0 Z" class="insert" fill-rule="evenodd"/>
+<path d="M852.2,442.3 L852.2,383.5 L889.5,383.5 L889.5,442.3 L852.2,442.3 Z" class="screw" fill-rule="evenodd"/>
+<path d="M861.0,589.3 L861.0,442.3 L880.6,442.3 L880.6,589.3 L861.0,589.3 Z" class="screw" fill-rule="evenodd"/>
+<path d="M30.0,359.9 L142.7,359.9" class="axis"/>
+<text x="40.0" y="66.0" class="note"><tspan class="cap">Middle knuckle</tspan>, Half A&#x27;s. The bezel&#x27;s</text>
+<text x="40.0" y="82.0" class="note">spine edge is an arc under it,</text>
+<text x="40.0" y="98.0" class="note">so the barrels hold it down</text>
+<path d="M80.0,116.0 L83.9,271.7" class="lead" marker-end="url(#dot)"/>
+<text x="330.0" y="66.0" class="note"><tspan class="cap">Inner cover</tspan>, 0.3 mm glass, on</text>
+<text x="330.0" y="82.0" class="note">the bezel&#x27;s 1 mm step round the</text>
+<text x="330.0" y="98.0" class="note">panel, flush with the rim</text>
+<path d="M370.0,116.0 L417.1,380.5" class="lead" marker-end="url(#dot)"/>
+<text x="580.0" y="66.0" class="note"><tspan class="cap">Panel</tspan>. Taped to the bezel&#x27;s</text>
+<text x="580.0" y="82.0" class="note">1.0 mm floor along its border,</text>
+<text x="580.0" y="98.0" class="note">never under the active area</text>
+<path d="M620.0,116.0 L564.1,430.5" class="lead" marker-end="url(#dot)"/>
+<text x="790.0" y="66.0" class="note"><tspan class="cap">Bezel</tspan>  sits on the tray&#x27;s walls,</text>
+<text x="790.0" y="82.0" class="note">the whole outline wide. Its</text>
+<text x="790.0" y="98.0" class="note">floor clamps the board;</text>
+<text x="790.0" y="114.0" class="note">screws hold its fore-edge</text>
+<text x="790.0" y="130.0" class="note">(detail E)</text>
+<path d="M830.0,148.0 L828.7,407.0" class="lead" marker-end="url(#dot)"/>
+<text x="40.0" y="735.1" class="note"><tspan class="cap">Board</tspan>, component side down,</text>
+<text x="40.0" y="751.1" class="note">in a lip 0.2 mm off its edge, on</text>
+<text x="40.0" y="767.1" class="note">ledges, taped to the bezel&#x27;s floor</text>
+<path d="M80.0,721.1 L201.5,498.1" class="lead" marker-end="url(#dot)"/>
+<text x="290.0" y="735.1" class="note"><tspan class="cap">Window</tspan>, 0.3 mm glass,</text>
+<text x="290.0" y="751.1" class="note">in a pocket in the face</text>
+<text x="290.0" y="767.1" class="note">over the aperture</text>
+<path d="M330.0,721.1 L319.1,645.1" class="lead" marker-end="url(#dot)"/>
+<text x="510.0" y="735.1" class="note"><tspan class="cap">Cover display</tspan>, face down on</text>
+<text x="510.0" y="751.1" class="note">a 0.7 mm ledge, just clear of it.</text>
+<text x="510.0" y="767.1" class="note">Foam pads on the board hold</text>
+<text x="510.0" y="783.1" class="note">its back (not in this cut)</text>
+<path d="M550.0,721.1 L564.1,611.3" class="lead" marker-end="url(#dot)"/>
+<text x="20.0" y="845.1" class="head">B  The panel&#x27;s tails fold under the board</text>
+<text x="20.0" y="863.1" class="small">Half A cut from the bottom edge up, through the panel FPC (x = 39); heights 2.5 times widths</text>
+<path d="M30.0,1314.3 L30.0,1072.1 L58.9,1072.1 L58.9,1242.1 L480.5,1242.1 L480.5,1314.3 L30.0,1314.3 Z" class="tray" fill-rule="evenodd"/>
+<path d="M30.0,1072.1 L30.0,914.8 L90.3,914.8 L90.3,931.8 L141.1,931.8 L141.1,953.1 L115.6,953.1 L115.6,1072.1 L30.0,1072.1 Z M154.7,1072.1 L154.7,1029.6 L480.5,1029.6 L480.5,1072.1 L154.7,1072.1 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M154.7,1106.1 L154.7,1072.1 L480.5,1072.1 L480.5,1106.1 L154.7,1106.1 Z" class="board" fill-rule="evenodd"/>
+<path d="M444.0,1140.1 L444.0,1106.1 L471.1,1106.1 L471.1,1140.1 L444.0,1140.1 Z M365.1,1148.6 L365.1,1106.1 L429.7,1106.1 L429.7,1148.6 L365.1,1148.6 Z" class="parts" fill-rule="evenodd"/>
+<path d="M146.2,1029.6 L146.2,953.1 L480.5,953.1 L480.5,1029.6 L146.2,1029.6 Z" class="panel" fill-rule="evenodd"/>
+<path d="M93.8,931.8 L93.8,919.1 L480.5,919.1 L480.5,931.8 L93.8,931.8 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M156.4,1019.0 L146.2,1019.0 L143.6,1019.4 L141.0,1020.7 L138.6,1022.8 L136.2,1025.7 L134.0,1029.3 L132.1,1033.6 L130.3,1038.5 L128.9,1043.9 L127.7,1049.8 L126.9,1056.0 L126.4,1062.4 L126.2,1068.9 L126.4,1075.4 L126.9,1081.8 L127.7,1088.0 L128.9,1093.9 L130.3,1099.3 L132.1,1104.2 L134.0,1108.5 L136.2,1112.2 L138.6,1115.0 L141.0,1117.1 L143.6,1118.4 L146.2,1118.8 L382.1,1118.8" class="flex"/>
+<circle cx="204.9" cy="969.0" r="10" fill="#222"/>
+<text x="204.9" y="973.2" class="num" text-anchor="middle">1</text>
+<path d="M196.9,975.0 L164.9,1019.0" class="lead" marker-end="url(#dot)"/>
+<circle cx="96.2" cy="1128.9" r="10" fill="#222"/>
+<text x="96.2" y="1133.1" class="num" text-anchor="middle">2</text>
+<path d="M102.2,1120.9 L126.2,1068.9" class="lead" marker-end="url(#dot)"/>
+<circle cx="412.1" cy="1168.3" r="10" fill="#222"/>
+<text x="412.1" y="1172.5" class="num" text-anchor="middle">3</text>
+<text x="30.0" y="1349.3" class="small">bottom edge</text>
+<text x="470.0" y="1349.3" class="small" text-anchor="end">towards the top edge</text>
+<circle cx="520.0" cy="901.1" r="10" fill="#222"/>
+<text x="520.0" y="905.3" class="num" text-anchor="middle">1</text>
+<text x="540.0" y="905.1" class="note"><tspan class="cap">The panel FPC</tspan> leaves the panel&#x27;s bottom edge, down</text>
+<text x="540.0" y="921.1" class="note">through the cut in the bezel&#x27;s floor and</text>
+<text x="540.0" y="937.1" class="note">the notch in the board&#x27;s bottom edge.</text>
+<circle cx="520.0" cy="981.1" r="10" fill="#222"/>
+<text x="520.0" y="985.3" class="num" text-anchor="middle">2</text>
+<text x="540.0" y="985.1" class="note"><tspan class="cap">It folds back</tspan> under the board, no tighter than</text>
+<text x="540.0" y="1001.1" class="note">1 mm inside radius (MEC-06).</text>
+<circle cx="520.0" cy="1061.1" r="10" fill="#222"/>
+<text x="520.0" y="1065.3" class="num" text-anchor="middle">3</text>
+<text x="540.0" y="1065.1" class="note"><tspan class="cap">Into J3</tspan>, its actuator locked. The frontlight</text>
+<text x="540.0" y="1081.1" class="note">tail does the same into J4, beside it.</text>
+<text x="520.0" y="1145.1" class="small">FPC path drawn by hand; the rest is the model.</text>
+<text x="20.0" y="1401.3" class="head">C  Closed, cut through the hinge flex (y = 42)</text>
+<text x="940.0" y="1401.3" class="small" text-anchor="end">To scale, heights 1.9 times widths</text>
+<path d="M125.0,1495.9 L125.0,1431.3 L247.5,1431.3 L283.1,1431.3 L283.1,1444.6 L262.9,1444.6 L262.9,1463.6 L254.9,1478.8 L246.9,1478.8 L246.9,1456.0 L172.3,1456.0 L172.3,1442.7 L137.0,1442.7 L137.0,1495.9 L125.0,1495.9 Z M716.9,1444.6 L716.9,1431.3 L752.5,1431.3 L916.0,1431.3 L921.8,1442.3 L915.0,1455.1 L873.5,1455.1 L873.5,1441.8 L855.5,1441.8 L855.5,1456.0 L737.1,1456.0 L737.1,1444.6 L716.9,1444.6 Z M873.5,1532.0 L873.5,1512.1 L915.0,1512.1 L921.8,1524.9 L918.0,1532.0 L873.5,1532.0 Z" class="tray" fill-rule="evenodd"/>
+<path d="M139.3,1539.7 L140.0,1539.6 L140.0,1532.0 L860.0,1532.0 L860.0,1539.6 L870.0,1539.6 L870.0,1532.0 L918.0,1532.0 L922.0,1539.6 L922.0,1592.8 L917.0,1602.3 L827.0,1602.3 L827.0,1594.8 L814.4,1594.8 L814.4,1551.0 L185.6,1551.0 L185.6,1594.8 L173.0,1594.8 L173.0,1602.3 L153.7,1602.3 L153.5,1599.6 L153.3,1596.8 L153.1,1594.1 L152.8,1591.4 L152.5,1588.6 L152.2,1585.9 L151.8,1583.2 L151.4,1580.6 L150.9,1577.9 L150.4,1575.3 L149.9,1572.7 L149.4,1570.1 L148.8,1567.6 L148.1,1565.1 L147.5,1562.6 L146.8,1560.1 L146.1,1557.7 L145.3,1555.3 L144.6,1552.9 L143.8,1550.6 L142.9,1548.3 L142.0,1546.1 L141.2,1543.9 L140.2,1541.8 L139.3,1539.7 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M142.0,1532.0 L142.0,1516.8 L858.0,1516.8 L858.0,1532.0 L142.0,1532.0 Z" class="board" fill-rule="evenodd"/>
+<path d="M823.5,1516.8 L823.5,1491.2 L859.0,1491.2 L859.0,1516.8 L823.5,1516.8 Z M715.0,1516.8 L715.0,1479.0 L765.0,1479.0 L765.0,1516.8 L715.0,1516.8 Z M494.9,1516.8 L494.9,1501.6 L510.9,1501.6 L510.9,1516.8 L494.9,1516.8 Z M474.4,1516.8 L474.4,1501.6 L482.4,1501.6 L482.4,1516.8 L474.4,1516.8 Z M430.0,1516.8 L430.0,1510.4 L435.0,1510.4 L435.0,1516.8 L430.0,1516.8 Z M405.0,1516.8 L405.0,1502.4 L425.0,1502.4 L425.0,1516.8 L405.0,1516.8 Z M395.1,1516.8 L395.1,1510.4 L400.1,1510.4 L400.1,1516.8 L395.1,1516.8 Z M154.5,1516.8 L154.5,1497.8 L192.5,1497.8 L192.5,1516.8 L154.5,1516.8 Z" class="parts" fill-rule="evenodd"/>
+<path d="M188.2,1585.2 L188.2,1551.0 L811.9,1551.0 L811.9,1585.2 L188.2,1585.2 Z" class="panel" fill-rule="evenodd"/>
+<path d="M175.0,1600.4 L175.0,1594.8 L825.0,1594.8 L825.0,1600.4 L175.0,1600.4 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M125.0,1803.8 L125.0,1731.5 L137.0,1731.5 L137.0,1771.4 L442.1,1771.4 L442.1,1796.1 L507.9,1796.1 L507.9,1771.4 L855.5,1771.4 L855.5,1785.7 L873.5,1785.7 L873.5,1772.4 L915.0,1772.4 L921.8,1785.2 L912.0,1803.8 L125.0,1803.8 Z M873.5,1715.4 L873.5,1695.4 L918.0,1695.4 L921.8,1702.6 L915.0,1715.4 L873.5,1715.4 Z" class="tray" fill-rule="evenodd"/>
+<path d="M139.3,1687.8 L140.2,1685.7 L141.2,1683.6 L142.0,1681.4 L142.9,1679.2 L143.8,1676.9 L144.6,1674.6 L145.3,1672.2 L146.1,1669.8 L146.8,1667.4 L147.5,1664.9 L148.1,1662.4 L148.8,1659.9 L149.4,1657.4 L149.9,1654.8 L150.4,1652.2 L150.9,1649.6 L151.4,1646.9 L151.8,1644.3 L152.2,1641.6 L152.5,1638.9 L152.8,1636.1 L153.1,1633.4 L153.3,1630.7 L153.5,1627.9 L153.7,1625.1 L173.0,1625.1 L173.0,1632.8 L185.6,1632.8 L185.6,1676.4 L814.4,1676.4 L814.4,1632.8 L827.0,1632.8 L827.0,1625.1 L917.0,1625.1 L922.0,1634.6 L922.0,1687.8 L918.0,1695.4 L870.0,1695.4 L870.0,1687.8 L860.0,1687.8 L860.0,1695.4 L140.0,1695.4 L140.0,1687.8 L139.3,1687.8 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M142.0,1710.6 L142.0,1695.4 L858.0,1695.4 L858.0,1710.6 L142.0,1710.6 Z" class="board" fill-rule="evenodd"/>
+<path d="M823.5,1736.3 L823.5,1710.6 L859.0,1710.6 L859.0,1736.3 L823.5,1736.3 Z M154.5,1729.6 L154.5,1710.6 L192.5,1710.6 L192.5,1729.6 L154.5,1729.6 Z" class="parts" fill-rule="evenodd"/>
+<path d="M188.2,1676.4 L188.2,1642.2 L811.9,1642.2 L811.9,1676.4 L188.2,1676.4 Z" class="panel" fill-rule="evenodd"/>
+<path d="M175.0,1632.8 L175.0,1627.0 L825.0,1627.0 L825.0,1632.8 L175.0,1632.8 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M187.0,1720.1 L95.0,1694.8 L95.0,1694.8 L89.4,1694.1 L84.0,1692.0 L78.7,1688.6 L73.7,1683.9 L69.0,1678.0 L64.8,1671.1 L61.2,1663.1 L58.1,1654.3 L55.6,1644.8 L53.8,1634.7 L52.7,1624.3 L52.4,1613.8 L52.7,1603.2 L53.8,1592.8 L55.6,1582.7 L58.1,1573.2 L61.2,1564.4 L64.8,1556.4 L69.0,1549.5 L73.7,1543.6 L78.7,1538.9 L84.0,1535.5 L89.4,1533.4 L95.0,1532.7 L187.0,1507.3" class="flex"/>
+<path d="M30.0,1613.8 L245.0,1613.8" class="axis"/>
+<text x="30.0" y="1607.8" class="small">hinge axis</text>
+<text x="40.0" y="1841.3" class="note"><tspan class="cap">Hinge flex</tspan>: out of J6 under Half A&#x27;s board, through Half A&#x27;s spine notch, round the</text>
+<text x="40.0" y="1857.3" class="note">axis in the gap between the knuckles, in through Half B&#x27;s spine notch and into J1</text>
+<text x="40.0" y="1873.3" class="note">under Half B&#x27;s board. Opening the book unrolls it. Its connectors hold it.</text>
+<path d="M60.0,1827.3 L52.4,1642.2" class="lead" marker-end="url(#dot)"/>
+<text x="40.0" y="1905.3" class="note"><tspan class="cap">Half A</tspan>, the front cover, upside down over Half B. The rims meet; each panel faces</text>
+<text x="40.0" y="1921.3" class="note">the other behind its inner cover.</text>
+<text x="40.0" y="1953.3" class="small">Flex path drawn by hand; the rest is the model.</text>
+<text x="20.0" y="1991.3" class="head">D  A button, in detail</text>
+<text x="20.0" y="2009.3" class="small">Half A cut along L-NEXT&#x27;s plunger (y = 43.4), on the fore-edge; to scale</text>
+<path d="M30.0,2376.9 L30.0,2319.3 L175.8,2319.3 L175.8,2346.3 L240.6,2346.3 L240.6,2321.1 L390.0,2321.1 L414.3,2345.4 L382.8,2376.9 L30.0,2376.9 Z M240.6,2213.1 L240.6,2175.3 L400.8,2175.3 L414.3,2188.8 L390.0,2213.1 L240.6,2213.1 Z" class="tray" fill-rule="evenodd"/>
+<path d="M30.0,2175.3 L30.0,2056.5 L73.2,2056.5 L73.2,2042.1 L397.2,2042.1 L415.2,2060.2 L415.2,2160.9 L400.8,2175.3 L228.0,2175.3 L228.0,2160.9 L192.0,2160.9 L192.0,2175.3 L30.0,2175.3 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M30.0,2204.1 L30.0,2175.3 L184.8,2175.3 L184.8,2204.1 L30.0,2204.1 Z" class="board" fill-rule="evenodd"/>
+<path d="M60.6,2252.8 L60.6,2204.1 L188.4,2204.1 L188.4,2252.8 L60.6,2252.8 Z" class="parts" fill-rule="evenodd"/>
+<path d="M199.2,2250.0 L199.2,2206.8 L211.8,2206.8 L211.8,2198.8 L226.2,2198.8 L247.8,2220.3 L431.4,2220.3 L442.2,2231.1 L442.2,2303.2 L431.4,2313.9 L247.8,2313.9 L226.2,2335.5 L211.8,2335.5 L211.8,2250.0 L199.2,2250.0 Z" class="plunger" fill-rule="evenodd"/>
+<circle cx="471.4" cy="2158.4" r="10" fill="#222"/>
+<text x="471.4" y="2162.6" class="num" text-anchor="middle">1</text>
+<path d="M463.4,2172.4 L431.4,2228.4" class="lead" marker-end="url(#dot)"/>
+<circle cx="382.2" cy="2068.0" r="10" fill="#222"/>
+<text x="382.2" y="2072.2" class="num" text-anchor="middle">2</text>
+<path d="M376.2,2090.0 L352.2,2178.0" class="lead" marker-end="url(#dot)"/>
+<circle cx="237.0" cy="2376.0" r="10" fill="#222"/>
+<text x="237.0" y="2380.2" class="num" text-anchor="middle">3</text>
+<path d="M237.0,2358.0 L237.0,2286.0" class="lead" marker-end="url(#dot)"/>
+<circle cx="166.4" cy="2108.4" r="10" fill="#222"/>
+<text x="166.4" y="2112.6" class="num" text-anchor="middle">4</text>
+<path d="M174.4,2132.4 L206.4,2228.4" class="lead" marker-end="url(#dot)"/>
+<circle cx="500.0" cy="2047.3" r="10" fill="#222"/>
+<text x="500.0" y="2051.5" class="num" text-anchor="middle">1</text>
+<text x="520.0" y="2051.3" class="note"><tspan class="cap">Cap</tspan>, 0.75 mm proud; still 0.25 proud</text>
+<text x="520.0" y="2067.3" class="note">fully pressed.</text>
+<circle cx="500.0" cy="2119.3" r="10" fill="#222"/>
+<text x="500.0" y="2123.5" class="num" text-anchor="middle">2</text>
+<text x="520.0" y="2123.3" class="note"><tspan class="cap">Plunger</tspan>, a separate print, in a bore 0.2 mm</text>
+<text x="520.0" y="2139.3" class="note">clear through the solid wall.</text>
+<circle cx="500.0" cy="2191.3" r="10" fill="#222"/>
+<text x="500.0" y="2195.5" class="num" text-anchor="middle">3</text>
+<text x="520.0" y="2195.3" class="note"><tspan class="cap">Flange</tspan>: its 45 degree taper seats in the bore&#x27;s</text>
+<text x="520.0" y="2211.3" class="note">mouth, so the plunger can&#x27;t fall out. It prints</text>
+<text x="520.0" y="2227.3" class="note">standing on its cap.</text>
+<circle cx="500.0" cy="2263.3" r="10" fill="#222"/>
+<text x="500.0" y="2267.5" class="num" text-anchor="middle">4</text>
+<text x="520.0" y="2267.3" class="note"><tspan class="cap">Nose</tspan>, 0.3 mm off the switch&#x27;s knob, under the</text>
+<text x="520.0" y="2283.3" class="note">board&#x27;s edge, so the flange never reaches the</text>
+<text x="520.0" y="2299.3" class="note">board when pressed.</text>
+<text x="20.0" y="2426.9" class="head">E  A screw, in detail</text>
+<text x="20.0" y="2444.9" class="small">Half A at y = 72, on the fore-edge; to scale</text>
+<path d="M30.0,2816.1 L30.0,2754.9 L148.8,2754.9 L148.8,2639.8 L192.0,2639.8 L192.0,2610.9 L235.2,2610.9 L235.2,2772.9 L350.4,2772.9 L350.4,2610.9 L400.8,2610.9 L415.2,2625.3 L415.2,2780.1 L379.2,2816.1 L30.0,2816.1 Z" class="tray" fill-rule="evenodd"/>
+<path d="M30.0,2610.9 L30.0,2492.1 L73.2,2492.1 L73.2,2477.8 L213.6,2477.8 L213.6,2556.9 L249.6,2556.9 L249.6,2610.9 L220.8,2610.9 L220.8,2596.5 L192.0,2596.5 L192.0,2610.9 L30.0,2610.9 Z M336.0,2610.9 L336.0,2556.9 L372.0,2556.9 L372.0,2477.8 L397.2,2477.8 L415.2,2495.8 L415.2,2596.5 L400.8,2610.9 L336.0,2610.9 Z" class="bezel" fill-rule="evenodd"/>
+<path d="M30.0,2639.8 L30.0,2610.9 L184.8,2610.9 L184.8,2639.8 L30.0,2639.8 Z" class="board" fill-rule="evenodd"/>
+<path d="M30.0,2492.1 L30.0,2481.3 L66.0,2481.3 L66.0,2492.1 L30.0,2492.1 Z" class="sheet" fill-rule="evenodd"/>
+<path d="M229.8,2754.9 L229.8,2610.9 L355.8,2610.9 L355.8,2754.9 L229.8,2754.9 Z" class="insert" fill-rule="evenodd"/>
+<path d="M224.4,2556.9 L224.4,2484.9 L361.2,2484.9 L361.2,2556.9 L224.4,2556.9 Z" class="screw" fill-rule="evenodd"/>
+<path d="M256.8,2736.9 L256.8,2556.9 L328.8,2556.9 L328.8,2736.9 L256.8,2736.9 Z" class="screw" fill-rule="evenodd"/>
+<circle cx="352.8" cy="2473.8" r="10" fill="#222"/>
+<text x="352.8" y="2477.9" class="num" text-anchor="middle">1</text>
+<path d="M340.8,2481.8 L292.8,2513.8" class="lead" marker-end="url(#dot)"/>
+<circle cx="418.6" cy="2712.9" r="10" fill="#222"/>
+<text x="418.6" y="2717.1" class="num" text-anchor="middle">2</text>
+<path d="M404.6,2706.9 L348.6,2682.9" class="lead" marker-end="url(#dot)"/>
+<circle cx="440.8" cy="2782.5" r="10" fill="#222"/>
+<text x="440.8" y="2786.7" class="num" text-anchor="middle">3</text>
+<path d="M432.8,2770.5 L400.8,2722.5" class="lead" marker-end="url(#dot)"/>
+<circle cx="128.4" cy="2695.3" r="10" fill="#222"/>
+<text x="128.4" y="2699.5" class="num" text-anchor="middle">4</text>
+<path d="M140.4,2681.3 L188.4,2625.3" class="lead" marker-end="url(#dot)"/>
+<circle cx="500.0" cy="2482.9" r="10" fill="#222"/>
+<text x="500.0" y="2487.1" class="num" text-anchor="middle">1</text>
+<text x="520.0" y="2486.9" class="note"><tspan class="cap">Head</tspan>: M2 x 5, socket or pan, in a 4.4 mm</text>
+<text x="520.0" y="2502.9" class="note">counterbore below the rim. Snug, no more.</text>
+<circle cx="500.0" cy="2546.9" r="10" fill="#222"/>
+<text x="500.0" y="2551.1" class="num" text-anchor="middle">2</text>
+<text x="520.0" y="2550.9" class="note"><tspan class="cap">Insert</tspan>: M2 x 4, 3.5 mm OD, pressed in hot,</text>
+<text x="520.0" y="2566.9" class="note">flush with the wall&#x27;s top.</text>
+<circle cx="500.0" cy="2610.9" r="10" fill="#222"/>
+<text x="500.0" y="2615.1" class="num" text-anchor="middle">3</text>
+<text x="520.0" y="2614.9" class="note"><tspan class="cap">Wall</tspan>: 1.2 mm round the insert and round</text>
+<text x="520.0" y="2630.9" class="note">the counterbore (MEC-07); the fore-edge</text>
+<text x="520.0" y="2646.9" class="note">stands out to 79.7 for them.</text>
+<circle cx="500.0" cy="2674.9" r="10" fill="#222"/>
+<text x="500.0" y="2679.1" class="num" text-anchor="middle">4</text>
+<text x="520.0" y="2678.9" class="note"><tspan class="cap">Lip</tspan>, 0.2 mm off the board&#x27;s edge, the</text>
+<text x="520.0" y="2694.9" class="note">top of the solid round the board.</text>
+</svg>
