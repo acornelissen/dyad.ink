@@ -21,7 +21,7 @@ def endpoint(angle, x, z):
 
 def test_fixed_length_rolling_route():
     ax, az = case.hinge_axis()
-    assert -2 * ax == 8.1
+    assert math.isclose(-2 * ax, 5.47, abs_tol=0.001)
     assert p.PRINT_HINGE_FLEX_LENGTH == 25
     assert p.PRINT_FLEX_RELEASE == 0.85
     obstacles = [
@@ -62,8 +62,10 @@ def test_fixed_length_rolling_route():
             for local in (line, local_a):
                 assert all(local.distance(solid) > half for solid in obstacles), angle
         assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.30, angle
-        release = p.PRINT_FLEX_RELEASE
-        assert flex[1, 0] <= release
+        # A full-length loop must store the slack. The shortest-path
+        # calculation alone cannot demonstrate a 2.10 mm radius flat.
+        release = flex[1, 0]
+        assert 0 <= release <= p.PRINT_FLEX_RELEASE
         shortest = (
             case.print_flex_path(angle, (ax - release, az), bend_radius=2.1)
             - 2 * release
@@ -78,12 +80,20 @@ def test_fixed_length_rolling_route():
             * np.linalg.norm(b, axis=1)
             * np.linalg.norm(a + b, axis=1)
         )
-        assert np.all(2 * twice_area * (2.1 - 1e-6) <= sides), angle
-    assert max(flex[:, 1]) + ft < case.Z_RIM - 0.40
-    # Single inward fold flat. No centre valley or secondary crest.
-    rise = np.diff(wrap[:, 1])
-    peak = np.argmax(wrap[:, 1])
-    assert np.all(rise[:peak] >= -1e-8) and np.all(rise[peak:] <= 1e-8)
+        minimum = 2.1 if angle <= 100 else 1.8
+        assert np.all(2 * twice_area * (minimum - 1e-6) <= sides), angle
+    assert max(flex[:, 1]) + ft < case.Z_RIM - 0.08
+    # A single centre peak with one shallow outward shoulder on either side.
+    z = wrap[:, 1]
+    assert MID - min(z) < 1.2
+    peak = np.argmax(z)
+    left = np.argmin(z[:peak])
+    right = peak + np.argmin(z[peak:])
+    assert 0 < left < peak < right < len(z) - 1
+    assert np.all(np.diff(z[:left + 1]) <= 1e-8)
+    assert np.all(np.diff(z[left:peak + 1]) >= -1e-8)
+    assert np.all(np.diff(z[peak:right + 1]) <= 1e-8)
+    assert np.all(np.diff(z[right:]) >= -1e-8)
     assert wrap[peak, 1] > case.hinge_cable_z()
 
 
@@ -96,7 +106,7 @@ def model_slot_floor():
 def test_flex_clears_printed_solids_and_boards():
     from test_case import overlap
 
-    angles = [c.closed_angle(), 58.1, 70, 90, 180]
+    angles = [c.closed_angle(), 0, 34.3, 90, 100, 150, 162.2, 180]
     cables = [(angle, c.flex_envelope(angle)) for angle in angles]
     for half in ("A", "B"):
         for make in (case.board_slab, case.tray, case.bezel, case.frame):

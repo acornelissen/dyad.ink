@@ -1,4 +1,4 @@
-"""Screen both A-04 display stacks against the lower drawing limits, in mm."""
+"""Screen both A-05 display stacks against the lower drawing limits, in mm."""
 
 import argparse
 from decimal import Decimal, InvalidOperation

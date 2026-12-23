@@ -353,7 +353,7 @@ def leatherette_bed(half):
 def test_leatherette_cuts_lie_on_the_face():
     for half in HALVES:
         cut = plan(case.leatherette_face(half))
-        # Keep the field wrap datum at the spine despite the wider stop feet.
+        # Keep the field wrap datum at the spine at the stop feet.
         assert cut.bounds[0] == pytest.approx(-0.434959, abs=1e-5), half
         assert leatherette_bed(half).buffer(0.01).contains(cut), half
         assert cut.area == pytest.approx(leatherette_bed(half).difference(

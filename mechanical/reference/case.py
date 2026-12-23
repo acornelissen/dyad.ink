@@ -120,7 +120,7 @@ def along_y(radius, y0, y1, x, z):
 
 
 def hinge_axis():
-    """Centre the pins in the 8.1 mm opening and retain the rim height."""
+    """Place the pins on the field hinge axis with 0.30 mm sweep clearance."""
     return -p.PRINT_OPEN_SPINE_GAP / 2, Z_RIM + p.PRINT_HINGE_RAISE
 
 
@@ -1590,8 +1590,7 @@ def front_pilots():
 
 
 def face_outline(half):
-    """Keep the wrap and rim on the original land. The wider feet extend
-    past it as a bare strip, leaving the two window positions unchanged."""
+    """Retain the original wrap land and the two window positions."""
     bottom = max(tray(half).faces().group_by(Axis.Z)[0], key=lambda f: f.area)
     flat = Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
     return (flat & rect(p.PRINT_WRAP_LAND_X, fore_face()+1, BOTTOM-1, TOP+1)).faces()[0]

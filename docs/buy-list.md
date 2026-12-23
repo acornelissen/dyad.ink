@@ -82,7 +82,7 @@ Print the case from the STLs this repo generates. Run `mise run case` to build t
 | button-top | 2 | MENU and SELECT |
 | jig-5-display | 1 | Positions the cover display on its four rear pads |
 
-Use the [assembly guide](print-case-assembly.md) for the 8.10 mm FDM hinge with the taped 25 mm flex and original one-piece wrap. This iteration needs physical verification.
+Use the [assembly guide](print-case-assembly.md) for the 5.47 mm FDM hinge with the taped 25 mm flex and original one-piece wrap. Check the fold and cable life with the actual tape and wrap.
 
 ### Case hardware
 

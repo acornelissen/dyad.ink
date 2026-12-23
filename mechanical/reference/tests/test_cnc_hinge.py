@@ -1,7 +1,7 @@
 """The M2 CNC case's hinge (MEC-04, MEC-15, PHY-04, dip-s5l.19): the
 print's small pin hinge in metal. Three knuckles at each end, a hardened
 dowel through each end, pressed into one half's knuckles and running in
-the other half. The barrel follows the pin and MEC-07. The axis sets a 7.00 mm
+the other half. The barrel follows the pin and MEC-07. The axis sets a 4.546 mm
 open gap. The stop feet meet at 180 degrees and the rims at 0 (dip-ctw).
 """
 
@@ -52,15 +52,15 @@ def test_barrel_is_as_small_as_its_pin_and_mec07_allow():
 
 
 def test_open_spine_gap_for_rolling_flex_clears_knuckles():
-    """Provide 7.00 mm between spine faces at 180 degrees for the R2.10 fold."""
-    assert -2 * AX == pytest.approx(7.00)
+    """Keep the original A-02 minimum-clearance hinge."""
+    assert -2 * AX == pytest.approx(4.546, abs=0.0005)
     assert AZ == pytest.approx(cnc_case.Z_RIM + p.CNC_HINGE_RAISE)
-    assert math.hypot(AX, cnc_case.Z_RIM - AZ) >= R + p.CNC_SWEEP_GAP
+    assert math.hypot(AX, cnc_case.Z_RIM - AZ) == pytest.approx(R + p.CNC_SWEEP_GAP)
 
 
-def test_closed_spine_projection_with_wide_hinge():
-    """The wider axis moves the barrel outward while keeping the same dowels."""
-    assert -AX + R == pytest.approx(5.475)
+def test_closed_spine_projection_with_narrow_hinge():
+    """The A-02 datum keeps the closed barrel under 4.25 mm proud."""
+    assert -AX + R == pytest.approx(4.248, abs=0.0005)
 
 
 def test_hinge_raise_lets_the_fore_rims_close():
@@ -69,7 +69,7 @@ def test_hinge_raise_lets_the_fore_rims_close():
     the lever from the axis to the fore-edge over that to the corner."""
     corner = math.hypot(AX, cnc_case.Z_RIM - AZ)
     lever = (cnc_case.FORE - AX) / corner
-    assert 23 < lever < 24
+    assert 35 < lever < 36
     assert 2 * p.CNC_HINGE_RAISE >= 0.2
     assert cnc_case.closed_angle() < 0
 
@@ -209,20 +209,20 @@ def test_flex_passes_the_spine_wall(half):
 
 def test_flex_covers_every_angle_with_slack():
     """CNC_HINGE_FLEX_LENGTH covers the shortest path at every angle with
-    the A-04 trial reserve of 0.60 mm at the 7 mm gap."""
+    the A-05 nominal 2 mm reserve at the 1.50 mm release limit."""
     worst = max(cnc_case.flex_path(a / 10) for a in range(-2, 1801))
-    assert p.CNC_HINGE_FLEX_LENGTH >= worst + 0.60
+    assert p.CNC_HINGE_FLEX_LENGTH >= worst + 2.0
     assert p.CNC_HINGE_FLEX_LENGTH == 20.5
-    run = 2 * p.REV_A_HINGE_TIP
-    assert cnc_case.flex_path(180) == pytest.approx(run + math.hypot(2 * AX, p.CNC_A_LEDGE), abs=0.01)
+    # Compare the diagonal between the two actual release points.
+    run = 2 * (p.REV_A_HINGE_TIP - p.CNC_FLEX_RELEASE)
+    gap = 2 * (p.CNC_FLEX_RELEASE - AX)
+    assert cnc_case.flex_path(180) == pytest.approx(run + math.hypot(gap, p.CNC_A_LEDGE), abs=0.01)
 
 
-def test_flex_loop_stays_inside_the_book_open_flat():
-    """Open flat its spare stands between the spine faces, below the rim,
-    with radius at least 30 times the trial thickness; it touches
-    neither tray. Taken as one circular arc, it reaches a little inside each
-    bezel's spine face, as the print's does (case.print_flex_loop), whose
-    flex bends round them."""
+def test_ideal_circular_arc_clears_the_open_trays():
+    """The single arc is a size estimate only. It ignores bezel clearance
+    and the exit tangents. The rolling route in test_cnc_route
+    uses a tighter bend when open flat."""
     radius, height = cnc_case.flex_loop()
     z = case.hinge_cable_z()
     chord = math.hypot(2 * AX, p.CNC_A_LEDGE)
@@ -273,7 +273,7 @@ def test_offset_parallel_exits_use_internal_tangent():
     assert math.hypot(4.5456, 0.5) < length < 4.574
 
 
-@pytest.mark.parametrize("angle", [cnc_case.closed_angle(), 45, 82.21, 90, 150, 180])
+@pytest.mark.parametrize("angle", [cnc_case.closed_angle(), 45, 57.21, 90, 110, 150, 180])
 def test_rolling_flex_clears_metal_and_boards(angle):
     from cnc_route import flex_envelope
 
@@ -286,7 +286,7 @@ def test_rolling_flex_clears_metal_and_boards(angle):
             placed = cnc_case.place_a(solid, angle) if half == "A" else solid
             assert overlap(flex, placed) < 1e-6
     if angle == cnc_case.closed_angle():
-        assert flex.distance_to(cnc_case.closed_wrap()) > 0.3
+        assert flex.distance_to(cnc_case.closed_wrap()) > 0.13
     if angle == 180:
         assert flex.bounding_box().max.Z < cnc_case.Z_RIM
 

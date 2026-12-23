@@ -12,7 +12,7 @@ Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repos
 
 ## Status
 
-**Rev A boards are assembled.** The field print worked. The current [PETG-CF case](docs/print-case-assembly.md) widens the hinge to 8.1 mm and still needs a physical fit check. The [6061-T6 CNC case](docs/cnc-release.md) is at A-04, pending rehearsal and supplier review.
+**Rev A boards are assembled.** The [PETG-CF case](docs/print-case-assembly.md) retains the field build’s 5.47 mm hinge gap. Check the taped cable and wrap through repeated openings. The [6061-T6 CNC case](docs/cnc-release.md) uses a 4.55 mm gap. A-05 awaits a fit rehearsal and supplier review.
 
 Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatherette wrap. Each has its own flex length and wrap pattern.
 

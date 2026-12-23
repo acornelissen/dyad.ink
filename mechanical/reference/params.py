@@ -385,7 +385,6 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 REV_A_HINGE_TIP = HINGE_CONN_FROM_SPINE - 1.55 + 1.50
 REV_A_HINGE_SLOT = 0.494  # nominal STEP centre above mounting plane
 PRINT_HINGE_FLEX_LENGTH = 25.0
-PRINT_OPEN_SPINE_GAP = 8.1
 PRINT_FLEX_RELEASE = 0.85  # leave untaped for the rolling bend
 PRINT_WRAP_RUN = 26.30105500075357  # matching the one-piece field DXF
 PRINT_WRAP_LAND_X = -1.73495886623547  # original rim and wrap datum
@@ -739,6 +738,8 @@ KNUCKLE_GAP = 0.3  # print: axial gap between knuckles
 PRINT_BARREL_DIAMETER = 5.0
 # print: radial gap round the barrel where the other half's knuckles turn.
 SWEEP_GAP = 0.3
+# December field hinge. Set the pin as close to the rim corner as its sweep allows.
+PRINT_OPEN_SPINE_GAP = 2 * math.sqrt((PRINT_BARREL_DIAMETER / 2 + SWEEP_GAP) ** 2 - PRINT_HINGE_RAISE**2)
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
 # The floor's outer edge, where the flex turns out of the slot open flat,
@@ -1120,27 +1121,27 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # half's into the middle knuckle, CNC_KNUCKLE_END a knuckle as the print's.
 CNC_PIN = (1.5, 16.0)
 CNC_KNUCKLE_END = 3.5  # the print's knuckle, the cartridge layout's half length
-# Nominal retaining diameter. The A-04 tray drawing specifies the finished fit.
+# Nominal retaining diameter. The A-05 tray drawing specifies the finished fit.
 CNC_PIN_BORE_PRESS = 1.5
-# Nominal running diameter. The A-04 tray drawing specifies the finished fit.
+# Nominal running diameter. The A-05 tray drawing specifies the finished fit.
 CNC_PIN_BORE_RUN = 1.55
 CNC_KNUCKLE_GAP = 0.2  # cnc: axial, between knuckles
 CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles turn, the print's
 # cnc: the hinge axis stands this far above the rim, so the closed rims part
 # 0.2 at the spine and meet first at the fore-edge, where the magnets pull.
 # At zero raise, 0.05 mm excess at the spine would hold the fore-edge
-# about 1.2 mm open with the wider hinge (dip-3jm.23).
+# about 1.8 mm open with the narrow hinge (dip-3jm.23).
 CNC_HINGE_RAISE = 0.1
-CNC_OPEN_SPINE_GAP = 7.00  # room for the rolling R2.10 fold at 180 degrees
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
 CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
-CNC_WRAP_RUN = 20.5  # trial free length between x=0 exits, measured on the sheet mid-plane
+CNC_WRAP_RUN = 20.15  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
-# A-04 lets the bending zone move into the open slot. Even at the
+# A-05 lets the bending zone move into the open slot. Even at the
 # inboard limit, 2.95 mm stays straight for the 2.50 ±0.30 mm stiffener.
 CNC_FLEX_RELEASE = 1.50
-CNC_FLEX_RADIUS = 2.10
+CNC_FLEX_RADIUS = 2.10  # repeated-bend target, not attained throughout opening
+CNC_FLAT_FLEX_RADIUS = 1.53  # A-05 trial only. Verify fatigue on the actual cable.
 CNC_HINGE_FLEX_LENGTH = 20.5
 # Existing Rev B cable drawings predate the Rev A CNC ledge.
 REV_B_HINGE_FLEX_LENGTHS = (22.6, 27.0)

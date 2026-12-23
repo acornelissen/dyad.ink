@@ -6,8 +6,8 @@
 
 | Case | Hinge gap | 24-contact flex | Build status |
 | --- | ---: | ---: | --- |
-| [PETG-CF print](print-case-assembly.md) | 8.1 mm | 25 mm | The original print works. The wider hinge still needs a [fit check](print-case-assembly.md#10-what-to-check-on-this-print). |
-| [Aluminium A-04](cnc-release.md) | 7 mm | 20.5 mm | [Measure both display stacks](cnc-release.md#before-machining) and confirm clearance with the shop before machining. |
+| [PETG-CF print](print-case-assembly.md) | 5.47 mm | 25 mm | The field hinge works. Give the taped cable and wrap a [fit check](print-case-assembly.md#10-what-to-check-on-this-print). |
+| [Aluminium A-05](cnc-release.md) | 4.55 mm | 20.5 mm | [Measure both display stacks](cnc-release.md#before-machining) and confirm clearance with the shop before machining. |
 
 Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex length and one-piece leatherette pattern for your case.
 
