@@ -1,7 +1,7 @@
 # dyad.ink
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="dyad.ink open flat, showing both e-ink panels" width="720">
+  <img src="docs/images/hero.png" alt="dyad.ink: wireframes of the reader open like a book, closed, and one half exploded" width="720">
 </p>
 
 A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other across a 180-degree hinge, a 3.16" memory LCD on the front cover, button navigation only. ESP32-S3 inside, USB-C, microSD, 800 mAh cell.
