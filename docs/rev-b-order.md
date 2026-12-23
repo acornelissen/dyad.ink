@@ -19,7 +19,7 @@ The two boards face each other at the hinge. The drawings show the pads, silkscr
 - The FH34D tab locks address cable walkout on Rev A. Changing stiffener thickness alone did not stop it. Check the [notched ends](figures/fh34d-flex-end.svg) and [contact map](schematic.md#37-hinge-connector-hingekicad_sch) before fitting. The actual retention force on 30 contacts is unmeasured.
 - Main J6 and Half B J1 both take C24118878. The two lock contacts and two mounting pads connect to ground. The 30 signal positions retain the mirrored order. Main keeps the previous USB and power routing away from the connector. Its battery pour now reaches the shifted contact bank. Half B puts TP1 directly on VBAT and connects C10 to the 3V3 plane.
 - Keep the 70.37 × 109.53 mm board envelopes. Main has about 0.52 mm from USB shell copper to the outer edge. Half B has about 0.54 mm from the hinge tab to the cell cutout. Moving those edges inward would use up the 0.5 mm design margin.
-- Check the enclosure separately. At 119.33 mm overall, the 117.4 mm glass pocket leaves only 0.965 mm per end before fasteners. The 1.2 mm walls alone require 119.8 mm. Check the screw lands, the recessed USB plug overmould, tweezer access to the card, antenna lead and battery plug on a physical stack before freezing the case.
+- The [Rev B FDM model](rev-b-fdm.md) uses a 78.6 × 122 mm body, independent PCB mounts and a stepped joint. The 119.33 mm design study left only 0.965 mm at each end of the glass pocket. Check the revised print with the USB-C plug, microSD card, antenna lead and battery plug before bonding the glass.
 
 ## Quote settings
 
@@ -34,7 +34,7 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 
 Use routed edges. Rev A scoring interfered with the overhanging switches. Ask for the panel drawing before production. Keep tabs and rails off the switches, port openings and USB bottom edge. Confirm the 0.4 mm pitch packages, the mid-mount USB shell joints and the USB notch copper before payment. KiCad reports 14 accepted edge findings at main J1. These still need shop review.
 
-**Flex hold.** The 22.6 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. Each pattern has eight accepted copper-edge findings. The closest finger is 0.12 mm from the lock notch. [JLCPCB specifies 0.30 mm](https://jlcpcb.com/capabilities/flex-pcb-capabilities/). Obtain written acceptance of the actual outline and copper, with no automatic trimming of the contact or change to the lock. Measure seating and free length on the Rev B stack. Rev A sweep results do not qualify these cables.
+**Flex hold.** The 22.6 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. Each pattern has eight accepted copper-edge findings. The closest finger is 0.12 mm from the lock notch. [JLCPCB specifies 0.30 mm](https://jlcpcb.com/capabilities/flex-pcb-capabilities/). Obtain written acceptance of the actual outline and copper, with no automatic trimming of the contact or change to the lock. Measure seating and free length on the Rev B stack. The [Rev B sweep](rev-b-fdm.md#what-the-checks-establish) uses 22.6 mm. The flat bend radius drops to 1.65 mm against a 2.10 mm target. Verify both insertion depths and cycle the hinge before ordering a batch. The 27 mm layout has no fit result for this case.
 
 ## Cost and acceptance
 

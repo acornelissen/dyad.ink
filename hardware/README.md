@@ -6,7 +6,7 @@ Four KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the ca
 |---|---|---|---|
 | `main/` | Half A main board | 4 | MCU, power, frontlight drivers, cover display, microSD, panel A |
 | `half-b/` | Half B daughterboard | 4 | Panel B, battery, three buttons |
-| `hinge-flex/` | Hinge FPC | 1 | Rev B uses 30 ways. Rev A uses 24 ways, 25 mm for FDM and 20.5 mm for CNC. Check [artwork status and fit](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering. |
+| `hinge-flex/` | Hinge FPC | 1 | Rev B uses 30 ways. The [Rev B case](../docs/rev-b-fdm.md) models the 22.6 mm layout. Rev A uses 24 ways, 25 mm for FDM and 20.5 mm for CNC. Check [artwork status and fit](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering. |
 | `antenna-relay/` | Retired antenna relay | 2 | Two U.FL receptacles joined by a 50 Ω coplanar trace, so the antenna's 100 mm cable meets the module's lead (`docs/schematic.md` §3.10) |
 
 Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts chosen once in `circuits/parts.py`), and `mise run capture` builds each board's netlist and draws it with `kforge sch render`, which refuses any drawing whose re-exported netlist differs from the circuit. Never edit a `.kicad_sch` by hand: `tests/test_capture_is_current.py` fails if the committed sheets differ from what the circuits render to.
@@ -17,7 +17,7 @@ Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts ch
 
 Both Rev B boards are routed. KiCad reports zero open connections. The fabrication checks retain documented USB-C and flex edge exceptions. JLCPCB has quoted five sets. No boards have been ordered. See the [Rev B board review](../docs/rev-b-order.md) for the FH34D connector, flex notch limits and JLCPCB quote settings.
 
-The relay remains in schematic regression checks for reference. Rev B fabrication includes main, half-b and the 22.6 and 27 mm 30-contact flex layouts only. Do not pair the older 24-contact layouts with this schematic.
+The relay remains in schematic regression checks for reference. Rev B fabrication includes main, half-b and the 22.6 and 27 mm 30-contact flex layouts only. The 27 mm layout remains an alternative without an enclosure fit check. Do not pair the older 24-contact layouts with this schematic.
 
 - `mise run fab:plan` lists each layout, supplier and destination.
 - `mise run gate:layout` and `mise run gate:fab` check the active layouts. Generated `kforge:gate-*` tasks also find historical layouts.

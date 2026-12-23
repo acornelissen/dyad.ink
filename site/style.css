@@ -140,11 +140,22 @@ img { max-width: 100%; display: block; }
 
 /* Give the two views a common caption line without stretching either drawing. */
 @media (min-width: 40.01rem) {
-  .wires img {
+  .wires:not(.case-views) img {
     aspect-ratio: 1.05;
     object-fit: contain;
   }
 }
+
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+#case .specs + p { margin-top: 0.85rem; }
+.case-views a { display: block; }
 
 .wire figcaption {
   font-size: 0.88rem;

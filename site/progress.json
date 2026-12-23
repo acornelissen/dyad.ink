@@ -7,7 +7,7 @@
   {
     "month": "2026-12",
     "revision": "B",
-    "text": "<strong>Rev B boards routed and quoted.</strong> Both boards passed connectivity checks. The fabrication review covers the USB-C cutout and the notches in the 30-way flex."
+    "text": "<strong>Rev B boards routed and quoted.</strong> Both boards passed connectivity checks. The two-part case now has separate board mounts and three extra fasteners along each spine edge. The first print will check for bowing."
   },
   {
     "month": "2026-11",

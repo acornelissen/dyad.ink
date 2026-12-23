@@ -1,6 +1,6 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.70 (draft)
+**Spec version:** 0.71 (draft)
 **Date:** 23 December 2026
 **Scope:** Version 1 prototype
 **Repos:**
@@ -52,7 +52,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | Hinge | Free-running steel pins | Magnets hold the book closed and stops limit travel to 180°. |
 | Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
-| Finish | PETG-CF or brushed, clear anodised 6061-T6 | One-piece leatherette wrap on both cases |
+| Finish | PETG-CF or brushed, clear anodised 6061-T6 | A dedicated one-piece leatherette pattern for each case |
 | Firmware | Fork of CrossPoint Reader (MIT) | Mature EPUB engine, HAL-based, ESP32-S3 support |
 | Fabrication | JLCPCB (PCB and FPC), JLC3DP (fit checks), JLCCNC (case) | One ecosystem; shipments can be batched |
 
@@ -62,8 +62,8 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | Rev B enclosure target: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Each routed Rev B PCB measures 70.37 × 109.53 mm. The 117.4 mm glass pocket leaves only 0.965 mm per end at the 119.33 mm design length. Resolve MEC-07 wall thickness and frame screw lands before freezing the enclosure. Rev A body dimensions exclude the hinge projection (§3.3). |
-| PHY-02 | Closed thickness | Goal ≤17.5 mm. Both Rev A cases exceed this, including at the fore-edge (§3.3). |
+| PHY-01 | Size per half | Rev B enclosure target: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Each routed Rev B PCB measures 70.37 × 109.53 mm. The 117.4 mm glass pocket leaves only 0.965 mm per end at the 119.33 mm design length. The [Rev B FDM trial](rev-b-fdm.md) uses 78.6 × 122 mm per half with separate carrier and PCB screws. The target remains unchanged. Rev A body dimensions exclude the hinge projection (§3.3). |
+| PHY-02 | Closed thickness | Goal ≤17.5 mm. Both Rev A cases exceed this, including at the fore-edge (§3.3). The Rev B FDM trial measures 22.0 mm across the wrapped backs in CAD. |
 | PHY-03 | Mass | Goal ≤250 g. Weigh each complete build including the cell, glass and wrap. |
 | PHY-04 | Hinge | 180° range on a free pin hinge (MEC-04): the closure magnets hold it shut and its stops hold it open flat; it does not hold an angle between (decided 2026-11-29, when the constant-torque hinge was dropped) |
 | PHY-05 | Hinge life | ≥10,000 open/close cycles without flex failure |
@@ -75,7 +75,7 @@ Opened like a book, **Half A** is on the left and **Half B** on the right. Close
 
 **Half A**
 - Main board, panel A.
-- Cover display, centred across the outer face and set towards the top edge, so that about 30 mm of board is left below it (§3.3 layout rule) while its top edge stays at least 10 mm from the antenna window (MCU-03). Rev B's shorter half leaves 26.9 mm below it, to keep the 10 mm (Albert, 2026-12-12, dip-lly.22).
+- Cover display, centred across the outer face and set towards the top edge, so that about 30 mm of board is left below it (§3.3 layout rule) while its top edge stays at least 10 mm from the antenna window (MCU-03). Rev B uses a 26.9 mm layout datum (dip-lly.22). The printed shell adds a 4 mm offset and 0.5 mm of clearance at the radio. The model leaves 13.55 mm between the LCD and antenna recess.
 - USB-C, microSD and pinhole reset on the bottom edge. Rev B: the microSD on the fore edge, near the bottom; USB-C and reset on the bottom edge (Albert, 2026-12-12).
 - L-PREV and L-NEXT on the outer edge; MENU on the top edge, near the outer corner (§3.2).
 - Antenna window.
@@ -202,7 +202,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The bend target is 2.10 mm for 0.07 mm flex (30 times thickness). Fully open, the trial paths fall short at 1.80 mm for FDM and 1.53 mm for CNC. Both still need PHY-05 cycle testing. Verify seating, tape retention and movement on hardware before releasing artwork.
 
-**Rev B** uses two 30-way Hirose FH34D-30S-0.5SH(50) tab-lock sockets. The 16.5 mm flex has a 2.5 mm jog and mirrored contacts. See the [pin map](schematic.md#37-hinge-connector-hingekicad_sch) and [notched ends](figures/fh34d-flex-end.svg). The 22.6 and 27 mm layouts are fit candidates. Confirm notch clearance with the manufacturer, then check seating and wear on the actual enclosure.
+**Rev B** uses two 30-way Hirose FH34D-30S-0.5SH(50) tab-lock sockets. The 16.5 mm flex has a 2.5 mm jog and mirrored contacts. See the [pin map](schematic.md#37-hinge-connector-hingekicad_sch) and [notched ends](figures/fh34d-flex-end.svg). The Rev B FDM model uses the 22.6 mm layout with a 5.47 mm gap, 0.85 mm untaped at each exit and a 24.8 mm free bridge. It assumes 1.50 mm insertion per end. The bend radius falls to 1.65 mm flat against the 2.10 mm target. The 27 mm layout remains untested in this case. Confirm notch clearance with the manufacturer, then check seating and wear on the actual enclosure.
 
 Rev B conductor allocation
 
@@ -312,21 +312,25 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 
 ## 5. Mechanical
 
+**Rev B FDM fit study.** The [assembly guide](rev-b-fdm.md) and [sections](images/rev-b-fasteners.png) describe the current CAD trial. The stepped joint locates a display carrier on each shell. The carrier retains the glass with perimeter adhesive. The cover window sits in the front shell, and the antenna sits under a fold of leatherette at the top edge. The wrap also covers the three spine screws per half. Keep its central bridge unbonded.
+
+The carrier has a 1.00 mm floor and 0.20 mm nominal clearance above the board. The thinnest outer socket skin is 0.80 mm. These areas need a print test and review against MEC-07 before release. The glass faces are 0.80 mm apart in the closed model. Confirm the gap, opening force and Hall operation on the assembled reader.
+
 | ID | Requirement |
 |---|---|
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
-| MEC-03 | Antenna window: an opening through Half A's floor, inside the leather recess, with the antenna in it stuck to the covering's adhesive (decided 2026-11-08; the antenna worked stuck directly to a PETG-CF print, picking up weak networks). The covering is the only thing over it, so the case has no plastic parts. Position set in CAD. |
+| MEC-03 | Rev A antenna window: an opening through Half A's floor, inside the leather recess, with the antenna in it stuck to the covering's adhesive (decided 2026-11-08; the antenna worked stuck directly to a PETG-CF print, picking up weak networks). The covering is the only thing over it, so the case has no plastic parts. Position set in CAD. |
 | MEC-04 | Two free-running pin joints with three knuckles at each end and an open flex span between them. FDM uses two Ø1.5 × 16.5 mm piano wire pins and Ø5 mm barrels. CNC uses two Ø1.5 × 16 mm hardened dowels and Ø3.95 mm barrels. |
-| MEC-05 | Each half has a tray, bezel and inner frame. The bezel retains the board and seats the taped panel. The inner frame captures the glass. A separate front frame protects the LCD window. Half A on A-05 adds a 0.50 mm ledge for J1 solder clearance. |
+| MEC-05 | Each Rev A half has a tray, bezel and inner frame. The bezel retains the board and seats the taped panel. The inner frame captures the glass. A separate front frame protects the LCD window. Half A on A-05 adds a 0.50 mm ledge for J1 solder clearance. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. Two exceptions on the CNC case, accepted 2026-11-30: the end walls' M1.6 threads keep 1.1 mm to the cavity, so their countersinks keep 0.5 mm to the joint inside PHY-01's length; and 1.1 mm of metal stands over the USB-C opening, which keeps its tuned size. |
-| MEC-08 | FDM uses ten M2 × 5 mm bezel screws into M2 × 4 mm heat-set inserts and countersunk self-tappers for the frames (20 M2 × 4 mm inner, four M2 × 5 mm front). CNC uses tapped holes and countersunk M1.6 screws (ten 5 mm bezel, twenty 2 mm inner, four 4 mm front). |
+| MEC-08 | Rev A FDM uses ten M2 × 5 mm bezel screws into M2 × 4 mm heat-set inserts and countersunk self-tappers for the frames (20 M2 × 4 mm inner, four M2 × 5 mm front). CNC uses tapped holes and countersunk M1.6 screws (ten 5 mm bezel, twenty 2 mm inner, four 4 mm front). The Rev B trial uses three M2 × 6 PCB screws with captive nuts per half. Six M2 × 5 and three M1.6 × 8 screws per half fasten the carrier to separate stops using heat-set inserts. |
 | MEC-09 | Check each revision against the actual boards. Print PETG-CF on the H2D with PLA support interfaces and 900 mm³ purge in both directions. Rehearse revised CNC geometry before machining per the [release checks](cnc-release.md). |
-| MEC-10 | One continuous wrap covers both outer faces with a window for Half A’s front frame and a free bridge across the hinge. |
+| MEC-10 | One continuous wrap covers both outer faces with an opening for Half A’s cover window and a free bridge across the hinge. |
 | MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. Use the leatherette in MEC-14. Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Under the antenna's U.FL plug on U1, which would leave only 0.2 mm, the floor opens right through and the covering hides it (decided 2026-11-08). Leave recess floors as-machined, not brushed, for adhesion. |
 | MEC-12 | Without leather fitted, the recesses must read as deliberate machined panels. |
-| MEC-14 | Blade-cut 0.5 mm brown Bambu Lab Pebbled PU Leatherette on the H2D StrongGrip mat. Use the matching case DXF at 1:1. Tape only the faces. Check a single inward fold with the flex installed. |
+| MEC-14 | Blade-cut 0.5 mm brown Bambu Lab Pebbled PU Leatherette on the H2D StrongGrip mat. Use the matching case DXF at 1:1. Leave the bridge free of tape. On the Rev B print, use the pattern with three screw tabs per half and the antenna flap. Check a single inward fold with the flex installed. |
 | MEC-15 | The hinge knuckles are machined as part of each half and brushed along the spine with the case faces, forming one metal spine, open only across the flex span (4.7). The barrel turns wholly outside the spine face (MEC-04), and the pins show only their ends at the ends of the spine (decided 2026-11-29). |
 | MEC-16 | Leather recess corner radii follow the case's outer corner radii, reduced by the border width, so the panels read as inset. |
 | MEC-17 | Bond two opposed pairs of Ø5 × 2 mm N52 magnets near the fore-edge corners. Check polarity before bonding and verify closure and Hall operation together. |
@@ -335,8 +339,8 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-20 | Fore-edge grip: no raised lip (removed 2026-11-09). Along the fore-edge, where the fingers wrap round behind the device when it's held open, each outer face's edge is the 1.0 mm 45° chamfer its other edges carry (MEC-24). A wider 1.5 mm chamfer there ended awkwardly on the top and bottom edges (decided 2026-11-14). |
 | MEC-21 | The leather recess on each outer face stops 2 mm in from the fore-edge, the border of its other sides (MEC-11): the 1.0 mm chamfer and a 1.0 mm brushed flat (decided 2026-11-14). |
 | MEC-22 | Keep the fore-edge chamfer clear of the button bores. Verify button travel with both halves open flat and check that the hinge stops bear the opening load. |
-| MEC-13 | Retain the front window under the front frame, with an air gap over the LCD (DSP-12). Shield the inactive margin (SUN-06). |
-| MEC-23 | Both cases use [AliExpress tempered glass](https://www.aliexpress.com/item/1005012988087817.html), two 117 × 65 mm covers and one 75 × 50 mm window (listed as 75 × 49 mm). Warm each loose protector with a hot air gun to release the factory silicone adhesive before peeling it off. Keep heat away from the assembled reader. Let the glass cool and measure it before fitting. The window measured 0.40 mm with silicone and 0.30 mm bare. The model assumes 0.30 mm for each bare panel cover pending measurement. |
+| MEC-13 | On Rev A, retain the front window under the front frame, with an air gap over the LCD (DSP-12). Shield the inactive margin (SUN-06). |
+| MEC-23 | Both revisions use [AliExpress tempered glass](https://www.aliexpress.com/item/1005012988087817.html), two 117 × 65 mm covers and one 75 × 50 mm window (listed as 75 × 49 mm). Warm each loose protector with a hot air gun to release the factory silicone adhesive before peeling it off. Keep heat away from the assembled reader. Let the glass cool and measure it before fitting. The window measured 0.40 mm with silicone and 0.30 mm bare. The model assumes 0.30 mm for each bare panel cover pending measurement. |
 | MEC-24 | Edges: a 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and the prints: 1.0 mm round the whole outer face, the fore-edge and the spine included, and 0.5 mm round the rim (decided 2026-11-14; until then 0.5 mm round both, with 1.5 mm along the fore-edge). The spine's rim edge is the hinge's. |
 
 ---
@@ -525,7 +529,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Hinge flex fatigue | Rolling bend, cycle test at M1, spare FPCs in the first order |
 | RF performance beside the aluminium tray, through the antenna window | U.FL antenna can be moved; RSSI check at M2 |
 | Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
-| Stack exceeds PHY-02 | Record assembled thickness at the spine, fore-edge and front frame. Revisit the stack for Rev B. |
+| Stack exceeds PHY-02 | Record assembled thickness at the spine, fore-edge and front frame. The Rev B FDM model is 4.5 mm above the goal. Verify the wrapped thickness on the first print. |
 | Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |
 | ULP and main cores contend for the SPI bus | Ownership changes only at sleep and wake transitions, covered by a test |
 | Cover display draws toward its 330 µW maximum | Measure the actual module at M1; if needed, allow the clock band to be switched off to cut update energy |

@@ -2,6 +2,8 @@
 
 Everything you need to build one dyad.ink Rev A in its FDM-printed case. Prices are in GBP including VAT, read in October/November 2026. Stock and prices move: recheck at checkout.
 
+For Rev B, use the [separate fastener list](rev-b-fdm.md#fasteners-and-flatness) and [board review](rev-b-order.md). The glass sizes carry over. The cable, screws and wrap pattern differ.
+
 You will also need: a microSD card, USB-C cable, a multimeter, a soldering iron and fine wire, a printer with a hardened 0.4 mm nozzle, 1.5 mm and 1.6 mm drill bits, a pin vice and an M2 heat-set insert tip.
 
 ---
