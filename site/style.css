@@ -415,6 +415,13 @@ img { max-width: 100%; display: block; }
 .milestone-status.active { color: var(--ink); }
 .milestone-status.next { color: var(--soft); }
 
+/* ---- status section ----------------------------------------------------- */
+
+#status .num {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
 .milestone p {
   font-size: 0.9rem;
   color: var(--soft);
