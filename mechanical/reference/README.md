@@ -39,7 +39,7 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 - **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, read from the boards as ordered: `mise run case:parts` would now read Rev B's.
 - **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
 - **Hinge flex path:** `KEEPOUT_HINGE_FLEX` keeps parts off the flex's way in, from the spine edge to J6 and J1, across its 16.5 and FPC_CLEARANCE either side (dip-lly.16).
-- **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the field build’s single flex, foam clamp and leatherette bridge. A complete Rev B enclosure remains open.
+- **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. A complete Rev B enclosure remains open.
 - **Decided 2026-12-12 (Albert):** the cover display moves down to a 26.9 mm strip, so its top stays MCU-03's 10 mm from the antenna edge (dip-lly.22); the case's bottom end wall is pocketed 2.0 behind the panel FPC folds, leaving MEC-07 at the outer face (`FPC_FOLD_WALL_POCKET`, dip-lly.23); the bottom wall round USB-C thins to 2.0 so J1's face meets the outer face (`USB_FACE_REACH`, dip-lly.8). The two walls are for Rev B's case to cut.
 
 ## Rev A print case
@@ -54,7 +54,7 @@ mise run case:parts   # after a board changes: re-read part heights into board_p
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
 
-The 9 December Rev A field build (`6748918`) uses a free-running pin hinge, ten heat-set inserts, printed frames over the glass, a foam clamp and a one-piece leatherette wrap. The printed tray retains the local component clearance from the field board even though the later board export omits that component. See the [assembly guide](../../docs/print-case-assembly.md) for H2D settings, the one-piece wrap and its matching rims.
+The 9 December Rev A field build (`6748918`) uses a free-running pin hinge, ten heat-set inserts, printed frames over the glass, a hinge flex secured with strong adhesive tape and a one-piece leatherette wrap. The printed tray retains the local component clearance from the field board even though the later board export omits that component. See the [assembly guide](../../docs/print-case-assembly.md) for H2D settings, the one-piece wrap and its matching rims.
 
 Each half is a **tray** (outer face, walls up to the board's back face, the lip and ledges the board sits in, inserts, knuckles, stop feet), a **bezel** on top of it and an **inner frame** on the bezel, the whole outline wide (panel, cover and closure magnet pockets on a 1.0 mm floor). Reworked after the first print, whose 0.3 mm bezel floor barely printed, whose snaps let go and whose boards rattled (dip-3jm.17), and again after the second, which had no room for the antenna's plug and cable (dip-3jm.19), whose boards were hard to place and keep in place (dip-3jm.20), whose bezels lifted at the spine end (dip-3jm.21), and which had no room for the cell's plug and leads (dip-3jm.22). The print is for feel and firmware, so it is thicker and longer than the spec's half where that helps.
 
@@ -120,7 +120,7 @@ Printed black frames screwed down over the glass (Albert, 2026-11-14, dip-3jm.36
 
 Albert, 2026-11-27 (dip-3jm.40): thin frames bulged at the spine and kept the book from closing on the 11 mm barrel. The knuckles are a 5.0 mm barrel on the 1.5 mm pins, 1.65 mm (four lines) round the 1.7 run bore. The axis stands 0.6 above the rim and 2.73 outside the spine edge, as near as the other half's knuckles allow: their sweep passes 0.3 clear of each rim's spine corner, so nothing of the hinge turns inside the spine face. Closed, the spine stands 5.2 mm proud of the spine edge; open flat the spine edges are 5.5 apart. The bezels and frames have no spine arc and run out to the spine face, and the sandwich drops straight in. Each frame takes two screws along the spine, 1.2 mm in from the spine face round the countersink (x 3.2), at y 30 and 85; each countersink stands 2 mm off the flex span. The strip is 4.8 wide, too narrow for MEC-07 both ways: beside the glass's 0.4 mm ledge at the bezel's top each pilot keeps 0.8 (two lines) towards the glass (Albert).
 
-**Hinge flex clamp** (dip-3jm.46). The slot floor supports the flex up to 1.45 mm from the connector mouth, with an R0.5 outer edge. Stick 2 mm foam tape under the bezel beside the board. It compresses to about 1.27 mm against the flex. The printed clamp retains its original 0.50 mm slot height. Check compression on the assembled boards.
+**Hinge flex retention.** The field build uses strong adhesive tape on the stationary part of the flex. The printed slot floor from dip-3jm.46 remains, with its R0.5 outer edge and original 0.50 mm slot height. Keep the moving bend clear of the tape.
 
 ### Rev A hinge flex lengths
 
@@ -139,7 +139,7 @@ Shortest planar path in mm at 0.01° intervals, allowing R0.42 bends in the 0.07
 | 9 December FDM | 22.57 | 23.40 at 40.65° | 14.37 | 24.50 | 1.10 |
 | CNC A-02 | 18.67 | 19.44 at 46.63° | 13.47 | 20.50 | 1.06 |
 
-The 25 and 27 mm cables leave 1.60 and 3.60 mm respectively at the FDM peak. Try the existing 25 mm cable first. Keep the 0.60 mm lateral jog when making samples. The planar sweep ignores twist, foam compression and seating variation. With the R2.10 repeated-bend target the minimum peaks rise to 24.57 and 20.60 mm before slack. Neither shorter trial meets that target. Check bends and cycle life before ordering a batch.
+The 25 and 27 mm cables leave 1.60 and 3.60 mm respectively at the FDM peak. Try the existing 25 mm cable first. Keep the 0.60 mm lateral jog when making samples. The planar sweep ignores twist, tape placement and seating variation. With the R2.10 repeated-bend target the minimum peaks rise to 24.57 and 20.60 mm before slack. Neither shorter trial meets that target. Check bends and cycle life before ordering a batch.
 
 Mark each end at the socket mouth fully seated. Check for movement and continuity through 40–50°, then check for pinching closed and a protruding loop flat. Repeat with the one-piece wrap temporarily taped on. The trial lengths have no released artwork.
 

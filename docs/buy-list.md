@@ -80,7 +80,7 @@ Print the case from the STLs this repo generates. Run `mise run case` to build t
 | button-page | 4 | Page turn buttons (2 per side) |
 | button-top | 2 | MENU and SELECT |
 
-Use the [assembly guide](print-case-assembly.md) for the field build with the foam clamp and one-piece wrap.
+Use the [assembly guide](print-case-assembly.md) for the field build with the taped hinge flex and one-piece wrap.
 
 ### Case hardware
 
