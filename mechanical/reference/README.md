@@ -99,9 +99,9 @@ How it departs from the spec, on purpose:
 
 Things to check on the print: that each board drops into its lip without forcing, and doesn't move or rattle once screwed; that each sandwich drops in without forcing; that the bezels and frames stay down at the spine and at the fore corners against the magnets' pull, and the book closes; that the inserts went in straight and hold; that the antenna's plug and cable fit their pocket and channel and the spare lies in the gutter; that a USB-C plug seats through its pocket; that U8 still trips reliably at the wider gap (INP-03); that the plungers slide freely, don't rattle, and feel right (ERG-05); that a USB-C plug's overmould enters the 12.55 x 6.7 mm opening far enough to seat (the receptacle face is 1.7 mm inside the outer face); that tweezers pull the microSD card through the T-slot.
 
-#### A-03 machining limits
+#### A-04 machining limits
 
-- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-03 drawing for the finished fit.
+- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-04 drawing for the finished fit.
 - `CNC_PIN_BORE_RUN` is 1.55 mm nominal in Half B. Check both bores against the same dowel.
 - `USB_LEG_PROUD` is the 0.50 mm design limit for untrimmed joints. Verify actual clearance before fitting the panel.
 
@@ -124,7 +124,7 @@ Albert, 2026-11-27 (dip-3jm.40): thin frames bulged at the spine and kept the bo
 
 ### Rev A hinge flex lengths
 
-The plot and table below compare the field print and the earlier A-02 hinge. For the wider A-03, see [the revised fold](#m2-cnc-case).
+The plot and table below compare the field print and the earlier A-02 hinge. For the wider A-04, see [the revised fold](#m2-cnc-case).
 
 ![Socket section and hinge sweep](../exports/rev-a-hinge-fit.png)
 
@@ -146,13 +146,13 @@ Mark each end at the socket mouth fully seated. Check for movement and continuit
 
 ## M2 CNC case
 
-**A-03 wider hinge** (dip-naa). The 6.35 mm gap allows the 20.50 mm flex to roll into the open slot. Keep both ends flat over the stiffeners. Let the bend move up to 1.50 mm inboard. At that limit the shortest R2.10 path peaks at 19.483 mm at 76.54°. The closed assembly includes a 13.1 mm wide envelope covering both socket positions. See the [sweep and physical checks](../../docs/cnc-release.md#cable-choice).
+**A-04 wider hinge** (dip-03y). The 7.00 mm gap allows the 20.50 mm flex to roll into the open slot. Keep both ends flat over the stiffeners. Let the bend move up to 1.50 mm inboard. At that limit the shortest R2.10 path peaks at 19.898 mm at 82.21°. The A-04 trial accepts 0.60 mm nominal reserve in exchange for 0.415 mm clearance below the rim. The closed assembly includes a 13.1 mm wide envelope covering both socket positions. See the [sweep and physical checks](../../docs/cnc-release.md#cable-choice).
 
-Run `mise run cnc:order` to regenerate `mechanical/exports/cnc/JLCCNC-A-03.zip`. [Order guide](jlccnc/ORDER.md) · [Receiving checks and USB-C estimate](jlccnc/INSPECTION.md).
+Run `mise run cnc:order` to regenerate `mechanical/exports/cnc/JLCCNC-A-04.zip`. [Order guide](jlccnc/ORDER.md) · [Receiving checks and USB-C estimate](jlccnc/INSPECTION.md).
 
 See the [first aluminium case release plan](../../docs/cnc-release.md) for the Rev A drawing review, physical checks and Rev B differences.
 
-The A-03 case ports the three-part print to 6061-T6 with an integral panel ledge on Half A for the existing Rev A boards. `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
+The A-04 case ports the three-part print to 6061-T6 with an integral panel ledge on Half A for the existing Rev A boards. `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
 
 ```sh
 mise run cnc   # STEP and STL of every part, the one-piece wrap DXF and case-closed.step into mechanical/exports/cnc (not committed)
@@ -179,7 +179,7 @@ How it goes together: the closure magnets are epoxied into the bezels' pockets, 
 
 Machinable by construction (`tests/test_cnc_case.py`, `test_cnc_bezel.py`, `test_cnc_frame.py`): every cut goes straight in from one side. The tray from its top, the outer face, through a wall or along the spine; the bezel from its top, its underside, or through its fore, top and bottom faces (the bores' upper halves, USB-C's top); the inner frame from its top or underside. Each plan is opened by JLCCNC's cutter for its depth (depth / 10 + 0.5, R0.5 to 3 mm deep: R1.2 from the tray's top, R0.5 from the outer face, in the bezel and in the frame, more through the end walls and the top bores), so every keep-out is cut a cutter's radius round, and what stands in the tray's cavity (ledges, guides, bosses) has no gap a cutter can't enter. The tests slice each part at the heights of its cuts and hold every slice to the cutter and to the one above it, so nothing is undercut.
 
-A-03 keeps 78.8 × 129.9 mm per half (PHY-01). Face to rim is 9.1 mm on A and 8.6 on B. The closed book measures 17.7 mm at the fore-edge and 17.9 at the spine, exceeding PHY-02. Allow 19.4 over the window frame. The barrel is 3.95 mm, the 1.55 running bore and MEC-07; its axis 3.175 outside the spine edge and 0.1 above the rim, so the spine stands 5.15 proud closed. The cover lies 0.7 under the rim (MEC-19). The 8.73 mm gap to U8 exceeds the original 8.3 target. Verify sleep and wake on the actual boards.
+A-04 keeps 78.8 × 129.9 mm per half (PHY-01). Face to rim is 9.1 mm on A and 8.6 on B. The closed book measures 17.7 mm at the fore-edge and 17.9 at the spine, exceeding PHY-02. Allow 19.4 over the window frame. The barrel is 3.95 mm, the 1.55 running bore and MEC-07; its axis 3.500 outside the spine edge and 0.1 above the rim, so the spine stands 5.475 proud closed. The cover lies 0.7 under the rim (MEC-19). The 8.73 mm gap to U8 exceeds the original 8.3 target. Verify sleep and wake on the actual boards.
 
 How it departs from the print, and why:
 
@@ -201,11 +201,11 @@ How it departs from the spec, and why:
 - **MEC-07**: the end screws' threads keep 1.1 to the cavity, under 1.2, within the exception accepted for the two-part case's end walls on 2026-11-30; here the countersinks keep 0.5 to the joint's V, where there they kept it to the rim's chamfer.
 - **MEC-08**: the inner frames take two screws along the spine again, into the bezel, as the print's; the spec says they have none. Their screws take a diameter of thread, under the 1.5 the others take.
 - **Thin features** The USB roof is 0.70, the panel ledge and B magnet floors 0.50, the microSD roof 0.56 and the magnet skins 0.40 mm. Obtain shop approval.
-- **Open flex** A-03 uses a rolling R2.10 flex path and a double inward leatherette fold. The 6.35 mm gap leaves only 0.095 mm to the rim at the crown. Verify the real fold and cable life with the wrap attached.
+- **Open flex** A-04 uses a rolling R2.10 flex path and a single inward leatherette fold. The 7.00 mm gap leaves 0.415 mm to the rim at the crown. Verify the real fold and cable life with the wrap attached.
 
-### A-03 machining limits
+### A-04 machining limits
 
-- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-03 drawing for the finished fit.
+- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-04 drawing for the finished fit.
 - `CNC_PIN_BORE_RUN` is 1.55 mm nominal in Half B. Check both bores against the same dowel.
 - `USB_LEG_PROUD` is the 0.50 mm design limit for untrimmed joints. Verify actual clearance before fitting the panel.
 

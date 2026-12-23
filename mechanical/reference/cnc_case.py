@@ -31,7 +31,7 @@ The print's geometry is the default. What metal changes, each where it is
 built: inside corners take JLCCNC's cutter (opened), so the lip and ledges
 stand a cutter's radius off every keep-out; the screws are tapped M1.6; the
 closure magnets lie under a skin (MEC-17); the page and top bores are centred
-at the original Z. The cover sits in the frame. A-03 exceeds PHY-02.
+at the original Z. The cover sits in the frame. A-04 exceeds PHY-02.
 
 Every cut goes straight in from one side, as a cutter would:
 
