@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dyad.ink</title>
+<meta name="description" content="A dual-panel e-ink reader: two frontlit displays across a hinge, a memory LCD on the cover, brushed aluminium and leather, buttons only. Open hardware.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <header class="hero">
+    <p class="hero-mark">Open hardware</p>
+    <h1>A book that reads like a book</h1>
+    <p class="hero-lede">dyad.ink is a pocketable e-reader with two 4.26-inch e-ink panels facing each other across a 180-degree hinge. A memory LCD on the front cover shows the time and the book's cover while it sleeps.</p>
+    <p class="hero-sub">Brushed aluminium and leather, physical buttons only, weeks on a charge. Inspired by the Polaroid SX-70.</p>
+
+    <div class="device-wrap" role="img" aria-label="Illustration of dyad.ink open like a book: two panels with text lines, connected by a metal spine with hinge pins at each end">
+      <div class="device-book">
+        <div class="device-panel panel-l">
+          <div class="panel-head"><span>Chapter 4</span><span>p. 72</span></div>
+          <div class="panel-lines">
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+          </div>
+          <div class="panel-label">Panel A</div>
+        </div>
+        <div class="device-spine"></div>
+        <div class="device-panel panel-r">
+          <div class="panel-head"><span>p. 73</span><span></span></div>
+          <div class="panel-lines">
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+            <div class="panel-line"></div>
+          </div>
+          <div class="panel-label">Panel B</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hardware: Displays -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">1</span>
+      <h2>Hardware</h2>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Main panels</h3>
+        <p>Two Good Display GDEQ0426T82-FL01C e-ink panels, 800 &times; 480 at about 220 ppi with four-level greyscale and a factory-bonded cool/warm frontlight. Each has its own SSD1677 booster circuit on the board in its half.</p>
+        <dl class="specs">
+          <dt>Refresh</dt><dd>0.42 s partial, 1.5 s fast, 3.5 s full</dd>
+          <dt>Interface</dt><dd>SPI, shared bus, individual CS and BUSY</dd>
+          <dt>Sleep</dt><dd>2 &micro;A typical per panel</dd>
+          <dt>Frontlight</dt><dd>5 cool + 5 warm LEDs per panel, in series</dd>
+        </dl>
+
+        <h3>Cover display</h3>
+        <p>A Sharp LS032B7DD02 memory LCD on the front cover: 336 &times; 536 at 200 ppi, 1-bit, drawing microwatts to hold a static image. The RTC's 1 Hz CLKOUT toggles EXTCOMIN; the ULP updates the clock band each minute without waking the main cores.</p>
+      </div>
+      <div>
+        <h3>Case</h3>
+        <p>Brushed 6061-T6 aluminium, clear anodised, with recessed leather panels on both outer faces. The inner frames are bare aluminium, enclosing each panel on all four sides: no light paths to the driver area, no plastic parts.</p>
+        <dl class="specs">
+          <dt>Size</dt><dd>~78.8 &times; 129.9 &times; 17.2 mm per half (Rev A)</dd>
+          <dt>Mass</dt><dd>Target &le; 250 g</dd>
+          <dt>Hinge</dt><dd>180&deg; pin hinge, magnets hold it shut</dd>
+          <dt>Fab</dt><dd>JLCCNC, with FDM and SLA fit checks first</dd>
+        </dl>
+
+        <h3>Hinge</h3>
+        <p>A free pin hinge: three knuckles at each end of the spine, hardened steel dowel pins, the barrel entirely outside the spine face. An FPC crosses the gap between the knuckle groups, carrying power, panel B's signals, buttons and the frontlight chains on a 30-way 0.5 mm flex.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hardware: Electronics -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">2</span>
+      <h2>Electronics</h2>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>MCU</h3>
+        <p>ESP32-S3-WROOM-1U-N16R8: 16 MB flash, 8 MB octal PSRAM, pre-certified WiFi module with a U.FL connector for an external adhesive antenna behind the front cover's leather. The ULP-RISC-V co-processor drives the cover display clock through deep sleep.</p>
+
+        <h3>Power</h3>
+        <p>A 1S LiPo cell (1,200 mAh Rev A, 1,500 mAh target) through a BQ25180 linear charger with power path and a TPS63802 buck-boost regulator. A MAX17048 fuel gauge reads the cell; the charger's NTC input watches its temperature on a dedicated return conductor across the hinge.</p>
+        <dl class="specs">
+          <dt>Standby</dt><dd>&le; 75 &micro;A with the clock running</dd>
+          <dt>Reading life</dt><dd>&ge; 100 h at one spread per minute</dd>
+          <dt>With frontlight</dt><dd>&ge; 40 h at 20% brightness</dd>
+          <dt>Charge</dt><dd>&le; 3.5 h, USB-C sink only</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>System</h3>
+        <div class="blocks">
+          <div class="block primary"><div class="block-name">MCU</div><div class="block-part">ESP32-S3</div></div>
+          <div class="block"><div class="block-name">Panel A</div><div class="block-part">SSD1677</div></div>
+          <div class="block"><div class="block-name">Panel B</div><div class="block-part">SSD1677</div></div>
+          <div class="block"><div class="block-name">Cover LCD</div><div class="block-part">LS032B7DD02</div></div>
+          <div class="block"><div class="block-name">Charger</div><div class="block-part">BQ25180</div></div>
+          <div class="block"><div class="block-name">Regulator</div><div class="block-part">TPS63802</div></div>
+          <div class="block"><div class="block-name">Fuel gauge</div><div class="block-part">MAX17048</div></div>
+          <div class="block"><div class="block-name">RTC</div><div class="block-part">RV-3032-C7</div></div>
+          <div class="block"><div class="block-name">5 V boost</div><div class="block-part">TPS61099</div></div>
+          <div class="block"><div class="block-name">Frontlight</div><div class="block-part">2&times; TPS61161</div></div>
+          <div class="block"><div class="block-name">SD switch</div><div class="block-part">TPS22917</div></div>
+          <div class="block"><div class="block-name">Hall sensor</div><div class="block-part">DRV5032</div></div>
+        </div>
+
+        <h3>Ports</h3>
+        <p>USB-C for charging and mass storage. Recessed microSD socket through a load switch. UART0 on test pads. Holding MENU + pinhole reset enters download mode.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Software: Firmware -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">3</span>
+      <h2>Firmware</h2>
+    </div>
+    <p style="max-width:42em; margin-bottom:0.5rem;">A fork of <a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">CrossPoint Reader</a> (MIT), the open-source ESP32-S3 EPUB engine. The HAL isolates device-specific code; generic improvements go back upstream. New code is written test-first, with domain logic in host unit tests under CI.</p>
+    <p style="color:var(--soft); max-width:42em; margin-bottom:1.2rem;">WiFi only: web upload, OTA firmware updates, KOReader progress sync. No touch, no Bluetooth in v1.</p>
+
+    <div class="features">
+      <div class="feature">
+        <h3>Spread mode</h3>
+        <p>Page N on panel A, N+1 on panel B. Both panels refresh in parallel. Turns advance by two. Single-page mode puts chapter information on panel A.</p>
+      </div>
+      <div class="feature">
+        <h3>ULP clock</h3>
+        <p>The RV-3032's minute interrupt wakes the ULP, which updates the time on the cover display from a glyph atlas in RTC slow memory. The main cores never wake.</p>
+      </div>
+      <div class="feature">
+        <h3>Lid awareness</h3>
+        <p>A hall sensor detects the lid closing. Sleep after one second shut, wake when it opens. Keys pressed while closed do nothing.</p>
+      </div>
+      <div class="feature">
+        <h3>Frontlight mixing</h3>
+        <p>Cool and warm LED chains mix by proportion: total current never exceeds one chain's maximum. No flicker from PWM dimming, under 1 &micro;A in shutdown.</p>
+      </div>
+      <div class="feature">
+        <h3>USB mass storage</h3>
+        <p>TinyUSB exposes the microSD card over USB. The library rescans on eject. WiFi transfer works alongside.</p>
+      </div>
+      <div class="feature">
+        <h3>Cover pets</h3>
+        <p>An optional companion on the cover display, fed by reading. Howard the duck, Bernard the cat or Benny the bookworm, animated by the ULP through deep sleep.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Software: Cover display layouts -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">4</span>
+      <h2>Cover display layouts</h2>
+    </div>
+    <p style="max-width:42em; margin-bottom:0.4rem;">Five layouts for the front cover's memory LCD, each with optional elements: clock, battery, charging indicator, progress. The ULP updates the clock band each minute at negligible power.</p>
+    <div class="layouts">
+      <div class="layout-card">
+        <div class="lcd">
+          <div class="lcd-cover"></div>
+          <div class="lcd-time">14:32</div>
+        </div>
+        <div class="layout-name">Cover + clock</div>
+      </div>
+      <div class="layout-card">
+        <div class="lcd">
+          <div class="lcd-cover" style="height:70%"></div>
+        </div>
+        <div class="layout-name">Cover only</div>
+      </div>
+      <div class="layout-card">
+        <div class="lcd">
+          <div class="lcd-time-lg">14:32</div>
+          <div class="lcd-bar short"></div>
+          <div class="lcd-bar"></div>
+        </div>
+        <div class="layout-name">Clock</div>
+      </div>
+      <div class="layout-card">
+        <div class="lcd">
+          <div class="lcd-bar"></div>
+          <div class="lcd-bar short"></div>
+          <div class="lcd-bar"></div>
+          <div class="lcd-bar"></div>
+        </div>
+        <div class="layout-name">Book info</div>
+      </div>
+      <div class="layout-card">
+        <div class="lcd">
+          <div class="lcd-cover"></div>
+          <div class="lcd-time">14:32</div>
+          <div class="lcd-pet">~(&gt;_&lt;)~</div>
+        </div>
+        <div class="layout-name">With cover pet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section class="section">
+    <div class="section-head">
+      <span class="num">5</span>
+      <h2>Controls</h2>
+    </div>
+    <div class="cols">
+      <div>
+        <p>Six buttons under machined aluminium caps. A page pair on each outer edge (PREV above NEXT, where the fingers rest in a normal grip), MENU on the top-left and SELECT on the top-right. Square caps for the function buttons, elongated for pages, so they can be told apart by touch.</p>
+        <p>Both page pairs behave identically, so either hand can turn pages.</p>
+      </div>
+      <div>
+        <dl class="specs">
+          <dt>Page turn</dt><dd>L-NEXT or R-NEXT (or PREV)</dd>
+          <dt>Chapter skip</dt><dd>Long-press NEXT or PREV</dd>
+          <dt>Frontlight</dt><dd>Hold SELECT while reading</dd>
+          <dt>Quick panel</dt><dd>Hold MENU + SELECT for 1.5 s</dd>
+          <dt>Navigate</dt><dd>PREV / NEXT to move, SELECT to confirm</dd>
+          <dt>Back</dt><dd>MENU</dd>
+          <dt>Download mode</dt><dd>Hold MENU + pinhole reset</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Progress log -->
+  <section class="section" id="log">
+    <div class="section-head">
+      <span class="num">6</span>
+      <h2>Progress</h2>
+    </div>
+    <div class="log">
+      <div class="log-entry">
+        <div class="log-date">Dec 2026</div>
+        <div class="log-text"><strong>Rev A CNC order issued.</strong> Machining drawings for the three-part aluminium case. Hinge wrap in recessed leatherette. Rev B boards designed and routed: smaller halves, fore-edge microSD, M2 mounting holes. 30-way FH34D-30S hinge flex connector chosen.</div>
+      </div>
+      <div class="log-entry">
+        <div class="log-date">Nov 2026</div>
+        <div class="log-text"><strong>Pin hinge replaces Southco cartridges.</strong> CNC case designed: three parts per half (tray, bezel, inner frame). Closure magnets sized. Glass covers measured and fitted. 45-degree chamfers, leather recesses and antenna window decided. Print case iterated with PETG-CF and SLA resin.</div>
+      </div>
+      <div class="log-entry">
+        <div class="log-date">Oct 2026</div>
+        <div class="log-text"><strong>Rev A boards ordered.</strong> Cell measured (Jauch LP305166JH, 67.34 mm with protection board). Magnet pockets and covering recesses sized. FPC contact sides verified against datasheets. Good Display confirms the frontlight covers the driver IC.</div>
+      </div>
+      <div class="log-entry">
+        <div class="log-date">Sep 2026</div>
+        <div class="log-text"><strong>Repo scaffold.</strong> Spec v0.27, golden netlist, CI pipeline, parametric build123d model. First schematic capture: 5 V boost, panel FET, NTC return. Panel and FPC geometry confirmed from datasheets. VERIFY list started.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <span class="num">7</span>
+      <h2>Roadmap</h2>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-head">
+        <span class="milestone-id">M1</span>
+        <span class="milestone-title">Rev A</span>
+        <span class="milestone-status active">In progress</span>
+      </div>
+      <p>JLCPCB main board, daughterboard and hinge FPC. JLC3DP printed case. JLCCNC aluminium case.</p>
+      <ul>
+        <li>Bring-up passes</li>
+        <li>Fork boots in spread mode</li>
+        <li>Cover display shows a dithered cover with a live ULP clock</li>
+        <li>Standby current measured</li>
+        <li>Sunlight A/B test done</li>
+        <li>A full book read in the printed case</li>
+      </ul>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-head">
+        <span class="milestone-id">M2</span>
+        <span class="milestone-title">Case</span>
+        <span class="milestone-status next">Next</span>
+      </div>
+      <p>JLCCNC halves and inner frames (brushed, clear anodised), button caps, glass covers.</p>
+      <ul>
+        <li>Assembled and functional</li>
+        <li>RF check passes (within 6 dB of bare dev kit at 5 m)</li>
+        <li>Hinge holds at any angle</li>
+      </ul>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-head">
+        <span class="milestone-id">M3</span>
+        <span class="milestone-title">Daily driver</span>
+        <span class="milestone-status next">Next</span>
+      </div>
+      <p>Two weeks of real use. Leather fitted.</p>
+      <ul>
+        <li>Power targets met</li>
+        <li>Defects feed Rev B</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="foot">
+    <p class="licence">Open hardware under CERN-OHL-P-2.0</p>
+    <p>A personal prototype. KiCad schematics, a build123d reference model and the full engineering spec live in the hardware repo. Firmware is a separate repo forking CrossPoint Reader (MIT). Both will be published when the design is ready.</p>
+    <p>EDA is KiCad 10 with <a href="https://github.com/gastownhall/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Fabrication through JLCPCB, JLC3DP and JLCCNC.</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
