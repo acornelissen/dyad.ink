@@ -164,7 +164,7 @@ mise run cnc   # STEP and STL of every part, the one-piece wrap DXF and case-clo
 | `plunger-sprue` | JLC3DP resin | The print's six plungers at this case's lengths, on one runner |
 | `leatherette-wrap.dxf` | One-piece covering (MEC-14) | Outside up, window on the right, 0.4 mm clear of the front frame |
 
-The ordered resin rehearsal (dip-s5l.21) predates the one-piece wrap. Rehearse the revised tray pair before machining. [Buy list §12](../../docs/buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) covers hand finishing.
+The ordered resin rehearsal (dip-s5l.21) predates the one-piece wrap. Rehearse the revised tray pair before machining.
 
 **Hinge wrap (dip-s5l.27).** Cut the CNC pattern at 1:1 in mm. It measures 174.1 × 125.9 mm. The exposed bridge is 20.5 × 13.5 mm between the two spine faces. The outline includes the extra 2 mm across each border. Both trays now carry the 0.6 mm recess through the spine border at the flex. The 14.1 mm opening leaves 0.3 mm nominal clearance per end. Keep the R0.5 roots on the pattern and the recess.
 

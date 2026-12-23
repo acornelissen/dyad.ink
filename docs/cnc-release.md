@@ -2,7 +2,7 @@
 
 **A-02 supersedes A-01 for JLCCNC engineering review (dip-s5l.28).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
 
-[Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the [ordered resin set](buy-list.md#12-jlccnc-and-jlc3dp-m2-metal-case-one-book) before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
+[Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version. The [rear-loading print](rear-loading-prototype.md) can answer questions about handling and service access now. It has a different load path.
 
 ## Selected design and separate studies
 
