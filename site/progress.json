@@ -1,0 +1,18 @@
+[
+  {
+    "month": "2026-12",
+    "text": "<strong>Rev A CNC order issued.</strong> Machining drawings for the three-part aluminium case. Hinge wrap in recessed leatherette. Rev B boards designed and routed: smaller halves, fore-edge microSD, M2 mounting holes. 30-way FH34D-30S hinge flex connector chosen."
+  },
+  {
+    "month": "2026-11",
+    "text": "<strong>Pin hinge replaces Southco cartridges.</strong> CNC case designed: three parts per half (tray, bezel, inner frame). Closure magnets sized. Glass covers measured and fitted. 45-degree chamfers, leather recesses and antenna window decided. Print case iterated with PETG-CF and SLA resin."
+  },
+  {
+    "month": "2026-10",
+    "text": "<strong>Rev A boards ordered.</strong> Cell measured (Jauch LP305166JH, 67.34 mm with protection board). Magnet pockets and covering recesses sized. FPC contact sides verified against datasheets. Good Display confirms the frontlight covers the driver IC."
+  },
+  {
+    "month": "2026-09",
+    "text": "<strong>Repo scaffold.</strong> Spec v0.27, golden netlist, CI pipeline, parametric build123d model. First schematic capture: 5 V boost, panel FET, NTC return. Panel and FPC geometry confirmed from datasheets. VERIFY list started."
+  }
+]

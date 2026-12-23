@@ -59,3 +59,6 @@ skidl_REPL.*
 /mechanical/exports/cnc/
 # Rev B wire spine sketch: build output (sketch_wire_spine.py).
 /mechanical/exports/sketch-wire-spine/
+
+# Site build output
+/site/_build/
