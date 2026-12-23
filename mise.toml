@@ -122,6 +122,10 @@ run = "uv run --quiet --only-group mechanical python mechanical/reference/cnc_dr
 description = "Redraw the print case figures in docs/figures from the model"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/figures.py"
 
+[tasks.wireframes]
+description = "Redraw the website's wireframes in site/img from the print case model"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/wireframes.py"
+
 [tasks."case:parts"]
 description = "Re-read every part's footprint and height from both boards' STEP into board_parts.json (the boards are Rev B since 2026-12-12; the Rev A cases use the committed file)"
 run = """
