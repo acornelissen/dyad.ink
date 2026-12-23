@@ -6,7 +6,9 @@
 
 A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other across a 180-degree hinge, a 3.16" memory LCD on the front cover, button navigation only. ESP32-S3 inside, USB-C, microSD, 800 mAh cell.
 
-Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a separate repository (fork of [CrossPoint Reader](https://github.com/nicholasgasior/crosspoint-reader), MIT).
+Project site: [dyad.ink](https://dyad.ink). The same reader also runs on jailbroken Kindles: [dyad.ink for Kindle](https://kindle.dyad.ink).
+
+Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repository](https://github.com/acornelissen/dyad.ink-firmware) (fork of [CrossPoint Reader](https://github.com/nicholasgasior/crosspoint-reader), MIT).
 
 ## Status
 
@@ -24,7 +26,7 @@ Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a separate reposi
 | `hardware/circuits/` | SKiDL circuits that generate the schematics |
 | `hardware/tests/` | Golden netlist and hardware checks |
 | `mechanical/reference/` | Parametric reference model (build123d): envelope, board outlines, print case, CNC case |
-| `site/` | Project website |
+| `site/` | Project website, served at [dyad.ink](https://dyad.ink) |
 
 Schematics are generated from SKiDL circuits, not drawn by hand. The parametric model produces the board outlines that KiCad and the case designs work from.
 
