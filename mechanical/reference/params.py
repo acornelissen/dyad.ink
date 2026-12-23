@@ -1155,27 +1155,27 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # half's into the middle knuckle, CNC_KNUCKLE_END a knuckle as the print's.
 CNC_PIN = (1.5, 16.0)
 CNC_KNUCKLE_END = 3.5  # the print's knuckle, the cartridge layout's half length
-# Nominal retaining diameter. The A-02 tray drawing specifies the finished fit.
+# Nominal retaining diameter. The A-03 tray drawing specifies the finished fit.
 CNC_PIN_BORE_PRESS = 1.5
-# Nominal running diameter. The A-02 tray drawing specifies the finished fit.
+# Nominal running diameter. The A-03 tray drawing specifies the finished fit.
 CNC_PIN_BORE_RUN = 1.55
 CNC_KNUCKLE_GAP = 0.2  # cnc: axial, between knuckles
 CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles turn, the print's
 # cnc: the hinge axis stands this far above the rim, so the closed rims part
 # 0.2 at the spine and meet first at the fore-edge, where the magnets pull.
-# At 0 the rims would meet flat, and any excess at a rim's spine corner,
-# 2.3 mm from the axis, would hold the fore-edge open 35 times as far: 0.05
-# of machining or board tolerance there holds it 1.8 mm open, as the print's
-# bezels did (dip-3jm.23). 0.1 takes 0.2 of excess between the halves
-# (Albert accepted it, 2026-11-30).
+# At zero raise, 0.05 mm excess at the spine would hold the fore-edge
+# about 1.3 mm open with the wider hinge (dip-3jm.23).
 CNC_HINGE_RAISE = 0.1
+CNC_OPEN_SPINE_GAP = 6.35  # room for the rolling R2.10 fold at 180 degrees
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
 CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
 CNC_WRAP_RUN = 20.5  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
-# A-02 has 11.6 mm free between the spine exits at the trial cut length.
-# The calibrated 19.44 mm peak leaves about 1.06 mm in reserve.
+# A-03 lets the bending zone move into the open slot. Even at the
+# inboard limit, 2.95 mm stays straight for the 2.50 ±0.30 mm stiffener.
+CNC_FLEX_RELEASE = 1.50
+CNC_FLEX_RADIUS = 2.10
 CNC_HINGE_FLEX_LENGTH = 20.5
 # Existing Rev B cable drawings predate the Rev A CNC ledge.
 REV_B_HINGE_FLEX_LENGTHS = (22.6, PRINT_HINGE_FLEX_LENGTH)
