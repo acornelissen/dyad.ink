@@ -156,6 +156,10 @@ def main():
         else:
             shutil.copy2(f, dest)
 
+    # Publish the same hinge views as the assembly and release guides.
+    for render in ("fdm-hinge.png", "cnc-hinge.png"):
+        shutil.copy2(ROOT / "docs" / "images" / render, BUILD / "img" / render)
+
     print(f"Built {len(index_text)} bytes to {BUILD / 'index.html'}")
     months_shown = len(re.findall(r'class="log-entry"', progress_html))
     print(f"Progress: {months_shown} months")
