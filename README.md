@@ -8,7 +8,7 @@ A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other
 
 Project site: [dyad.ink](https://dyad.ink). The same reader also runs on jailbroken Kindles: [dyad.ink for Kindle](https://kindle.dyad.ink).
 
-Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repository](https://github.com/acornelissen/dyad.ink-firmware) (fork of [CrossPoint Reader](https://github.com/nicholasgasior/crosspoint-reader), MIT).
+Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repository](https://github.com/acornelissen/dyad.ink-firmware) (fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader), MIT).
 
 ## Status
 
