@@ -77,13 +77,13 @@ img { max-width: 100%; display: block; }
 
 .wire { margin: 0; }
 .wire img { display: block; width: 100%; height: auto; }
-.wire-hero { margin-top: 2.5rem; max-width: 520px; }
+.wire-hero, .repos { max-width: 520px; margin-inline: auto; }
+.wire-hero { margin-top: 2.5rem; }
 
 .repos {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  max-width: 520px;
   margin-top: 1.5rem;
 }
 
