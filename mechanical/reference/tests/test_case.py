@@ -701,25 +701,25 @@ def test_hinge_flex_passes_the_spine_wall(half):
 def test_print_flex_path_matches_open_and_closed():
     # Open flat the slots face each other across the axis offset, twice;
     # closed they stand one above the other at the spine edge.
-    run = 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    run = 2 * p.REV_A_HINGE_TIP
     ax, az = case.hinge_axis()
     assert case.print_flex_path(180) == pytest.approx(run - 2 * ax, abs=0.01)
-    closed = run + 2 * (az - model.hinge_flex_z())
+    closed = run + 2 * (az - case.hinge_cable_z())
     assert closed < case.print_flex_path(0) < closed + 1.0  # two bends
 
 
 def test_print_flex_covers_every_angle_with_slack():
     # dip-3jm.23: the 36 mm flex creased and stood out of the spine.
-    worst = max(case.print_flex_path(a) for a in range(0, 181, 2))
-    assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
-    assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
+    worst = max(case.print_flex_path(a / 10) for a in range(0, 1801))
+    assert p.PRINT_HINGE_FLEX_TRIAL >= worst + p.PRINT_HINGE_FLEX_SLACK
+    assert p.PRINT_HINGE_FLEX_TRIAL < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
 
 
 def test_print_flex_loop_stays_inside_the_book_open_flat():
     # Its spare length open flat stands between the spine walls, below the
     # rim, and bends no tighter than NextPCB's 3 mm dynamic rule.
     radius, height = case.print_flex_loop()
-    z = model.hinge_flex_z()
+    z = case.hinge_cable_z()
     assert z + height < case.Z_RIM
     assert radius >= 30 * p.HINGE_FLEX_THICKNESS
     # Above the slots, the loop touches neither tray.
@@ -1556,3 +1556,21 @@ def test_field_hinge_dimensions():
 def test_standard_case_keeps_heat_set_inserts():
     assert p.SCREW_HOLE == 3.2
     assert (case.fore_face(), case.TOP - case.BOTTOM) == pytest.approx((79.7, 133.5))
+
+
+def test_rev_a_hinge_tip_seats_against_step_back_wall():
+    from build123d import Plane, import_step, section
+
+    shapes = case.PARTS_FILE.parents[2] / "hardware/lib/dyadink.3dshapes"
+    socket = import_step(shapes / "FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step")
+    # Cut between spring contacts. The slot ends at the vertical face
+    # joining its two horizontal walls, before the footprint origin.
+    for x in (0, 6.2):
+        edges = section(socket, section_by=Plane.YZ.offset(x)).edges()
+        walls = [e for e in edges if abs(e.center().Z - 0.5) < 0.1 and e.bounding_box().size.Z > 0.4
+                 and e.center().Y < 0]
+        assert len(walls) == 1
+        stop = walls[0].center()
+        assert stop.Y - socket.bounding_box().min.Y == pytest.approx(1.50)
+        assert stop.Z == pytest.approx(p.REV_A_HINGE_SLOT, abs=0.001)
+        assert case.print_flex_path(180) == pytest.approx(2 * (4.5 + stop.Y - case.hinge_axis()[0]))

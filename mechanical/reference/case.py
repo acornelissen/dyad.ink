@@ -497,15 +497,20 @@ def _turns(x, y, heading, arrive_x, arrive_y, arrive_heading, r):
     return best
 
 
-def print_flex_path(angle, axis=None, *, a_lift=0.0):
+def hinge_cable_z():
+    """STEP centre for path estimates. Keep the field tray's as-built clamp height."""
+    return Z_PCB_F - p.REV_A_HINGE_SLOT
+
+
+def print_flex_path(angle, axis=None, *, a_lift=0.0, bend_radius=p.HINGE_FLEX_MIN_BEND):
     """Tip to tip, the shortest the hinge flex can run with the book open
     angle degrees (0 closed, 180 flat): level from each connector to its
     half's spine edge, then across the open flex span (dip-1qi) from one
-    spine wall to the other, bending no tighter than HINGE_FLEX_MIN_BEND.
+    spine wall to the other, bending no tighter than bend_radius.
     axis is the hinge axis (x, z), the print's unless given."""
     ax, az = hinge_axis() if axis is None else axis
-    z = model.hinge_flex_z()
-    inside = p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END
+    z = hinge_cable_z()
+    inside = p.REV_A_HINGE_TIP
     t = math.radians(angle)
 
     def a_at(px, pz):
@@ -516,16 +521,16 @@ def print_flex_path(angle, axis=None, *, a_lift=0.0):
     exit_x, exit_z = a_at(0.0, z)
     tip_x, tip_z = a_at(1.0, z)
     arrive = math.atan2(tip_z - exit_z, tip_x - exit_x)  # into Half A
-    return 2 * inside + _turns(0.0, z, math.pi, exit_x, exit_z, arrive, p.HINGE_FLEX_MIN_BEND)
+    return 2 * inside + _turns(0.0, z, math.pi, exit_x, exit_z, arrive, bend_radius)
 
 
-def print_flex_loop(length=p.PRINT_HINGE_FLEX_LENGTH, axis=None, *, a_lift=0.0):
+def print_flex_loop(length=p.PRINT_HINGE_FLEX_TRIAL, axis=None, *, a_lift=0.0):
     """(radius, height above the slots) of the open-flat flex's spare length,
     taken as one circular arc across the gap between the spine walls. axis
     is the hinge axis (x, z), the print's unless given."""
     ax, _ = hinge_axis() if axis is None else axis
     chord = math.hypot(2 * ax, a_lift)
-    arc = length - 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    arc = length - 2 * p.REV_A_HINGE_TIP
     lo, hi = 1e-6, math.pi - 1e-6  # half the arc's angle: arc / chord = th / sin th
     for _ in range(100):
         mid = (lo + hi) / 2

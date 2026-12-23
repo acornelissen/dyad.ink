@@ -383,20 +383,14 @@ HINGE_FLEX_SLACK = 1.0
 # prototype sets the slack (MEC-09). +8 was proposed, but its spare length
 # open is a 7.2 mm loop in the 8.6 mm bore, so the steps are 2 mm.
 HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
-# print (dip-3jm.23): the print's middle knuckle is open across the flex
-# span (dip-1qi), so the flex crosses the spine free instead of coiling in a
-# bore, and 36 mm creased and stood out of the spine. Its shortest path,
-# from wall slot to wall slot round the axis, is 17.5 mm open flat and at
-# most 23.9 mm part open (case.print_flex_path), 24.4 since the hinge rose
-# to 0.6; this covered it with HINGE_FLEX_SLACK (Albert, 2026-11-05).
-# frame: the inner frames raise the hinge axis FRAME_THICKNESS, and the worst
-# path with it to 26.2 mm, so the frames case takes a longer flex (Albert
-# ordering, 2026-11-14, dip-3jm.36).
-PRINT_HINGE_FLEX_LENGTH = 27.0
-# print: the flex's spare over its worst path. Under HINGE_FLEX_SLACK,
-# itself a placeholder, since the hinge rose to 0.6 (Albert, 2026-11-07).
-# frame: 27 mm leaves 0.8.
-PRINT_HINGE_FLEX_SLACK = 0.6
+# Rev A J6 and J1. In the FH34SRJ-24S STEP the mouth is 1.55 mm
+# towards the spine from the origin. The slot ends 1.50 mm inside.
+# Keep the display tails and legacy hollow-hinge layout independent.
+REV_A_HINGE_TIP = HINGE_CONN_FROM_SPINE - 1.55 + 1.50
+REV_A_HINGE_SLOT = 0.494  # nominal STEP centre above mounting plane
+PRINT_HINGE_FLEX_LENGTH = 27.0  # historical Rev A artwork, retained for export
+PRINT_HINGE_FLEX_TRIAL = 24.5  # 23.40 mm peak plus about 1.1 mm
+PRINT_HINGE_FLEX_SLACK = 0.6  # minimum trial allowance
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
 # Caps and bores are set in Fusion (ERG-03, ERG-05); buttons are marked as
@@ -1180,10 +1174,9 @@ CNC_HINGE_RAISE = 0.1
 CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
 CNC_WRAP_RUN = 20.5  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
-# cnc: the hinge flex for this case: its worst path (cnc_case.flex_path),
-# 22.048 mm, and HINGE_FLEX_SLACK, as the two-part case's. Open flat its spare
-# loops up between the spine faces, under the bezels.
-CNC_HINGE_FLEX_LENGTH = 23.1
+# A-02 has 11.6 mm free between the spine exits at the trial cut length.
+# The calibrated 19.44 mm peak leaves about 1.06 mm in reserve.
+CNC_HINGE_FLEX_LENGTH = 20.5
 # Existing Rev B cable drawings predate the Rev A CNC ledge.
 REV_B_HINGE_FLEX_LENGTHS = (22.6, PRINT_HINGE_FLEX_LENGTH)
 

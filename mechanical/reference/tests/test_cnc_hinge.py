@@ -217,7 +217,7 @@ def test_flex_covers_every_angle_with_slack():
     worst = max(cnc_case.flex_path(a / 10) for a in range(-2, 1801))
     assert p.CNC_HINGE_FLEX_LENGTH >= worst + p.HINGE_FLEX_SLACK
     assert p.CNC_HINGE_FLEX_LENGTH < worst + p.HINGE_FLEX_SLACK + 1.0
-    run = 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    run = 2 * p.REV_A_HINGE_TIP
     assert cnc_case.flex_path(180) == pytest.approx(run + math.hypot(2 * AX, p.CNC_A_LEDGE), abs=0.01)
 
 
@@ -228,7 +228,7 @@ def test_flex_loop_stays_inside_the_book_open_flat():
     bezel's spine face, as the print's does (case.print_flex_loop), whose
     flex bends round them."""
     radius, height = cnc_case.flex_loop()
-    z = model.hinge_flex_z()
+    z = case.hinge_cable_z()
     chord = math.hypot(2 * AX, p.CNC_A_LEDGE)
     cx = AX - (height - radius) * p.CNC_A_LEDGE / chord
     cz = z - p.CNC_A_LEDGE / 2 + (height - radius) * (-2 * AX) / chord
@@ -287,11 +287,11 @@ def test_flat_flex_has_a_tangent_route_between_both_bezels():
     assert min(exit_r, crown_r) >= p.HINGE_FLEX_MIN_BEND
     y0, y1 = cnc_case.flex_span()
     y0, y1 = y0 + p.CNC_FLEX_GAP, y1 - p.CNC_FLEX_GAP
-    z_b = model.hinge_flex_z()
+    z_b = case.hinge_cable_z()
     z_a = z_b - cnc_case.lift("A")
     inset = span + exit_r + AX
     assert 0 < inset < p.MIN_WALL
-    straight = p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END - inset
+    straight = p.REV_A_HINGE_TIP - inset
     top_run = 2 * (span - crown_r)
     legs = p.CNC_HINGE_FLEX_LENGTH - 2 * straight - math.pi * (exit_r + crown_r) - top_run
     shoulder = (legs + z_a + z_b) / 2 + exit_r
@@ -318,9 +318,9 @@ def test_flat_flex_has_a_tangent_route_between_both_bezels():
 
 def test_closed_trial_flex_clears_leatherette_and_both_halves():
     lo, hi = cnc_case.flex_span()
-    run = p.CNC_HINGE_FLEX_LENGTH - 2 * (p.HINGE_CONN_FROM_SPINE + p.FH34_FPC_END)
+    run = p.CNC_HINGE_FLEX_LENGTH - 2 * p.REV_A_HINGE_TIP
     flex = cnc_case.closed_bridge(
-        model.hinge_flex_z(), p.HINGE_FLEX_THICKNESS, run, lo + p.CNC_FLEX_GAP, hi - p.CNC_FLEX_GAP
+        case.hinge_cable_z(), p.HINGE_FLEX_THICKNESS, run, lo + p.CNC_FLEX_GAP, hi - p.CNC_FLEX_GAP
     )
     assert flex.is_valid
     assert flex.volume == pytest.approx(run * p.HINGE_FLEX_THICKNESS * (hi - lo - 2 * p.CNC_FLEX_GAP))

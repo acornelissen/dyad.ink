@@ -438,9 +438,9 @@ def closed_angle():
     return -math.degrees(2 * p.CNC_HINGE_RAISE / reach)
 
 
-def flex_path(angle):
+def flex_path(angle, *, bend_radius=p.HINGE_FLEX_MIN_BEND):
     """The print's shortest flex path (case.print_flex_path) on this hinge."""
-    return case.print_flex_path(angle, (AX, AZ), a_lift=lift("A"))
+    return case.print_flex_path(angle, (AX, AZ), a_lift=lift("A"), bend_radius=bend_radius)
 
 
 def flex_loop(length=p.CNC_HINGE_FLEX_LENGTH):
