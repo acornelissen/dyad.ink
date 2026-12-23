@@ -436,13 +436,16 @@ def fpc_fingers_30(*, ref):
 
 
 def fpc_30(*, ref):
-    """Rev B's hinge connector (dip-lly.7). EasyEDA's land for C324727 already
-    matches Hirose's recommended pattern (FH34 catalogue p.8: 0.3 x 0.8
-    contacts, 0.4 x 0.8 tabs 31 and 32 between E 16.1 and F 16.9); its
-    courtyard is redrawn round the body and both tabs."""
-    return _part("dyadink", "FH34SRJ-30S-0.5SH", value="FH34SRJ-30S-0.5SH(50)",
-                 footprint="dyadink:FFC-SMD_30P-P0.50_FH34SRJ-30S-0.5SH",
-                 lcsc="C324727", mpn="FH34SRJ-30S-0.5SH(50)", ref=ref)
+    """Rev B's hinge connector: the tab-lock FH34D-30S (dip-lly.25), since the
+    hinge flex kept working out of the FH34SRJ-30S whatever its stiffener
+    (dip-3jm.39). The FPC's side notches catch on lock contacts 31 and 32,
+    outside contacts 1 and 30. Pads from Hirose's pattern (FH34 catalogue
+    p10: n+2 contacts 0.3 x 0.8 at 0.5 pitch, tabs 33 and 34 0.4 x 0.8
+    between E 17.1 and F 17.9), not EasyEDA's tabs (0.37 at +/-8.69); its
+    courtyard is the 18.0 x 3.8 body plus 0.25."""
+    return _part("dyadink", "FH34D-30S-0.5SH", value="FH34D-30S-0.5SH(50)",
+                 footprint="dyadink:FPC-SMD_30P-P0.50_FH34D-30S-0.5SH-50",
+                 lcsc="C24118878", mpn="FH34D-30S-0.5SH(50)", ref=ref)
 
 
 # --- antenna relay (schematic.md 3.10) -----------------------------------------

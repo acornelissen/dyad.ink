@@ -37,4 +37,4 @@ def hinge(nets, *, conn_ref, mirrored=False):
     for pin, name in PINOUT.items():
         nets[name] += j[MIRROR - pin if mirrored else pin]
     j[MIRROR - SPARE if mirrored else SPARE] += NC
-    nets["GND"] += j[31], j[32]  # mounting tabs
+    nets["GND"] += j[31], j[32], j[33], j[34]  # lock contacts, mounting tabs
