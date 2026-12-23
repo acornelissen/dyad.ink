@@ -56,7 +56,7 @@ check_mechanical() {
   echo "tests: mechanical reference model"
   uv run --quiet --only-group mechanical python -m pytest -q mechanical/reference/tests || fail=1
   # Rev B's halves and boards (params.REV): the tests of the model that
-  # don't build a case, which is Rev A's only, and Rev B's own.
+  # apply to both board revisions, followed by the two-part Rev B fit checks.
   echo "tests: Rev B"
   DYADINK_REV=B uv run --quiet --only-group mechanical python -m pytest -q \
     mechanical/reference/tests/test_boards.py \
@@ -67,6 +67,7 @@ check_mechanical() {
     mechanical/reference/tests/test_layout.py \
     mechanical/reference/tests/test_placeholders.py \
     mechanical/reference/tests/test_revb.py || fail=1
+  DYADINK_REV=B uv run --quiet --only-group mechanical python mechanical/reference/check_revb.py || fail=1
 }
 
 [[ "$scope" == all || "$scope" == hardware ]] && check_hardware

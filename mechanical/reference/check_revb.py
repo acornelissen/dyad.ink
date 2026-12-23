@@ -1,0 +1,166 @@
+"""Geometric gates for the two-part prototype. Run with DYADINK_REV=B."""
+
+import json
+from itertools import combinations
+
+import numpy as np
+import revb_case as c
+from build123d import Axis, Plane
+
+
+def check_overlap(name, a, b):
+    if not a.bounding_box().overlaps(b.bounding_box()):
+        return
+    common = a & b
+    if common and common.volume > 1e-5:
+        errors.append((name, round(common.volume, 4), str(common.bounding_box())))
+        print(errors[-1], flush=True)
+
+
+def fit(h):
+    group = c.parts(h)
+    # Press fit intentionally interferes in A. Check running fit in B.
+    for (n, a), (m, b) in combinations(group.items(), 2):
+        check_overlap(h + " " + n + " " + m, a, b)
+    components = json.loads((c.HERE / "revb_parts.json").read_text())[h]
+    for row in components:
+        x, X, y, Y, height = row
+        x, X = sorted([c.local(h, x), c.local(h, X)])
+        b = c.box(
+            x - 0.3,
+            X + 0.3,
+            y + c.DY - 0.3,
+            Y + c.DY + 0.3,
+            c.BOARD - height - 0.15,
+            c.BOARD,
+        )
+        for name in ("shell", "carrier", "cell", "buttons", "lcd"):
+            if name in group:
+                check_overlap(f"{h} {name} {row}", group[name], b)
+    print(h, len(components), "component envelopes checked", flush=True)
+    return group
+
+
+def closed_field():
+    """Off-axis axial field of two charged disc faces, uniform magnetization.
+    Integrate over radius and angle. Bound U8's sensing plane by its package.
+    """
+    sx, sy = c.positions("A")["U8"]
+    offset = np.hypot(c.TRIGGER[0] - sx, c.TRIGGER[1] - sy)
+    r = (np.arange(250) + 0.5) * 0.01
+    cos = np.cos(np.deg2rad(np.arange(360)))
+    d2 = r[:, None] ** 2 + offset**2 - 2 * offset * np.outer(r, cos)
+
+    def field(z):
+        return (
+            0.5
+            * c.p.TRIGGER_MAGNET_BR
+            * 0.01
+            * (z * r[:, None] / (d2 + z * z) ** 1.5).mean(axis=1).sum()
+        )
+
+    g = 2 * c.AZ - 9.1 - c.BOARD
+    return min(field(z) - field(z + 2) for z in np.linspace(g, g + 1.2, 25))
+
+
+def motion(a, b):
+    # Outside the barrels, each body lies within x>=AX, z<=AZ.
+    # Their bisector separates the two quadrants through every pose.
+    # The rotating barrel is invariant about Y. Verify complementary spans
+    # and sample the actual solids too, including both limiting contacts.
+    gaps = [max(i - l, k - j) for i, j in c.knuckles("A") for k, l in c.knuckles("B")]
+    assert min(gaps) >= 0.3 - 1e-6
+    axis = Axis((c.AX, 0, c.AZ), (0, 1, 0))
+    base = Plane((0, 0, c.AZ), z_dir=(0, 0, 1))
+    for angle in (0, 1, 45, 90, 135, 179, 180):
+        for left in ("shell", "carrier"):
+            for right in ("shell", "carrier"):
+                moving = b[right].mirror(base).rotate(axis, -angle)
+                check_overlap(f"{left} vs {right} {angle}", a[left], moving)
+    # Projection of each solid quadrant on the normal to its bisector.
+    t = np.deg2rad(np.arange(1801) / 20)
+    for h, parts in zip("AB", (a, b)):
+        for name, part in parts.items():
+            if name == "pins":
+                continue
+            # Only circular knuckle sections may extend above the split.
+            if name == "shell":
+                for y, Y in c.knuckles(h):
+                    part = part.cut(c.rod(2.5001, y - 0.001, Y + 0.001))
+            bb = part.bounding_box()
+            assert (
+                np.min((bb.min.X - c.AX) * np.sin(t) + (c.AZ - bb.max.Z) * np.cos(t))
+                > -1e-5
+            ), (h, name, bb)
+    assert abs(a["carrier"].distance_to(b["carrier"].mirror(base))) < 1e-6
+    assert abs(a["page"].distance_to(b["page"].mirror(base)) - 0.8) < 1e-5
+    print(
+        "Hinge: 1801 positions, seven CAD poses, 0.30 axial play, glass gap 0.80 mm",
+        flush=True,
+    )
+
+
+def services(a, b):
+    # The mated battery plug is absent from the board STEP. Use the
+    # specified 5 x 7 plug in the cutout, through the full component height.
+    x, X, y = c.p.J4_NOTCH
+    plug = c.box(
+        x + 0.25, X - 0.25, y + c.DY + 0.5, y + c.DY + 7.5, 2.22, c.BOARD + 0.8
+    )
+    for n in ("board", "shell", "carrier", "cell"):
+        check_overlap("B J4 " + n, plug, b[n])
+    for h, parts in zip("AB", (a, b)):
+        for x, y in c.holes(h):
+            body = c.disk(x, y, 1, 0.45, 8.4)
+            for n in ("board", "carrier", "shell", "panel", "magnets"):
+                check_overlap(h + " fixing " + n, body, parts[n])
+        for x, y in c.SCREWS:
+            body = c.disk(x, y, 1, 1.8, 6.8)
+            for n in ("board", "carrier", "shell", "panel", "magnets", "cell"):
+                if n in parts:
+                    check_overlap(h + " fixing " + n, body, parts[n])
+        for ref, xy in c.positions(h).items():
+            if ref.startswith("L"):
+                assert min(np.linalg.norm(np.subtract(xy, m)) for m in c.CLOSURE) > 15
+        for left, right in c.tails(h):
+            zone = c.box(left + 0.5, right - 0.5, 3.95, c.PY, 5.0, 9.5)
+            for n in ("board", "carrier", "shell"):
+                check_overlap(h + " FPC " + n, zone, parts[n])
+    # Fit gauges for the shell opening, PCB recess, card and two tweezer tips.
+    for gauge in (
+        c.box(57.78, 71.78, -3, 2.6, 1.4, 8.4),
+        c.box(60, 69.56, 2.6, 3.2, 2.7, 6.4),
+        c.box(72.1, 81, 18.7, 29.7, 4.35, 5.45),
+        c.box(72.8, 81, 16.5, 18.5, 4.2, 5.6),
+        c.box(72.8, 81, 29.9, 31.9, 4.2, 5.6),
+        c.box(1.61, 9.62, 23.85, 31.85, 1.6, 5.6),  # conservative U.FL
+        c.box(4.7, 6.55, 32, 114, 1.4, 2.75),  # wire corridor
+    ):
+        for n in ("carrier", "shell", "board"):
+            check_overlap("A access " + n, gauge, a[n])
+    for side, parts in zip("AB", (a, b)):
+        for ref in ("SW1", "SW2", "SW3"):
+            cap = c.control(side, ref)[0]
+            pushed = c.at(cap, y=-0.5) if ref == "SW1" else c.at(cap, x=-0.5)
+            for n in ("shell", "carrier", "board"):
+                check_overlap(side + " pressed " + ref + " " + n, pushed, parts[n])
+    assert c.SPAN[0] <= min(c.p.HINGE_CONN_Y.values()) + c.DY - 8.75
+    assert c.SPAN[1] >= max(c.p.HINGE_CONN_Y.values()) + c.DY + 8.75
+    foil = c.box(17.8, 53, 121.2, 122.05, 0.75, 9.25)
+    assert foil.distance_to(a["lcd"]) > 10
+    for n in ("shell", "carrier", "hide", "buttons"):
+        check_overlap("A foil " + n, foil, a[n])
+    print(f"LCD to antenna window {c.antenna_recess().distance_to(a['lcd']):.2f} mm")
+    field = closed_field()
+    assert field > c.p.HALL_TRIP_FIELD * c.p.PRINT_HALL_MARGIN
+    print(f"U8: closed axial field estimate >= {field * 1000:.2f} mT")
+    print("Cable/bridge (mm)", c.route.sweep())
+
+
+errors = []
+if __name__ == "__main__":
+    a, b = fit("A"), fit("B")
+    services(a, b)
+    motion(a, b)
+    assert not errors, len(errors)
+    print("Rev B nominal fit OK")
