@@ -92,6 +92,7 @@ env = { DYADINK_REV = "B" }
 run = [
   "uv run --quiet --only-group mechanical python mechanical/reference/check_revb.py",
   "uv run --quiet --only-group mechanical python mechanical/reference/revb_case.py",
+  "uv run --quiet --only-group mechanical python mechanical/reference/revb_sections.py",
 ]
 
 [tasks."case:revb-render"]
