@@ -77,9 +77,6 @@ img { max-width: 100%; display: block; }
 
 .wire { margin: 0; }
 .wire img { display: block; width: 100%; height: auto; }
-#hinge-views { margin-top: 2.5rem; }
-.hinge-view { margin-top: 1.5rem; }
-.hinge-view a { display: block; cursor: zoom-in; }
 .wire-hero { margin-top: 2.5rem; max-width: 520px; }
 
 .wires {
