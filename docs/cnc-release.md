@@ -10,6 +10,12 @@
 
 Use the [three AliExpress protectors](buy-list.md) specified in [MEC-23](spec.md#5-mechanical). Before installation, warm each loose piece with a hot air gun away from the reader and battery. Peel off the softened factory silicone adhesive. Let the glass cool, measure it and dry-fit it in the frame. The bare window measured 0.30 mm. Confirm both panel covers against the 0.30 mm model allowance.
 
+## Before machining
+
+Run `mise run cnc:stack -- 2.30 2.40` with the two example numbers replaced by your upper bounds in mm for A and B. Include the panel, bare glass, both tape layers and measurement uncertainty. Measure the largest local thickness without clamping. The example must fail on B.
+
+The lower limits provide 1.97 + 0.37 = 2.34 mm. A 1.90 mm panel, 0.30 mm glass and two 0.10 mm tapes total 2.40 mm. That allows 0.06 mm interference even before flatness. A positive result still needs confirmation of local clearance after machining and anodising. Check the outer window separately.
+
 ## Case revisions
 
 | Design | What carries the load | What still needs proof |

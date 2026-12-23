@@ -62,7 +62,7 @@ run = '''
 set -uo pipefail
 rc=0
 for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH" "$RELAY_SCH"; do
-  [ -f "$sch" ] || { echo "skip: $(basename "$sch") (not captured yet)"; continue; }
+  [ -f "$sch" ] || { echo "missing schematic: $sch" >&2; rc=1; continue; }
   echo "--- $(basename "$sch") ---"
   # Exit status from kicad-cli, never from the pipe: grep exits 1 when it
   # prints nothing, which would turn a clean ERC into a failure.
@@ -79,7 +79,7 @@ run = '''
 set -uo pipefail
 rc=0
 for sch in "$MAIN_SCH" "$HALF_B_SCH" "$HINGE_SCH" "$RELAY_SCH"; do
-  [ -f "$sch" ] || { echo "skip: $(basename "$sch") (not captured yet)"; continue; }
+  [ -f "$sch" ] || { echo "missing schematic: $sch" >&2; rc=1; continue; }
   echo "=== $(basename "$sch") ==="
   uv run kforge gate --stage sch --repo . --sch "$sch" || rc=1
 done
@@ -87,12 +87,16 @@ exit $rc
 '''
 
 [tasks.case]
-description = "Write the 9 December Rev A FDM field case, foam-clamp trays, frames, jigs and one-piece wrap into mechanical/exports/case"
+description = "Write the Rev A FDM case with taped flex, trays, frames, jigs and one-piece wrap into mechanical/exports/case"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_case.py"
 
 [tasks.cnc]
 description = "Write the M2 CNC case (trays, bezels, inner frames, front frame, plunger sprue, one-piece wrap, closed book) as STEP, STL and DXF into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
+
+[tasks."cnc:stack"]
+description = "Screen measured A and B display stacks against A-04 drawing limits (mm)"
+run = "python mechanical/reference/cnc_stack.py"
 
 [tasks."cnc:order"]
 description = "Rebuild the Rev A STEP models and seven paired JLCCNC drawings"
@@ -108,13 +112,8 @@ description = "Redraw the website's wireframes in site/img and the README header
 run = "uv run --quiet --only-group mechanical python mechanical/reference/wireframes.py"
 
 [tasks."case:parts"]
-description = "Re-read every part's footprint and height from both boards' STEP into board_parts.json (the boards are Rev B since 2026-12-12; the Rev A cases use the committed file)"
-run = """
-set -e
-uv run kforge board step --pcb hardware/main/main.kicad_pcb --out hardware/main/production/main.step
-uv run kforge board step --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/half-b.step
-uv run --quiet --only-group mechanical python mechanical/reference/board_parts.py
-"""
+description = "Verify the saved component boxes against pinned Rev A boards without changing case data"
+run = "bash scripts/case-parts.sh"
 
 [tasks.model]
 description = "Rebuild the mechanical reference exports (STEP, STL, board DXFs), and Rev B's board DXFs"
@@ -148,26 +147,21 @@ uv run kforge board sync --sch hardware/main/main.kicad_sch --pcb hardware/main/
 uv run kforge board labels --pcb hardware/main/main.kicad_pcb
 """
 
+[tasks."gate:layout"]
+description = "Gate only the active Rev B layouts"
+run = "uv run --only-group hardware python scripts/fab.py layout"
+
+[tasks."gate:fab"]
+description = "Run fab gates on the active Rev B layouts without exporting"
+run = "uv run --only-group hardware python scripts/fab.py fab"
+
+[tasks."fab:plan"]
+description = "Show Rev B boards, vendors and release paths without exporting"
+run = "uv run --only-group hardware python scripts/fab.py plan"
+
 [tasks.fab]
-description = "Gate each board at fab stage, then write its package for kforge.toml's fab house under hardware/<board>/production/<house>"
-run = """
-set -e
-# main, half-b and the antenna relay go to kforge.toml's [board] fab; the directory names it.
-house=$(uv run python -c "import tomllib; print(tomllib.load(open('kforge.toml','rb'))['board']['fab'])")
-uv run kforge gate --stage fab --repo . --sch hardware/main/main.kicad_sch --pcb hardware/main/main.kicad_pcb
-uv run kforge board fab --pcb hardware/main/main.kicad_pcb --out hardware/main/production/$house --repo .
-uv run kforge gate --stage fab --repo . --sch hardware/half-b/half-b.kicad_sch --pcb hardware/half-b/half-b.kicad_pcb
-uv run kforge board fab --pcb hardware/half-b/half-b.kicad_pcb --out hardware/half-b/production/$house --repo .
-uv run kforge gate --stage fab --repo . --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb
-uv run kforge board fab --pcb hardware/antenna-relay/antenna-relay.kicad_pcb --out hardware/antenna-relay/production/$house --repo .
-# One hinge flex per length, on kforge.toml's [boards.hinge-flex] flex process.
-flex=$(uv run python -c "import tomllib; print(tomllib.load(open('kforge.toml','rb'))['boards']['hinge-flex']['fab'])")
-for pcb in hardware/hinge-flex/hinge-flex-*.kicad_pcb; do
-  len=$(basename "$pcb" .kicad_pcb); len=${len#hinge-flex-}
-  uv run kforge gate --stage fab --repo . --sch hardware/hinge-flex/hinge-flex.kicad_sch --pcb "$pcb"
-  uv run kforge board fab --pcb "$pcb" --out hardware/hinge-flex/production/$flex-$len --repo .
-done
-"""
+description = "Gate and stage a clean Rev B commit, then publish its verified packages once"
+run = "uv run --only-group hardware python scripts/fab.py publish"
 
 [tasks.step]
 description = "Export main as STEP for the Fusion fit check, into hardware/main/production/"
@@ -364,7 +358,7 @@ run = "scripts/check.sh mechanical"
 # --------------------------------------------------------------------------
 # generated by `kforge harness sync` - do not edit between the markers.
 # kforge:gate-<stage>:<board> gates one board through the pinned kforge;
-# kforge:gate-<stage> runs every board in turn.
+# kforge:gate-<stage> includes obsolete boards. Use gate:layout and gate:fab for Rev B.
 # --------------------------------------------------------------------------
 
 # kforge:begin v0.5.3

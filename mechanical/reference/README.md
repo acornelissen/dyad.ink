@@ -37,7 +37,7 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 - **Halves:** PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5): from the panel, the spine face 5.05, the fore face 10.15, each end face 7.0. The model's half is the MEC-07 box inside the CNC case's 4.4 mm end walls and its 3.8 mm magnet strip, 73.77 x 112.93; the boards keep Rev A's 1.7 inset, 70.37 x 109.53.
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8), at x 64.78 between the FPC notch and the fore edge: under the turned module its pads had 0.70 to route through (Albert, 2026-12-12). The microSD (J2) turns 90 degrees above it, its card through the fore wall centred 20.2 up (`SD_FORE_Y`).
 - **Half-b:** cut 43.89 up for the cell, which moves down with the top wall (dip-lly.2); the FH34D hinge connectors sit at y 34.4 (J1) and 36.9 (J6), giving a 2.5 mm jog on the 16.5 mm wide flex (dip-lly.25).
-- **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, read from the boards as ordered: `mise run case:parts` would now read Rev B's.
+- **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, verified against `3275498`, which corrects three component models after `rev-a.2`. Run `mise run case:parts` with full Git history to compare every box without changing the saved capture. The temporary STEP exports exclude mated plugs. Capture Rev B separately when its enclosure is designed.
 - **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
 - **Hinge flex path:** `KEEPOUT_HINGE_FLEX` keeps parts off the flex's way in, from the spine edge to J6 and J1, across its 16.5 and FPC_CLEARANCE either side (dip-lly.16).
 - **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. A complete Rev B enclosure remains open.
@@ -51,7 +51,7 @@ Use PETG-CF on the H2D with a hardened 0.4 mm nozzle and 0.2 mm layers. Use PLA 
 
 ```sh
 mise run case         # STLs, cover and leatherette DXFs and case-closed.step into mechanical/exports/case (not committed)
-mise run case:parts   # after a board changes: re-read part heights into board_parts.json
+mise run case:parts   # verify pinned Rev A part heights without overwriting board_parts.json
 mise run figures      # redraw case-stack, case-plan and sandwich in docs/figures from the model
 ```
 

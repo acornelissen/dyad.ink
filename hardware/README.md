@@ -7,11 +7,19 @@ Four KiCad 10 projects, captured with kicad-forge. `docs/schematic.md` is the ca
 | `main/` | Half A main board | 4 | MCU, power, frontlight drivers, cover display, microSD, panel A |
 | `half-b/` | Half B daughterboard | 4 | Panel B, battery, three buttons |
 | `hinge-flex/` | Hinge FPC | 1 | Rev B uses 30 ways. Rev A uses 24 ways, 25 mm for FDM and 20.5 mm for CNC. Check [artwork status and fit](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering. |
-| `antenna-relay/` | M2 antenna relay | 2 | Two U.FL receptacles joined by a 50 Ω coplanar trace, so the antenna's 100 mm cable meets the module's lead (`docs/schematic.md` §3.10) |
+| `antenna-relay/` | Retired antenna relay | 2 | Two U.FL receptacles joined by a 50 Ω coplanar trace, so the antenna's 100 mm cable meets the module's lead (`docs/schematic.md` §3.10) |
 
 Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts chosen once in `circuits/parts.py`), and `mise run capture` builds each board's netlist and draws it with `kforge sch render`, which refuses any drawing whose re-exported netlist differs from the circuit. Never edit a `.kicad_sch` by hand: `tests/test_capture_is_current.py` fails if the committed sheets differ from what the circuits render to.
 
 `epd_panel` is one Python function called by both boards, so there is no shared sheet file to re-annotate. Its net names stay instance-neutral (`GDR`, not `EPD_A_GDR`); only the connector reference differs (J3 on `main`, J2 on `half-b`).
+
+## Manufacturing
+
+The relay remains in schematic regression checks for reference. Rev B fabrication includes main, half-b and the 22.6 and 27 mm 30-contact flex layouts only. Do not pair the older 24-contact layouts with this schematic.
+
+- `mise run fab:plan` lists each layout, supplier and destination.
+- `mise run gate:layout` and `mise run gate:fab` check the active layouts. Generated `kforge:gate-*` tasks also find historical layouts.
+- `mise run fab` requires a clean checkout. It checks a temporary copy of the commit and stages all four packages before publishing under `hardware/releases/production/rev-b/<commit>/<board>/<supplier>/`. Existing releases are protected. Inspect the generated files and confirm the connector and flex drawings before ordering.
 
 ## Capture order
 
