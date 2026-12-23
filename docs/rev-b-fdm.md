@@ -1,6 +1,6 @@
 # Rev B printed case
 
-**First CAD fit, awaiting a print.** The routed [Rev B boards](rev-b-order.md) fit a rear shell and display carrier on each side. Three loose button caps per side operate the switches. The two existing Rev A cases and their build commands are unchanged.
+**Independent PCB mounts, awaiting a print.** The routed [Rev B boards](rev-b-order.md) fit a rear shell and display carrier on each side. Three loose button caps per side operate the switches. The two existing Rev A cases and their build commands are unchanged.
 
 ![Closed, half open, open and exploded views of the two-part case](images/rev-b-fdm.png)
 
@@ -26,13 +26,34 @@ mise run case:revb
 mise run case:revb-render
 ```
 
-The first command checks the saved component envelopes against both KiCad STEP exports. Use `--write` only after reviewing changes. The other two commands check and export the model, then render it. See `mechanical/exports/revb-fdm/` for the handed STEP and STL parts, three book assemblies, `one-piece.dxf`, the route coordinates in `layout.json` and four views. The DXF is in millimetres, viewed from the adhesive side with Main on the left. Check orientation against the outer window before cutting.
+The first command checks the saved component envelopes against both KiCad STEP exports. Use `--write` only after reviewing changes. The other two commands check and export the model, then render it. See `mechanical/exports/revb-fdm/` for the handed STEP and STL parts, three book assemblies, `one-piece.dxf`, the route coordinates in `layout.json`, the fastener sections in `fasteners.pdf` and four views. The DXF is in millimetres, viewed from the adhesive side with Main on the left. Check orientation against the outer window before cutting.
+
+## Fasteners and flatness
+
+![Sections through a PCB boss, an outer case screw and an intermediate spine screw](images/rev-b-fasteners.png)
+
+Each half uses three screws for the board and nine for the case. All heads sit beneath the one-piece wrap. **Use the new DXF** with three extra tabs per half covering the spine screws. Keep the tabs separate from the 24.8 mm free bridge.
+
+| Location per half | Screw | Retainer and trial dimensions |
+| --- | --- | --- |
+| Three PCB holes | M2 × 6 pan head | M2 hex nut, 4 mm across flats, 1.6 mm tall. A 4.30 mm hexagonal pocket prevents free rotation. |
+| Four outer and two end posts | M2 × 5 pan head | M2 heat-set insert, 3.5 mm outside diameter, 4 mm long, 3.2 mm pilot |
+| Three spine ears | M1.6 × 8 countersunk | M1.6 heat-set insert, 2.5 mm outside diameter, 3 mm long, 2.3 mm pilot |
+
+These are fit envelopes. Measure the actual screws and inserts and trial the pilot sizes on a coupon first. The model allows 4 × 1.6 mm M2 heads and a 3 mm diameter, 90° countersunk M1.6 head. The STEP assemblies show the inserts at their installed outside diameter. The knurls intentionally overlap the printed pilot wall.
+
+The nut seats on the PCB and has 0.60 mm of clearance above it. The screw end has 0.40 mm. The carrier now has 1.00 mm of material between the nut pocket and the glass ledge, up from 0.40 mm over the old insert pilot. Install heat-set inserts only at the separate case posts and ears.
+
+The shell has a 0.80 mm high perimeter step with 0.25 mm lateral clearance, interrupted at the ports, flex and fasteners. Three carrier ears at 21.5, 59.5 and 89.5 mm from the bottom occupy gaps in the hinge web, outside the steel pins and flex. They reduce the longest interval along the spine from 116.6 to 38 mm. The central carrier floor remains 1.00 mm thick with 0.20 mm free above the board. That is the total nominal allowance for relative bow, board thickness and print errors.
+
+**Dry fit before fitting glass.** Check the unloaded carrier on a flat plate after installing the inserts. Assemble with a bare board or a flat 0.8 mm gauge, start all screws loosely, then seat the case in alternating steps. Check the seam and use a thin paper witness strip over the PCB to detect pinching. Stop if the board bows, the strip binds or a screw has to pull a lifted edge down. The section shows unloaded geometry. It cannot establish printed flatness or screw preload.
 
 ## Trial assembly
 
 - Print in PETG-CF. Start with a 0.4 mm nozzle and 0.2 mm layers. Use PLA at the support interfaces and 900 mm³ purge both ways. The files use assembly coordinates. Split the three caps into objects and orient them individually. Support the carrier floor and the horizontal bores. Check slip fits and drill the running bores if required.
-- Fit inserts into the carrier from behind before installing glass. The five outer posts per half take the existing 3.5 mm OD × 4 mm M2 inserts with M2 × 5 pan heads. The three PCB positions require **short** inserts. Trial envelope 3.5 mm OD × 2.5 mm, 3.2 mm pilot, 2.8 mm deep. Check an insert coupon and screw reach first. The space beside the panel is tight. Never press a 4 mm insert into the short pockets.
-- The PCB screws share the carrier attachment. M2 × 8 countersunk screws pass from the back through the shell bosses and the three board holes into the short inserts. The opposite edge rests on ledges. Check head seating, pillar alignment and board flatness before tightening. The panel and light tails pass through the lower slots and connect before the sandwich is lowered into the shell.
+- Fit the six M2 and three M1.6 case inserts from the rear of the carrier before fitting displays. Seat them flush. Check for raised plastic around each pilot.
+- Lay the carrier reading face down on a clean support. Drop the three hex nuts into their pockets and place the board over them, with the component side facing up. Check the nut flats and the holes line up. Connect the panel and light tails through the lower slots. Fit the controls and lower the shell onto the assembly, keeping the nuts captive.
+- Start the rear PCB screws by hand. Seat the nine case screws against the printed stops, then snug the three PCB screws independently. The board rests on the shell bosses at the fore-edge and the ledges at the spine. Remove the back in the same orientation so loose nuts stay in the pockets.
 - Keep the LCD face clear. Bond only its rear perimeter to measured spacers on clear areas of the board. The model reserves the LCD envelope and leaves 0.25 mm above the mask. Qualify spacer locations on the populated board. Check the battery plug, PCM leads, U.FL exit and spare antenna wire before closure. Use the top-edge recess for the 35.2 × 8.5 mm antenna. Fold the integral leatherette tab over it.
 - Bond the two pairs of 5 × 2 mm closure magnets against the roofs of the outer pockets, checking polarity first. Half B takes a fifth 5 × 2 mm trigger magnet. A continuous fore-edge land sets the closed position. The 1.5 × 16.5 mm steel pins press into Main and run in the 1.7 mm bores on Half B.
 - Use the [existing tempered glass](buy-list.md#glass-covers). Warm the silicone adhesive with a hot air gun before peeling it off. Measure each bare piece. The CAD allows 0.10 mm transfer tape on the ledges. Check edge adhesion and removal on scrap first. This trial relies on adhesive retention and has no separate glass frames.

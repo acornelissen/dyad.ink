@@ -4,8 +4,9 @@ import json
 from itertools import combinations
 
 import numpy as np
-import revb_case as c
 from build123d import Axis, Plane
+
+import revb_case as c
 
 
 def check_overlap(name, a, b):
@@ -21,6 +22,8 @@ def fit(h):
     group = c.parts(h)
     # Press fit intentionally interferes in A. Check running fit in B.
     for (n, a), (m, b) in combinations(group.items(), 2):
+        if {n, m} == {"inserts", "carrier"}:
+            continue  # Knurls intentionally displace plastic in the pilot.
         check_overlap(h + " " + n + " " + m, a, b)
     components = json.loads((c.HERE / "revb_parts.json").read_text())[h]
     for row in components:
@@ -100,6 +103,49 @@ def motion(a, b):
     )
 
 
+def check_joints(h, parts):
+    """Verify contact on either side of each seat, including the narrow ears."""
+
+    def bears(lower, upper, x, y, z):
+        for name, shift in ((lower, -0.025), (upper, 0.025)):
+            assert parts[name].is_inside((x, y, z + shift)), (h, name, x, y, z)
+
+    carrier = parts["carrier"]
+    pcb = parts["board"]
+    assert parts["case_screws"].distance_to(pcb) >= 0.3
+    assert abs(carrier.distance_to(pcb) - 0.2) < 1e-5
+    assert carrier.distance_to(parts["nuts"]) >= 0.14
+    assert len(c.holes(h)) == 3
+    for x, y in c.holes(h):
+        for offset in (-1.5, 1.5):
+            bears("shell", "board", x + offset, y, 5.6)
+            bears("board", "nuts", x + offset, y, 6.4)
+            bears("pcb_screws", "shell", x + offset, y, 2.2)
+        check_overlap("nut roof", c.nut(x, y, 4, 8, 8.59), carrier)
+        check_overlap("screw tip", c.disk(x, y, 1, 8.2, 8.59), carrier)
+        # The 4.30 AF pocket restricts rotation of a 4.00 AF nut.
+        assert (
+            c.nut(x, y, 4, 6.4, 8)
+            .rotate(Axis((x, y, 0), (0, 0, 1)), 30)
+            .intersect(carrier)
+        )
+    for x, y in c.SCREWS:
+        for dy in (-2.4, 2.4):
+            bears("shell", "carrier", x, y + dy, 3.45)
+        bears("case_screws", "shell", x + 1.5, y, 1.8)
+    for y in c.EARS:
+        for dy in (-2, 2):
+            bears("shell", "carrier", c.SPINE_X, y + dy, 5.6)
+        # No new ear in either pin path or in the flexible bridge.
+        assert 17 < y - 3.75 and y + 3.75 < c.L - 17
+        assert y + 3.75 < c.TAB[0] or y - 3.75 > c.TAB[1]
+    stops = sorted([2.7, *c.EARS, c.L - 2.7])
+    assert max(np.diff(stops)) <= 38
+    for x in (0.9, c.W - 0.6):
+        bears("shell", "carrier", x, 76, c.SEAM + c.LIP)
+    print(h, "separate clamp seats verified, 0.20 PCB gap, 38 mm max spine spacing")
+
+
 def services(a, b):
     # The mated battery plug is absent from the board STEP. Use the
     # specified 5 x 7 plug in the cutout, through the full component height.
@@ -110,15 +156,7 @@ def services(a, b):
     for n in ("board", "shell", "carrier", "cell"):
         check_overlap("B J4 " + n, plug, b[n])
     for h, parts in zip("AB", (a, b)):
-        for x, y in c.holes(h):
-            body = c.disk(x, y, 1, 0.45, 8.4)
-            for n in ("board", "carrier", "shell", "panel", "magnets"):
-                check_overlap(h + " fixing " + n, body, parts[n])
-        for x, y in c.SCREWS:
-            body = c.disk(x, y, 1, 1.8, 6.8)
-            for n in ("board", "carrier", "shell", "panel", "magnets", "cell"):
-                if n in parts:
-                    check_overlap(h + " fixing " + n, body, parts[n])
+        check_joints(h, parts)
         for ref, xy in c.positions(h).items():
             if ref.startswith("L"):
                 assert min(np.linalg.norm(np.subtract(xy, m)) for m in c.CLOSURE) > 15

@@ -7,9 +7,6 @@ import math
 import tomllib
 from pathlib import Path
 
-import model
-import params as p
-import revb_route as route
 from build123d import (
     Align,
     Axis,
@@ -21,10 +18,15 @@ from build123d import (
     Plane,
     Polygon,
     RectangleRounded,
+    RegularPolygon,
     export_step,
     export_stl,
     extrude,
 )
+
+import model
+import params as p
+import revb_route as route
 
 if not p.REV_B:
     raise RuntimeError("Use DYADINK_REV=B")
@@ -43,7 +45,12 @@ LCD_X, LCD_Y = (
     p.COVER_DISPLAY_BOTTOM_STRIP + DY + 0.5,
 )  # clear the module below J5
 WINDOW_Y = LCD_Y + 39
-SCREWS = [(8, 2.7), (8, L - 2.7), (75.45, 36.3), (75.45, 85), (75.45, 116)]
+SCREWS = [(8, 2.7), (8, L - 2.7)] + [(75.15, y) for y in (36.3, 64.5, 85, 116)]
+# Rear access to independent PCB clamps and case posts. Each spine ear
+# occupies an unpinned interval between knuckles, outside the flex bridge.
+SPINE_X = -0.65
+EARS = (21.5, 59.5, 89.5)
+LIP = 0.8
 CLOSURE = [(73.6, 12), (73.6, 108)]
 TRIGGER = (71.1, p.HALL_SENSOR_XY[1] + DY)
 M = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -102,7 +109,7 @@ def pcb(h):
 def knuckles(h):
     # Two 16.5 mm pins, free running in B, press fit in A.
     if h == "A":
-        return [(0, 3.5), (10.5, 27), (52.5, L - 10.5), (L - 3.5, L)]
+        return [(0, 3.5), (10.5, 17.5), (63.5, 85.5), (93.5, L - 10.5), (L - 3.5, L)]
     return [(3.8, 10.2), (L - 10.2, L - 3.8)]
 
 
@@ -143,26 +150,79 @@ def control(h, ref):
     ]
 
 
+def rebate(width):
+    outer = outline()
+    inside = rounded(W / 2, L / 2, W - 2 * width, L - 2 * width, 3.4 - width)
+    return outer - inside
+
+
+def nut(x, y, across, start, end):
+    # Flats parallel to the panel edge.
+    return at(
+        slab(
+            RegularPolygon(across / 2, 6, major_radius=False, rotation=30), start, end
+        ),
+        x,
+        y,
+    )
+
+
+def fasteners(h):
+    """Nominal screw and nut envelopes. Insert knurls displace the pilot wall."""
+    pcb_screws, nuts, case_screws, inserts = [], [], [], []
+    for x, y in holes(h):
+        # M2 x 6 pan head, 2.2 mm seating depth. Nut bears only on PCB.
+        pcb_screws.extend([disk(x, y, 2, 0.6, 2.2), disk(x, y, 1, 2.2, 8.2)])
+        nuts.append(nut(x, y, 4, 6.4, 8) - disk(x, y, 1, 6, 9))
+    for x, y in SCREWS:
+        case_screws.extend([disk(x, y, 2, 0.2, 1.8), disk(x, y, 1, 1.8, 6.8)])
+        inserts.append(disk(x, y, 1.75, 3.45, 7.45) - disk(x, y, 1, 3, 8))
+    for y in EARS:
+        x = SPINE_X
+        case_screws.extend(
+            [at(Cone(1.5, 0.8, 0.7, align=M), x, y, 0.5), disk(x, y, 0.8, 1.2, 8.5)]
+        )
+        inserts.append(disk(x, y, 1.25, 5.6, 8.6) - disk(x, y, 0.8, 5, 9))
+    return {
+        "pcb_screws": Compound(pcb_screws),
+        "nuts": Compound(nuts),
+        "case_screws": Compound(case_screws),
+        "inserts": Compound(inserts),
+    }
+
+
 def shell(h):
     base = slab(outline(), 0, SEAM)
     # The floor stays continuous beneath the radio and cable.
     base -= box(1.25, 72.55, 5.25, 116.7, FLOOR, 8)
     adds, cuts = hinge(h)
+    # The inner shoulder seats the carrier. The perimeter step keys both axes.
+    adds.append(slab(rebate(1.2), 6.4, SEAM + LIP))
+    for y in EARS:
+        adds.append(box(AX, 1, y - 3.9, y + 3.9, 0, SEAM))
+        cuts.extend(
+            [
+                box(AX - 1, 1.5, y - 3.75, y + 3.75, 5.6, 8),
+                disk(SPINE_X, y, 0.95, -1, 6),
+                disk(SPINE_X, y, 1.6, -1, 0.4),
+                at(Cone(1.6, 0.95, 0.65, align=M), SPINE_X, y, 0.4),
+            ]
+        )
     # Spine ledges leave the connector and antenna plug unobstructed.
     for a, b in [(9, 17), (55, 67), (93, 107)] if h == "A" else [(8, 17), (20, 28)]:
         adds.append(box(0.8, 2.55, a, b, 1, BOARD))
-    cuts += [box(-1, 1.5, *SPAN, 4.75, 7)]
+    cuts += [box(-1, 1.5, *SPAN, 4.75, 8)]
     for x, y in holes(h):
         adds.append(disk(x, y, 2.85, 1, BOARD))
         cuts += [
             disk(x, y, 1.2, -1, 7),
-            disk(x, y, 2.15, -1, 0.4),
-            at(Cone(2.15, 1.2, 0.95, align=M), x, y, 0.4),
+            disk(x, y, 2.2, -1, 2.2),
         ]
     for x, y in SCREWS:
-        socket = disk(x, y, 2.95, 3.2, 7)
+        # Flatten the outer side of the socket to leave a printable .8 skin.
+        socket = disk(x, y, 3.05, 3.45, 8) & box(0, W - 0.8, 0, L, 3, 9)
         if x == 8:
-            socket = box(5.05, 10.95, y - 3, y + 3, 3.2, 7)
+            socket = box(5.05, 10.95, y - 3, y + 3, 3.45, 8)
         cuts += [socket, disk(x, y, 1.2, -1, 4), disk(x, y, 2.15, -1, 1.8)]
     # Cable exits through both end wall and carrier.
     for a, b in tails(h):
@@ -172,7 +232,7 @@ def shell(h):
     if h == "A":
         # Plug overmould recess followed by a close-fitting shell aperture.
         cuts += [
-            box(57.5, 72.06, -1, 2.8, 1.2, 7),
+            box(57.5, 72.06, -1, 2.8, 1.2, 8),
             box(59.55, 70, 2.5, 7, 2.4, 7),
             rod(0.85, -1, 6, 22.5, 4.925),
             box(71, 80, 18.3, 30.1, 3.9, 5.95),
@@ -202,15 +262,24 @@ def tails(h):
 def carrier(h):
     base = slab(outline(), SEAM, RIM)
     adds, cuts = [], []
-    # Short inserts share PCB and carrier fasteners. Larger end pillars
-    # take the 4 mm inserts beside the board, never through the glass.
+    # The nut clears the roof even when seated against the PCB. The
+    # relieved inner flat opens into the panel pocket instead of a thin fin.
+    base = base.cut(box(-1, 0.55, 0, L, 6, 11), slab(rebate(1.45), 6, SEAM + LIP))
     for x, y in holes(h):
-        adds.append(disk(x, y, 2.45, 6.4, 7))
-        cuts.append(disk(x, y, 1.6, 6, 9.2))
+        cuts.append(nut(x, y, 4.3, 6, 8.6))
+    for y in EARS:
+        # End of each ear bears on the shell stop at 5.6, clear of PCB.
+        adds.extend(
+            [
+                box(-2.5, 1.25, y - 3.5, y + 3.5, 5.6, 8.5),
+                box(-2.5, 3, y - 3.5, y + 3.5, SEAM, 9.8),
+            ]
+        )
+        cuts.append(disk(SPINE_X, y, 1.15, 5, 8.95))
     for x, y in SCREWS:
-        post = disk(x, y, 2.65, 3.45, 7)
+        post = disk(x, y, 2.8, 3.45, 7.8) & box(0, W - 1.05, 0, L, 3, 9)
         if x == 8:
-            post = box(5.35, 10.65, y - 2.7, y + 2.7, 3.45, 7)
+            post = box(5.35, 10.65, y - 2.7, y + 2.7, 3.45, 7.8)
         adds.append(post)
         cuts.append(disk(x, y, 1.6, 3, 8))
     cuts += [
@@ -238,8 +307,6 @@ def carrier(h):
             box(57.5, 72.06, -1, 2.8, 6, 8.45),
             box(59.55, 70, 2.5, 7, 6, 6.9),
         ]
-    # Keep the hinge web strictly outside the carrier.
-    cuts.append(box(-1, 0.55, 0, L, 6, 11))
     return base.fuse(*adds).cut(*cuts).clean()
 
 
@@ -260,6 +327,8 @@ def end_fold():
 
 def hide(h, flat=False):
     face = rounded(W / 2, L / 2, W - 0.8, L - 0.8, 3) + rect(0, 3, *TAB)
+    for y in EARS:
+        face += rect(-2.48, 1, y - 3.5, y + 3.5)
     if h == "A":
         face -= rounded(LCD_X, WINDOW_Y, 51.4, 76.4, 1.5)
         if flat:
@@ -292,6 +361,7 @@ def parts(h):
             cell=box(1.7, 53.2, 48.89, 116.23, 1.4, 4.7),
             pins=Compound([rod(0.75, 0, 16.5), rod(0.75, L - 16.5, L)]),
         )
+    result.update(fasteners(h))
     return result
 
 

@@ -16,9 +16,10 @@ import mitsuba as mi
 import numpy as np
 from build123d import Plane, Polygon, Pos, extrude, import_step
 from PIL import Image, ImageDraw, ImageFont
-from render_wide import T, color, grain, mat, mesh
 from scipy.ndimage import gaussian_filter
 from shapely.geometry import LineString
+
+from render_wide import T, color, grain, mat, mesh
 
 OUT = Path(__file__).resolve().parents[1] / "exports" / "revb-fdm"
 VIEWS = ("closed", "half-open", "open", "exploded")
@@ -40,6 +41,10 @@ def materials(tmp):
         "board": mat([0.051, 0.114, 0.081]),
         "cell": mat([0.35, 0.37, 0.38]),
         "pins": metal,
+        "nuts": metal,
+        "inserts": mat([0.61, 0.34, 0.075]),
+        "pcb_screws": metal,
+        "case_screws": metal,
         "magnets": metal,
         "hide": {
             "type": "bumpmap",
@@ -68,6 +73,10 @@ def prepare(src, tmp):
             "board",
             "buttons",
             "magnets",
+            "nuts",
+            "inserts",
+            "pcb_screws",
+            "case_screws",
         ]
         names.extend(["lcd", "window"] if side == "A" else ["cell", "pins"])
         for name in names:
@@ -136,6 +145,10 @@ def assemble(tmp, layout, index):
             lift = {
                 "hide": -12,
                 "board": 16,
+                "inserts": 39,
+                "nuts": 21,
+                "pcb_screws": -6,
+                "case_screws": -6,
                 "carrier": 39,
                 "panel": 45,
                 "page": 52,
