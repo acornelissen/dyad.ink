@@ -15,6 +15,8 @@ Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts ch
 
 ## Manufacturing
 
+See the [Rev B board review](../docs/rev-b-order.md) for the FH34D connector, flex notch limits and JLCPCB quote settings.
+
 The relay remains in schematic regression checks for reference. Rev B fabrication includes main, half-b and the 22.6 and 27 mm 30-contact flex layouts only. Do not pair the older 24-contact layouts with this schematic.
 
 - `mise run fab:plan` lists each layout, supplier and destination.
