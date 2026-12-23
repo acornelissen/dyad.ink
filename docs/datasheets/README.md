@@ -1,6 +1,6 @@
 # Datasheets
 
-Vendor PDFs live here locally and are **not committed**: the repo will go public and the documents aren't ours to publish. This index records exactly which revision each design decision was checked against.
+Vendor PDFs are kept locally and excluded from this repository. This index records exactly which revision each design decision was checked against.
 
 | File | Part | Revision | Date | Source | Used for |
 |---|---|---|---|---|---|

@@ -1,0 +1,29 @@
+# dyad.ink documentation
+
+**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. The [Rev B schematic](schematic.md) describes the next board revision.
+
+## Choose a Rev A case
+
+| Case | Hinge gap | 24-contact flex | Build status |
+| --- | ---: | ---: | --- |
+| [PETG-CF print](print-case-assembly.md) | 8.1 mm | 25 mm | The original print works. The wider hinge still needs a [fit check](print-case-assembly.md#10-what-to-check-on-this-print). |
+| [Aluminium A-04](cnc-release.md) | 7 mm | 20.5 mm | [Measure both display stacks](cnc-release.md#before-machining) and confirm clearance with the shop before machining. |
+
+Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex length and one-piece leatherette pattern for your case.
+
+- **Print and assemble** · [H2D settings and hardware](print-case-assembly.md#1-what-you-need) · [Hinge cable](print-case-assembly.md#7-hinge-flex-and-install) · [Disassembly](print-case-assembly.md#9-taking-it-apart)
+- **Review the CNC parts** · [JLCCNC order instructions](../mechanical/reference/jlccnc/ORDER.md) · [First article inspection and USB-C solder clearance](../mechanical/reference/jlccnc/INSPECTION.md)
+- **See how the parts fit** · [Assembly drawings](figures/) · [Printed hinge movement](images/fdm-hinge.png) · [CNC hinge movement](images/cnc-hinge.png)
+
+## Engineering reference
+
+| Document | What it covers |
+| --- | --- |
+| [Product specification](spec.md) | Design decisions, [power targets](spec.md#7-power-targets), [verification](spec.md#8-verification) and open questions |
+| [Rev B schematic specification](schematic.md) | Components, pin assignments and connections across the two boards and 30-contact hinge flex |
+| [Datasheet index](datasheets/README.md) | Vendor document revisions and the design decisions they support. Vendor PDFs are kept locally. |
+| [KiCad projects](../hardware/README.md) | Generate schematics, check layouts and prepare Rev B manufacturing files |
+| [Mechanical model](../mechanical/reference/README.md) | Generate case parts, drawings and patterns, and check [Rev A flex lengths](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) |
+| [Firmware](https://github.com/acornelissen/dyad.ink-firmware) | Reader features, build instructions and [USB or microSD updates](https://github.com/acornelissen/dyad.ink-firmware#updates) |
+
+[Hardware repository](../README.md) · [Project website](https://dyad.ink/)

@@ -20,6 +20,8 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 
 ## Repository layout
 
+[Documentation index](docs/README.md) · Parts, assembly, CNC review and engineering references.
+
 | Path | What |
 |---|---|
 | `docs/spec.md` | Product and engineering specification |
