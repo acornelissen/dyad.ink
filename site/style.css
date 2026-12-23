@@ -281,18 +281,18 @@ img { max-width: 100%; display: block; }
 
 /* ---- cover display captures --------------------------------------------- */
 
-/* The LCD is 336 px wide at 200 ppi, about 43 mm: 160 CSS px. */
+/* The LCD is 336 px wide, about 43 mm: 150 CSS px keeps five in a row. */
 .lcd-shots {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1rem;
   margin-top: 1.2rem;
 }
 
 .lcd-shot { margin: 0; }
 
 .lcd-shot img {
-  width: 160px;
+  width: 150px;
   height: auto;
   border: 2px solid var(--ink);
   background: var(--lit);

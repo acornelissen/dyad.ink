@@ -250,23 +250,27 @@
     <p style="max-width:42em; margin-bottom:0.4rem;">Ten layouts for the front cover's memory LCD: cover and clock, cover only, a custom image, a large clock, book info, a highlight, if found, the last line read, a literary clock, and a word you looked up. The ULP draws the clock band each minute at negligible power.</p>
     <div class="lcd-shots">
       <figure class="lcd-shot">
-        <img src="img/fw-cover-only.png" alt="The book's cover art, dithered to one bit" width="336" height="536" loading="lazy">
-        <figcaption>Cover only</figcaption>
+        <img src="img/fw-cover-clock.png" alt="The book's cover art with a clock band below: 17:20, 23 December 2026, a reading goal ring and 87% battery. Benny the bookworm sits on the band." width="336" height="536" loading="lazy">
+        <figcaption>Cover and clock</figcaption>
       </figure>
       <figure class="lcd-shot">
-        <img src="img/fw-cover-book-info.png" alt="Title, authors and a progress bar at 19%" width="336" height="536" loading="lazy">
+        <img src="img/fw-cover-book-info.png" alt="Title, authors and a progress bar at 19%, with Benny on the bar, above the clock band" width="336" height="536" loading="lazy">
         <figcaption>Book info</figcaption>
       </figure>
       <figure class="lcd-shot">
-        <img src="img/fw-cover-last-line.png" alt="The book's title above the last line read" width="336" height="536" loading="lazy">
+        <img src="img/fw-cover-last-line.png" alt="The book's title above the last line read, above the clock band" width="336" height="536" loading="lazy">
         <figcaption>Last line read</figcaption>
       </figure>
       <figure class="lcd-shot">
-        <img src="img/fw-cover-if-found.png" alt="A note asking for contact details in if_found.txt on the SD card" width="336" height="536" loading="lazy">
+        <img src="img/fw-cover-clock-large.png" alt="17:20 in large digits, the date, the reading goal ring and battery" width="336" height="536" loading="lazy">
+        <figcaption>Large clock</figcaption>
+      </figure>
+      <figure class="lcd-shot">
+        <img src="img/fw-cover-if-found.png" alt="A note asking for contact details in if_found.txt on the SD card, above the clock band" width="336" height="536" loading="lazy">
         <figcaption>If found</figcaption>
       </figure>
     </div>
-    <p class="screens-note">Captured from the device. The clock band and cover pet are drawn by the ULP, so they aren't in these captures.</p>
+    <p class="screens-note">The clock band and pet are simulated. The ULP draws them in deep sleep, so they never reach a capture. Here the firmware's own drawing code adds them to real captures, with a made-up time, date and battery.</p>
   </section>
 
   <!-- Controls -->
