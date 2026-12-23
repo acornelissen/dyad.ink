@@ -88,9 +88,8 @@ def hero(views):
     paper, ink, soft, faint = (230, 231, 227), (0, 0, 0), (77, 78, 74), (204, 205, 200)
     img = Image.new("RGB", (w * k, h * k), paper)
     draw = ImageDraw.Draw(img)
-    draw.text((140 * k, 110 * k), "OPEN HARDWARE", font=ImageFont.truetype(FONT, 30 * k, index=1), fill=soft)
     draw.text((132 * k, 150 * k), "dyad.ink", font=ImageFont.truetype(FONT, 132 * k, index=1), fill=ink)
-    subtitle = "A dual-panel e-ink reader. Two frontlit panels across a pin hinge, a memory LCD on the cover."
+    subtitle = "An open hardware e-reader with two e-ink screens."
     draw.text((140 * k, 318 * k), subtitle, font=ImageFont.truetype(FONT, 46 * k, index=0), fill=soft)
     draw.line([(140 * k, 420 * k), ((w - 140) * k, 420 * k)], fill=ink, width=4 * k)
 
