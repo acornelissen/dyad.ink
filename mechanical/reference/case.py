@@ -1,4 +1,4 @@
-"""The Rev A print case: FDM, PETG, on the H2D (dip-3jm).
+"""The Rev A print case: FDM, PETG-CF, on the H2D (dip-3jm).
 
 Not the CNC case. This builds a printable
 case round the Rev A boards as ordered, from the numbers in params.py and
@@ -27,26 +27,21 @@ import json
 import math
 from pathlib import Path
 
-import shapely
-
 from build123d import (
     Align,
     Axis,
-    Box,
     Circle,
-    Compound,
     Cone,
     Cylinder,
-    Sphere,
     Face,
     GeomType,
     Location,
     Plane,
     RectangleRounded,
     SlotOverall,
+    Sphere,
     Text,
     Vector,
-    Wire,
     chamfer,
     extrude,
     fillet,
@@ -125,11 +120,8 @@ def along_y(radius, y0, y1, x, z):
 
 
 def hinge_axis():
-    """(x, z) of the print's hinge axis: PRINT_HINGE_RAISE above the print's
-    rim (dip-3jm.23), as near the spine as the other half's knuckles allow:
-    their sweep passes through each rim's spine corner, so nothing of the
-    hinge turns inside the spine face."""
-    return (-math.sqrt((BARREL_R + p.SWEEP_GAP) ** 2 - p.PRINT_HINGE_RAISE**2), Z_RIM + p.PRINT_HINGE_RAISE)
+    """Centre the pins in the 8.1 mm opening and retain the rim height."""
+    return -p.PRINT_OPEN_SPINE_GAP / 2, Z_RIM + p.PRINT_HINGE_RAISE
 
 
 def to_local(half, bx0, bx1, by0, by1):
@@ -429,9 +421,8 @@ def knuckle(y0, y1):
 def hinge(half):
     """Return additions, cuts and the clamp floor fitted after cutting."""
     ax, az = hinge_axis()
-    # Whole barrels: the board, at board height, stands outside their
-    # radius, and the sandwich swings in about their axis, so they hang over
-    # the bezel's spine edge and hold it down (dip-3jm.17).
+    # The barrels stay outside the spine. The two spine-end screws
+    # hold down the bezel, which drops straight into the tray.
     added = [knuckle(y0, y1) for y0, y1 in knuckle_spans(half)]
     # Stop feet: they meet on the axis plane at 180 degrees (dip-ctw). They
     # run up to the rim, so the barrel and the other half's sweep meet solid
@@ -460,11 +451,8 @@ def hinge(half):
 
 
 def flex_clamp_floor(half):
-    """The clamp floor in the spine wall's flex slot:
-    at the flex's underside, from the spine face to the board's lip, across
-    the flex span. Foam tape on the flex fills the gap above it to the
-    bezel's underside. Its outer top edge is rounded, where the flex turns
-    down out of the slot open flat."""
+    """Support the taped flex between the rounded slot exit and board lip.
+    Keep the outer 0.85 mm free to let the bend travel."""
     top = model.hinge_flex_z() - p.HINGE_FLEX_THICKNESS / 2
     x1 = board_local(half).bounding_box().min.X - p.BOARD_LIP_GAP
     f0, f1 = flex_span()
@@ -524,7 +512,7 @@ def print_flex_path(angle, axis=None, *, a_lift=0.0, bend_radius=p.HINGE_FLEX_MI
     return 2 * inside + _turns(0.0, z, math.pi, exit_x, exit_z, arrive, bend_radius)
 
 
-def print_flex_loop(length=p.PRINT_HINGE_FLEX_TRIAL, axis=None, *, a_lift=0.0):
+def print_flex_loop(length=p.PRINT_HINGE_FLEX_LENGTH, axis=None, *, a_lift=0.0):
     """(radius, height above the slots) of the open-flat flex's spare length,
     taken as one circular arc across the gap between the spine walls. axis
     is the hinge axis (x, z), the print's unless given."""
@@ -577,8 +565,7 @@ def board_mark(half):
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
     keep = p.SCREW_CLEARANCE / 2 + p.PRINT_MIN_FEATURE
     gaps = [Circle(keep).moved(Location((x, y))) for x, y in screw_points(half)]
-    # The clamp's foam presses on the floor's underside over the flex
-    # slot (flex_clamp_floor), so the groove stops either side of it.
+    # Keep the tape land over the flex slot clear of the groove.
     f0, f1 = flex_span()
     gaps.append(rect(-1.0, board_local(half).bounding_box().min.X, f0, f1))
     return subtract_all(groove, gaps)
@@ -1602,11 +1589,11 @@ def front_pilots():
 
 
 def face_outline(half):
-    """In plan: the tray's outer face out to its edges, holes filled. The
-    largest face at the lowest height: the mark's letter counters lie there
-    too."""
+    """Keep the wrap and rim on the original land. The wider feet extend
+    past it as a bare strip, leaving the two window positions unchanged."""
     bottom = max(tray(half).faces().group_by(Axis.Z)[0], key=lambda f: f.area)
-    return Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
+    flat = Face(bottom.outer_wire()).moved(Location((0, 0, -bottom.center().Z)))
+    return (flat & rect(p.PRINT_WRAP_LAND_X, fore_face()+1, BOTTOM-1, TOP+1)).faces()[0]
 
 
 def leatherette_face(half):
@@ -1645,20 +1632,8 @@ def leatherette_wrap_tab():
 
 
 def leatherette_wrap_run():
-    """The tab's length between the two faces' spine edges: the leatherette's
-    mid-plane taut round the barrels closed, from one face's edge to the
-    other's, plus LEATHERETTE_WRAP_SLACK. Closed is its longest path; open
-    flat the edges stand only twice the axis's offset apart."""
-    ax, az = hinge_axis()
-    z = Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
-    r = BARREL_R + p.LEATHERETTE_THICKNESS / 2
-    dx, dz = -ax, az - z
-    d = math.hypot(dx, dz)
-    # Closed, the edges mirror about the axis's plane; the belt goes round
-    # the barrel's far side from them.
-    between = 2 * math.atan2(dz, dx)
-    arc = 2 * math.pi - between - 2 * math.acos(r / d)
-    return 2 * math.sqrt(d * d - r * r) + r * arc + p.LEATHERETTE_WRAP_SLACK
+    """The original tab runs between knuckles, clear of both barrels."""
+    return p.PRINT_WRAP_RUN
 
 
 def leatherette_wrap():
@@ -1695,30 +1670,3 @@ def leatherette_cut(half):
         face = face.mirror(Plane.YZ)
     bb = face.bounding_box()
     return face.moved(Location((-bb.min.X, -bb.min.Y, 0)))
-
-
-# --------------------------------------------------------------------------
-# Scoring jig (dip-3wu)
-# --------------------------------------------------------------------------
-
-
-def scoring_bars():
-    """(name, width, score line length) for each cut, in cutting order."""
-    cover = cover_outline().bounding_box().size
-    window = window_outline().bounding_box().size
-    short = min(p.SHEET_SIZE)
-    return [
-        ("1-strip", cover.Y, short),
-        ("2-cover", cover.X, cover.Y),
-        ("3-window-length", window.Y, short - 2 * cover.X),
-        ("4-window-width", window.X, window.Y),
-    ]
-
-
-def scoring_bar(width, line):
-    """A bar whose hook catches the sheet's edge at x = 0; the knife runs
-    along its far edge at x = width. Underside on the sheet at z = 0."""
-    y1 = line + 2 * p.JIG_OVERRUN
-    bar = box(0, width, 0, y1, 0, p.JIG_THICKNESS)
-    bar += box(-p.JIG_HOOK_WIDTH, 0, 0, y1, -p.JIG_HOOK_DROP, p.JIG_THICKNESS)
-    return bar.clean()

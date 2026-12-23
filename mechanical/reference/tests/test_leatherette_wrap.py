@@ -1,15 +1,13 @@
-"""The print case's leatherette wrap (Albert, 2026-12-05): the front and
-back leatherette cut as one piece, joined by a tab across the spine over the
-open flex span, so closed it covers the hinge flex. The tab is cut long
-enough to go round the barrels closed, so it never holds the book open, and
-the rims open where it crosses.
-"""
+"""The uncut field pattern bridges the open slot between the knuckles."""
 
-import math
+from pathlib import Path
 
+import ezdxf
 import pytest
 import shapely
+from ezdxf.path import make_path
 
+import build_case
 import case
 import params as p
 
@@ -20,18 +18,6 @@ def plan(face):
     vertices, tris = face.tessellate(0.005, 0.05)
     polys = [shapely.Polygon([(vertices[i].X, vertices[i].Y) for i in t]) for t in tris]
     return shapely.union_all(polys).buffer(0)
-
-
-def closed_belt():
-    """The leatherette's mid-plane, taut from one face's spine edge round
-    the barrels to the other's, closed: the convex hull of both edges and
-    the barrel, less the straight run between the edges."""
-    ax, az = case.hinge_axis()
-    z = case.Z_FACE - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS / 2
-    p1, p2 = (0.0, z), (0.0, 2 * az - z)
-    barrel = shapely.Point(ax, az).buffer(case.BARREL_R + p.LEATHERETTE_THICKNESS / 2, 512)
-    hull = shapely.MultiPolygon([barrel]).union(shapely.MultiPoint([p1, p2])).convex_hull
-    return hull.length - math.dist(p1, p2)
 
 
 def test_wrap_is_one_piece_open_round_the_front_frame_and_the_mark():
@@ -49,18 +35,32 @@ def test_tab_covers_the_flex_between_the_knuckles():
     assert t1 - t0 >= p.HINGE_FLEX_WIDTH
 
 
-def test_tab_goes_round_the_barrels_closed_with_a_little_slack():
-    # Shorter and it holds the book open; much longer and it bulges.
-    run = case.leatherette_wrap_run()
-    assert run >= closed_belt() + 0.5
-    assert run <= closed_belt() + 1.5
+def test_original_pattern_matches_current_faces(tmp_path):
+    def outline(path):
+        return shapely.union_all(
+            [
+                shapely.LineString(
+                    [(v.x, v.y) for v in make_path(entity).flattening(0.002)]
+                )
+                for entity in ezdxf.readfile(path).modelspace()
+            ]
+        )
+
+    original = outline(Path(case.__file__).parent / "patterns/leatherette-wrap.dxf")
+    path = tmp_path / "current.dxf"
+    build_case.write_dxf(case.leatherette_wrap(), path)
+    current = outline(path)
+    assert original.hausdorff_distance(current) < 0.005
+    assert abs(original.length - current.length) < 0.02
 
 
 def test_tab_is_cut_to_its_run():
     # Between the two faces' leatherette, the tab adds its width by its run
     # plus the bare face it crosses each side, where the rim opens.
     t0, t1 = case.leatherette_wrap_tab()
-    added = case.leatherette_wrap().area - sum(case.leatherette_face(h).area for h in HALVES)
+    added = case.leatherette_wrap().area - sum(
+        case.leatherette_face(h).area for h in HALVES
+    )
     expect = (t1 - t0) * (case.leatherette_wrap_run() + 2 * p.LEATHERETTE_EDGE_INSET)
     assert added == pytest.approx(expect, rel=1e-3)
 

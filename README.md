@@ -4,7 +4,7 @@
   <img src="docs/images/hero.png" alt="dyad.ink: wireframes of the reader open like a book, closed, and one half exploded" width="720">
 </p>
 
-A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other across a 180-degree hinge, a 3.16" memory LCD on the front cover, button navigation only. ESP32-S3 inside, USB-C, microSD, 800 mAh cell.
+A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other across a 180-degree hinge, a 3.16" memory LCD on the front cover, button navigation only. ESP32-S3 inside, USB-C, microSD, 1,200 mAh cell.
 
 Project site: [dyad.ink](https://dyad.ink). The same reader also runs on jailbroken Kindles: [dyad.ink for Kindle](https://kindle.dyad.ink).
 
@@ -12,7 +12,11 @@ Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repos
 
 ## Status
 
-**Rev A boards are ordered and assembled.** The 3D-printed PETG-CF case works and is what you would build today. A CNC-machined 6061-T6 aluminium case is designed and ready to order.
+**Rev A boards are assembled.** The field print worked. The current [PETG-CF case](docs/print-case-assembly.md) widens the hinge to 8.1 mm and still needs a physical fit check. The [6061-T6 CNC case](docs/cnc-release.md) is at A-04, pending rehearsal and supplier review.
+
+Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatherette wrap. Each has its own flex length and wrap pattern.
+
+[See the FDM hinge through its travel](docs/images/fdm-hinge.png) · [See the CNC hinge through its travel](docs/images/cnc-hinge.png)
 
 ## Repository layout
 

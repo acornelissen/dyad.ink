@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dyad.ink</title>
-<meta name="description" content="A dual-panel e-ink reader: two frontlit displays across a hinge, a memory LCD on the cover, brushed aluminium and leather, buttons only. Open hardware.">
+<meta name="description" content="A dual-panel e-ink reader: two frontlit displays across a hinge, a memory LCD on the cover, tempered glass and a leatherette wrap, buttons only. Open hardware.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -19,9 +19,9 @@
     <p class="hero-mark">Open hardware</p>
     <h1>An e-reader that feels like a book</h1>
     <p class="hero-lede">dyad.ink is a pocketable e-reader with two 4.26-inch e-ink panels facing each other across a 180-degree hinge. A memory LCD on the front cover shows the time and the book's cover while it sleeps.</p>
-    <p class="hero-sub">Brushed aluminium and leather, physical buttons only, weeks on a charge. Inspired by the Polaroid SX-70. An ongoing project with a working prototype you can build today.</p>
+    <p class="hero-sub">A printed case, tempered glass and physical buttons. Inspired by the Polaroid SX-70. An ongoing project with a working prototype you can build today.</p>
     <figure class="wire wire-hero">
-      <img src="img/wire-open.svg" alt="Wireframe of dyad.ink open like a book: two e-ink panels either side of a pin hinge" width="900" height="797">
+      <img src="img/wire-open.svg" alt="Wireframe of dyad.ink open like a book: two e-ink panels either side of a pin hinge" width="900" height="788">
     </figure>
   </header>
 
@@ -33,21 +33,21 @@
     </div>
     <div class="cols">
       <div>
-        <p>dyad.ink is an ongoing personal project. The Rev A boards and their FDM-printed case are a working build: two frontlit e-ink panels in spread mode, a live ULP clock on the cover display, lid detection, USB mass storage and WiFi, all in a case you can hold and read from. It works really well.</p>
-        <p>The aluminium CNC case is designed and ready to order. Rev B, with smaller halves and a reworked connector layout, is designed and routed. The firmware, the mechanical model and the full spec are under active development. Everything here reflects the current state of the build.</p>
+        <p>The Rev A reader works in its original printed case. The two panels show facing pages. The cover clock runs while the reader sleeps. Lid detection, USB mass storage and WiFi work on the assembled reader.</p>
+        <p>The latest FDM design gives the hinge cable more room. The wider hinge has passed a simulated sweep and still needs a physical build. The A-04 aluminium case has machining drawings and awaits ordering. Rev B has smaller boards and a revised connector layout.</p>
       </div>
       <div>
         <h3>What you can build today</h3>
         <dl class="specs">
           <dt>Boards</dt><dd>Rev A main board, daughterboard and hinge FPC from NextPCB</dd>
-          <dt>Case</dt><dd>FDM-printed PETG case with glass covers and pin hinge</dd>
+          <dt>Case</dt><dd>FDM-printed PETG-CF, tempered glass and a one-piece leatherette wrap</dd>
           <dt>Firmware</dt><dd>CrossPoint Reader fork, spread mode, cover display, frontlight</dd>
         </dl>
         <h3>What is next</h3>
         <dl class="specs">
-          <dt>CNC case</dt><dd>Brushed aluminium halves, inner frames, button caps</dd>
+          <dt>CNC case</dt><dd>A-04 trays, bezels and frames in brushed aluminium</dd>
           <dt>Rev B</dt><dd>Smaller halves, fore-edge microSD, M2 mounting holes</dd>
-          <dt>Leather</dt><dd>Goatskin panels, pared and fitted after daily use</dd>
+          <dt>Hinge</dt><dd>Check the new fold and cable retention on the printed reader</dd>
         </dl>
       </div>
     </div>
@@ -75,16 +75,17 @@
       </div>
       <div>
         <h3>Case</h3>
-        <p>Brushed 6061-T6 aluminium, clear anodised, with recessed leather panels on both outer faces. The inner frames are bare aluminium, enclosing each panel on all four sides: no light paths to the driver area, no plastic parts.</p>
+        <p>Both cases use the same <a href="https://www.aliexpress.com/item/1005012988087817.html">AliExpress tempered glass</a>. Each inner frame holds a 117 &times; 65 mm protector. The front window measured 75 &times; 50 mm, sold as 75 &times; 49 mm. Before fitting, warm each loose protector with a hot air gun away from the reader, peel off the softened silicone adhesive and measure the cooled glass.</p>
         <dl class="specs">
-          <dt>Size</dt><dd>~78.8 &times; 129.9 &times; 17.2 mm per half (Rev A)</dd>
+          <dt>FDM</dt><dd>79.7 &times; 133.5 mm per half, PETG-CF</dd>
+          <dt>CNC</dt><dd>78.8 &times; 129.9 mm per half, brushed and clear-anodised 6061-T6 aluminium</dd>
           <dt>Mass</dt><dd>Target &le; 250 g</dd>
           <dt>Hinge</dt><dd>180&deg; pin hinge, magnets hold it shut</dd>
-          <dt>Fab</dt><dd>JLCCNC, with FDM and SLA fit checks first</dd>
+          <dt>Build</dt><dd>Printed prototype working, CNC A-04 awaiting order</dd>
         </dl>
 
         <h3>Hinge</h3>
-        <p>A free pin hinge: three knuckles at each end of the spine, hardened steel dowel pins, the barrel entirely outside the spine face. An FPC crosses the gap between the knuckle groups, carrying power, panel B's signals, buttons and the frontlight chains on a 30-way 0.5 mm flex.</p>
+        <p>Three knuckles at each end turn on 1.5 mm steel pins. One 24-way flex crosses the Rev A spine under a single piece of leatherette. As the book opens, the loose bridge folds inward. The printed design leaves an 8.1 mm gap for a 25 mm cable. The aluminium design uses a 7 mm gap and a 20.5 mm cable.</p>
       </div>
     </div>
     <div class="wires">
@@ -93,8 +94,8 @@
         <figcaption>Closed. The cover display sits under the front frame.</figcaption>
       </figure>
       <figure class="wire">
-        <img src="img/wire-exploded.svg" alt="Wireframe of one half pulled apart: tray, board, bezel, panel and frame" loading="lazy">
-        <figcaption>One half, bottom to top: tray, board, bezel, panel, frame.</figcaption>
+        <img src="img/wire-exploded.svg" alt="Wireframe of one half pulled apart: tray, board, bezel, panel, glass and frame" loading="lazy">
+        <figcaption>The tray holds the board, bezel, panel, tempered glass and inner frame.</figcaption>
       </figure>
     </div>
     <p class="wire-note">Drawn from the build123d model of the Rev A printed case.</p>
@@ -109,7 +110,7 @@
     <div class="cols">
       <div>
         <h3>MCU</h3>
-        <p>ESP32-S3-WROOM-1U-N16R8: 16 MB flash, 8 MB octal PSRAM, pre-certified WiFi module with a U.FL connector for an external adhesive antenna behind the front cover's leather. The ULP-RISC-V co-processor drives the cover display clock through deep sleep.</p>
+        <p>ESP32-S3-WROOM-1U-N16R8: 16 MB flash, 8 MB octal PSRAM, pre-certified WiFi module with a U.FL connector for an external adhesive antenna behind the front cover's leatherette. The ULP-RISC-V co-processor drives the cover display clock through deep sleep.</p>
 
         <h3>Power</h3>
         <p>A 1S LiPo cell (1,200 mAh Rev A, 1,500 mAh target) through a BQ25180 linear charger with power path and a TPS63802 buck-boost regulator. A MAX17048 fuel gauge reads the cell; the charger's NTC input watches its temperature on a dedicated return conductor across the hinge.</p>
@@ -323,7 +324,7 @@
         <span class="milestone-title">Rev A + FDM case</span>
         <span class="milestone-status active">Working build</span>
       </div>
-      <p>NextPCB main board, daughterboard and hinge FPC in an FDM-printed PETG case with glass covers and a pin hinge. This is a complete, usable reader.</p>
+      <p>The first printed reader works with the Rev A boards. The revised hinge needs a fit check with the cable taped in place and the leatherette free to fold.</p>
       <ul>
         <li>Spread mode: two pages, parallel refresh, page turns by button</li>
         <li>Cover display with dithered book cover and live ULP clock</li>
@@ -339,7 +340,7 @@
         <span class="milestone-title">Aluminium case</span>
         <span class="milestone-status next">Designed</span>
       </div>
-      <p>JLCCNC halves and inner frames (brushed, clear anodised), machined button caps, glass covers. Machining drawings ready.</p>
+      <p>The A-04 machining pack covers seven aluminium parts. The button caps are separate resin prints. The parts have not been ordered.</p>
       <ul>
         <li>Assemble and validate fit</li>
         <li>RF check (within 6 dB of bare dev kit at 5 m)</li>
@@ -353,11 +354,11 @@
         <span class="milestone-title">Daily driver</span>
         <span class="milestone-status next">Next</span>
       </div>
-      <p>Two weeks of real use in the aluminium case. Leather fitted. Power profiling.</p>
+      <p>Planned testing includes two weeks of daily reading with the one-piece wrap fitted and power consumption measured.</p>
       <ul>
         <li>Power targets met and measured</li>
         <li>Defects feed Rev B</li>
-        <li>Final leather supplier chosen from samples</li>
+        <li>Check the wrap for wear at the hinge</li>
       </ul>
     </div>
   </section>
@@ -366,7 +367,7 @@
   <footer class="foot">
     <p class="licence">Open hardware under CERN-OHL-P-2.0</p>
     <p>A personal project with a working build. The Rev A boards and FDM case produce a usable reader today; the aluminium case and Rev B refine it. KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
-    <p>EDA is KiCad 10 with <a href="https://github.com/gastownhall/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Boards from NextPCB, case printing and CNC through JLC3DP and JLCCNC.</p>
+    <p>EDA is KiCad 10 with <a href="https://github.com/gastownhall/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Boards from NextPCB, a printed case on the Bambu Lab H2D and machining planned through JLCCNC.</p>
   </footer>
 
 </div>

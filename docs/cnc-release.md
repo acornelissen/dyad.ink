@@ -4,6 +4,12 @@
 
 [Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version.
 
+![A-04 closed, half open and flat with hinge sections](images/cnc-hinge.png)
+
+## Glass preparation
+
+Use the [three AliExpress protectors](buy-list.md) specified in [MEC-23](spec.md#5-mechanical). Before installation, warm each loose piece with a hot air gun away from the reader and battery. Peel off the softened factory silicone adhesive. Let the glass cool, measure it and dry-fit it in the frame. The bare window measured 0.30 mm. Confirm both panel covers against the 0.30 mm model allowance.
+
 ## Case revisions
 
 | Design | What carries the load | What still needs proof |
@@ -31,7 +37,7 @@ Keep the 20.50 mm cable. With the bend free to start 1.50 mm inside the slot, 2.
 
 `tests/test_cnc_route.py` checks the trial section at 0.1° intervals from 0° to 180°, plus −0.1° and the closed stop. The 0.07 mm cable stays at least 0.428 mm from the 0.50 mm wrap. The crown clears the rim by 0.415 mm flat. Both values are nominal. The 13.1 mm wide cable envelope also clears both boards and the metal solids at closure, 45°, 82.21°, 90°, 150° and 180°. These are prescribed planar folds. They cannot predict springback, natural fold direction, twist, creep or fatigue.
 
-The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 27 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
+The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 25 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
 ### One-piece wrap trial
 

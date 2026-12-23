@@ -257,7 +257,7 @@ def test_rim_and_hinge_rise_with_the_floor():
 
 
 def test_closed_covers_never_meet():
-    # MEC-19, even with the 0.7 mm glass on the thickest panel: each cover
+    # Stress-check MEC-19 with stock glass and the thicker legacy envelope. Each cover
     # sits on its ledge or the panel, whichever stands higher, and the two
     # stay apart inside the rims' closed gap.
     panel = case.Z_PANEL_BACK + p.PANEL_THICKNESS + p.PANEL_THICKNESS_TOL
@@ -666,7 +666,10 @@ def test_stop_feet_reach_the_barrel(half):
     for y in (2.0, 7.0, 20.0, 60.0, 111.0, 116.0):
         assert not f0 <= y <= f1
         for x in (ax + 0.2, ax / 2, -0.2):
-            top = az - math.sqrt(r**2 - (x - ax) ** 2) - 0.05
+            # Outside the barrel sweep the widened foot runs all the way to the rim.
+            dx = x - ax
+            ceiling = az - math.sqrt(r**2 - dx**2) if dx < r else case.Z_RIM
+            top = min(case.Z_RIM, ceiling) - 0.05
             for z in (p.STOP_FOOT_TOP + 0.05, top):
                 assert inside(tray(half), x, y, z), (x, y, z)
 
@@ -710,14 +713,20 @@ def test_print_flex_path_matches_open_and_closed():
 
 def test_print_flex_covers_every_angle_with_slack():
     # dip-3jm.23: the 36 mm flex creased and stood out of the spine.
-    worst = max(case.print_flex_path(a / 10) for a in range(0, 1801))
-    assert p.PRINT_HINGE_FLEX_TRIAL >= worst + p.PRINT_HINGE_FLEX_SLACK
-    assert p.PRINT_HINGE_FLEX_TRIAL < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
+    # Shift the endpoints to the tape edge and subtract the two newly free runs.
+    ax, az = case.hinge_axis()
+    release = p.PRINT_FLEX_RELEASE
+    worst = max(
+        case.print_flex_path(a / 10, (ax - release, az), bend_radius=2.1) - 2 * release
+        for a in range(1801)
+    )
+    assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
+    assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
 
 
 def test_print_flex_loop_stays_inside_the_book_open_flat():
     # Its spare length open flat stands between the spine walls, below the
-    # rim, and bends no tighter than NextPCB's 3 mm dynamic rule.
+    # rim, and bends no tighter than 30 times the cable thickness.
     radius, height = case.print_flex_loop()
     z = case.hinge_cable_z()
     assert z + height < case.Z_RIM
@@ -1542,10 +1551,12 @@ def test_field_tray_retains_december_board_clearance():
         assert inside(tray("A"), 72.45, y, 3.0)
 
 
-def test_field_hinge_dimensions():
+def test_print_hinge_dimensions_and_field_wrap():
+    assert case.hinge_axis() == pytest.approx((-4.05, 10.90))
+    assert p.PRINT_HINGE_FLEX_LENGTH == 25.0
     assert p.PIN_BORE_RUN == pytest.approx(1.7)
     assert p.KNUCKLE_GAP == pytest.approx(0.3)
-    assert case.leatherette_wrap_run() == pytest.approx(26.3, abs=0.01)
+    assert case.leatherette_wrap_run() == pytest.approx(26.301055, abs=1e-6)
     for start, end in case.knuckle_spans("B"):
         x, z = case.hinge_axis()
         for y in (start + 0.2, (start + end) / 2, end - 0.2):

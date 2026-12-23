@@ -9,22 +9,26 @@ here instead of by hand. hinge-pins.svg and the other figures are not.
   through the hinge flex, a button and a screw in detail.
 - case-plan.svg: both halves open flat from above, and the closure magnets'
   polarity.
-- sandwich.svg: building a half's sandwich and folding it in.
-- flex-clamp.svg: where the flex clamp's foam goes.
+- sandwich.svg: lowering the assembled sandwich into its tray.
+- flex-clamp.svg: tape placement and the rolling flex.
 """
 
 import math
+from functools import cache
 from html import escape
 from pathlib import Path
 
 import shapely
-from build123d import Axis, Plane
-from shapely.geometry import Polygon, box as sbox
+from build123d import Plane
+from shapely.geometry import Polygon
+from shapely.geometry import box as sbox
 
 import case
 import model
 import params as p
+import print_route
 
+tray = cache(case.tray)
 FIGURES = Path(__file__).resolve().parents[2] / "docs" / "figures"
 FONT = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 STYLE = """
@@ -43,7 +47,9 @@ STYLE = """
       .magnet { fill: #c62828; stroke: #7f0000; stroke-width: 1; }
       .ghost { fill: none; stroke: #888; stroke-width: 1; stroke-dasharray: 4 3; }
       .cloth { fill: #ede7f6; stroke: #b39ddb; stroke-width: 1; }
-      .foam { fill: #f8bbd0; stroke: #ad1457; stroke-width: 1; }
+      .tape { fill: #215ba8; stroke: #16406e; stroke-width: 1; }
+      .wrap { fill: none; stroke: #784626; stroke-width: 5; }
+      .frame { fill: #486274; stroke: #243944; stroke-width: 1; }
       .flex { fill: none; stroke: #e65100; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
       .lead { stroke: #222; stroke-width: 1; fill: none; }
       .arrow { stroke: #222; stroke-width: 1.5; fill: none; }
@@ -191,7 +197,7 @@ def arc(cu, cv, r, a0, a1, n=24):
 
 
 def inner_cover(half):
-    """The inner cover glass on its ledge, flush with the rim."""
+    """The inner cover glass retained under the frame."""
     x0, x1, y0, y1 = case.cover_pocket()
     g = case.cover_gap()
     z = case.cover_ledge_z() + p.PRINT_COVER_TAPE
@@ -208,7 +214,7 @@ def window_sheet():
 def screw(view, u, v_rim, sign=1):
     """An M2 screw and its insert, drawn: head in the counterbore, shank
     into the insert in the tray. sign is -1 for a half drawn upside down."""
-    bore, depth = p.SCREW_HEAD_BORE
+    _, depth = p.SCREW_HEAD_BORE
     seat = v_rim - sign * depth
     head = 2.0
     view.rect(u - p.INSERT_OD / 2, u + p.INSERT_OD / 2, case.Z_PCB_B, case.Z_PCB_B - p.INSERT_LENGTH, "insert")
@@ -228,8 +234,10 @@ def stack_section_a(svg, top):
     svg.text(940, top, "To scale, heights 3 times widths. Seen from the top edge, outer face down", "small", "end")
     v = View(svg, -9.5, 80.5, -1.5, 15.0, 30, top + 180, 9.8, 29.4)
     plane, proj = across(y)
-    v.shape(case.tray("A"), plane, proj, "tray")
+    v.shape(tray("A"), plane, proj, "tray")
     v.shape(case.bezel("A"), plane, proj, "bezel")
+    v.shape(case.frame("A"), plane, proj, "frame")
+    v.shape(case.front_frame(), plane, proj, "frame")
     v.shape(case.board_slab("A"), plane, proj, "board")
     v.shape(case.parts_solid("A"), plane, proj, "parts")
     v.shape(case.panel("A"), plane, proj, "panel")
@@ -237,7 +245,7 @@ def stack_section_a(svg, top):
     v.shape(window_sheet(), plane, proj, "sheet")
     v.shape(model.cover_display(), plane, proj, "display")
     x, _ = case.screw_points("A")[1]
-    screw(v, x, case.Z_RIM)
+    screw(v, x, case.Z_BEZEL_TOP)
     ax, az = case.hinge_axis()
     v.line([(-9.5, az), (2.0, az)], "axis")
 
@@ -245,17 +253,17 @@ def stack_section_a(svg, top):
         return v.pt(u, w)
 
     labels_top = [
-        (40, "Middle knuckle", [", Half A's. The bezel's", "spine edge is an arc under it,", "so the barrels hold it down"], at(-4.0, az + 3.0)),
-        (330, "Inner cover", [f", {p.PRINT_COVER_SHEET:g} mm glass, on", "the bezel's 1 mm step round the", "panel, flush with the rim"], at(30.0, case.cover_ledge_z() + 0.3)),
-        (580, "Panel", [". Taped to the bezel's", "1.0 mm floor along its border,", "never under the active area"], at(45.0, case.Z_PANEL_BACK + 0.9)),
-        (790, "Bezel", " sits on the tray's walls,|the whole outline wide. Its|floor clamps the board;|screws hold its fore-edge|(detail E)".split("|"), at(72.0, case.Z_RIM - 1.0)),
+        (40, "Knuckle", ["on Half A. The pin axis", f"is {-ax:.2f} mm from the spine face.", "The flat gap is 8.1 mm."], at(ax, az + 1.9)),
+        (322, "Inner glass", [f"is {p.PRINT_COVER_SHEET:g} mm thick.", "The screwed frame holds it", "against the bezel ledge."], at(30,case.cover_ledge_z()+0.15)),
+        (560, "Panel", ["on the bezel floor.", "Tape around the border.", "Keep the active area clear."], at(45,case.Z_PANEL_BACK+0.9)),
+        (770, "Bezel", ["clamps the board.", "Five screws hold it", "to the tray (detail E)."], at(73,case.Z_BEZEL_TOP-1)),
     ]
     for tx, title, lines, (px, py) in labels_top:
         svg.block(tx, top + 36, title, lines)
         svg.lead(tx + 40, top + 36 + 16 * len(lines) + 2, px, py)
     labels_bottom = [
         (40, "Board", [", component side down,", "in a lip 0.2 mm off its edge, on", "ledges, taped to the bezel's floor"], at(8.0, (case.Z_PCB_F + case.Z_PCB_B) / 2)),
-        (290, "Window", [f", {p.PRINT_WINDOW_SHEET:g} mm glass,", "in a pocket in the face", "over the aperture"], at(20.0, case.Z_FACE + 0.3)),
+        (290, "Window", [f", {p.PRINT_WINDOW_SHEET:g} mm glass,", "in a pocket in the face", "over the aperture"], at(20.0, case.window_seat_z() - 0.15)),
         (510, "Cover display", [", face down on", f"a {model.cover_display().bounding_box().min.Z - case.window_seat_z():.1f} mm ledge, just clear of it.", "Foam pads on the board hold", "its back (not in this cut)"], at(45.0, 1.35)),
     ]
     base = top + 180 + 16.5 * 29.4 + 40
@@ -269,9 +277,9 @@ def stack_section_b(svg, top):
     """B: the panel's tails fold under the board."""
     svg.text(20, top, "B  The panel's tails fold under the board", "head")
     svg.text(20, top + 18, "Half A cut from the bottom edge up, through the panel FPC (x = 39); heights 2.5 times widths", "small")
-    v = View(svg, -0.5, 26.0, -0.5, 10.0, 30, top + 40, 17.0, 42.5)
+    v = View(svg, -0.5, 26.0, -0.5, 10.5, 30, top + 40, 17.0, 42.5)
     plane, proj = along(39.0)
-    for shape, cls in ((case.tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet")):
+    for shape, cls in ((tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet"), (case.frame("A"), "frame")):
         v.shape(shape, plane, proj, cls)
     fold = next(z for z in case.fold_zones("A") if "panel" in z.label).bounding_box()
     hi, lo = case.Z_PANEL_BACK + 0.25, case.Z_PCB_F - 0.3
@@ -286,8 +294,8 @@ def stack_section_b(svg, top):
     svg.num(n2[0] - 30, n2[1] + 60, 2)
     svg.lead(n2[0] - 24, n2[1] + 52, *n2)
     svg.num(n3[0] + 30, n3[1] + 24, 3)
-    svg.text(30, top + 40 + 10.5 * 42.5 + 18, "bottom edge", "small")
-    svg.text(470, top + 40 + 10.5 * 42.5 + 18, "towards the top edge", "small", "end")
+    svg.text(30, top + 40 + 11.0 * 42.5 + 18, "bottom edge", "small")
+    svg.text(470, top + 40 + 11.0 * 42.5 + 18, "towards the top edge", "small", "end")
     lx, ly = 520, top + 60
     for i, (title, lines) in enumerate((
         ("The panel FPC", ["leaves the panel's bottom edge, down", "through the cut in the bezel's floor and", "the notch in the board's bottom edge."]),
@@ -297,7 +305,7 @@ def stack_section_b(svg, top):
         svg.num(lx, ly - 4 + i * 80, i + 1)
         svg.block(lx + 20, ly + i * 80, title, lines)
     svg.text(lx, ly + 240, "FPC path drawn by hand; the rest is the model.", "small")
-    return top + 40 + 10.5 * 42.5 + 50
+    return top + 40 + 11.0 * 42.5 + 50
 
 
 def j3_y(fold_y):
@@ -312,27 +320,28 @@ def stack_section_c(svg, top):
     y = (case.flex_span()[0] + case.flex_span()[1]) / 2
     svg.text(20, top, f"C  Closed, cut through the hinge flex (y = {y:.0f})", "head")
     svg.text(940, top, "To scale, heights 1.9 times widths", "small", "end")
-    v = View(svg, -9.5, 80.0, -0.5, 19.5, 30, top + 30, 10.0, 19.0)
+    v = View(svg, -9.5, 80.0, -1.5, 23.5, 30, top + 30, 10.0, 19.0)
     plane, proj = across(y)
-    for half, tray_cls in (("A", "tray"), ("B", "tray")):
-        for shape, cls in ((case.tray(half), tray_cls), (case.bezel(half), "bezel"), (case.board_slab(half), "board"), (case.parts_solid(half), "parts"), (case.panel(half), "panel"), (inner_cover(half), "sheet")):
-            placed = case.place_a(shape, 0) if half == "A" else shape
-            v.shape(placed, plane, proj, cls)
-    ax, az = case.hinge_axis()
-    zf = model.hinge_flex_z()
-    xc = p.HINGE_CONN_FROM_SPINE + p.BOARD_TO_WALL + p.MIN_WALL
-    r = model.hinge_flex_wrap_radius()
-    path = [(xc, zf), (ax, az - r)] + arc(ax, az, r, -math.pi / 2, -3 * math.pi / 2) + [(xc, 2 * az - zf)]
-    v.line(path, "flex")
+    angle = print_route.closed_angle()
+    for half in ("A", "B"):
+        parts = [(tray(half), "tray"), (case.bezel(half), "bezel"),
+                 (case.board_slab(half), "board"), (case.parts_solid(half), "parts"),
+                 (case.panel(half), "panel"), (inner_cover(half), "sheet"), (case.frame(half), "frame")]
+        if half == "A":
+            parts.extend([(case.front_frame(), "frame"), (window_sheet(), "sheet"), (model.cover_display(), "display")])
+        for shape, cls in parts:
+            v.shape(case.place_a(shape, angle) if half == "A" else shape, plane, proj, cls)
+    _, az = case.hinge_axis()
+    flex, wrap = print_route.route(angle)
+    v.line(wrap, "wrap")
+    v.line(flex, "flex")
     v.line([(-9.5, az), (12.0, az)], "axis")
-    svg.text(v.pt(-9.5, az)[0], v.pt(-9.5, az)[1] - 6, "hinge axis", "small")
-    below = top + 30 + 20 * 19.0 + 30
-    px, py = v.pt(ax - r, az - 1.5)
-    svg.block(40, below, "Hinge flex", [": out of J6 under Half A's board, through Half A's spine notch, round the", "axis in the gap between the knuckles, in through Half B's spine notch and into J1", "under Half B's board. Opening the book unrolls it. Its connectors hold it."])
-    svg.lead(60, below - 14, px, py)
-    svg.block(40, below + 64, "Half A", [", the front cover, upside down over Half B. The rims meet; each panel faces", "the other behind its inner cover."])
-    svg.text(40, below + 112, "Flex path drawn by hand; the rest is the model.", "small")
-    return below + 130
+    svg.text(v.pt(-9.5, az)[0], v.pt(-9.5, az)[1] - 6, "pin axis", "small")
+    below = top + 30 + 25 * 19 + 30
+    svg.block(40, below, "Hinge flex", ["(orange) runs from J6 on Half A to J1 on Half B.", "Strong tape secures the stationary ends. Leave the moving bend free."])
+    svg.block(540, below, "Leatherette", ["(brown) spans the gap.", "Bond the faces only. The bridge turns inward."])
+    svg.text(40, below + 56, "Half A closes over Half B. The two inner frames meet at the fore-edge. Cable and wrap thickness exaggerated.", "small")
+    return below + 84
 
 
 def stack_detail_d(svg, top):
@@ -343,11 +352,11 @@ def stack_detail_d(svg, top):
     svg.text(20, top + 18, f"Half A cut along {name}'s plunger (y = {pos:g}), on the fore-edge; to scale", "small")
     v = View(svg, 69.0, 81.0, 0.0, 9.6, 30, top + 40, 36.0)
     plane, proj = across(pos)
-    for shape, cls in ((case.tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.plunger("A", name), "plunger")):
+    for shape, cls in ((tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.plunger("A", name), "plunger")):
         v.shape(shape, plane, proj, cls)
     _, _, outer, _ = case.wall_frame("fore")
     z = case.switch_z()
-    taper, block, end = case.plunger_depths("A", name)
+    taper, _, end = case.plunger_depths("A", name)
     cap_end = outer + p.CAP_PROUD
     pts = {
         1: (cap_end - 0.3, z),
@@ -378,14 +387,14 @@ def stack_detail_e(svg, top):
     x, y = case.screw_points("A")[1]
     svg.text(20, top, "E  A screw, in detail", "head")
     svg.text(20, top + 18, f"Half A at y = {y:g}, on the fore-edge; to scale", "small")
-    v = View(svg, 69.0, 81.0, -0.5, 9.6, 30, top + 40, 36.0)
+    v = View(svg, 69.0, 81.0, -0.5, 10.8, 30, top + 40, 36.0)
     plane, proj = across(y)
-    for shape, cls in ((case.tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet")):
+    for shape, cls in ((tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet"), (case.frame("A"), "frame")):
         v.shape(shape, plane, proj, cls)
-    screw(v, x, case.Z_RIM)
+    screw(v, x, case.Z_BEZEL_TOP)
     edge = case.board_edge("A", "fore")
     pts = {
-        1: (x, case.Z_RIM - 1.0),
+        1: (x, case.Z_BEZEL_TOP - 1.0),
         2: (x + p.INSERT_OD / 2 - 0.2, case.Z_PCB_B - 2.0),
         3: (case.fore_face() - 0.4, 2.5),
         4: (edge + 0.1, (case.Z_PCB_F + case.Z_PCB_B) / 2),
@@ -405,7 +414,7 @@ def stack_detail_e(svg, top):
     )):
         svg.num(lx, ly - 4 + i * 64, i + 1)
         svg.block(lx + 20, ly + i * 64, title, lines)
-    return top + 40 + 10.1 * 36.0 + 20
+    return top + 40 + 11.3 * 36.0 + 20
 
 
 def case_stack():
@@ -439,8 +448,8 @@ def plan_a(svg, top):
     for half in ("A", "B"):
         flat = (lambda sh: case.place_a(sh, 180)) if half == "A" else (lambda sh: sh)
         plane, proj = plan(az - 0.05)
-        v.shape(flat(case.tray(half)), plane, proj, "tray" if half == "A" else "trayb")
-        plane, proj = plan(case.Z_RIM - 0.3)
+        v.shape(flat(tray(half)), plane, proj, "tray" if half == "A" else "trayb")
+        plane, proj = plan(case.Z_BEZEL_TOP - 0.3)
         v.shape(flat(case.bezel(half)), plane, proj, "bezel")
         for name in p.SWITCHES[half]:
             plane, proj = plan(case.switch_z())
@@ -456,7 +465,7 @@ def plan_a(svg, top):
     sx, sy = p.HALL_SENSOR_XY
     ux, uy = to_b("A", sx, sy)
     v.rect(ux - 1.5, ux + 1.5, uy - 1.5, uy + 1.5, "ghost")
-    v.circle(*to_b("B", sx, sy), p.TRIGGER_MAGNET[0] / 2 + 0.6, "ghost")
+    v.circle(*to_b("B", sx, sy), p.PRINT_TRIGGER_MAGNET[0] / 2 + 0.6, "ghost")
     cell = case.cell_solid().bounding_box()
     v.rect(cell.min.X, cell.max.X, cell.min.Y, cell.max.Y, "ghost")
     cx, cy = v.pt((cell.min.X + cell.max.X) / 2, cell.max.Y - 5)
@@ -482,9 +491,9 @@ def plan_a(svg, top):
     label(right, top + 300, "Buttons", [": plungers,", "a page pair on each", "fore-edge, MENU and", "SELECT on the top", "edges (detail D)"], to_b("B", case.fore_face() + p.CAP_PROUD / 2, pos))
     label(right, top + 120, "Trigger magnet", [",", "Half B only, in the", "boss on the floor under", "the board, top flush"], to_b("B", sx, sy))
     base = v.pt(ax, case.BOTTOM - 2.0)[1] + 56
-    svg.block(250, base, "Barrel", [": grey knuckles are Half A's, orange Half B's. The gap", "is where the hinge flex crosses. Each bezel's spine edge is", "an arc under the barrels, so they hold it down."])
+    svg.block(250, base, "Hinge", ["with grey knuckles on A and orange on B.", "The 25 mm flex crosses the 8.1 mm gap between the spine faces.", "Two steel pins let the halves turn. Screws secure each bezel."])
     svg.lead(400, base - 14, *v.pt(ax, 30.0))
-    svg.block(20, base + 80, "Taking a bezel out", [" (section 9): take out its five screws, then", "fold it up about the spine like opening a cover; its spine edge rolls", "out from under the barrels. The closure magnets come out with it."])
+    svg.block(20, base + 80, "Removing a bezel", ["(section 9). Remove the inner frame and five bezel screws.", "Lift the sandwich straight up. Keep slack in the display and hinge cables."])
     return base + 150
 
 
@@ -519,8 +528,8 @@ def case_plan():
 
 
 def sandwich():
-    svg = Svg(960, 1300, "Building a half's sandwich and folding it into its tray")
-    svg.text(20, 30, "Building the sandwich (section 6) and folding it in (section 7)", "head")
+    svg = Svg(960, 1300, "Building a half's sandwich and lowering it into its tray")
+    svg.text(20, 30, "Building the sandwich (section 6) and lowering it into the tray (section 7)", "head")
     svg.text(940, 30, "From the model; FPC paths drawn by hand", "small", "end")
     plane, proj = along(39.0)
     k = 3.0
@@ -541,9 +550,9 @@ def sandwich():
     # 2: turned over on the cloth, board on, tails folded into J3.
     t2 = y1 + 40
     svg.text(20, t2, "2", "head")
-    svg.text(50, t2, "Turned over on a soft cloth, rim down. Board on the bezel's floor, component side up; each tail folded over", "note")
+    svg.text(50, t2, "Turned over on a soft cloth, bezel down. Board on the bezel's floor, component side up; each tail folded over", "note")
     svg.text(50, t2 + 18, "the board's edge into its connector (main J3 panel, J4 frontlight), no tighter than 1 mm inside radius, locked", "note")
-    flip_base = case.Z_RIM
+    flip_base = case.Z_BEZEL_TOP
 
     def flipped(shape):
         return shape.mirror(Plane.XY.offset(flip_base / 2)).moved(case.Location((0, 0, 0)))
@@ -552,8 +561,8 @@ def sandwich():
     for shape, cls in ((case.bezel("A"), "bezel"), (case.panel("A"), "panel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts")):
         v2.shape(flipped(shape), plane, proj, cls)
     v2.rect(-1.0, 62.0, -0.6, 0.0, "cloth")
-    zb = case.Z_RIM - (case.Z_PANEL_BACK + 0.25)
-    zc = case.Z_RIM - (case.Z_PCB_F - 0.3)
+    zb = flip_base - (case.Z_PANEL_BACK + 0.25)
+    zc = flip_base - (case.Z_PCB_F - 0.3)
     r = (zc - zb) / 2
     fold = next(z for z in case.fold_zones("A") if "panel" in z.label).bounding_box()
     jy = j3_y(fold.max.Y)
@@ -567,174 +576,61 @@ def sandwich():
     svg.lead(jx + 58, jyy - 36, jx, jyy)
     y2 = t2 + 40 + (case.Z_RIM - case.Z_FLOOR + 1.1) * s * k
 
-    # 3: folded in about the hinge, cut across.
+    # 3: straight insertion.
     t3 = y2 + 40
     svg.text(20, t3, "3", "head")
-    svg.text(50, t3, "Half A, cut across (section 7): hold the sandwich up along the spine, its curved spine edge against the barrels, and", "note")
-    svg.text(50, t3 + 18, "fold it down like closing a cover. It rolls in under the barrels; the board drops into its lip, the display into its pocket", "note")
-    ax, az = case.hinge_axis()
-    y = 60.0
-    plane3, proj3 = across(y)
-    sw = case.bezel("A") + case.board_slab("A") + case.parts_solid("A") + case.panel("A") + model.cover_display()
-    angle = 18
-    lifted = sw.rotate(Axis((ax, 0, az), (0, 1, 0)), -angle)
-    v3 = View(svg, -10.0, 80.0, -1.0, 34.0, 30, t3 + 40, 10.0, 10.0)
-    v3.shape(case.tray("A"), plane3, proj3, "tray")
-    for shape, cls in ((case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"), (model.cover_display(), "display")):
-        v3.shape(shape.rotate(Axis((ax, 0, az), (0, 1, 0)), -angle), plane3, proj3, cls)
-    v3.geom(section(sw, plane3, proj3).boundary.buffer(0.08), "ghost")
-    r_arc = 60.0
-    a0, a1 = math.radians(angle) - 0.02, 0.02
-    pts = [v3.pt(ax + r_arc * math.cos(-a), az + r_arc * math.sin(a)) for a in (a0 + (a1 - a0) * i / 20 for i in range(21))]
-    svg.arrow("M" + " L".join(f"{x:.1f},{yy:.1f}" for x, yy in pts))
-    hx, hy = v3.pt(ax + 4.0, az)
-    lx, ly = v3.pt(-8.0, -1.0)
-    svg.text(lx, ly + 22, "the barrels: the bezel's curved spine edge rolls in under them", "small")
-    svg.lead(lx + 20, ly + 10, hx, hy)
-    svg.text(lx, ly + 40, "dashed: where it lands; then three screws through the bezel's fore-edge", "small")
-    svg.height = int(t3 + 40 + 35 * 10.0 + 50)
+    svg.text(50, t3, "With the book flat, align the board with the tray lip. Lower the assembly straight down and keep it level.", "note")
+    svg.text(50, t3+18, "Seat the display between its guides. Secure the bezel with three fore-edge screws and two spine-end screws.", "note")
+    plane3, proj3 = across(60.0)
+    v3 = View(svg, -10, 80, -1, 29, 30, t3+40, 10)
+    v3.shape(tray("A"), plane3, proj3, "tray")
+    for shape, cls in ((case.bezel("A"), "bezel"), (case.board_slab("A"), "board"),
+                       (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"),
+                       (model.cover_display(), "display")):
+        v3.shape(shape.translate((0,0,17)), plane3, proj3, cls)
+    for x in (10, 40, 70):
+        sx, sy = v3.pt(x, 15)
+        svg.arrow(f"M{sx},{sy} v65")
+    svg.height = int(t3 + 400)
     svg.write("sandwich.svg")
 
 
-# --------------------------------------------------------------------------
-# flex-clamp.svg
-# --------------------------------------------------------------------------
-
-
 def flex_clamp():
-    """Show both the clamped slot and the foam on the bezel."""
-    svg = Svg(960, 1000, "Where the flex clamp's foam goes")
-    svg.text(20, 30, "The flex clamp (mise run case): foam beside the board, never on it", "head")
-    svg.text(940, 30, "From the model; flex and foam drawn by hand", "small", "end")
-    f0, f1 = case.flex_span()
+    """Show the tape boundary and the three nominal cable paths."""
+    svg = Svg(960, 724, "Tape placement and hinge travel")
+    svg.text(32, 38, "Hinge flex   /   Tape placement", "head")
+    svg.text(32, 68, "Apply strong tape after seating and locking each end. Keep the moving bend clear.", "note")
     y = p.HINGE_CONN_Y["A"]
-    zf = model.hinge_flex_z()
-    flex_top = zf + p.HINGE_FLEX_THICKNESS / 2
-    edge = case.board_local("A").bounding_box().min.X
-    foam_x = edge - p.BOARD_LIP_GAP
-    j6 = p.HINGE_CONN_FROM_SPINE + edge
-
-    # A: cut across the flex.
-    svg.text(20, 75, f"A  Half A cut across the flex (y = {y:g}), sandwich in, to scale", "head")
-    k = 40.0
-    v = View(svg, -1.5, 11.0, 0.5, case.Z_RIM + 0.3, 40, 100, k)
     plane, proj = across(y)
-    for shape, cls in ((case.tray("A"), "tray"), (case.bezel("A"), "bezel"), (case.board_slab("A"), "board"), (case.parts_solid("A"), "parts"), (case.panel("A"), "panel"), (inner_cover("A"), "sheet")):
-        v.shape(shape, plane, proj, cls)
-    v.rect(0.0, foam_x, flex_top, case.Z_PCB_B, "foam")
-    jb = next(b for b in case.part_boxes("A") if b[2] < y < b[3] and b[0] < 8)
-    v.line([(-1.5, zf), (jb[0] + 0.8, zf)], "flex")
-    pts = {
-        1: (foam_x / 2, (flex_top + case.Z_PCB_B) / 2),
-        2: (foam_x / 2, zf - 1.0),
-        3: (-0.8, zf),
-        4: (edge, (case.Z_PCB_F + case.Z_PCB_B) / 2),
-        5: (jb[0] + 0.8, zf),
-    }
-    offsets = {1: (-30, -150), 2: (-40, 90), 3: (-10, 120), 4: (40, -150), 5: (60, 110)}
-    for n, (u, w) in pts.items():
-        px, py = v.pt(u, w)
-        dx, dy = offsets[n]
-        svg.num(px + dx, py + dy, n)
-        svg.lead(px + dx * 0.8, py + dy * 0.8, px, py)
-    bottom = 100 + (case.Z_RIM + 0.3 - 0.5) * k
-    lx, ly = 590, 120
-    for i, (title, lines) in enumerate((
-        ("Foam", [f", {p.FLEX_CLAMP_FOAM:g} mm tape, stuck to the bezel's", f"underside. It fills the {foam_x:.1f} mm between", f"the spine face and the board's edge, and", f"squeezes to {case.Z_PCB_B - flex_top:.2f} mm on the flex."]),
-        ("Clamp floor", [", printed in the spine wall's slot,", "level with the flex's underside."]),
-        ("Hinge flex", [", out through the slot to the barrels."]),
-        ("Board edge", [": the foam stops here. Past it the", "board itself covers the flex."]),
-        ("J6", [", where the flex plugs in, under the board."]),
-    )):
-        svg.num(lx, ly - 4 + i * 80, i + 1)
-        svg.block(lx + 20, ly + i * 80, title, lines)
-
-    # B: the bezel on the cloth, where to stick the foam.
-    t = bottom + 50
-    svg.text(20, t, "B  The sandwich on the cloth (section 6, step 3), board side up, at the spine edge", "head")
-    svg.text(20, t + 20, "Stick the foam here before the sandwich goes in: centred on J6, from the bezel's spine edge to the board's edge.", "note")
-    s = 24.0
-    m = 5.0
-    pv = View(svg, -2.0, 14.0, f0 - m, f1 + m, 60, t + 50, s)
-    pv.rect(0.0, 14.0, f0 - m, f1 + m, "bezel")
-    board = case.board_local("A").bounding_box()
-    pv.rect(board.min.X, 14.0, f0 - m, f1 + m, "board")
-    pv.rect(jb[0], jb[1], jb[2], jb[3], "parts")
-    pv.rect(0.0, foam_x, f0, f1, "foam")
-    w = p.HINGE_FLEX_WIDTH / 2
-    pv.rect(-2.0, jb[0] + 0.8, y - w, y + w, "ghost")
-    ox = 60 + 16.0 * s + 60
-    for i, (title, lines) in enumerate((
-        ("Foam", [f", {foam_x:.1f} x {f1 - f0:.1f} mm: {foam_x:.1f} mm from the bezel's spine", f"edge to the board's edge, {f1 - f0:.1f} mm along it, centred on", "J6. On the bezel only, never on the board."]),
-        ("Dashed", [": where the flex lies once it is plugged into J6", "and the sandwich is in."]),
-    )):
-        svg.num(ox, t + 86 + i * 80, i + 1)
-        svg.block(ox + 20, t + 90 + i * 80, title, lines)
-    fx, fy = pv.pt(foam_x / 2, f1 - 1.0)
-    svg.num(fx, fy, 1)
-    gx, gy = pv.pt(-1.0, y + w - 1.0)
-    svg.num(gx, gy, 2)
-    jx, jy = pv.pt((jb[0] + jb[1]) / 2, jb[3])
-    svg.text(jx, jy - 8, "J6", "small", "middle")
-    sx, sy = pv.pt(0.0, f0 - m)
-    svg.text(sx, sy + 20, "spine edge", "small", "middle")
-    bx, by = pv.pt(board.min.X + 4.0, f0 - m)
-    svg.text(bx, by + 20, "board", "small", "middle")
-    t = t + 50 + (f1 - f0 + 2 * m) * s + 60
-    t = trim_foam(svg, t, y, edge)
-    svg.height = int(t + 20)
+    v = View(svg, -1.4, 6, 2.6, 6.8, 32, 96, 64)
+    for part, cls in ((tray("A"),"tray"), (case.bezel("A"),"bezel"),
+                      (case.board_slab("A"),"board"), (case.parts_solid("A"),"parts")):
+        v.shape(part, plane, proj, cls)
+    z = case.hinge_cable_z()
+    release = p.PRINT_FLEX_RELEASE
+    v.line([(-1.4,z),(p.REV_A_HINGE_TIP,z)],"flex")
+    v.rect(release, case.board_local("A").bounding_box().min.X-p.BOARD_LIP_GAP,z+0.04,z+0.16,"tape")
+    for x in (0,release):
+        v.line([(x, z+0.25),(x,6.4)],"axis")
+    x0, yy = v.pt(0,6.15)
+    x1, _ = v.pt(release,6.15)
+    svg.arrow(f"M{x0},{yy} H{x1}")
+    svg.text((x0+x1)/2, yy-10, f"{release:.2f} mm", "cap", "middle")
+    svg.text(32,395,"Half A through J6. Blue marks the tape location. Tape thickness exaggerated.","small")
+    svg.block(535,130,"1   Seat the cable",["in J6 on A and J1 on B.", "Lock both actuators. Mark the seated ends so", "you can spot any movement."])
+    svg.block(535,217,"2   Leave the first 0.85 mm free",["from each spine", "face. Tape the stationary end. Keep adhesive", "off the moving span and the actuator."])
+    svg.block(535,305,"3   Open and close slowly.",["Check for pulling", "at the tape edge and both sockets. Repeat with", "the one-piece wrap temporarily attached."])
+    svg.text(32,455,"25 mm flex   /   26.3 mm leatherette bridge", "head")
+    svg.text(928,455,"Orange flex   •   Brown wrap", "cap","end")
+    for i,(title,angle) in enumerate((("Closed",print_route.closed_angle()),("Half open",90),("Flat",180))):
+        flex,wrap = print_route.route(angle)
+        centre = (wrap[0]+wrap[-1])/2
+        u,v = centre
+        view = View(svg,u-15,u+15,v-12,v+12,50+i*310,480,8)
+        view.line(wrap,"wrap")
+        view.line(flex,"flex")
+        svg.text(170+i*310,698,title,"cap","middle")
     svg.write("flex-clamp.svg")
-
-
-def trim_foam(svg, top, y, edge):
-    """C: the foam cut wide, laid against the board's edge and trimmed
-    flush with the bezel's spine edge, cut across on the cloth."""
-    svg.text(20, top, "C  Cutting it to width in place, cut across on the cloth, board side up, to scale", "head")
-    plane, proj = across(y)
-
-    def flipped(shape):
-        return shape.mirror(Plane.XY.offset(case.Z_RIM / 2))
-
-    under = case.Z_RIM - case.Z_PCB_B  # the bezel's underside, face up
-    wide = 4.0
-    k = 32.0
-    steps = (
-        ("1", "Lay a 4 mm strip against", "the board's edge"),
-        ("2", "Trim down the bezel's", "spine edge, cutting outwards"),
-        ("3", "Left: foam from the board's", "edge to the bezel's"),
-    )
-    for i, (n, l1, l2) in enumerate(steps):
-        x0 = 30 + i * 310
-        v = View(svg, -4.0, 4.5, 0.0, 8.5, x0, top + 70, k)
-        for shape, cls in ((case.bezel("A"), "bezel"), (case.board_slab("A"), "board")):
-            v.shape(flipped(shape), plane, proj, cls)
-        if i < 2:
-            v.rect(edge - wide, edge, under, under + p.FLEX_CLAMP_FOAM, "foam")
-        else:
-            v.rect(0.0, edge, under, under + p.FLEX_CLAMP_FOAM, "foam")
-            v.geom(sbox(edge - wide, under, 0.0, under + p.FLEX_CLAMP_FOAM).boundary.buffer(0.03), "ghost")
-        if i == 0:
-            ax0, ay0 = v.pt(edge - wide - 0.3, under + p.FLEX_CLAMP_FOAM / 2)
-            ax1, ay1 = v.pt(edge - 0.1, under + p.FLEX_CLAMP_FOAM / 2)
-            svg.arrow(f"M{ax0:.1f},{ay0:.1f} L{ax1:.1f},{ay1:.1f}")
-        if i == 1:
-            v.geom(Polygon([(-0.05, under + 0.05), (0.0, under), (0.35, under + 0.9), (0.35, 8.4), (-0.05, 8.4)]), "screw")
-            bx, by = v.pt(0.9, 8.0)
-            bx1, by1 = v.pt(0.9, under + p.FLEX_CLAMP_FOAM + 0.6)
-            svg.arrow(f"M{bx:.1f},{by:.1f} L{bx1:.1f},{by1:.1f}")
-        sx, sy = v.pt(0.0, 0.0)
-        svg.num(x0 + 12, top + 40, int(n))
-        svg.text(x0 + 30, top + 36, l1, "note")
-        svg.text(x0 + 30, top + 52, l2, "note")
-        if i == 0:
-            lx, ly = v.pt(edge - wide / 2, under + p.FLEX_CLAMP_FOAM)
-            svg.text(lx, ly - 8, "foam", "small", "middle")
-            bx, by = v.pt(edge + 1.4, under + 0.4)
-            svg.text(bx, by - 30, "board", "small", "middle")
-            ex, ey = v.pt(0.0, under)
-            svg.text(ex - 10, ey + 22, "bezel's spine edge", "small", "end")
-            svg.lead(ex - 12, ey + 14, ex, ey + 2)
-    return top + 70 + 8.5 * k + 10
 
 
 def main():

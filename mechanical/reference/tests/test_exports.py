@@ -54,7 +54,7 @@ def test_half_b_dxf_has_no_cover_display_layer():
 
 
 @rev_a_only
-@pytest.mark.parametrize("length", model.hinge_flex_lengths())
+@pytest.mark.parametrize("length", [25.0, 20.5])
 def test_hinge_flex_dxf_matches_the_model(length):
     doc = ezdxf.readfile(EXPORTS / f"hinge-flex-{length:g}.dxf")
     assert layer_bounds(doc, "OUTLINE") == pytest.approx(
@@ -91,43 +91,12 @@ def test_stl_matches_the_outer_body():
 
 
 @rev_a_only
-@pytest.mark.parametrize(
-    "name, glass, opening",
-    [
-        ("panel", model.cover_glass, model.cover_glass_opening),
-        ("window", model.window_glass, model.window_glass_opening),
-    ],
-)
-def test_cover_glass_dxf_matches_the_model(name, glass, opening):
-    # For the glass maker (MEC-23): origin at the glass's corner, the
-    # printed border's clear opening on its own layer.
+@pytest.mark.parametrize("name, w, h", [("panel",65,117),("window",50,75)])
+def test_stock_glass_fit_references(name,w,h):
     doc = ezdxf.readfile(EXPORTS / f"cover-glass-{name}.dxf")
-    gx0, gy0, gx1, gy1 = shape_bounds([glass()])
-    ox0, oy0, ox1, oy1 = shape_bounds([opening()])
-    assert layer_bounds(doc, "OUTLINE") == pytest.approx((0, 0, gx1 - gx0, gy1 - gy0))
-    assert layer_bounds(doc, "PRINT_OPENING") == pytest.approx((ox0 - gx0, oy0 - gy0, ox1 - gx0, oy1 - gy0))
-
-
-@rev_a_only
-@pytest.mark.parametrize(
-    "name, glass, opening",
-    [
-        ("panel", model.cover_glass, model.cover_glass_opening),
-        ("window", model.window_glass, model.window_glass_opening),
-    ],
-)
-def test_cover_glass_step_matches_the_model(name, glass, opening):
-    # The glass maker's 3D file: the glass, AG face at z = 0, and a thin
-    # marker body for the black print on its inner face.
-    imported = import_step(EXPORTS / f"cover-glass-{name}.step")
-    body, ink = sorted(imported.solids(), key=lambda s: s.volume, reverse=True)
-    gx0, gy0, gx1, gy1 = shape_bounds([glass()])
-    t = p.COVER_GLASS_THICKNESS
-    b = body.bounding_box()
-    assert (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z) == pytest.approx(
-        (0, 0, 0, gx1 - gx0, gy1 - gy0, t), abs=1e-3
-    )
-    assert body.volume == pytest.approx(glass().area * t, rel=1e-4)
-    i = ink.bounding_box()
-    assert (i.min.Z, i.max.Z) == pytest.approx((t, t + build.PRINT_MARK), abs=1e-4)
-    assert ink.volume == pytest.approx((glass().area - opening().area) * build.PRINT_MARK, rel=1e-3)
+    assert {e.dxf.layer for e in doc.modelspace()} == {"OUTLINE"}
+    assert layer_bounds(doc,"OUTLINE") == pytest.approx((0,0,w,h))
+    glass = import_step(EXPORTS / f"cover-glass-{name}.step")
+    assert len(glass.solids()) == 1
+    bb = glass.bounding_box()
+    assert (bb.size.X,bb.size.Y,bb.size.Z) == pytest.approx((w,h,0.30),abs=1e-4)

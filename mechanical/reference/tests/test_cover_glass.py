@@ -2,8 +2,8 @@
 
 The print case takes the plain tempered rectangles Albert ordered: 117 x 65
 over each panel, 75 x 50 for the cover display window (dip-ni5, dip-3jm.32;
-measured 2026-11-19). model.py keeps the custom 0.7 mm, R0.5 outlines for
-the quoted glass (dip-s5l.9).
+measured 2026-11-19). model.py keeps the custom 0.7 mm, R0.5 outlines in
+the original board envelope only. Current fit files use MEC-23.
 """
 
 import functools
@@ -11,7 +11,6 @@ import functools
 import pytest
 import shapely
 import shapely.affinity
-
 from build123d import Plane
 from shapely.geometry import Polygon
 
@@ -197,15 +196,7 @@ def test_print_faces_lie_level_open_flat():
 
 
 def test_print_cover_sits_flush_with_the_rim():
-    # Albert, 2026-11-07 (dip-3jm.31): his 0.6 mm acrylic sat 0.3 below the
-    # rim on a ledge sized for 0.7 glass, and what lay over it lifted at the
-    # step. The print's ledge is set for his sheet, flush. MEC-19's 0.2 step
-    # stays for the CNC case.
-    # 2026-11-14: tempered glass (0.3 mm) isn't whole layers, so it sits up to
-    # a layer below flush, never proud. Now under the frame.
-    # 2026-11-19: the covers sit perfectly flat in the 0.4 mm pocket
-    # (Albert), so it takes nothing over the glass's thickness; 0.6, tried
-    # the same day, went back.
+    # The stocked 0.30 mm protector sits in a two-layer 0.40 mm seat.
     ledge = case.cover_ledge_z()
     top = ledge + p.PRINT_COVER_TAPE + p.PRINT_COVER_SHEET
     below = case.Z_BEZEL_TOP - p.PRINT_COVER_BELOW_RIM - top

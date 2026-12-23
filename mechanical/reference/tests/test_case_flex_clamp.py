@@ -1,7 +1,5 @@
-"""The flex clamp (2026-12-05, dip-3jm.39): the hinge flex kept
-working out of its connectors. Each tray's flex slot gets a floor at the
-flex's underside, just past the connector, and a strip of foam tape on the
-flex fills the gap to the bezel's flat underside, which presses it down.
+"""Support the stationary cable ends on the printed floors. Strong tape
+secures the flex inboard of its moving bend (dip-3jm.39).
 """
 
 import pytest
@@ -55,8 +53,7 @@ def test_floor_stops_short_of_the_board_and_the_connector(half):
 
 
 @pytest.mark.parametrize("half", HALVES)
-def test_bezel_underside_is_the_clamps_upper_jaw(half):
-    # Flat and whole over the floor: the foam presses against it.
+def test_bezel_underside_is_flat_over_the_taped_flex(half):
     bezel = case.bezel(half)
     for y in flex_ys(half):
         for x in (0.1, 0.75, board_edge_x(half) - p.BOARD_LIP_GAP - 0.1):
@@ -64,17 +61,20 @@ def test_bezel_underside_is_the_clamps_upper_jaw(half):
             assert not inside(bezel, x, y, case.Z_PCB_B - 0.05), (x, y)
 
 
-def test_foam_squeezes_by_about_a_third():
-    # Too little and print tolerance lets it go slack; too much and it
-    # pushes the bezel's spine edge up.
-    gap = case.Z_PCB_B - (FLEX_Z - T / 2) - T
-    squeeze = 1 - gap / p.FLEX_CLAMP_FOAM
-    assert 0.25 <= squeeze <= 0.45, squeeze
+@pytest.mark.parametrize("half", HALVES)
+def test_tape_leaves_the_rolling_bend_free(half):
+    # The actual tape may extend farther onto the stationary end.
+    release = p.PRINT_FLEX_RELEASE
+    assert release == pytest.approx(0.85)
+    assert release > p.FLEX_CLAMP_EDGE_RADIUS
+    flat_end = board_edge_x(half) - p.BOARD_LIP_GAP
+    assert flat_end - release == pytest.approx(0.65)
+    assert p.REV_A_HINGE_TIP - release >= 2.8  # full stiffener at maximum tolerance
 
 
 @pytest.mark.parametrize("half", HALVES)
 def test_floors_outer_edge_is_rounded_for_the_flex(half):
-    # Open flat the flex turns down out of the slot round this edge.
+    # Round the lip so it cannot present a sharp edge to the moving cable.
     assert p.FLEX_CLAMP_EDGE_RADIUS >= p.HINGE_FLEX_MIN_BEND
     tray = case.tray(half)
     floor = FLEX_Z - T / 2

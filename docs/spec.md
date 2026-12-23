@@ -1,21 +1,21 @@
 # dyad.ink: Dual-Panel E-Ink Reader
 
-**Spec version:** 0.69 (draft)
-**Date:** 11 December 2026
+**Spec version:** 0.70 (draft)
+**Date:** 23 December 2026
 **Scope:** Version 1 prototype
 **Repos:**
-- `dyad.ink`: this spec, KiCad, and Fusion 360 mechanical CAD (.f3d archives plus STEP exports). Open hardware under CERN-OHL-P-2.0.
+- `dyad.ink`: this spec, KiCad, and parametric build123d CAD with STEP and DXF exports. Open hardware under CERN-OHL-P-2.0.
 - `dyad.ink-firmware`: fork of CrossPoint Reader.
 
 ---
 
 ## 1. Overview
 
-dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a friction hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
+dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each other across a free-running pin hinge. A 3.16" memory LCD on the front cover shows the current book's cover and configurable status information.
 
 - **Controls:** physical buttons only.
-- **Case:** brushed aluminium, with recesses for leather.
-- **Design language:** inspired by the Polaroid SX-70: a bright, finely brushed metal frame with inset brown leather panels, folding like a book.
+- Choose **PETG-CF** or brushed aluminium with a one-piece leatherette wrap.
+- **Design language:** inspired by the Polaroid SX-70: a brushed metal frame with inset brown leatherette, folding like a book.
 - **MCU:** ESP32-S3.
 - **Firmware:** fork of CrossPoint Reader.
 
@@ -48,11 +48,11 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 | MCU | ESP32-S3-WROOM-1U-N16R8 | 16 MB flash, 8 MB octal PSRAM, pre-certified module, U.FL antenna connector |
 | Storage | microSD wired for SPI or SDMMC 1-bit; SPI first | Reuses CrossPoint's SdFat; SDMMC stays available on the same pins |
 | Timekeeping | RV-3032 RTC; ULP-RISC-V drives the clock band | Main cores stay in deep sleep while the clock updates |
-| Sunlight | The CrossPoint sunlight fix; the panel's own light bar shields its driver, and the aluminium inner frame hides the margins | See §4.8 |
-| Hinge | 180°, friction hold at any angle | Tent or flat use |
+| Sunlight | The CrossPoint sunlight fix; the panel's own light bar shields its driver, and the inner frame hides the margins | See §4.8 |
+| Hinge | Free-running steel pins | Magnets hold the book closed and stops limit travel to 180°. |
 | Battery | ~1,500 mAh 1S LiPo (Rev A: 1,200 mAh, PWR-01) | Balance between thickness and runtime |
 | Wireless | WiFi only (CrossPoint as-is) | Web upload, OTA, KOReader sync |
-| Finish | Brushed, clear anodised 6061; leather recesses | Raw brushed look that resists marking |
+| Finish | PETG-CF or brushed, clear anodised 6061-T6 | One-piece leatherette wrap on both cases |
 | Firmware | Fork of CrossPoint Reader (MIT) | Mature EPUB engine, HAL-based, ESP32-S3 support |
 | Fabrication | JLCPCB (PCB and FPC), JLC3DP (fit checks), JLCCNC (case) | One ecosystem; shipments can be batched |
 
@@ -62,9 +62,9 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | Rev B: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Rev A's print and CNC cases stay 78.8 × 129.9 mm: its boards and panels fit 75 × 118; the top stands out for Half B's measured cell and for its plug, which reaches 5 mm past half-b's cut-out edge once seated in J4 (decided 2026-11-03). Closed, the CNC case's spine (MEC-04, MEC-15) stands 4.25 mm proud of the spine edge: about 83.0 × 129.9 mm overall for Rev A (2026-11-30, dip-s5l.18), and about 81.9 × 119.3 for Rev B if its spine is unchanged |
-| PHY-02 | Closed thickness | ≤17.5 mm. The body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, once MEC-19's inner-cover recess is counted. The CNC case is 17.2 mm at the fore-edge and 17.4 mm at the spine, where its hinge stands the rims 0.2 mm apart (MEC-19); its covers sit in fixed seats, so panel tolerance doesn't add. Its front frame round the cover window stands 1.5 mm proud of Half A's face, so the book is 18.7 mm over it at the fore-edge and 18.9 mm at the spine (accepted 2026-11-25; 18.9 follows the hinge raise chosen 2026-11-30). |
-| PHY-03 | Mass | ≤250 g (goal). The CNC case is 165 g of aluminium; with panels, boards, cell and glass the book is estimated at about 290 g, not yet weighed (2026-11-30). |
+| PHY-01 | Size per half | Rev B: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Rev A body dimensions exclude the hinge projection (§3.3). |
+| PHY-02 | Closed thickness | Goal ≤17.5 mm. Both Rev A cases exceed this, including at the fore-edge (§3.3). |
+| PHY-03 | Mass | Goal ≤250 g. Weigh each complete build including the cell, glass and wrap. |
 | PHY-04 | Hinge | 180° range on a free pin hinge (MEC-04): the closure magnets hold it shut and its stops hold it open flat; it does not hold an angle between (decided 2026-11-29, when the constant-torque hinge was dropped) |
 | PHY-05 | Hinge life | ≥10,000 open/close cycles without flex failure |
 | PHY-06 | Operating temperature | 0 to 50 °C (panel limit) |
@@ -98,18 +98,21 @@ Page buttons and function buttons are on different edges, so reaching for a page
 | ERG-04 | Both page pairs behave identically, so either hand can turn pages. |
 | ERG-05 | Validate positions and actuation force on the printed prototype before CNC. |
 
-### 3.3 Stack per half (target)
+### 3.3 Rev A case dimensions
 
-| Layer | Half A (module area) | Half A (under cover display) | Half B |
-|---|---|---|---|
-| Inner cover | 0.7 mm | 0.7 mm | 0.7 mm |
-| Panel with frontlight | 1.8 mm | 1.8 mm | 1.8 mm |
-| Clearance | 0.3 mm | 0.3 mm | 0.3 mm |
-| Electronics | 0.8 mm PCB + 3.2 mm module | 0.8 mm PCB + ≤1.0 mm parts | ~4 mm cell |
-| Outer | 1.0 mm floor + 0.6 mm leather recess | 0.7 mm LCD + 0.3 mm tape + 0.7 mm cover | 1.0 mm floor + 0.6 mm recess |
-| **Total** | **≈8.5 mm** | **≈6.3 mm** | **≈8.5 mm** |
+Nominal dimensions in mm. The body excludes the barrels and buttons. The table excludes the projecting front frame.
 
-On the M2 CNC case the clearance layer holds 0.1 mm of tape, the panel's back to the board. The 0.3 mm cover goes into the inner frame's seat from below, taped to its 0.6 mm lap, its back level with the thickest panel's front, so it lies 0.7 mm under the rim (decided 2026-11-30, MEC-05, MEC-19).
+| Dimension | [FDM](print-case-assembly.md) | [CNC A-04](cnc-release.md) |
+|---|---:|---:|
+| Body per half | 79.7 × 133.5 | 78.8 × 129.9 |
+| Thickness A / B | 10.4 / 10.4 | 9.1 / 8.6 |
+| Closed at fore-edge / spine | 20.8 / 22.0 | 17.7 / 17.9 |
+| Gap between spine faces when flat | 8.10 | 7.00 |
+| Flex tip to tip | 25.0 | 20.5 |
+| Untaped length inside each slot | 0.85 | 1.50 |
+| Free wrap bridge | 26.3 | 20.5 |
+
+The front frame stands another 1.5 mm proud. Use the [mechanical reference](../mechanical/reference/README.md) for the individual layers. The board layout envelope is separate from the case stack.
 
 Layout rule: the ESP32-S3 module and any other tall parts sit outside the cover display's footprint. Under the display (47.0 × 76.0 mm, cable tail folded behind), only parts 1 mm or lower are allowed. Before schematic capture is finished, a rough KiCad placement confirms that the module, USB-C, microSD socket and inductors fit in the roughly 30 mm strip below the display.
 
@@ -197,7 +200,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 ### 4.7 Hinge flex
 
-Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine in an open gap between the knuckles (MEC-04), through slots in each half's spine wall, and stays visible (decided 2026-11-08, dip-1qi). A closed tube would cut it, because the other half's flex sweeps half a turn of the wall as the book opens. Opening 0 to 180° winds or unwinds half a turn of flex round the axis, so its slack and length are set on the printed prototype (MEC-09): 27 mm on the print with its frames, 22.6 mm on the CNC case.
+The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The rolling path uses a 2.10 mm minimum bend radius for 0.07 mm flex. Verify seating, tape retention and movement on hardware before releasing artwork. Rev B uses its own connector layout.
 
 | Signal | Conductors |
 |---|---|
@@ -217,17 +220,17 @@ Single-layer FPC, 0.5 mm pitch, made by JLCPCB. It crosses the spine in an open 
 - Light-induced leakage in bare driver dies is a known LCD failure mode. The usual fix is an opaque light-shielding tape over the driver.
 - Good Display (2026-10-08) says the GDEQ0426T82-FL01C's driver IC is already covered by the frontlight's light bar and needs no tape, though their first reply that day recommended tape for direct sun. On a bonded panel the backplane ledge sits under the light guide's overhang, so tape can't reach the die anyway.
 - The root cause isn't confirmed; leakage in the panel's own backplane may contribute. Either way it is a light-sensitivity problem, not the ink fading.
-- Silicon also responds to visible light, so a UV filter alone is unlikely to fix it. The design therefore layers three mitigations and tests each one.
+- Visible light can also affect the driver. Check shielding and the firmware setting with the installed glass.
 
 | ID | Requirement |
 |---|---|
-| SUN-01 | No added shielding over the panel's driver area and no tape on the die (decided 2026-10-08): Good Display says the light bar already covers the driver IC. Through clear glass the backplane ledge, the FPC, the frontlight LED strip and the light guide's edges would show, so on the CNC case the bare aluminium inner frame covers them on all four sides (decided 2026-11-08); the print case uses black vinyl (dip-3jm.26). The frame's opening lies inside the panel's active area (55.68 × 92.80, 3.34 from the left edge, 9.79 above the bottom edge, `mechanical/reference/README.md`) by the tolerance stack, so the grey band that runs inside the viewing area up to the active area never shows (decided 2026-11-24, from a photo of a bare panel); it covers a few pixels at each edge. The print case's frames and vinyl open the same way. |
-| SUN-02 | No light paths to the panel edges or driver area. Each panel is fully enclosed by its aluminium half and the aluminium inner frame that holds it (decided 2026-11-08: the case has no plastic parts), with no translucent parts next to the panels. |
-| SUN-03 | Covers filter UV, targeting <1% transmission below 380 nm with no visible tint. M1: clear PMMA machined by JLCCNC with the case parts, plus a stick-on UV-blocking window film, and one cut-to-size UV-filtering acrylic piece for the SUN-05 comparison. M2: plain tempered glass with no UV filter for now, judged in use on the print (decided 2026-11-08, MEC-23). |
-| SUN-07 | Matte acrylic (Acrylite P99 class) must not be used. Its texture only resolves when the sheet lies against what it covers; across the 0.3 mm air gap plus the cover thickness it hazes the page. The panel's own bonded AG film is the matte surface for M1. |
+| SUN-01 | The light bar covers the driver IC. Keep tape off the die. The opaque inner frames hide the ledge, tail, LED strip and guide edges. |
+| SUN-02 | Enclose the panel edges and driver area against stray light in both cases. |
+| SUN-03 | Use the clear stock glass in MEC-23. No added UV film or assumed UV rating. |
+| SUN-07 | Keep the air gap clear. The panel’s bonded anti-glare film provides the matte surface. |
 | SUN-04 | Firmware keeps CrossPoint's "Sunlight Fading Fix" setting and tunes it for this panel (FW-15). |
 | SUN-06 | Cover display: Sharp requires both the panel sides and the gate driver area outside the active area to be shielded from light, and says the liquid crystal degrades under UV even with the polariser. The aluminium ledge round its aperture shields everything outside the active area, and its pocket walls cover the panel edges. Its window has no UV filter for now, judged in use (decided 2026-11-08). |
-| SUN-05 | A/B test in direct sun at M1: UV cover against plain cover, firmware fix on and off. Keep only what is needed. |
+| SUN-05 | In direct sun compare fading with the firmware fix on and off using the same glass, page and exposure time. |
 
 ### 4.8a Frontlight
 
@@ -251,7 +254,7 @@ Stack: AG film over a 0.40 mm light guide plate, fully bonded. The panel with fr
 | FLT-04 | Firmware mixes warmth rather than adding it: cool plus warm current stays at or below one string's maximum at any setting, so full warmth costs no more power than full cool. |
 | FLT-05 | The frontlight is off whenever the lid is closed and during sleep. |
 | FLT-06 | Dimming reaches a usable night-reading level, with no visible flicker or audible noise. |
-| FLT-07 | The inner covers' printed frame (SUN-01) hides the LED edge of each light guide. Withdrawn 2026-10-08, restored 2026-11-02. |
+| FLT-07 | Each opaque inner frame hides the LED edge of its light guide (SUN-01). |
 | FLT-08 | The FL FPC connector (6 pins) is chosen from the FL0426-S01C drawing's pitch and contact side. |
 
 ### 4.9 Pin allocation (draft)
@@ -308,26 +311,26 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-01 | Halves in 6061-T6 from JLCCNC. Outer faces given a fine linear brush along the long axis (to echo the SX-70's brushed chrome), then clear anodised, which keeps the raw look while resisting marks and oxidation. Mask ground contact points. |
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
 | MEC-03 | Antenna window: an opening through Half A's floor, inside the leather recess, with the antenna in it stuck to the covering's adhesive (decided 2026-11-08; the antenna worked stuck directly to a PETG-CF print, picking up weak networks). The covering is the only thing over it, so the case has no plastic parts. Position set in CAD. |
-| MEC-04 | A pin hinge: three knuckles at each end of the spine, a hardened steel pin through each end, pressed into one half's knuckles and running in the other's, with the flex passing between the ends (decided 2026-11-29, dip-s5l.18, as the FDM print has turned on 1.5 mm piano wire since 2026-11-19). The barrel is as small as its pin allows, its axis as near the spine as the other half's knuckles allow, so nothing of the hinge turns inside the spine face: the boards drop straight into each half and the frames run out to the spine face (dip-3jm.40). Nothing holds the book at an angle (PHY-04): the closure magnets keep it shut (MEC-17), and the case sets the 0 and 180° stops (dip-ctw). Pin and bore sizes are set in CAD and called out on the MEC-02 drawing; the CNC case takes two 1.5 × 16 mm ISO 8734 dowels in a 3.95 mm barrel. The Southco ST-5A-10S-33 cartridges chosen on 2026-11-08 had more torque than the print's plastic could take (dip-3jm.37) and an untested bonded fit in aluminium; the pin hinge replaces them. |
-| MEC-05 | Panels bonded into their pockets with thin VHB or 300LSE tape. The CNC case is the print's three parts per half, tray, bezel and inner frame (decided 2026-11-30, dip-s5l.19). Its bezel boxes the board in and is open under the panel, so the panel's back is taped to the board inside the bezel's pocket walls; the cover sits in a seat in the inner frame's underside, taped to its 0.6 mm lap. Covers bonded into recessed steps, flush with the face. |
+| MEC-04 | Two free-running pin joints with three knuckles at each end and an open flex span between them. FDM uses two Ø1.5 × 16.5 mm piano wire pins and Ø5 mm barrels. CNC uses two Ø1.5 × 16 mm hardened dowels and Ø3.95 mm barrels. |
+| MEC-05 | Each half has a tray, bezel and inner frame. The bezel retains the board and seats the taped panel. The inner frame captures the glass. A separate front frame protects the LCD window. Half A on A-04 adds a 0.50 mm ledge for J1 solder clearance. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. Two exceptions on the CNC case, accepted 2026-11-30: the end walls' M1.6 threads keep 1.1 mm to the cavity, so their countersinks keep 0.5 mm to the joint inside PHY-01's length; and 1.1 mm of metal stands over the USB-C opening, which keeps its tuned size. |
-| MEC-08 | Tapped M2 threads, or M1.6 where space forces it. No self-tapping screws into aluminium. The CNC case is M1.6 throughout: an M2 head doesn't fit inside PHY-01 with MEC-07 round its thread. Its bezels take M1.6 × 5 into the trays; its inner frames take M1.6 × 2 tapped through the 2.0 mm bezel, spine included, with 1.0 mm of thread, as they only hold the frame down; 2.5 mm isn't stocked (accepted 2026-11-30). |
-| MEC-09 | Every mechanical revision fit-checked in print before CNC: FDM PETG on the H2D, then JLC3DP SLA resin (decided 2026-11-29; MJF PA12 dropped 2026-11-19, dip-org). |
-| MEC-10 | Leather recesses on both outer faces. Half A's recess surrounds the cover display window; Half B's covers the whole back. |
-| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. The same depth takes the prototype PU leatherette and the final leather (MEC-14). Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column (3.3) at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Under the antenna's U.FL plug on U1, which would leave only 0.2 mm, the floor opens right through and the covering hides it (decided 2026-11-08). Leave recess floors as-machined, not brushed, for adhesion. |
+| MEC-08 | FDM uses ten M2 × 5 mm bezel screws into M2 × 4 mm heat-set inserts and countersunk self-tappers for the frames (20 M2 × 4 mm inner, four M2 × 5 mm front). CNC uses tapped holes and countersunk M1.6 screws (ten 5 mm bezel, twenty 2 mm inner, four 4 mm front). |
+| MEC-09 | Check each revision against the actual boards. Print PETG-CF on the H2D with PLA support interfaces and 900 mm³ purge in both directions. Rehearse revised CNC geometry before machining per the [release checks](cnc-release.md). |
+| MEC-10 | One continuous wrap covers both outer faces with a window for Half A’s front frame and a free bridge across the hinge. |
+| MEC-11 | Recess depth is 0.6 mm: 0.5 mm covering plus about 0.1 mm of thin transfer tape. Use the leatherette in MEC-14. Confirm against measured samples before the M2 CNC order. Leave a 2 to 3 mm brushed border around each recess and a floor of at least 1.0 mm, except local pockets under parts that reach past the 3.2 mm parts column at their datasheet maximum, which may leave 0.8 mm: the module (3.2 ± 0.15) and the battery connector (3.15 ± 0.2) (decided 2026-10-20, dip-ayx). Under the antenna's U.FL plug on U1, which would leave only 0.2 mm, the floor opens right through and the covering hides it (decided 2026-11-08). Leave recess floors as-machined, not brushed, for adhesion. |
 | MEC-12 | Without leather fitted, the recesses must read as deliberate machined panels. |
-| MEC-14 | Covering. Prototype (M2 and M3): Bambu Lab Pebbled PU Leatherette in brown, 0.5 mm, blade-cut on the H2D with the StrongGrip mat. Final: real bookbinding goatskin from an established tannery, pared to an even 0.5 mm. The H2D blade's 0.5 mm limit makes real leather marginal, so cut it with the laser module or a knife and printed template. Never laser PU leatherette, because it gives off toxic fumes. Pieces fill the recess with no visible gap, with an aperture 0.3 to 0.5 mm clear of the cover display window. Seal real leather edges. The metal border around each recess protects the edges from lifting. |
+| MEC-14 | Blade-cut 0.5 mm brown Bambu Lab Pebbled PU Leatherette on the H2D StrongGrip mat. Use the matching case DXF at 1:1. Tape only the faces. Check a single inward fold with the flex installed. |
 | MEC-15 | The hinge knuckles are machined as part of each half and brushed along the spine with the case faces, forming one metal spine, open only across the flex span (4.7). The barrel turns wholly outside the spine face (MEC-04), and the pins show only their ends at the ends of the spine (decided 2026-11-29). |
 | MEC-16 | Leather recess corner radii follow the case's outer corner radii, reduced by the border width, so the panels read as inset. |
-| MEC-17 | Closure: two pairs of N52 neodymium disc magnets near the fore-edge corners, one magnet of each pair per half, with opposite poles facing. They sit in blind pockets machined from inside the rim, leaving a 0.3 to 0.5 mm aluminium skin, so they're invisible and pull through the metal. Bond them with epoxy. |
+| MEC-17 | Bond two opposed pairs of Ø5 × 2 mm N52 magnets near the fore-edge corners. Check polarity before bonding and verify closure and Hall operation together. |
 | MEC-18 | Size the magnets on the printed prototype for an opening force of about 3 to 5 N, with 5×2 mm discs. Beside the centred panel the band outside the panel pocket is 6.3 mm, which leaves room for 5 mm discs only: 6×2 and 8×2 do not fit (decided 2026-10-20, dip-hpb). If two pairs fall short, Rev B moves the panel towards the spine, widens the half, or adds a pair. Keep them at least 10 mm from the booster inductors and the LED driver's inductor. |
-| MEC-19 | When closed, only the metal rims touch. Recess the inner covers about 0.2 mm below the rim so the covers never meet glass to glass. On the CNC case the covers are taped under the inner frame's 0.6 mm lap, 0.7 mm below the rim. Its hinge axis stands 0.1 mm above the rim, so closed the rims meet at the fore-edge, where the magnets pull, and stand 0.2 mm apart at the spine: machining or board error there can't prop the book open (decided 2026-11-30). |
+| MEC-19 | Close on the fore-edge frame lands. Keep glass recessed so the covers cannot touch. The CNC frame laps the glass by 0.6 mm and sets it 0.7 mm below the rim. Check hinge clearance and magnet pull with the wrap installed. |
 | MEC-20 | Fore-edge grip: no raised lip (removed 2026-11-09). Along the fore-edge, where the fingers wrap round behind the device when it's held open, each outer face's edge is the 1.0 mm 45° chamfer its other edges carry (MEC-24). A wider 1.5 mm chamfer there ended awkwardly on the top and bottom edges (decided 2026-11-14). |
 | MEC-21 | The leather recess on each outer face stops 2 mm in from the fore-edge, the border of its other sides (MEC-11): the 1.0 mm chamfer and a 1.0 mm brushed flat (decided 2026-11-14). |
-| MEC-22 | The fore-edge chamfer must not reach the page buttons' bores, and the button bores stay centred on the body thickness. When open and flat on a table, the device rests on both outer faces, the chamfer leaving room to get a finger under the outer edges to lift it; the barrel (MEC-04) stays clear of the table. |
-| MEC-13 | The cover display window is the same material and finish as the panel covers (MEC-23), bonded flush to the case with an air gap above the display (DSP-12). The aluminium ledge round the aperture hides and shields the display's inactive margin (SUN-06). On the CNC case an aluminium front frame, 1.5 mm proud of the face, laps the window as the print's front frame does (decided 2026-11-25). |
-| MEC-23 | Covers: plain consumer tempered glass rectangles on the FDM and SLA prints and the CNC case, 117 × 65 mm over each panel and 75 × 50 mm for the cover display window (decided 2026-11-08: no affordable custom supplier for a hobbyist). Measured on arrival, 2026-11-19: the panel covers are as listed; the window is 75 × 50 mm, where its listing gave 75 × 49, and 0.4 mm thick with its silicone layer, 0.3 mm with it peeled off (2026-11-25). The panel covers' thickness is taken as 0.3 mm, not yet measured, and their corners are about R1. The CNC case seats the same glass (2026-11-25, dip-s5l.15); `mechanical/reference/model.py` still holds the 0.7 mm custom outlines only for the cover-glass exports. No etch, printed border or UV filter: the panel's own AG film is the matte surface (SUN-07), the aluminium frame covers the margins (SUN-01), and UV is judged in use (SUN-03). |
+| MEC-22 | Keep the fore-edge chamfer clear of the button bores. Verify button travel with both halves open flat and check that the hinge stops bear the opening load. |
+| MEC-13 | Retain the front window under the front frame, with an air gap over the LCD (DSP-12). Shield the inactive margin (SUN-06). |
+| MEC-23 | Both cases use [AliExpress tempered glass](https://www.aliexpress.com/item/1005012988087817.html), two 117 × 65 mm covers and one 75 × 50 mm window (listed as 75 × 49 mm). Warm each loose protector with a hot air gun to release the factory silicone adhesive before peeling it off. Keep heat away from the assembled reader. Let the glass cool and measure it before fitting. The window measured 0.40 mm with silicone and 0.30 mm bare. The model assumes 0.30 mm for each bare panel cover pending measurement. |
 | MEC-24 | Edges: a 45° chamfer round each half's outer-face and rim perimeters, following the fore corners' radius, on the CNC case and the prints: 1.0 mm round the whole outer face, the fore-edge and the spine included, and 0.5 mm round the rim (decided 2026-11-14; until then 0.5 mm round both, with 1.5 mm along the fore-edge). The spine's rim edge is the hinge's. |
 
 ---
@@ -461,7 +464,7 @@ Everything above is verified with a Nordic PPK2 at M1.
 |---|---|
 | FW domain logic | Host unit tests in CI |
 | DSP, STO, INP | Rev A bring-up checklist |
-| SUN-01 to 05 | Direct-sun A/B test at M1, with results logged in the hardware repo |
+| SUN-01 to SUN-07 | Record a direct-sun comparison with the firmware fix on and off using the installed glass |
 | POW | PPK2 measurements, logged in the hardware repo |
 | MCU-02, 03 | RSSI at 5 m against a bare dev kit; pass if within 6 dB |
 | PHY-04, 05 | Hinge cycle test on the printed prototype |
@@ -473,8 +476,8 @@ Everything above is verified with a Nordic PPK2 at M1.
 
 | Milestone | Content | Exit criteria |
 |---|---|---|
-| M1 Rev A | JLCPCB main board, daughterboard, hinge FPC, JLC3DP case | Bring-up passes; fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured; sunlight A/B test done; a full book read in the printed case |
-| M2 Case | JLCCNC halves and inner frames (brushed, clear anodised), button caps, covers | Assembled; RF check passes; hinge holds at any angle |
+| M1 Rev A | Rev A main board, daughterboard, hinge FPC, PETG-CF case | Bring-up passes; fork boots in spread mode; cover display shows a dithered cover with a live ULP clock; standby current measured; sunlight A/B test done; a full book read in the printed case |
+| M2 Case | JLCCNC trays, bezels and frames, plungers, glass and wrap | RF check passes, hinge turns freely, closure and full travel verified |
 | M3 Daily driver | Two weeks of real use; leather fitted | POW targets met; defects feed Rev B |
 
 There is no separate bench milestone. Rev A is the first hardware and doubles as the bench, so it carries isolation links, test points and a logic analyser header that Rev B drops (`schematic.md` §3.8).
@@ -500,7 +503,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Hall sensor | DRV5032 |
 | Antenna | 2.4 GHz adhesive antenna on U.FL, at most 2.33 dBi. M1 and M2: Kyocera AVX W3P35X8W04-U150D3B0A |
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
-| Covers | M1: JLCCNC PMMA plus UV film. M2: plain consumer tempered glass, 117 × 65 and 75 × 50 mm (the window measured 2026-11-19; listed as 75 × 49) |
+| Covers | Three stock AliExpress glass protectors per reader, sizes and preparation in MEC-23 |
 
 **Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
 
@@ -512,11 +515,11 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 
 | Risk | Mitigation |
 |---|---|
-| Sunlight fading persists | UV cover and firmware fix (§4.8), tested at M1 |
-| Hinge flex fatigue | Service loop, cycle test at M1, spare FPCs in the first order |
+| Sunlight fading persists | Check frame shielding and compare firmware settings (§4.8) |
+| Hinge flex fatigue | Rolling bend, cycle test at M1, spare FPCs in the first order |
 | RF performance beside the aluminium tray, through the antenna window | U.FL antenna can be moved; RSSI check at M2 |
 | Upstream CrossPoint divergence | Fixed merge cadence, HAL isolation, generic changes pushed upstream |
-| Frontlight stack pushes past PHY-02 | The body is 17.2 mm nominal and 17.4 mm at worst-case panel tolerance, against 17.5 mm: 0.1 mm of margin. Hold every other layer to its budget; the reference model asserts it |
+| Stack exceeds PHY-02 | Record assembled thickness at the spine, fore-edge and front frame. Revisit the stack for Rev B. |
 | Module height pushes past PHY-02 | Measure at M1; bare-chip design as the Rev B fallback |
 | ULP and main cores contend for the SPI bus | Ownership changes only at sleep and wake transitions, covered by a test |
 | Cover display draws toward its 330 µW maximum | Measure the actual module at M1; if needed, allow the clock band to be switched off to cut update energy |
