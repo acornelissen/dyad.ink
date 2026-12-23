@@ -28,13 +28,13 @@ def test_barrel_is_five_mm_with_four_lines_round_the_run_bore():
 
 
 def test_open_gap_keeps_the_barrel_sweep_clear_of_the_rim():
-    assert -2 * AX == pytest.approx(8.1)
+    assert -2 * AX == pytest.approx(5.47, abs=0.001)
     assert AZ == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
-    assert math.hypot(AX, case.Z_RIM - AZ) >= R + p.SWEEP_GAP
+    assert math.hypot(AX, case.Z_RIM - AZ) == pytest.approx(R + p.SWEEP_GAP)
 
 
 def test_closed_spine_projection():
-    assert -AX + R == pytest.approx(6.55)
+    assert -AX + R == pytest.approx(5.235, abs=0.001)
 
 
 @pytest.mark.parametrize("half", HALVES)

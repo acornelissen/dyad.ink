@@ -271,8 +271,116 @@ def render(out, dest, i, angle, detail, width=1440, samples=52, *, fdm=False):
     Image.fromarray(np.uint8(rgb * k + smooth * (1 - k))).save(dest / f"{name}-{i}.png")
 
 
+def overview(dest, *, fdm=False):
+    """Pair the exterior views with a section through the moving span."""
+    from matplotlib import pyplot as plt
+
+    if fdm:
+        from print_route import MID, R, closed_angle, route, trial_radius
+
+        name = "Rev A   /   FDM hinge"
+        length = p.PRINT_HINGE_FLEX_LENGTH
+        axis = np.array(c.hinge_axis())
+        lift = 0
+        base, rim = c.Z_FACE, c.Z_RIM
+        floor = c.model.hinge_flex_z() - p.HINGE_FLEX_THICKNESS / 2
+    else:
+        from cnc_route import MID, R, route
+        from cnc_route import bend_radius as trial_radius
+
+        name = "Rev A-05   /   CNC hinge"
+        length = p.CNC_HINGE_FLEX_LENGTH
+        axis = np.array([m.AX, m.AZ])
+        lift = m.lift("A")
+        base, rim = m.Z_RECESS, m.Z_RIM
+        floor = c.model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW
+        closed_angle = m.closed_angle
+
+    fig = plt.figure(figsize=(15, 11.6), facecolor="#f6f5f2")
+    ink, flex, leather = "#122b35", "#00796b", "#955436"
+    fig.text(0.03, 0.947, name, fontsize=23, color=ink, weight="bold")
+    fig.text(
+        0.97,
+        0.95,
+        f"{-2 * axis[0]:.2f} mm open gap     •     {length:g} mm cable     •     R{R:.2f} flex target",
+        ha="right",
+        fontsize=14,
+        color=ink,
+    )
+    for k, (pose, title) in enumerate(
+        [(0, "Closed"), (90, "Half open"), (180, "Fully open")]
+    ):
+        x = 0.03 + k * 0.318
+        fig.text(x, 0.901, title, fontsize=16, weight="bold", color=ink)
+        for i, stem in enumerate(["case", "hinge"]):
+            ax = fig.add_axes([x, 0.572 - 0.204 * i, 0.302, 0.313 if not i else 0.19])
+            image = plt.imread(dest / f"{stem}-{pose}.png")
+            ax.imshow(image[230:930] if i else image)
+            ax.axis("off")
+
+        angle = pose or closed_angle()
+        radius = trial_radius(angle)
+        label = f"R{radius:.2f}" + (" below target" if radius < R else "")
+        fig.text(
+            x + 0.302,
+            0.901,
+            label,
+            ha="right",
+            fontsize=13,
+            color="#a22c14" if radius < R else ink,
+        )
+        cable, wrap = route(angle)
+        t = np.radians(angle)
+        turn = np.array([[np.cos(t), np.sin(t)], [np.sin(t), -np.cos(t)]])
+        ax = fig.add_axes([x, 0.054, 0.302, 0.30])
+        ax.set_aspect("equal")
+        ax.axis("off")
+        for h in "AB":
+
+            def rect(x1, x2, y1, y2, color, side=h, turn=turn, ax=ax):
+                xy = np.array([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], dtype=float)
+                if side == "A":
+                    xy[:, 1] -= lift
+                    xy = (xy - axis) @ turn + axis
+                ax.fill(*xy.T, color=color, lw=0)
+
+            rect(0, 8, base, floor, "#ccd2d4")
+            rect(0, 8, c.Z_PCB_B, rim + (lift if h == "A" else 0), "#abb9bf")
+            rect(1.7, 8, c.Z_PCB_F, c.Z_PCB_B, "#536569")
+            rect(
+                0,
+                8,
+                MID - p.LEATHERETTE_THICKNESS / 2,
+                MID + p.LEATHERETTE_THICKNESS / 2,
+                leather,
+            )
+        for path, width, col in [
+            (wrap, p.LEATHERETTE_THICKNESS, leather),
+            (cable, 2 * p.HINGE_FLEX_THICKNESS, flex),
+        ]:
+            xy = np.array(
+                LineString(path).buffer(width / 2, cap_style="flat").exterior.coords
+            )
+            ax.fill(*xy.T, color=col, lw=0.5, zorder=3)
+        mx, my = ax.dataLim.get_points().mean(axis=0)
+        ax.set_xlim(mx - 16.5, mx + 16.5)
+        ax.set_ylim(my - 12.5, my + 12.5)
+    fig.text(0.03, 0.026, "Flex", color=flex, weight="bold", fontsize=14)
+    fig.text(0.093, 0.026, "Leatherette", color=leather, weight="bold", fontsize=14)
+    fig.text(
+        0.97,
+        0.026,
+        "Predicted folds. Simplified sections show the cable at twice its thickness.",
+        ha="right",
+        fontsize=12,
+        color=ink,
+    )
+    fig.savefig(dest / ("fdm-hinge.png" if fdm else "cnc-hinge.png"), dpi=160)
+    plt.close(fig)
+
+
 def main():
-    dest = OUT / "A-04-views"
+    dest = OUT / "A-05-views"
     dest.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
@@ -282,6 +390,7 @@ def main():
             ribbons(out, i, angle)
             for detail in [False, True]:
                 render(out, dest, i, angle, detail)
+    overview(dest)
 
 
 if __name__ == "__main__":

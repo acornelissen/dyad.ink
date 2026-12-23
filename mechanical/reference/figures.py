@@ -253,7 +253,7 @@ def stack_section_a(svg, top):
         return v.pt(u, w)
 
     labels_top = [
-        (40, "Knuckle", ["on Half A. The pin axis", f"is {-ax:.2f} mm from the spine face.", "The flat gap is 8.1 mm."], at(ax, az + 1.9)),
+        (40, "Knuckle", ["on Half A. The pin axis", f"is {-ax:.2f} mm from the spine face.", f"The flat gap is {p.PRINT_OPEN_SPINE_GAP:.2f} mm."], at(ax, az + 1.9)),
         (322, "Inner glass", [f"is {p.PRINT_COVER_SHEET:g} mm thick.", "The screwed frame holds it", "against the bezel ledge."], at(30,case.cover_ledge_z()+0.15)),
         (560, "Panel", ["on the bezel floor.", "Tape around the border.", "Keep the active area clear."], at(45,case.Z_PANEL_BACK+0.9)),
         (770, "Bezel", ["clamps the board.", "Five screws hold it", "to the tray (detail E)."], at(73,case.Z_BEZEL_TOP-1)),
@@ -491,7 +491,7 @@ def plan_a(svg, top):
     label(right, top + 300, "Buttons", [": plungers,", "a page pair on each", "fore-edge, MENU and", "SELECT on the top", "edges (detail D)"], to_b("B", case.fore_face() + p.CAP_PROUD / 2, pos))
     label(right, top + 120, "Trigger magnet", [",", "Half B only, in the", "boss on the floor under", "the board, top flush"], to_b("B", sx, sy))
     base = v.pt(ax, case.BOTTOM - 2.0)[1] + 56
-    svg.block(250, base, "Hinge", ["with grey knuckles on A and orange on B.", "The 25 mm flex crosses the 8.1 mm gap between the spine faces.", "Two steel pins let the halves turn. Screws secure each bezel."])
+    svg.block(250, base, "Hinge", ["with grey knuckles on A and orange on B.", f"The 25 mm flex crosses the {p.PRINT_OPEN_SPINE_GAP:.2f} mm gap between the spine faces.", "Two steel pins let the halves turn. Screws secure each bezel."])
     svg.lead(400, base - 14, *v.pt(ax, 30.0))
     svg.block(20, base + 80, "Removing a bezel", ["(section 9). Remove the inner frame and five bezel screws.", "Lift the sandwich straight up. Keep slack in the display and hinge cables."])
     return base + 150

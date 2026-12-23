@@ -102,15 +102,15 @@ Page buttons and function buttons are on different edges, so reaching for a page
 
 Nominal dimensions in mm. The body excludes the barrels and buttons. The table excludes the projecting front frame.
 
-| Dimension | [FDM](print-case-assembly.md) | [CNC A-04](cnc-release.md) |
+| Dimension | [FDM](print-case-assembly.md) | [CNC A-05](cnc-release.md) |
 |---|---:|---:|
 | Body per half | 79.7 × 133.5 | 78.8 × 129.9 |
 | Thickness A / B | 10.4 / 10.4 | 9.1 / 8.6 |
 | Closed at fore-edge / spine | 20.8 / 22.0 | 17.7 / 17.9 |
-| Gap between spine faces when flat | 8.10 | 7.00 |
+| Gap between spine faces when flat | 5.47 | 4.55 |
 | Flex tip to tip | 25.0 | 20.5 |
 | Untaped length inside each slot | 0.85 | 1.50 |
-| Free wrap bridge | 26.3 | 20.5 |
+| Free wrap bridge | 26.3 | 20.15 |
 
 The front frame stands another 1.5 mm proud. Use the [mechanical reference](../mechanical/reference/README.md) for the individual layers. The board layout envelope is separate from the case stack.
 
@@ -200,7 +200,7 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 ### 4.7 Hinge flex
 
-The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The rolling path uses a 2.10 mm minimum bend radius for 0.07 mm flex. Verify seating, tape retention and movement on hardware before releasing artwork. Rev B uses its own connector layout.
+The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The bend target is 2.10 mm for 0.07 mm flex (30 times thickness). Fully open, the trial paths fall short at 1.80 mm for FDM and 1.53 mm for CNC. Both still need PHY-05 cycle testing. Verify seating, tape retention and movement on hardware before releasing artwork. Rev B uses its own connector layout.
 
 | Signal | Conductors |
 |---|---|
@@ -312,7 +312,7 @@ Verify against the WROOM-1U datasheet's strapping and reserved-pin tables at sch
 | MEC-02 | A 2D drawing with every CNC order, calling out threads and tolerances. Tighten tolerances only on the panel pockets, hinge bores and button bores. |
 | MEC-03 | Antenna window: an opening through Half A's floor, inside the leather recess, with the antenna in it stuck to the covering's adhesive (decided 2026-11-08; the antenna worked stuck directly to a PETG-CF print, picking up weak networks). The covering is the only thing over it, so the case has no plastic parts. Position set in CAD. |
 | MEC-04 | Two free-running pin joints with three knuckles at each end and an open flex span between them. FDM uses two Ø1.5 × 16.5 mm piano wire pins and Ø5 mm barrels. CNC uses two Ø1.5 × 16 mm hardened dowels and Ø3.95 mm barrels. |
-| MEC-05 | Each half has a tray, bezel and inner frame. The bezel retains the board and seats the taped panel. The inner frame captures the glass. A separate front frame protects the LCD window. Half A on A-04 adds a 0.50 mm ledge for J1 solder clearance. |
+| MEC-05 | Each half has a tray, bezel and inner frame. The bezel retains the board and seats the taped panel. The inner frame captures the glass. A separate front frame protects the LCD window. Half A on A-05 adds a 0.50 mm ledge for J1 solder clearance. |
 | MEC-06 | E-ink FPC tails never bent tighter than their datasheet minimum radius. |
 | MEC-07 | Minimum wall thickness 1.2 mm; thicker around the SD and USB-C cut-outs. Two exceptions on the CNC case, accepted 2026-11-30: the end walls' M1.6 threads keep 1.1 mm to the cavity, so their countersinks keep 0.5 mm to the joint inside PHY-01's length; and 1.1 mm of metal stands over the USB-C opening, which keeps its tuned size. |
 | MEC-08 | FDM uses ten M2 × 5 mm bezel screws into M2 × 4 mm heat-set inserts and countersunk self-tappers for the frames (20 M2 × 4 mm inner, four M2 × 5 mm front). CNC uses tapped holes and countersunk M1.6 screws (ten 5 mm bezel, twenty 2 mm inner, four 4 mm front). |

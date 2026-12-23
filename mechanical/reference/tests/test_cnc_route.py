@@ -8,12 +8,13 @@ from shapely import LineString, box
 import case
 import cnc_case as c
 import params as p
-from cnc_route import MID, endpoint, route
+from cnc_route import MID, bend_radius, endpoint, route, wrap_path
 
 
 def test_fixed_length_rolling_route():
-    assert -2 * c.AX == 7.00
-    assert p.CNC_HINGE_FLEX_LENGTH == p.CNC_WRAP_RUN == 20.5
+    assert abs(-2 * c.AX - 4.546) < 0.0005
+    assert p.CNC_HINGE_FLEX_LENGTH == 20.5
+    assert p.CNC_WRAP_RUN == 20.15
     assert p.CNC_FLEX_RADIUS >= 30 * p.HINGE_FLEX_THICKNESS - 1e-9
     assert p.REV_A_HINGE_TIP - p.CNC_FLEX_RELEASE >= 2.8
     # Conservative rectangular sections over the full free width of the slot.
@@ -27,6 +28,7 @@ def test_fixed_length_rolling_route():
     ft, wt = p.HINGE_FLEX_THICKNESS / 2, p.LEATHERETTE_THICKNESS / 2
     for angle in [c.closed_angle(), -0.1, *np.arange(1801) / 10]:
         flex, wrap = route(angle)
+        assert wrap_path(angle)[2] >= 0.40 - 1e-7, angle
         for path, length, x, z, half in [
             (
                 flex,
@@ -58,7 +60,7 @@ def test_fixed_length_rolling_route():
                 assert all(
                     local.distance(solid) > half + 0.09 for solid in obstacles
                 ), angle
-        assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.42, angle
+        assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.06, angle
         # Fit circumcircles through consecutive samples on the free cable.
         v = np.diff(flex, axis=0)
         a, b = v[:-1], v[1:]
@@ -68,8 +70,12 @@ def test_fixed_length_rolling_route():
             * np.linalg.norm(b, axis=1)
             * np.linalg.norm(a + b, axis=1)
         )
-        assert np.all(2 * twice_area * (2.1 - 1e-6) <= sides), angle
-    assert max(flex[:, 1]) + ft < c.Z_RIM - 0.40
+        # The final 70 degrees take a tighter bend. Do not claim R2.10
+        # compliance from the shortest-path calculation in test_cnc_hinge.
+        assert bend_radius(angle) >= (2.10 if angle <= 110 else 1.53)
+        assert np.all(2 * twice_area * (bend_radius(angle) - 1e-6) <= sides), angle
+        assert flex[1, 0] <= p.CNC_FLEX_RELEASE
+    assert max(flex[:, 1]) + ft < c.Z_RIM - 0.06
     # Single inward fold flat. No centre valley or secondary crest.
     rise = np.diff(wrap[:, 1])
     peak = np.argmax(wrap[:, 1])

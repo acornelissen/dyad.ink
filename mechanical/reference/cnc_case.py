@@ -31,7 +31,7 @@ The print's geometry is the default. What metal changes, each where it is
 built: inside corners take JLCCNC's cutter (opened), so the lip and ledges
 stand a cutter's radius off every keep-out; the screws are tapped M1.6; the
 closure magnets lie under a skin (MEC-17); the page and top bores are centred
-at the original Z. The cover sits in the frame. A-04 exceeds PHY-02.
+at the original Z. The cover sits in the frame. A-05 exceeds PHY-02.
 
 Every cut goes straight in from one side, as a cutter would:
 
@@ -309,8 +309,9 @@ BARREL_R = (max(p.CNC_PIN_BORE_PRESS, p.CNC_PIN_BORE_RUN) + 2 * W) / 2
 
 
 def hinge_axis():
-    """Offset each pin half the flat spine gap, retaining the rim clearance."""
-    return (-p.CNC_OPEN_SPINE_GAP / 2, Z_RIM + p.CNC_HINGE_RAISE)
+    """Keep the original A-02 barrel clearance at the spine corner."""
+    r = BARREL_R + p.CNC_SWEEP_GAP
+    return (-math.sqrt(r**2 - p.CNC_HINGE_RAISE**2), Z_RIM + p.CNC_HINGE_RAISE)
 
 
 AX, AZ = hinge_axis()

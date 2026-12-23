@@ -95,7 +95,7 @@ description = "Write the M2 CNC case (trays, bezels, inner frames, front frame, 
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
 
 [tasks."cnc:stack"]
-description = "Screen measured A and B display stacks against A-04 drawing limits (mm)"
+description = "Screen measured A and B display stacks against A-05 drawing limits (mm)"
 run = "python mechanical/reference/cnc_stack.py"
 
 [tasks."cnc:order"]

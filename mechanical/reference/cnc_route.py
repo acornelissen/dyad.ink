@@ -20,13 +20,29 @@ def endpoint(angle, x, z):
     )
 
 
+def bend_radius(angle):
+    """The narrow spine cannot store the full 20.5 mm flex at R2.10 flat."""
+    return np.interp(angle, [110, 180], [R, p.CNC_FLAT_FLEX_RADIUS])
+
+
 def rolling(angle):
-    return hinge_route.rolling(angle, (c.AX,c.AZ), c.lift("A"), p.CNC_HINGE_FLEX_LENGTH, p.CNC_FLEX_RELEASE-0.25, R)
+    # The trial bend rolls back towards the lip as the gap closes up flat.
+    limit = np.interp(angle, [110, 180], [1.25, 0.75])
+    return hinge_route.rolling(
+        angle, (c.AX, c.AZ), c.lift("A"), p.CNC_HINGE_FLEX_LENGTH, limit, bend_radius(angle)
+    )
 
 
 def wrap_path(angle):
-    return hinge_route.wrap_path(angle, (c.AX,c.AZ), c.lift("A"), MID, p.CNC_WRAP_RUN,
-                                 [0, 0, 1, 1.65, 1.85], [3, 3, 2.5, 2, 1.4, 1.2, 1, 0.8])
+    return hinge_route.wrap_path(
+        angle,
+        (c.AX, c.AZ),
+        c.lift("A"),
+        MID,
+        p.CNC_WRAP_RUN,
+        [0, 1.25, 1.65, 1.9, 1.4],
+        [3, 3, 2.5, 2, 1.7, 1.4, 1, 0.4],
+    )
 
 
 def route(angle):

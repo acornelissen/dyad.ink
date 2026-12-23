@@ -38,7 +38,7 @@ def test_one_wrap_with_a_single_window_on_the_right():
     assert len(sheet.faces()) == 1
     assert len(sheet.wires()) == 2
     bb = sheet.bounding_box()
-    assert (bb.size.X, bb.size.Y) == pytest.approx((174.1, 125.9))
+    assert (bb.size.X, bb.size.Y) == pytest.approx((173.75, 125.9))
     window = sheet.faces()[0].inner_wires()[0].bounding_box()
     assert window.min.X > bb.size.X / 2
     assert window.size.X == pytest.approx(cnc_case.front_frame_outline().bounding_box().size.X + 0.8)

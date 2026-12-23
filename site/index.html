@@ -38,7 +38,7 @@
     <div class="cols">
       <div>
         <p>The Rev A reader works in its original printed case. The two panels show facing pages. The cover clock runs while the reader sleeps. Lid detection, USB mass storage and WiFi work on the assembled reader.</p>
-        <p>The latest FDM design gives the hinge cable more room. The wider hinge cleared a simulated sweep. The parts are sliced for the Bambu Lab H2D and still need a fit check. The A-04 aluminium case awaits a fit rehearsal and machining review. Rev B has smaller boards and a revised connector layout.</p>
+        <p>The printed case keeps the hinge from the working reader. Both the print and the aluminium design need a check for cable wear through repeated opening and closing. The aluminium case is still under review.</p>
       </div>
       <div>
         <h3>The working reader</h3>
@@ -49,7 +49,7 @@
         </dl>
         <h3>What is next</h3>
         <dl class="specs">
-          <dt>CNC case</dt><dd>A-04 trays, bezels and frames in brushed aluminium</dd>
+          <dt>CNC case</dt><dd>A-05 trays, bezels and frames in brushed aluminium</dd>
           <dt>Rev B</dt><dd>Smaller halves, fore-edge microSD, M2 mounting holes</dd>
           <dt>Hinge</dt><dd>Check the new fold and cable retention on the printed reader</dd>
         </dl>
@@ -85,11 +85,11 @@
           <dt>CNC</dt><dd>78.8 &times; 129.9 mm per half, brushed and clear-anodised 6061-T6 aluminium</dd>
           <dt>Mass</dt><dd>Target &le; 250 g</dd>
           <dt>Hinge</dt><dd>180&deg; pin hinge, magnets hold it shut</dd>
-          <dt>Build</dt><dd>Original print working, revised print awaiting a fit check, CNC A-04 under review</dd>
+          <dt>Build</dt><dd>Printed reader working, CNC A-05 under review</dd>
         </dl>
 
         <h3>Hinge</h3>
-        <p>Three knuckles at each end turn on 1.5 mm steel pins. One 24-way flex crosses the Rev A spine under a single piece of leatherette. The loose bridge is designed to fold inward as the book opens. The printed design leaves an 8.1 mm gap for a 25 mm cable. The aluminium design uses a 7 mm gap and a 20.5 mm cable.</p>
+        <p>Three knuckles at each end turn on 1.5 mm steel pins. A single piece of leatherette covers both backs and folds inward over the 24-way cable. Open flat, the printed case has a 5.47 mm gap and a 25 mm cable. The aluminium case has a 4.55 mm gap and a 20.5 mm cable.</p>
       </div>
     </div>
     <div class="wires">
@@ -285,7 +285,7 @@
     </div>
     <div class="cols">
       <div>
-        <p>Six buttons under machined aluminium caps. A page pair on each outer edge (PREV above NEXT, where the fingers rest in a normal grip), MENU on the top-left and SELECT on the top-right. Square caps for the function buttons, elongated for pages, so they can be told apart by touch.</p>
+        <p>Six physical buttons. A page pair on each outer edge (PREV above NEXT, where the fingers rest in a normal grip), MENU on the top-left and SELECT on the top-right. Square caps for the function buttons, elongated for pages, so they can be told apart by touch.</p>
         <p>Both page pairs behave identically, so either hand can turn pages.</p>
       </div>
       <div>
@@ -327,7 +327,7 @@
         <span class="milestone-title">Rev A + FDM case</span>
         <span class="milestone-status active">Working build</span>
       </div>
-      <p>The first printed reader works with the Rev A boards. The current H2D project uses 0.20 mm layers, PETG-CF parts and PLA support interfaces with 900 mm&sup3; purge in both directions. The revised hinge needs a fit check with the cable taped in place and the leatherette free to fold.</p>
+      <p>The first printed reader works with the Rev A boards. The current H2D project uses 0.20 mm layers, PETG-CF parts and PLA support interfaces with 900 mm&sup3; purge in both directions. Check the hinge for wear with the cable taped in place and the leatherette free to fold.</p>
       <ul>
         <li>Spread mode: two pages, parallel refresh, page turns by button</li>
         <li>Cover display with dithered book cover and live ULP clock</li>
@@ -343,7 +343,7 @@
         <span class="milestone-title">Aluminium case</span>
         <span class="milestone-status next">Designed</span>
       </div>
-      <p>The A-04 machining pack covers seven aluminium parts. The button caps are separate resin prints. The parts have not been ordered.</p>
+      <p>The A-05 machining pack covers seven aluminium parts. The button caps are separate resin prints. The parts have not been ordered.</p>
       <ul>
         <li>Assemble and validate fit</li>
         <li>RF check (within 6 dB of bare dev kit at 5 m)</li>
@@ -369,7 +369,7 @@
   <!-- Footer -->
   <footer class="foot">
     <p class="licence">Open hardware under CERN-OHL-P-2.0</p>
-    <p>A personal project with a working build. The original Rev A print is in use. The wider printed hinge and the aluminium case still need physical checks. KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
+    <p>A personal project with a working build. The original Rev A print is in use. The aluminium case awaits a physical fit check. KiCad schematics, a build123d reference model and the full engineering spec live in the <a href="https://github.com/acornelissen/dyad.ink" target="_blank" rel="noopener noreferrer">hardware repo</a>. Firmware is a separate <a href="https://github.com/acornelissen/dyad.ink-firmware" target="_blank" rel="noopener noreferrer">repo</a> forking CrossPoint Reader (MIT).</p>
     <p>EDA is KiCad 10 with <a href="https://github.com/acornelissen/kicad-forge" target="_blank" rel="noopener noreferrer">kicad-forge</a>. Boards from NextPCB, a printed case on the Bambu Lab H2D and machining planned through JLCCNC.</p>
   </footer>
 

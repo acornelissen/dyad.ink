@@ -1,8 +1,8 @@
-# dyad.ink • Rev A • JLCCNC A-04
+# dyad.ink • Rev A • JLCCNC A-05
 
 **Hold machining until both display stacks are measured.** The minimum combined panel and glass seat depth is 2.34 mm. A 2.40 mm bonded stack could be compressed by 0.06 mm. Include both tapes, measurement uncertainty and local flatness. Agree positive finished clearance on both halves with the shop before authorising production. Check the separate outer window too.
 
-Use A-04 as a complete set. Both pin axes are 82.300 mm from their fore edges. Keep earlier trays separate. Hinge centres are 9.20 mm above the outside face on A and 8.70 mm on B. Preserve the offset.
+Use A-05 as a complete set. Both pin axes are 81.073 mm from their fore edges. Keep earlier trays separate. Hinge centres are 9.20 mm above the outside face on A and 8.70 mm on B. Preserve the offset.
 
 One prototype book, seven metal parts. Use [JLCCNC](https://jlccnc.com/) and choose **Review Before Payment**. No shop has approved the exceptions below. Use the engineering review to resolve them before authorising production.
 
@@ -27,7 +27,7 @@ Unzip locally. Upload only the seven individual STEP files in `01-metal`. Attach
 
 ## Message for JLCCNC
 
-> Seven mating parts, one set, 6061-T6. Match each STEP to its A-04 PDF. All limits after clear anodise. Please confirm the thin frames, especially the four local 0.40 mm magnet skins, 0.50 mm B floors, 0.50 mm A panel ledge and 0.10 mm free-state flatness. Confirm the interrupted retaining bores in tray-a, the running bores in tray-b and common-axis control. Report actual finished bore sizes. Confirm M1.6 × 0.35-6H usable depths from both faces of tray-a and the inside of tray-b, including tool runout within the blind depths. Match-check split button openings and screw alignment. Keep flex exits smooth and the leather recesses unbrushed. No changes, substitutions or relaxed tolerances without written approval.
+> Seven mating parts, one set, 6061-T6. Match each STEP to its A-05 PDF. All limits after clear anodise. Please confirm the thin frames, especially the four local 0.40 mm magnet skins, 0.50 mm B floors, 0.50 mm A panel ledge and 0.10 mm free-state flatness. Confirm the interrupted retaining bores in tray-a, the running bores in tray-b and common-axis control. Report actual finished bore sizes. Confirm M1.6 × 0.35-6H usable depths from both faces of tray-a and the inside of tray-b, including tool runout within the blind depths. Match-check split button openings and screw alignment. Keep flex exits smooth and the leather recesses unbrushed. No changes, substitutions or relaxed tolerances without written approval.
 
 ## Review before payment
 

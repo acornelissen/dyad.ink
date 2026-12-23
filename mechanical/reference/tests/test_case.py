@@ -17,6 +17,7 @@ import build_case
 import case
 import model
 import params as p
+import print_route
 
 HALVES = ["A", "B"]
 
@@ -713,20 +714,23 @@ def test_print_flex_path_matches_open_and_closed():
 
 def test_print_flex_covers_every_angle_with_slack():
     # dip-3jm.23: the 36 mm flex creased and stood out of the spine.
-    # Shift the endpoints to the tape edge and subtract the two newly free runs.
+    # The tape limits travel. Measure from the actual lift-off point in the
+    # trial rather than assuming the whole untaped section is always bent.
     ax, az = case.hinge_axis()
-    release = p.PRINT_FLEX_RELEASE
-    worst = max(
-        case.print_flex_path(a / 10, (ax - release, az), bend_radius=2.1) - 2 * release
-        for a in range(1801)
-    )
+
+    def required(angle):
+        release = print_route.rolling(angle)[1, 0]
+        assert 0 <= release <= p.PRINT_FLEX_RELEASE
+        return case.print_flex_path(angle, (ax - release, az), bend_radius=2.1) - 2 * release
+
+    worst = max(required(a / 10) for a in range(1801))
     assert p.PRINT_HINGE_FLEX_LENGTH >= worst + p.PRINT_HINGE_FLEX_SLACK
     assert p.PRINT_HINGE_FLEX_LENGTH < worst + p.PRINT_HINGE_FLEX_SLACK + 1.0  # no more spare than that
 
 
 def test_print_flex_loop_stays_inside_the_book_open_flat():
-    # Its spare length open flat stands between the spine walls, below the
-    # rim, and bends no tighter than 30 times the cable thickness.
+    # Ideal circular envelope only. It ignores the slot exit tangents.
+    # test_print_route checks the tighter bends of the full rolling path.
     radius, height = case.print_flex_loop()
     z = case.hinge_cable_z()
     assert z + height < case.Z_RIM
@@ -1552,7 +1556,7 @@ def test_field_tray_retains_december_board_clearance():
 
 
 def test_print_hinge_dimensions_and_field_wrap():
-    assert case.hinge_axis() == pytest.approx((-4.05, 10.90))
+    assert case.hinge_axis() == pytest.approx((-2.735, 10.90), abs=0.001)
     assert p.PRINT_HINGE_FLEX_LENGTH == 25.0
     assert p.PIN_BORE_RUN == pytest.approx(1.7)
     assert p.KNUCKLE_GAP == pytest.approx(0.3)
