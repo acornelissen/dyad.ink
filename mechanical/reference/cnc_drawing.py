@@ -19,7 +19,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 import build_cnc
 
 PARTS = ("tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front")
-ISSUE = "A-03"
+ISSUE = "A-04"
 INK, BLUE, RED, LIGHT = "#172938", "#006b79", "#a6361c", "#eaf1f3"
 
 
@@ -74,7 +74,7 @@ def inspect_part(name, solid):
     if name.startswith("tray"):
         want = [(1.5, 9.2, d) for d in (3.5, 3.5, 6, 6)] if name == "tray-a" else [(1.55, 8.7, 6.6)] * 2
         fore = bb.min.X if name == "tray-a" else bb.max.X
-        if sorted(v[:3] for v in pins) != want or any(abs(abs(v[3] - fore) - 81.975) > 0.001 for v in pins):
+        if sorted(v[:3] for v in pins) != want or any(abs(abs(v[3] - fore) - 82.300) > 0.001 for v in pins):
             raise ValueError(f"{name}: hinge changed")
     return sorted(axes, key=lambda h: (h.kind, h.y, h.x))
 
@@ -136,7 +136,7 @@ def notes(name):
             )
         yield (
             "COMMON HINGE AXIS",
-            f"81.975 from fore edge, {9.2 if name == 'tray-a' else 8.7:.3f} above outside face, both ±0.02.",
+            f"82.300 from fore edge, {9.2 if name == 'tray-a' else 8.7:.3f} above outside face, both ±0.02.",
             "All lands within one Ø0.010 axis zone parallel to Y. Report sizes.",
         )
         yield (

@@ -251,7 +251,7 @@ def render(out, dest, i, angle, detail, width=1440, samples=52):
 
 
 def main():
-    dest = OUT / "wide"
+    dest = OUT / "A-04-views"
     dest.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp:
         out = Path(tmp)

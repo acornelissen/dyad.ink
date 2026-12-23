@@ -61,80 +61,72 @@ def rolling(angle):
 
 
 def wrap_path(angle):
-    """Trial double fold in the loose one-piece bridge.
+    """Single inward fold in the unbonded bridge, from B to A.
 
-    Start with the tangent solution used by closed_wrap. As the chord
-    shortens, cap the radius with a continuous trial schedule (degrees,
-    mm). Rotate the middle section by delta to take up the ledge offset.
-    Four paired turns take the excess length, then grow straight legs at
-    90 degrees. Allocate 54% to the two outer legs, leaving the valley
-    above the table. No bending stiffness or friction is assumed.
+    These are trial tangent lengths and radii, not a material simulation.
+    Near closure use two bends connected by a straight tangent. As the
+    chord shortens, let the ends run straight before turning inward and
+    store the excess in a rounded U. The A ledge initially tilts the span.
+    Once the two legs form, transfer that offset to unequal leg lengths.
     """
     b = radians(180 - angle) / 2
+    tail = np.interp(angle, [0, 70, 110, 140, 180], [0, 0, 1, 1.65, 1.85])
+    length = p.CNC_WRAP_RUN - 2 * tail
     h = c.lift("A")
-    span = -2 * c.AX * cos(b) + (2 * (c.AZ - MID) + h) * sin(b)
+    span = -2 * (c.AX + tail) * cos(b) + (2 * (c.AZ - MID) + h) * sin(b)
     offset = h * cos(b)
 
-    def spare(r):
-        return p.CNC_WRAP_RUN - 2 * r * b - np.hypot(span - 2 * r * sin(b), offset)
-
-    lo, hi = 0.0, 10.0
+    # Fit the closed tangent arcs, capping the radius as the fold develops.
+    lo, hi = 0.0, np.interp(
+        angle, [0, 25, 50, 70, 90, 120, 150, 180], [3, 3, 2.5, 2, 1.4, 1.2, 1, 0.8]
+    )
     for _ in range(45):
         r = (lo + hi) / 2
-        if spare(r) > 0:
+        if length > 2 * r * b + np.hypot(span - 2 * r * sin(b), offset):
             lo = r
         else:
             hi = r
-    r = min(
-        r,
-        np.interp(
-            angle,
-            [0, 25, 50, 70, 90, 120, 150, 180],
-            [3, 3, 2.5, 2, 1.4, 1.2, 1.0, 0.72],
-        ),
-    )
-    delta = np.arctan2(-offset, span - 2 * r * sin(b))
-    slack = max(0.0, spare(r))
+
+    chord = span - 2 * r * sin(b)
+    leg_offset = offset * np.interp(angle, [105, 130], [0, 1])
+    diagonal = np.hypot(chord, offset)
+    tilt = np.arctan2(-offset, chord) + asin(leg_offset / diagonal)
+    slack = length - 2 * b * r - np.sqrt(diagonal**2 - leg_offset**2)
+    if slack < -1e-8:
+        raise ValueError("Bridge cannot span the two exits")
+    # Four equal turns first absorb the spare length. At 90 degrees
+    # hold the bend angle and extend the legs instead.
     lo, hi = 0.0, pi / 2
     for _ in range(45):
         a = (lo + hi) / 2
-        if 8 * r * (a - sin(a)) < slack:
+        if 4 * r * (a - sin(a)) < slack:
             lo = a
         else:
             hi = a
-    legs = max(0.0, slack - 8 * r * (a - sin(a)))
-    s = p.CNC_WRAP_RUN - 2 * b * r - 8 * r * a - legs
-    if s < 0:
-        raise ValueError("Wrap folds would cross")
-    w = legs * 0.27
-    v = legs * 0.23
-    d = -b
+    legs = max(0.0, slack - 4 * r * (pi / 2 - 1))
+    crown = length - 2 * b * r - 4 * r * a - legs
+    if crown < 0 or legs < leg_offset:
+        raise ValueError("Insufficient space for the single inward fold")
+    d = 0.0
     path = [complex(0.0, MID)]
-    for turn, length in [
-        (a + delta - d, 0),
-        (0, w),
+    for turn, straight in [
+        (0, tail),
+        (b + a + tilt, 0),
+        (0, (legs - leg_offset) / 2),
         (-a, 0),
-        (0, s / 2),
+        (0, crown),
         (-a, 0),
-        (0, v),
-        (2 * a, 0),
-        (0, v),
-        (-a, 0),
-        (0, s / 2),
-        (-a, 0),
-        (0, w),
-        (b + a - delta, 0),
+        (0, (legs + leg_offset) / 2),
+        (b + a - tilt, 0),
+        (0, tail),
     ]:
         if abs(turn) > 1e-9:
-            phase = np.linspace(d + b, d + b + turn, 81)[1:]
-            path.extend(
-                path[-1]
-                - 1j * np.sign(turn) * r * (np.exp(-1j * phase) - np.exp(-1j * (d + b)))
-            )
+            phase = np.linspace(d, d + turn, 81)[1:]
+            path.extend(path[-1] - 1j * np.sign(turn) * r * (np.exp(-1j * phase) - np.exp(-1j * d)))
             d += turn
-        elif length:
-            path.append(path[-1] - length * np.exp(-1j * (d + b)))
-    return np.array([(v.real, v.imag) for v in path]), s, r, a
+        elif straight:
+            path.append(path[-1] - straight * np.exp(-1j * d))
+    return np.array([(v.real, v.imag) for v in path]), crown, r, a
 
 
 def route(angle):

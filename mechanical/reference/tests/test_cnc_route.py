@@ -12,7 +12,7 @@ from cnc_route import MID, endpoint, route
 
 
 def test_fixed_length_rolling_route():
-    assert -2 * c.AX == 6.35
+    assert -2 * c.AX == 7.00
     assert p.CNC_HINGE_FLEX_LENGTH == p.CNC_WRAP_RUN == 20.5
     assert p.CNC_FLEX_RADIUS >= 30 * p.HINGE_FLEX_THICKNESS - 1e-9
     assert p.REV_A_HINGE_TIP - p.CNC_FLEX_RELEASE >= 2.8
@@ -58,7 +58,7 @@ def test_fixed_length_rolling_route():
                 assert all(
                     local.distance(solid) > half + 0.09 for solid in obstacles
                 ), angle
-        assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.30, angle
+        assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.42, angle
         # Fit circumcircles through consecutive samples on the free cable.
         v = np.diff(flex, axis=0)
         a, b = v[:-1], v[1:]
@@ -69,7 +69,12 @@ def test_fixed_length_rolling_route():
             * np.linalg.norm(a + b, axis=1)
         )
         assert np.all(2 * twice_area * (2.1 - 1e-6) <= sides), angle
-    assert max(flex[:, 1]) + ft < c.Z_RIM - 0.09
+    assert max(flex[:, 1]) + ft < c.Z_RIM - 0.40
+    # Single inward fold flat. No centre valley or secondary crest.
+    rise = np.diff(wrap[:, 1])
+    peak = np.argmax(wrap[:, 1])
+    assert np.all(rise[:peak] >= -1e-8) and np.all(rise[peak:] <= 1e-8)
+    assert wrap[peak, 1] > case.hinge_cable_z()
     assert min(wrap[:, 1]) - wt >= -c.lift("A") - 1e-6
 
 
