@@ -1,46 +1,27 @@
-"""Write the Rev A print case into mechanical/exports/case (dip-3jm).
+"""Build the current PETG-CF case with mise run case.
 
-Run with `mise run case`. The files are build output for the printer and
-are not committed: regenerate them after a change. The case is the one
-Albert chose (2026-11-29, dip-3jm.43): printed frames over the glass, no
-leatherette recess, on the small pin hinge. Each printed piece is written
-as an STL and a 3MF, turned the way it prints on the H2D, flat face on the
-bed:
-
-- tray-a, tray-b: outer face down, on 1.5 mm piano wire pins (Albert,
-  2026-11-19). Support under the barrel only.
-- bezel-a, bezel-b: floor down, rim up. No support.
-- frame-a, frame-b: the inner frames, face down, so each countersink opens
-  downwards and needs no support.
-- frame-front: the frame round the cover window, face down.
-- button-page (print four), button-top (print two): the plungers, standing
-  on their caps. No support.
-- jig-<n>-<cut>: one scoring bar per cut of the clear sheet, upside down so
-  the hook prints on top. No support.
-- jig-5-display: places the cover display on its pads, face down, legs up.
-  No support.
-
-case-closed.step is the closed book, with both boards and panels, for a
-look in Fusion. inner-cover.dxf (two) and cover-window.dxf are the covers'
-outlines: MEC-23's tempered glass, or 0.6 mm picture-frame acrylic cut to
-it. leatherette-wrap.dxf is the 0.5 mm leatherette,
-back and front in one piece, seen from outside, joined by a tab across the
-spine over the flex span, so closed it covers the hinge flex. Tape it on
-each face only; the tab between the faces stays free. Its rims are
-rim-a-wrap and rim-b-wrap, open where the tab crosses the spine edge.
-
-The trays clamp the hinge flex just past its connectors. Cut 2 mm foam
-tape to the flex width and about 1.5 mm
-across, and stick it to each bezel's underside over the flex slot.
+Tray, bezel, frame and plunger meshes are placed on the print bed.
+The glass DXFs describe the stock protector sizes. Copy the original
+one-piece wrap unchanged and leave the 26.3 mm bridge unbonded.
 """
 
+import shutil
 from pathlib import Path
 
-from build123d import Axis, Compound, ExportDXF, Location, Mesher, Plane, export_step, export_stl
+from build123d import (
+    Axis,
+    Compound,
+    ExportDXF,
+    Location,
+    Mesher,
+    Plane,
+    export_step,
+    export_stl,
+)
 
 import case
-import model
 import params as p
+import print_route
 
 OUT = Path(__file__).resolve().parents[1] / "exports" / "case"
 STEP_TIMESTAMP = "2026-01-01T00:00:00"
@@ -99,14 +80,23 @@ def plunger_piece(kind):
 
 
 def closed_book():
-    solids = []
+    angle = print_route.closed_angle()
+    solids = [print_route.flex_envelope(angle)]
     for half in ("A", "B"):
         pieces = [case.tray(half), case.bezel(half), case.frame(half), case.board_slab(half), case.panel(half)]
+        z = case.cover_ledge_z() + p.PRINT_COVER_TAPE
+        cover = case.slab(case.cover_outline(), z, z + p.PRINT_COVER_SHEET)
+        cover.label = f"tempered glass {half}"
+        pieces.extend([cover, case.leatherette_rim_wrap(half)])
         pieces += [case.plunger(half, name) for name in p.SWITCHES[half]]
         if half == "A":
             pieces.append(case.front_frame())
+            z = case.window_seat_z() - p.PRINT_COVER_TAPE
+            window = case.slab(case.window_outline(), z - p.PRINT_WINDOW_SHEET, z)
+            window.label = "tempered cover window"
+            pieces.append(window)
         for piece in pieces:
-            placed = case.place_a(piece, 0) if half == "A" else piece
+            placed = case.place_a(piece, angle) if half == "A" else piece
             placed.label = piece.label or f"board {half}"
             solids.append(placed)
     return Compound(children=solids, label="dyadink print case, closed")
@@ -147,12 +137,10 @@ def main():
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
     for kind in PLUNGER_KINDS:
         write_print(plunger_piece(kind), kind)
-    for name, width, line in case.scoring_bars():
-        write_print(on_bed(case.scoring_bar(width, line).rotate(Axis.Y, 180)), f"jig-{name}")
     write_print(display_jig_piece(), "jig-5-display")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
-    write_dxf(case.leatherette_wrap(), OUT / "leatherette-wrap.dxf")
+    shutil.copyfile(Path(__file__).parent / "patterns/leatherette-wrap.dxf", OUT / "leatherette-wrap.dxf")
     for half in ("A", "B"):
         write_print(rim_piece(half), f"rim-{half.lower()}-wrap")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")

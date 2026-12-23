@@ -73,6 +73,8 @@ COVER_DISPLAY_ACTIVE_TOL = 0.15  # Fig. 14-1
 # Stack per half, spec 3.3. Listed from the inner face outwards.
 # --------------------------------------------------------------------------
 
+# Legacy board placement datums. The 0.7 mm envelope layers below are
+# independent of the stock glass seats in case.py and cnc_case.py.
 STACK_HALF_A_MODULE = {
     "inner cover": 0.7,  # 3.3
     "panel": PANEL_THICKNESS,  # 3.3
@@ -108,14 +110,8 @@ STACK_HALF_B = {
 # --------------------------------------------------------------------------
 
 COVER_BELOW_RIM = 0.2  # MEC-19: inner covers about 0.2 mm below the rim
-# print (Albert, 2026-11-07, dip-3jm.31): the clear sheet he uses is 0.6 mm
-# acrylic, and on the ledge sized for 0.7 glass it sat 0.3 below the rim, so
-# the thin transfer tape under it adds nothing measurable. The print's ledge
-# is set for its sheet, flush with the rim, so nothing lifts at a step. Now the tempered glass
-# protectors (dip-3jm.32): the covers over the panels are taken as 0.3 mm,
-# silicone included (Albert, 2026-11-16), and the window measured 0.4
-# (Albert, 2026-11-19). Albert peeled the window's silicone off, as it
-# picked up dust, and it is 0.3 without (2026-11-25).
+# Stock AliExpress protectors after hot-air removal of the silicone.
+# Window measured 0.30 mm bare. Confirm the panel allowance before fitting.
 PRINT_COVER_SHEET = 0.3
 PRINT_WINDOW_SHEET = 0.3
 PRINT_COVER_TAPE = 0.0
@@ -388,8 +384,11 @@ HINGE_FLEX_VARIANTS = (0.0, 2.0, 4.0)
 # Keep the display tails and legacy hollow-hinge layout independent.
 REV_A_HINGE_TIP = HINGE_CONN_FROM_SPINE - 1.55 + 1.50
 REV_A_HINGE_SLOT = 0.494  # nominal STEP centre above mounting plane
-PRINT_HINGE_FLEX_LENGTH = 27.0  # historical Rev A artwork, retained for export
-PRINT_HINGE_FLEX_TRIAL = 24.5  # 23.40 mm peak plus about 1.1 mm
+PRINT_HINGE_FLEX_LENGTH = 25.0
+PRINT_OPEN_SPINE_GAP = 8.1
+PRINT_FLEX_RELEASE = 0.85  # leave untaped for the rolling bend
+PRINT_WRAP_RUN = 26.30105500075357  # matching the one-piece field DXF
+PRINT_WRAP_LAND_X = -1.73495886623547  # original rim and wrap datum
 PRINT_HINGE_FLEX_SLACK = 0.6  # minimum trial allowance
 # All six buttons are Panasonic EVQP7A01P, side-actuated (INP-01, decided
 # 2026-09-25, docs/schematic.md); the pinhole reset is EVQP7J01P.
@@ -493,15 +492,8 @@ PRINT_NOZZLE = 0.4
 # The narrowest a wall, rib or ridge may be: two lines on the H2D.
 PRINT_MIN_FEATURE = 2 * PRINT_NOZZLE
 
-# No covering on the print (Albert, 2026-11-01, dip-3jm.11). The plastic
-# outer face takes the covering's place at the stack's outer plane, so both
-# floors are the 0.6 mm leather recess thicker and the halves lie level
-# open flat. The cover window sits flush in a pocket in Half A's face.
-# Both faces stand 0.1 past that plane, so a 0.7 mm glass window would
-# still leave FLOOR_MIN of ledge under the display (Albert, 2026-11-02,
-# dip-s5l.10). The pocket is now cut for the 0.3 mm window and
-# PRINT_WINDOW_SHEET_TOL in whole layers, 0.4 mm (PRINT_WINDOW_POCKET), which
-# leaves 0.7: over FLOOR_MIN, so the face stays where it is.
+# The separate rims and one-piece wrap sit outside the printed face.
+# The 0.40 mm window pocket allows a 0.10 mm shim behind the bare glass.
 PRINT_FACE_Z = -0.1
 
 # print (dip-3jm.17): the bezel's floor between board and panel, in place of
@@ -531,10 +523,8 @@ BOARD_LIP_GAP = 0.2
 # walls rather than riding 0.1 high on the board (Albert, 2026-11-05,
 # dip-3jm.23).
 BOARD_PRELOAD = 0.0
-# print: the bezel's spine edge is an arc round the hinge axis this far
-# outside the barrels, so both halves' knuckles hold it down. One line wide:
-# the barrels' undersides print as overhangs and droop, and 0.15 left the
-# bezels sitting on the barrels instead of under them (dip-3jm.23).
+# Historical 0.40 mm barrel clearance retained as the high-bezel stress
+# test datum. Current bezels drop straight in and use spine-end screws.
 BEZEL_ARC_GAP = 0.4
 # print (dip-3jm.23): the hinge axis stands this far above the rim, so the
 # closed rims part by twice it. The bezels' spine corners meet first, 5.9 mm
@@ -751,11 +741,6 @@ PRINT_BARREL_DIAMETER = 5.0
 SWEEP_GAP = 0.3
 FLEX_GAP = 0.5  # print: hinge flex to the slots and the knuckle ends
 FLEX_SLOT_HEIGHT = 1.2  # print: spine wall slot, centred on the flex's height
-# Flex clamp: any 2 mm foam tape, cut to the flex's
-# width and stuck to the bezel's underside over the slot. Between the flex
-# and the bezel it squeezes to about 1.27 mm, a third, so it grips without
-# a stack-up of print tolerance letting it go slack.
-FLEX_CLAMP_FOAM = 2.0
 # The floor's outer edge, where the flex turns out of the slot open flat,
 # is rounded at least the flex's bend limit (HINGE_FLEX_MIN_BEND).
 FLEX_CLAMP_EDGE_RADIUS = 0.5
@@ -1033,26 +1018,8 @@ LEATHERETTE_TAPE = 0.1
 # lip, so laid this far off true it neither meets the body nor shows.
 LEATHERETTE_REGISTRATION = 0.3
 LEATHERETTE_EDGE_INSET = LEATHERETTE_RIM_WIDTH - LEATHERETTE_RIM_LAP + LEATHERETTE_REGISTRATION
-# print: the leatherette wrap (Albert, 2026-12-05): front and back in one
-# piece, joined by a tab across the spine over the open flex span, which
-# covers the hinge flex closed. The tab runs round the barrels closed with
-# this much over, so it never holds the book open. Open flat the spare
-# folds into the spine as the flex does.
-LEATHERETTE_WRAP_SLACK = 1.0
 # print: an inner frame's play on its screws, which its opening allows for.
 FRAME_PLAY = 0.3
-
-# Scoring jig for the clear sheet (Albert, 2026-10-25, dip-3wu). 0.6 mm
-# acrylic is past the H2D blade's 0.5 mm limit, so it is scored by hand and
-# snapped. Each cut has its own bar: its hook catches a straight edge of the
-# sheet and the knife runs along its far edge, so the piece is the bar's
-# width. Cut order: a strip the cover's length off the sheet's short side,
-# both covers off the strip, then the window from the offcut.
-SHEET_SIZE = (304.8, 203.2)  # print: 12 x 8 inch picture-frame acrylic (Albert, 2026-10-25)
-JIG_THICKNESS = 3.0  # print
-JIG_HOOK_WIDTH = 2.0  # print: hook lip in plan
-JIG_HOOK_DROP = 0.4  # print: under the thinnest sheet (0.5 mm PETG), so the bar sits flat on it
-JIG_OVERRUN = 5.0  # print: bar past each end of the score line, so the knife starts off the sheet
 
 # --------------------------------------------------------------------------
 # M2 CNC case (dip-s5l.19), built in cnc_case.py as a direct port of the
@@ -1178,7 +1145,7 @@ CNC_FLEX_RELEASE = 1.50
 CNC_FLEX_RADIUS = 2.10
 CNC_HINGE_FLEX_LENGTH = 20.5
 # Existing Rev B cable drawings predate the Rev A CNC ledge.
-REV_B_HINGE_FLEX_LENGTHS = (22.6, PRINT_HINGE_FLEX_LENGTH)
+REV_B_HINGE_FLEX_LENGTHS = (22.6, 27.0)
 
 # Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
 # clear of the keep-outs with JLCCNC's cutter round every notch.

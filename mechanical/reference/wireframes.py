@@ -7,13 +7,15 @@ three views under the title. The header's font is macOS's Helvetica Neue.
 """
 
 import math
+from functools import cache
 from pathlib import Path
 
-from build123d import Compound, GeomType, Location
+from build123d import Compound, Edge, Face, GeomType, Location, Vector
 from PIL import Image, ImageDraw, ImageFont
 
 import case
 import params as p
+import print_route
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site" / "img"
@@ -24,23 +26,42 @@ HIDDEN = "#8a8b86"
 WIDTH = 900
 
 
+def glass():
+    z = case.cover_ledge_z() + p.PRINT_COVER_TAPE
+    return case.slab(case.cover_outline(), z, z + p.PRINT_COVER_SHEET)
+
+
+@cache
 def pieces(half):
-    out = [case.tray(half), case.bezel(half), case.frame(half), case.board_slab(half), case.panel(half)]
+    out = [case.tray(half), case.bezel(half), case.frame(half), case.board_slab(half), case.panel(half), glass()]
     out += [case.plunger(half, name) for name in p.SWITCHES[half]]
     if half == "A":
-        out.append(case.front_frame())
+        z = case.window_seat_z() - p.PRINT_COVER_TAPE
+        out += [case.front_frame(), case.slab(case.window_outline(), z - p.PRINT_WINDOW_SHEET, z)]
+    panel = case.leatherette_face(half) + case.rect(
+        0, p.LEATHERETTE_EDGE_INSET + p.LEATHERETTE_RIM_WIDTH, *case.leatherette_wrap_tab()
+    )
+    top = case.Z_FACE - p.LEATHERETTE_TAPE
+    out += [case.leatherette_rim_wrap(half), case.slab(panel, top - p.LEATHERETTE_THICKNESS, top)]
     return out
 
 
 def book(angle):
     a = [case.place_a(s, angle) for s in pieces("A")]
-    return Compound(children=a + pieces("B"))
+    lo, hi = case.leatherette_wrap_tab()
+    points = print_route.wrap_path(angle)[0]
+    # The bridge is a continuous surface. Avoid drawing a line at each sample.
+    edge = Edge.make_spline_approx([Vector(x, lo, z) for x, z in points], tol=0.01)
+    bridge = Face.extrude(edge, (0, hi - lo, 0))
+    pins = [case.along_y(0.75, y, y + case.pin_reach(), *case.hinge_axis())
+            for y in (case.BOTTOM, case.TOP - case.pin_reach())]
+    return Compound(children=a + pieces("B") + pins + [bridge, print_route.flex_envelope(angle)])
 
 
 def exploded():
-    """Half B pulled apart along Z, bottom to top: tray, board, bezel, panel, frame."""
-    order = [case.tray("B"), case.board_slab("B"), case.bezel("B"), case.panel("B"), case.frame("B")]
-    gap = 24
+    """Half B, from the tray to the tempered glass and its retaining frame."""
+    order = [case.tray("B"), case.board_slab("B"), case.bezel("B"), case.panel("B"), glass(), case.frame("B")]
+    gap = 21
     return Compound(children=[s.moved(Location((0, 0, i * gap))) for i, s in enumerate(order)])
 
 
@@ -111,8 +132,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     views = [
         svg(book(140), (0.55, -0.45, 1), (0, 1, 0), "open", "dyad.ink open at a reading angle, wireframe"),
-        svg(book(0), (1, -1.2, 1.1), (0, 0, 1), "closed", "dyad.ink closed, wireframe"),
-        svg(exploded(), (1, -1.3, 0.9), (0, 0, 1), "exploded", "One half of dyad.ink exploded: tray, board, bezel, panel, frame"),
+        svg(book(print_route.closed_angle()), (1, -1.2, 1.1), (0, 0, 1), "closed", "dyad.ink closed, wireframe"),
+        svg(exploded(), (1, -1.3, 0.9), (0, 0, 1), "exploded", "One half of dyad.ink exploded: tray, board, bezel, panel, glass, frame"),
     ]
     hero(views)
 

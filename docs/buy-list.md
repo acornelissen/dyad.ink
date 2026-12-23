@@ -2,21 +2,21 @@
 
 Everything you need to build one dyad.ink Rev A in its FDM-printed case. Prices are in GBP including VAT, read in October/November 2026. Stock and prices move: recheck at checkout.
 
-You will also need: a microSD card, USB-C cable, a multimeter, a soldering iron and fine wire, a 3D printer (0.4 mm nozzle, PETG or PLA), 1.5 mm drill bit, and M1.6 and M2 taps.
+You will also need: a microSD card, USB-C cable, a multimeter, a soldering iron and fine wire, a printer with a hardened 0.4 mm nozzle, 1.5 mm and 1.6 mm drill bits, a pin vice and an M2 heat-set insert tip.
 
 ---
 
 ## Boards and flex
 
-Order the assembled boards and the hinge flex from NextPCB. The production packages are in `hardware/*/production/nextpcb/`.
+Order the assembled boards from NextPCB. The production packages are in `hardware/*/production/nextpcb/`.
 
 | Item | Source | Qty per device |
 |---|---|---|
 | Main board, assembled | NextPCB PCBA, `hardware/main/production/nextpcb/` | 1 |
 | Half B board, assembled | NextPCB PCBA, `hardware/half-b/production/nextpcb/` | 1 |
-| Hinge flex, 36 mm | NextPCB flex, `hardware/hinge-flex/production/nextpcb-flex-36/` | 1 |
+| FDM hinge flex, 25 mm tip to tip | Rev A, 24 contacts. Confirm the [25 mm KiCad layout](../hardware/hinge-flex/hinge-flex-25.kicad_pcb) is released before ordering. | 1 |
 
-The flex must be **rolled-annealed copper** (not electrodeposited) for the hinge's repeated bending. Single-sided, 0.1 mm, adhesiveless RA, coverlay on one side, PI stiffener 0.25 mm at both ends, ENIG. See the [flex order form notes](#flex-order-notes) below for the full field list.
+Use **rolled-annealed copper** for the hinge’s repeated bending. The [FDM routing study](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) assumes a 0.07 mm body. Verify the stack and contact thickness before ordering. The [earlier order notes](#flex-order-notes) describe a 0.1 mm build.
 
 NextPCB's minimum order is 5 boards. Order spare flexes: they are a wear item (spec 11).
 
@@ -47,7 +47,7 @@ NextPCB's minimum order is 5 boards. Order spare flexes: they are a wear item (s
 
 - **Battery wiring:** red to J4 pin 1, black to pin 3, NTC to pin 2. The NTC return and black lead share one splice no more than 14 mm from the contact (see `schematic.md` J4). Use AWG 28 leads.
 - **Battery plug:** JST SH, 1.0 mm pitch, 3-pin. The board carries a Megastar ZX-SH1.0-3PWT clone; generic SH 1.0 pre-crimped leads work. Buy or crimp an SHR-03V-S housing with SSH-003T-P0.2-H contacts, or use a compatible clone.
-- **Antenna placement:** the printed case is RF-transparent. Stick the antenna to the inside of a face near Half A's top edge, 10 mm clear of metal (MCU-03). The cable covers 110 to 136 mm to U1's U.FL.
+- **Antenna placement:** the printed case is RF-transparent. Fit the antenna in Half A’s top pocket, with its 150 mm cable leaving near the spine. Follow the [assembly guide](print-case-assembly.md) for the route to U1.
 
 ---
 
@@ -55,9 +55,10 @@ NextPCB's minimum order is 5 boards. Order spare flexes: they are a wear item (s
 
 | Item | Source | Per device | Notes |
 |---|---|---|---|
-| Panel cover, tempered glass | [AliExpress](https://www.aliexpress.com/item/1005012988087817.html), 117 x 65 mm option | 2 | Nominal 0.3 mm; measure on arrival |
-| Cover display window, tempered glass | Same listing, 75 x 50 mm option | 1 | May arrive as 75 x 50, not 75 x 49 as listed |
+| Panel cover, tempered glass | [AliExpress](https://www.aliexpress.com/item/1005012988087817.html), 117 × 65 mm option | 2 | Allow 0.30 mm in the model. Measure the bare glass after stripping. |
+| Cover display window, tempered glass | Same listing, 75 × 49 mm option | 1 | Measured 75 × 50 mm, 0.40 mm with silicone and 0.30 mm bare. Verify your piece. |
 
+- **Hot air gun.** Warm each loose protector away from the reader and cell so the silicone adhesive peels off without damaging the glass. Let all three pieces cool before measuring and fitting.
 - **Do not use matte or non-glare glass** (SUN-07): across the air gap it hazes the page.
 
 ---
@@ -66,7 +67,7 @@ NextPCB's minimum order is 5 boards. Order spare flexes: they are a wear item (s
 
 Print the case from the STLs this repo generates. Run `mise run case` to build them into `mechanical/exports/case/`.
 
-**Material:** PETG or PETG-CF on a 0.4 mm nozzle. PLA works for a first fit check but creeps over time.
+**H2D materials.** Use PETG-CF with PLA support interfaces, a hardened 0.4 mm nozzle and 0.2 mm layers. Set 900 mm³ flushing volume in each direction between PETG-CF and PLA.
 
 ### Printed parts (per device)
 
@@ -79,8 +80,9 @@ Print the case from the STLs this repo generates. Run `mise run case` to build t
 | rim-a-wrap, rim-b-wrap | 1 each | Rims open across the hinge bridge |
 | button-page | 4 | Page turn buttons (2 per side) |
 | button-top | 2 | MENU and SELECT |
+| jig-5-display | 1 | Positions the cover display on its four rear pads |
 
-Use the [assembly guide](print-case-assembly.md) for the field build with the taped hinge flex and one-piece wrap.
+Use the [assembly guide](print-case-assembly.md) for the 8.10 mm FDM hinge with the taped 25 mm flex and original one-piece wrap. This iteration needs physical verification.
 
 ### Case hardware
 
@@ -92,8 +94,12 @@ Use the [assembly guide](print-case-assembly.md) for the field build with the ta
 | Hinge pins | 1.5 mm piano wire | 2 | Cut to 16.5 mm and file ends square |
 | Closure magnets | N52 discs, 5 × 2 mm | 4 | Two per half |
 | Hall trigger magnets | N52 discs, 6 × 2 mm | 2 | Stack in Half B |
-| Clamp pads | 2 mm foam tape | 2 | Trim beside the boards |
+| Hinge flex retention | Strong adhesive tape | 2 strips | Leave 0.85 mm free inboard of each spine face |
 | Outer wrap | 0.5 mm leatherette | 1 | Cut from `leatherette-wrap.dxf` |
+| Display pads | Double-sided foam tape | 4 | About 2 × 5 mm each. Measure the stack before choosing pad thickness. |
+| Transfer tape | Thin adhesive film | As needed | Panels, boards and leatherette faces |
+| Window tape | About 0.10 mm double-sided tape | As needed | Around the aperture on the printed ledge |
+| Adhesives | Epoxy or CA, gel CA | As needed | Magnets, loose retaining pins if needed, and rim bodies |
 
 ---
 
@@ -115,7 +121,7 @@ These are not part of the build, but useful for development and verification.
 
 ### Flex order notes
 
-When ordering the hinge flex from NextPCB, use these field values:
+These historical NextPCB settings predate the current FDM hinge. Do not submit them for the 25 mm trial cable.
 
 | Field | Value |
 |---|---|

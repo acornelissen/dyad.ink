@@ -203,9 +203,8 @@ def test_rev_b_keeps_rev_a_flex_path_across_the_spine():
     assert model.hinge_axis() == pytest.approx((-3.0, 8.6))
 
 
-def test_rev_b_flex_comes_in_each_case_length():
-    # The CNC case's 22.6 (cnc_case.flex_path 21.6 plus HINGE_FLEX_SLACK) and
-    # the print case's 27.0 (frames variant, dip-3jm.36), as on Rev A.
+def test_rev_b_study_keeps_its_own_cable_lengths():
+    # Rev B connector layout study, independent of both Rev A hinge sweeps.
     assert p.REV_B_HINGE_FLEX_LENGTHS == (22.6, 27.0)
 
 

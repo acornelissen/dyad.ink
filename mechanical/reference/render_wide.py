@@ -44,13 +44,16 @@ def mesh(path, *shapes):
             k += len(vertices)
 
 
-def heads(points, z, front=False):
+def heads(points, z, front=False, diameter=3.0):
     s = Cone(0.8, 1.5, 0.7, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for a in [0, 90]:
         s -= Pos(0, 0, 0.56) * Rot(0, 0, a) * Box(1.78, 0.31, 0.6)
+    if diameter != 3.0:
+        s = s.scale(diameter / 3.0)
     if front:
         s = s.mirror(Plane.XY)
-    return [Pos(x, y, z + (0.71 if front else -0.71)) * s for x, y in points]
+    depth = 0.7 * diameter / 3.0 + 0.01
+    return [Pos(x, y, z + (depth if front else -depth)) * s for x, y in points]
 
 
 def parts(out):
@@ -82,6 +85,10 @@ def parts(out):
         save("screws", *heads(m.frame_screw_points(h), m.Z_RIM + m.lift(h)))
         save("bolts", *heads(m.bezel_screw_points(h), m.Z_BEZEL_TOP + m.lift(h)))
 
+    grain(out)
+
+
+def grain(out):
     rng = np.random.default_rng(4)
     x = np.zeros((1024, 1024))
     for n, v in [(64, 0.15), (170, 0.24), (330, 0.23), (800, 0.12)]:
@@ -95,21 +102,25 @@ def parts(out):
 
 
 def ribbons(out, i, angle):
-    f, w = cnc_route.route(angle)
+    ribbon_meshes(out, i, cnc_route.route(angle), m.wrap_tab(), m.flex_span())
+
+
+def ribbon_meshes(out, i, paths, tab, flex_span):
+    f, w = paths
     for label, arr, width, (lo, hi) in [
-        ("leather", w, p.LEATHERETTE_THICKNESS, m.wrap_tab()),
+        ("leather", w, p.LEATHERETTE_THICKNESS, tab),
         (
             "flex",
             f,
             p.HINGE_FLEX_THICKNESS,
             (
-                np.mean(m.flex_span()) - p.HINGE_FLEX_WIDTH / 2,
-                np.mean(m.flex_span()) + p.HINGE_FLEX_WIDTH / 2,
+                np.mean(flex_span) - p.HINGE_FLEX_WIDTH / 2,
+                np.mean(flex_span) + p.HINGE_FLEX_WIDTH / 2,
             ),
         ),
     ]:
         line = LineString(arr)
-        print(angle, label, line.length, lo, hi)
+        print(i, label, line.length, lo, hi)
         poly = line.buffer(width / 2, cap_style="flat", join_style="mitre")
         assert poly.is_valid and not poly.interiors
         sec = Plane.XZ * Polygon(*list(poly.exterior.coords)[:-1], align=None)
@@ -135,7 +146,7 @@ def mat(v, a=0.35):
     }
 
 
-def render(out, dest, i, angle, detail, width=1440, samples=52):
+def render(out, dest, i, angle, detail, width=1440, samples=52, *, fdm=False):
     black = mat([0.042, 0.049, 0.058], 0.38)
     mats = {
         "button": mat([0.075, 0.084, 0.093]),
@@ -160,6 +171,11 @@ def render(out, dest, i, angle, detail, width=1440, samples=52):
         screws=mat([0.36, 0.36, 0.36], 0.23),
         bolts=mat([0.36, 0.36, 0.36], 0.23),
     )
+    if fdm:
+        charcoal = mat([0.034, 0.040, 0.046], 0.41)
+        mats.update(
+            tray=charcoal, bezel=charcoal, frame=charcoal, front=charcoal, rim=charcoal
+        )
     hide = mat([0.176, 0.065, 0.031], 0.44)
     mats["hide"] = {
         "type": "bumpmap",
@@ -168,7 +184,8 @@ def render(out, dest, i, angle, detail, width=1440, samples=52):
         "bsdf": hide,
     }
     if detail:
-        target = [0, np.mean(m.flex_span()), {0: 3, 90: 5, 180: 7}[i]]
+        span_y = c.flex_span() if fdm else m.flex_span()
+        target = [0, np.mean(span_y), {0: 3, 90: 5, 180: 7}[i] + (1.5 if fdm else 0)]
         vec = {0: [0.38, -0.65, 1.7], 90: [0.25, -0.65, 1.7], 180: [0.28, -0.89, 1.62]}[
             i
         ]
@@ -181,6 +198,8 @@ def render(out, dest, i, angle, detail, width=1440, samples=52):
             180: [0.28, -0.89, 1.62],
         }[i]
         span = {0: 100, 90: 106, 180: 110}[i]
+    if fdm:
+        span *= 1.06
     cam = T.look_at(
         origin=np.array(target) + np.array(vec) * 175, target=target, up=[0, 1, 0]
     ) @ T.scale([span, span, 1])
@@ -214,14 +233,16 @@ def render(out, dest, i, angle, detail, width=1440, samples=52):
             @ T.scale([size * 3, size * 3, 1]),
             "emitter": {"type": "area", "radiance": color([power] * 3)},
         }
-    loc = T.rotate([0, 1, 0], 90 + angle / 2) @ T.translate([-m.AX, 0, -m.AZ])
+    ax, az = c.hinge_axis() if fdm else (m.AX, m.AZ)
+    lift = 0.0 if fdm else m.lift("A")
+    loc = T.rotate([0, 1, 0], 90 + angle / 2) @ T.translate([-ax, 0, -az])
 
     for path in sorted(out.glob("[AB]*.obj")):
         half = path.stem[0]
         tr = (
             loc
             if half == "B"
-            else T.scale([-1, 1, 1]) @ loc @ T.translate([0, 0, -m.lift("A")])
+            else T.scale([-1, 1, 1]) @ loc @ T.translate([0, 0, -lift])
         )
         scene[path.stem] = {
             "type": "obj",

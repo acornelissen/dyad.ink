@@ -1,8 +1,7 @@
-"""The print case's small hinge (Albert, 2026-11-27): a barrel as small as
-the 1.5 mm pins allow, its axis as near the spine as the other half's
-knuckles allow, so nothing of the hinge turns inside the spine face. The
-frames run out to it and take two screws along the spine, where they bulged
-and kept the book from closing.
+"""The FDM case retains its small barrels on 1.5 mm pins. Their spacing
+when flat gives the cable room to roll between the halves. The frames
+take two screws along the spine, where they bulged and kept the book
+from closing.
 """
 
 import math
@@ -28,19 +27,14 @@ def test_barrel_is_five_mm_with_four_lines_round_the_run_bore():
     assert (p.PRINT_BARREL_DIAMETER - p.PIN_BORE_RUN) / 2 >= 4 * LINE
 
 
-def test_other_halfs_sweep_passes_through_each_rims_spine_corner():
-    """The axis is as near the spine as it can be: the other half's knuckles
-    turn SWEEP_GAP clear of the corner where the spine face meets the rim,
-    and further from everything else of the half."""
+def test_open_gap_keeps_the_barrel_sweep_clear_of_the_rim():
+    assert -2 * AX == pytest.approx(8.1)
     assert AZ == pytest.approx(case.Z_RIM + p.PRINT_HINGE_RAISE)
-    assert math.hypot(AX, case.Z_RIM - AZ) == pytest.approx(R + p.SWEEP_GAP)
-    assert AX < -(R + p.SWEEP_GAP) * 0.9
+    assert math.hypot(AX, case.Z_RIM - AZ) >= R + p.SWEEP_GAP
 
 
-def test_spine_stands_half_as_proud_closed():
-    standard = p.HINGE_AXIS_OFFSET + p.HINGE_BARREL_DIAMETER / 2
-    assert -AX + R == pytest.approx(5.24, abs=0.01)
-    assert -AX + R < standard * 0.65
+def test_closed_spine_projection():
+    assert -AX + R == pytest.approx(6.55)
 
 
 @pytest.mark.parametrize("half", HALVES)
