@@ -1,6 +1,6 @@
 # First aluminium case
 
-**A-02 supersedes A-01 for JLCCNC engineering review (dip-s5l.28).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
+**A-03 supersedes A-02 for the wider CNC hinge (dip-naa).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
 
 [Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version.
 
@@ -25,9 +25,11 @@ Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 ×
 
 ### Cable choice
 
-The [Rev A connector section and sweep](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) give 1.50 mm nominal insertion per end. The A-02 path peaks at 19.44 mm near 46.6° and falls to 13.47 mm flat. A 20.5 mm trial leaves 1.06 mm at peak and 7.03 mm flat. The margin over the 1 mm allowance is only 0.06 mm. Check for walkout on the bench (dip-3jm.39).
+The [Rev A connector section](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) gives 1.50 mm nominal insertion per end. A-03 moves the axis to 3.175 mm outside each spine, 81.975 mm from the fore edge. Use the matching trays together. The open gap is 6.35 mm and the barrel projects 5.15 mm closed.
 
-The path is a planar estimate. The two socket centres differ by 0.60 mm along the spine. The simple circular open loop enters the bezels. A tangent U fold at full length clears the metal with R0.55 at the exits and R1.35 at the crown. Both fall short of 30 times the 0.07 mm trial thickness. Verify actual cable construction, folding and fatigue before treating this as a production design.
+Keep the 20.50 mm cable. With the bend free to start 1.50 mm inside the slot, 2.95 mm stays flat at each end. The shortest R2.10 path at that limit peaks at 19.483 mm near 76.54°, leaving 1.017 mm nominal reserve. Clamping to the spine edge would lose that reserve. The modeled full-length fold lifts off 0.12 to 1.25 mm inside each half. The curved section can travel further if pulled. Keep the original 0.60 mm lateral jog.
+
+`tests/test_cnc_route.py` checks the trial section at 0.1° intervals from 0° to 180°, plus −0.1° and the closed stop. The 0.07 mm cable stays at least 0.33 mm from the 0.50 mm wrap. The crown clears the rim by only 0.095 mm flat. Both values are nominal. The 13.1 mm wide cable envelope also clears both boards and the metal solids at closure, 45°, 90°, 150° and 180°. These are prescribed planar folds. They cannot predict springback, natural fold direction, twist, creep or fatigue.
 
 The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 27 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
@@ -35,7 +37,7 @@ The tracked 22.6 mm board in `hardware/hinge-flex` is for Rev B. The current Rev
 
 The CNC wrap supersedes the two separate skins. Use the [CNC pattern and fitting instructions](../mechanical/reference/README.md#m2-cnc-case). Check the trays against the revision with the 14.1 mm opening and the local break through each 2 mm border. The earlier resin set cannot validate these features.
 
-For dip-s5l.25, check cable retention first without the wrap, then with it taped in place. The 20.5 mm trial bridge assumes a 20.5 mm cable with 11.6 mm between exits. Watch the first few degrees for tension. Open slowly through 90° to 180° and watch for a crease, chafing, socket movement or a trapped edge. Try it on a table too. The old fold study predates the asymmetric stack. Measure the actual assembly before approving the cut length or ordering metal.
+For dip-s5l.25, check cable retention first without the wrap, then with it taped in place. Leave the 20.5 mm bridge loose. Guide it into two inward folds with a central valley. The simulated wrap bend radius reaches 0.72 mm flat. Check the material takes that fold without a permanent crease. Watch the first few degrees for tension. Open slowly through 90° to 180° and watch for a crease, chafing, socket movement or a trapped edge. Try it on a table too. Watch for a single fold pressing on the cable or a valley touching the table. Measure the actual assembly before approving the cut length or ordering metal.
 
 ## Rev A drawing review
 
@@ -48,6 +50,6 @@ Run `mise run cnc:order` and match the outputs to the [model notes](../mechanica
 | Each bezel | 10 through | Inner frame, M1.6 × 2 | 1.0 mm |
 
 - Reconcile 34 taps and 34 countersinks across seven metal parts. Verify usable full threads, drill tip and tap runout on the four outside bosses. The outside bosses now have 1.5 mm beyond nominal screw reach. The inside tray taps have just 0.5 mm below the specified full thread. Confirm flush heads on the 1 mm frames.
-- Agree finished limits for panel seats, button bores and coaxial hinge bores. The 1.50/1.55 mm CAD sizes have A-02 finished limits of 1.498–1.503 and 1.550–1.570 respectively. Check actual 1.5 × 16 mm dowels and agree a fit after anodising. Ask how the shop will hold the thin frames flat and protect the 0.6 mm glass laps.
+- Agree finished limits for panel seats, button bores and coaxial hinge bores. The 1.50/1.55 mm CAD sizes have A-03 finished limits of 1.498–1.503 and 1.550–1.570 respectively. Check actual 1.5 × 16 mm dowels and agree a fit after anodising. Ask how the shop will hold the thin frames flat and protect the 0.6 mm glass laps.
 - Identify the accepted thin regions around USB-C and end threads. Review the microSD roof, magnet skins and cutter radii. Specify long-axis brush, clear anodise and masked ground contacts per MEC-01. Confirm the measured covering stack against the 0.6 mm recess.
 - Rehearse revised geometry under MEC-09. Keep drawings, inspection dimensions, quote and approved exceptions together. On the first metal set, inspect before assembly, then check hinge motion, continuity, Hall sensing and antenna RSSI against the same board outside the case.

@@ -1,0 +1,79 @@
+"""CNC rolling fold, sampled every tenth of a degree plus the fore-rim stop."""
+
+import math
+
+import numpy as np
+from shapely import LineString, box
+
+import case
+import cnc_case as c
+import params as p
+from cnc_route import MID, endpoint, route
+
+
+def test_fixed_length_rolling_route():
+    assert -2 * c.AX == 6.35
+    assert p.CNC_HINGE_FLEX_LENGTH == p.CNC_WRAP_RUN == 20.5
+    assert p.CNC_FLEX_RADIUS >= 30 * p.HINGE_FLEX_THICKNESS - 1e-9
+    assert p.REV_A_HINGE_TIP - p.CNC_FLEX_RELEASE >= 2.8
+    # Conservative rectangular sections over the full free width of the slot.
+    # The steel, knuckles and feet lie outside it. The Rev A PCB starts at 1.7.
+    obstacles = [
+        box(0, c.Z_RECESS, 1.5, model_slot_floor()),
+        box(1.5, -2, 5, model_slot_floor()),
+        box(0, c.Z_PCB_B, 10, c.Z_RIM + c.lift("A")),
+        box(1.7, c.Z_PCB_F, 10, c.Z_PCB_B),
+    ]
+    ft, wt = p.HINGE_FLEX_THICKNESS / 2, p.LEATHERETTE_THICKNESS / 2
+    for angle in [c.closed_angle(), -0.1, *np.arange(1801) / 10]:
+        flex, wrap = route(angle)
+        for path, length, x, z, half in [
+            (
+                flex,
+                p.CNC_HINGE_FLEX_LENGTH,
+                p.REV_A_HINGE_TIP,
+                case.hinge_cable_z(),
+                ft,
+            ),
+            (wrap, p.CNC_WRAP_RUN, 0, MID, wt),
+        ]:
+            line = LineString(path)
+            assert line.is_simple, angle
+            assert abs(line.length - length) < 0.002, angle
+            assert np.allclose(path[0], [x, z])
+            assert np.allclose(path[-1], endpoint(angle, x, z), atol=1e-7, rtol=0), (
+                angle
+            )
+            # A folded ribbon overlapping itself loses area in the union.
+            assert (
+                line.buffer(half, cap_style="flat").area
+                > 2 * half * line.length - 0.002
+            ), angle
+            t = math.radians(angle)
+            inverse = np.array(
+                [[math.cos(t), math.sin(t)], [math.sin(t), -math.cos(t)]]
+            )
+            local_a = LineString((path - endpoint(angle, 0, 0)) @ inverse)
+            for local in (line, local_a):
+                assert all(
+                    local.distance(solid) > half + 0.09 for solid in obstacles
+                ), angle
+        assert LineString(flex).distance(LineString(wrap)) > ft + wt + 0.30, angle
+        # Fit circumcircles through consecutive samples on the free cable.
+        v = np.diff(flex, axis=0)
+        a, b = v[:-1], v[1:]
+        twice_area = abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])
+        sides = (
+            np.linalg.norm(a, axis=1)
+            * np.linalg.norm(b, axis=1)
+            * np.linalg.norm(a + b, axis=1)
+        )
+        assert np.all(2 * twice_area * (2.1 - 1e-6) <= sides), angle
+    assert max(flex[:, 1]) + ft < c.Z_RIM - 0.09
+    assert min(wrap[:, 1]) - wt >= -c.lift("A") - 1e-6
+
+
+def model_slot_floor():
+    import model
+
+    return model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW

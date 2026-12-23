@@ -1,21 +1,21 @@
 """The M2 CNC case's hinge (MEC-04, MEC-15, PHY-04, dip-s5l.19): the
 print's small pin hinge in metal. Three knuckles at each end, a hardened
-dowel through each end, pressed into one half's knuckles and running in the
-other's; the barrel as small as its pin and MEC-07 allow, its axis as near
-the spine as the other half's knuckles allow, so nothing turns inside the
-spine face. Stop feet set 180 degrees and the rims 0 (dip-ctw).
+dowel through each end, pressed into one half's knuckles and running in
+the other half. The barrel follows the pin and MEC-07. The axis sets a 6.35 mm
+open gap. The stop feet meet at 180 degrees and the rims at 0 (dip-ctw).
 """
 
 import functools
 import math
+from itertools import pairwise
 
 import pytest
+from test_cnc_case import inside, overlap
 
 import case
 import cnc_case
 import model
 import params as p
-from test_cnc_case import inside, overlap
 
 HALVES = ["A", "B"]
 AX, AZ = cnc_case.AX, cnc_case.AZ
@@ -51,20 +51,16 @@ def test_barrel_is_as_small_as_its_pin_and_mec07_allow():
     assert R == pytest.approx(max(p.CNC_PIN_BORE_PRESS, p.CNC_PIN_BORE_RUN) / 2 + W)
 
 
-def test_other_halfs_sweep_passes_through_each_rims_spine_corner():
-    """MEC-04: the axis is as near the spine as it can be: the other half's
-    knuckles turn CNC_SWEEP_GAP clear of the corner where the spine face
-    meets the rim, CNC_HINGE_RAISE above the rim."""
+def test_open_spine_gap_for_rolling_flex_clears_knuckles():
+    """Provide 6.35 mm between spine faces at 180 degrees for the R2.10 fold."""
+    assert -2 * AX == pytest.approx(6.35)
     assert AZ == pytest.approx(cnc_case.Z_RIM + p.CNC_HINGE_RAISE)
-    assert math.hypot(AX, cnc_case.Z_RIM - AZ) == pytest.approx(R + p.CNC_SWEEP_GAP)
+    assert math.hypot(AX, cnc_case.Z_RIM - AZ) >= R + p.CNC_SWEEP_GAP
 
 
-def test_spine_stands_under_half_as_proud_closed():
-    """Closed, the spine stands the axis offset and the barrel's radius past
-    the spine edge, against PHY-01's 7.2 for the 11 mm barrel."""
-    proud = -AX + R
-    assert proud == pytest.approx(4.25, abs=0.01)
-    assert proud < 7.2 * 0.6
+def test_closed_spine_projection_with_wide_hinge():
+    """The wider axis moves the barrel outward while keeping the same dowels."""
+    assert -AX + R == pytest.approx(5.15)
 
 
 def test_hinge_raise_lets_the_fore_rims_close():
@@ -73,7 +69,7 @@ def test_hinge_raise_lets_the_fore_rims_close():
     the lever from the axis to the fore-edge over that to the corner."""
     corner = math.hypot(AX, cnc_case.Z_RIM - AZ)
     lever = (cnc_case.FORE - AX) / corner
-    assert lever > 30
+    assert 25 < lever < 27
     assert 2 * p.CNC_HINGE_RAISE >= 0.2
     assert cnc_case.closed_angle() < 0
 
@@ -112,7 +108,7 @@ def test_knuckles_are_the_prints_three_at_each_end():
     assert layout[-1][2] == pytest.approx(cnc_case.TOP_Y)
     f0, f1 = cnc_case.flex_span()
     assert layout[2][2] == pytest.approx(f0) and layout[3][1] == pytest.approx(f1)
-    for (_, _, a1), (_, b0, _) in zip(layout, layout[1:]):
+    for (_, _, a1), (_, b0, _) in pairwise(layout):
         assert b0 - a1 >= p.CNC_KNUCKLE_GAP - 1e-9 or b0 > f0
 
 
@@ -277,53 +273,31 @@ def test_offset_parallel_exits_use_internal_tangent():
     assert math.hypot(4.5456, 0.5) < length < 4.574
 
 
-def test_flat_flex_has_a_tangent_route_between_both_bezels():
-    """One possible U fold. The circular estimate above bulges into the bezels.
-    Use two quarter turns into the slots and a rounded crown with a flat top.
-    This checks space and developed length, not fatigue or the natural fold.
-    """
-    exit_r, crown_r, span = 0.55, 1.35, 2.15
-    t = p.HINGE_FLEX_THICKNESS / 2
-    assert min(exit_r, crown_r) >= p.HINGE_FLEX_MIN_BEND
-    y0, y1 = cnc_case.flex_span()
-    y0, y1 = y0 + p.CNC_FLEX_GAP, y1 - p.CNC_FLEX_GAP
-    z_b = case.hinge_cable_z()
-    z_a = z_b - cnc_case.lift("A")
-    inset = span + exit_r + AX
-    assert 0 < inset < p.MIN_WALL
-    straight = p.REV_A_HINGE_TIP - inset
-    top_run = 2 * (span - crown_r)
-    legs = p.CNC_HINGE_FLEX_LENGTH - 2 * straight - math.pi * (exit_r + crown_r) - top_run
-    shoulder = (legs + z_a + z_b) / 2 + exit_r
-    peak = shoulder + crown_r
-    assert shoulder > z_b + exit_r
-    assert peak + t < cnc_case.Z_RIM
+@pytest.mark.parametrize("angle", [cnc_case.closed_angle(), 45, 90, 150, 180])
+def test_rolling_flex_clears_metal_and_boards(angle):
+    from cnc_route import flex_envelope
 
-    def turn(x, z, radius, dx, dz):
-        ring = case.along_y(radius + t, y0, y1, x, z) - case.along_y(radius - t, y0 - 1, y1 + 1, x, z)
-        return ring & case.box(*sorted((x, x + 2 * dx)), y0, y1, *sorted((z, z + 2 * dz)))
-
-    route = [case.box(AX - top_run / 2, AX + top_run / 2, y0, y1, peak - t, peak + t)]
-    for side, z in ((-1, z_a), (1, z_b)):
-        x = AX + side * span
-        route.extend([
-            turn(x + side * exit_r, z + exit_r, exit_r, -side, -1),
-            case.box(x - t, x + t, y0, y1, z + exit_r, shoulder),
-            turn(x - side * crown_r, shoulder, crown_r, side, 1),
-        ])
-    for metal in (whole("B"), cnc_case.place_a(whole("A"), 180)):
-        for piece in route:
-            assert overlap(piece, metal) < 1e-6
-
-
-def test_closed_trial_flex_clears_leatherette_and_both_halves():
-    lo, hi = cnc_case.flex_span()
-    run = p.CNC_HINGE_FLEX_LENGTH - 2 * p.REV_A_HINGE_TIP
-    flex = cnc_case.closed_bridge(
-        case.hinge_cable_z(), p.HINGE_FLEX_THICKNESS, run, lo + p.CNC_FLEX_GAP, hi - p.CNC_FLEX_GAP
-    )
+    flex = flex_envelope(angle)
     assert flex.is_valid
-    assert flex.volume == pytest.approx(run * p.HINGE_FLEX_THICKNESS * (hi - lo - 2 * p.CNC_FLEX_GAP))
-    assert flex.distance_to(cnc_case.closed_wrap()) > 0.1
-    assert overlap(flex, whole("B")) < 1e-6
-    assert overlap(flex, cnc_case.place_a(whole("A"), cnc_case.closed_angle())) < 1e-6
+    width = p.HINGE_FLEX_WIDTH + abs(p.HINGE_CONN_Y["B"] - p.HINGE_CONN_Y["A"])
+    assert flex.volume == pytest.approx(width * p.CNC_HINGE_FLEX_LENGTH * p.HINGE_FLEX_THICKNESS, abs=1e-5)
+    for half in HALVES:
+        for solid in [whole(half), case.board_slab(half)]:
+            placed = cnc_case.place_a(solid, angle) if half == "A" else solid
+            assert overlap(flex, placed) < 1e-6
+    if angle == cnc_case.closed_angle():
+        assert flex.distance_to(cnc_case.closed_wrap()) > 0.3
+    if angle == 180:
+        assert flex.bounding_box().max.Z < cnc_case.Z_RIM
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_free_section_matches_rolling_sweep(half):
+    """Verify the section used in test_cnc_route across the wider of the two ribbons."""
+    lo, hi = cnc_case.wrap_tab()
+    for solid in [tray(half), bezel(half), frame(half)]:
+        assert overlap(solid, case.box(-10, 0, lo, hi, -3, 12)) < 1e-6
+    floor = model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW
+    assert overlap(tray(half), case.box(0, 1.5, lo, hi, -1, cnc_case.Z_RECESS)) < 1e-6
+    assert overlap(tray(half), case.box(0, 5, lo, hi, floor, 10)) < 1e-6
+    assert case.board_slab(half).bounding_box().min.X >= 1.7 - 1e-6

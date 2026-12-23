@@ -31,7 +31,7 @@ The print's geometry is the default. What metal changes, each where it is
 built: inside corners take JLCCNC's cutter (opened), so the lip and ledges
 stand a cutter's radius off every keep-out; the screws are tapped M1.6; the
 closure magnets lie under a skin (MEC-17); the page and top bores are centred
-at the original Z. The cover sits in the frame. A-02 exceeds PHY-02.
+at the original Z. The cover sits in the frame. A-03 exceeds PHY-02.
 
 Every cut goes straight in from one side, as a cutter would:
 
@@ -56,6 +56,7 @@ the outer face (the leather border's face, z = 0) towards the inner cover.
 
 import functools
 import math
+from itertools import pairwise
 
 from build123d import (
     Align,
@@ -81,14 +82,13 @@ from build123d import (
     loft,
     offset,
 )
-
 from OCP.BRep import BRep_Tool
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge
 from OCP.BRepOffsetAPI import BRepOffsetAPI_MakeOffset
+from OCP.BRepTools import BRepTools_WireExplorer
 from OCP.GeomAbs import GeomAbs_Arc
 from OCP.ShapeFix import ShapeFix_Face
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
-from OCP.BRepTools import BRepTools_WireExplorer
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 
 import case
@@ -309,11 +309,8 @@ BARREL_R = (max(p.CNC_PIN_BORE_PRESS, p.CNC_PIN_BORE_RUN) + 2 * W) / 2
 
 
 def hinge_axis():
-    """(x, z): CNC_HINGE_RAISE above the rim, as near the spine as the other
-    half's knuckles allow: their sweep passes through each rim's spine
-    corner, so nothing of the hinge turns inside the spine face."""
-    r = BARREL_R + p.CNC_SWEEP_GAP
-    return (-math.sqrt(r**2 - p.CNC_HINGE_RAISE**2), Z_RIM + p.CNC_HINGE_RAISE)
+    """Offset each pin half the flat spine gap, retaining the rim clearance."""
+    return (-p.CNC_OPEN_SPINE_GAP / 2, Z_RIM + p.CNC_HINGE_RAISE)
 
 
 AX, AZ = hinge_axis()
@@ -438,9 +435,15 @@ def closed_angle():
     return -math.degrees(2 * p.CNC_HINGE_RAISE / reach)
 
 
-def flex_path(angle, *, bend_radius=p.HINGE_FLEX_MIN_BEND):
-    """The print's shortest flex path (case.print_flex_path) on this hinge."""
-    return case.print_flex_path(angle, (AX, AZ), a_lift=lift("A"), bend_radius=bend_radius)
+def flex_path(angle, *, bend_radius=p.CNC_FLEX_RADIUS):
+    """Shortest route if the flex lifts off at the inner limit of the slot.
+
+    Translate the section origin to the release line and remove the two
+    lengths now available to bend. cnc_route.rolling models the actual
+    trial length with lift-off moving between the lip and this limit.
+    """
+    x = p.CNC_FLEX_RELEASE
+    return case.print_flex_path(angle, (AX - x, AZ), a_lift=lift("A"), bend_radius=bend_radius) - 2 * x
 
 
 def flex_loop(length=p.CNC_HINGE_FLEX_LENGTH):
@@ -788,7 +791,7 @@ def antenna_cable_route():
 
 def antenna_cable_length():
     route = antenna_cable_route()
-    return sum(math.dist(a, b) for a, b in zip(route, route[1:]))
+    return sum(math.dist(a, b) for a, b in pairwise(route))
 
 
 def antenna_cable_faces():
@@ -796,7 +799,7 @@ def antenna_cable_faces():
     stands on them."""
     hw = case.cable_half_width()
     route = antenna_cable_route()
-    return [case.rect(min(a[0], b[0]) - hw, max(a[0], b[0]) + hw, min(a[1], b[1]) - hw, max(a[1], b[1]) + hw) for a, b in zip(route, route[1:])]
+    return [case.rect(min(a[0], b[0]) - hw, max(a[0], b[0]) + hw, min(a[1], b[1]) - hw, max(a[1], b[1]) + hw) for a, b in pairwise(route)]
 
 
 def antenna_opening():
@@ -1662,5 +1665,8 @@ def closed_book():
             placed.label = name if name.endswith(f" {half}") else f"{name} {half}"
             solids.append(placed)
     solids += pins()
+    from cnc_route import flex_envelope
+
     solids.append(closed_wrap())
+    solids.append(flex_envelope(closed_angle()))
     return Compound(children=solids, label="dyadink M2 CNC case, closed")
