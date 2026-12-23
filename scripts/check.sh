@@ -24,15 +24,15 @@ fail=0
 check_hardware() {
   # --only-group keeps build123d out: this half runs in the KiCad container.
   local run=(uv run --quiet --only-group hardware)
-  local captured=0
 
-  for proj in hardware/main hardware/half-b hardware/hinge-flex hardware/antenna-relay; do
+  for board in $(cat scripts/schematics.txt); do
+    local proj="hardware/$board"
     local sch="$proj/$(basename "$proj").kicad_sch"
     if [[ ! -f "$sch" ]]; then
-      echo "skip: $proj (not captured yet)"
+      echo "missing schematic: $sch" >&2
+      fail=1
       continue
     fi
-    captured=$((captured + 1))
 
     echo "gate: $proj"
     # The sch stage runs KiCad's ERC (SCH-ERC) and the golden netlist
@@ -42,9 +42,7 @@ check_hardware() {
     "${run[@]}" kforge gate --stage sch --repo . --sch "$sch" || fail=1
   done
 
-  if [[ "$captured" == 0 ]]; then
-    echo "note: no schematics captured yet, so no board was checked against the golden netlist"
-  fi
+  [[ -s scripts/schematics.txt ]] || fail=1
 
   echo "tests: golden netlist"
   "${run[@]}" python -m pytest -q hardware/tests || fail=1
