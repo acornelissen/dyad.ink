@@ -18,6 +18,8 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 
 [See the FDM hinge through its travel](docs/images/fdm-hinge.png) · [See the CNC hinge through its travel](docs/images/cnc-hinge.png)
 
+**Rev B boards are routed and quoted.** The [board review](docs/rev-b-order.md) covers the 30-way tab-lock connector, revised power connections and JLCPCB checks. The estimated electronics cost is **£111.27 per set** at five sets, including estimated delivery and VAT. Displays, battery, case and any extra review or fitting fees cost more. No order has been placed. Rev B needs its own case and firmware build.
+
 ## Repository layout
 
 [Documentation index](docs/README.md) · Parts, assembly, CNC review and engineering references.
@@ -38,7 +40,7 @@ Schematics are generated from SKiDL circuits, not drawn by hand. The parametric 
 
 ## Building
 
-Requires [mise](https://mise.jdx.dev/), KiCad 10 and Python 3.12+.
+Requires [mise](https://mise.jdx.dev/), KiCad 10 and Python 3.13+.
 
 ```sh
 mise install && mise run setup   # install tools and Python deps

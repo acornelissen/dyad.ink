@@ -1,6 +1,18 @@
 # Rev B board review and JLCPCB quote
 
-**Quote only.** Five readers need five assembled main boards, five assembled Half B boards and five working 30-way flexes. Quote the two rigid designs separately. The two flex lengths are alternatives for fit checks. Do not buy both in volume.
+**Both boards are routed and quoted. No order has been placed.** [Revision 849ef24](https://github.com/acornelissen/dyad.ink/commit/849ef24) passed the layout and fabrication checks with documented exceptions. Both boards have zero open connections. Half B has zero KiCad design rule violations. The USB-C and flex edge exceptions still need supplier approval.
+
+## Estimated cost
+
+**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. It uses the dimensions of the 22.6 mm flex. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
+
+## Component sides
+
+| Half B | Main |
+| --- | --- |
+| ![Half B with its cell cutout and hinge socket on the right](../site/img/rev-b-half-b.svg) | ![Main with its hinge socket on the left and USB-C at the bottom](../site/img/rev-b-main.svg) |
+
+The two boards face each other at the hinge. The drawings show the pads, silkscreen and milled outlines. Open the [KiCad projects](../hardware/) to inspect the copper routing.
 
 ## Board changes
 
@@ -26,6 +38,10 @@ Use routed edges. Rev A scoring interfered with the overhanging switches. Ask fo
 
 ## Cost and acceptance
 
-Compare the total in GBP including extended part fees, excess components, flex, delivery and tax. The 13 December estimate was £243.62 for main, £108.66 for Half B and £20 shipping before flex and C38. That was the previous layout. Check the current quote for C38 (C6048128) against pre-ordering it into parts stock. Confirm at least ten C24118878 plus assembly allowance. Keep the specified capacitors until effective capacitance under DC bias and body height are verified.
+The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
+
+**C38 is missing from the main assembly quote.** [Seiko CPH3225A, C6048128](https://jlcpcb.com/partdetail/SEIKO_INSTRUMENTSINC-CPH3225A/C6048128) was out of stock. The minimum pre-order was ten. Once stock arrives, match C38 from parts inventory, verify its polarity and recheck the placement and price. Confirm the ten FH34D connectors plus assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
+
+Rev B drives panel B reset on GPIO48. Rev A shares GPIO16 between panels and uses GPIO48 for card detect. Use a Rev B firmware profile before powering the displays. The existing Rev A image and both Rev A cases are incompatible with this layout.
 
 Before power, check the unpowered flex for continuity and isolation from the grounded locks while moving both ends. Pay particular attention to P1 contact 30 and P2 contact 1. Verify cycle life with the actual wrap and tape. Measure battery peak current during dual refresh with WiFi, charging temperature, display rail ripple and standby current on the Rev A reader (dip-lly.14). The connector contact count does not raise the charger's 1.5 A BAT-to-SYS limit.

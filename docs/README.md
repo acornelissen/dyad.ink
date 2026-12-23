@@ -1,6 +1,6 @@
 # dyad.ink documentation
 
-**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. The [Rev B schematic](schematic.md) describes the next board revision.
+**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. For the smaller routed boards, start with the [Rev B board review and quote](rev-b-order.md). Rev B needs its own enclosure and firmware.
 
 ## Choose a Rev A case
 
@@ -21,7 +21,7 @@ Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex lengt
 | --- | --- |
 | [Product specification](spec.md) | Design decisions, [power targets](spec.md#7-power-targets), [verification](spec.md#8-verification) and open questions |
 | [Rev B schematic specification](schematic.md) | Components, pin assignments and connections across the two boards and 30-contact hinge flex |
-| [Rev B board review and quote](rev-b-order.md) | FH34D routing, board dimensions, five-set JLCPCB settings and supplier checks |
+| [Rev B board review and quote](rev-b-order.md) | Board drawings, five-set cost estimate, JLCPCB settings and outstanding fit checks |
 | [Datasheet index](datasheets/README.md) | Vendor document revisions and the design decisions they support. Vendor PDFs are kept locally. |
 | [KiCad projects](../hardware/README.md) | Generate schematics, check layouts and prepare Rev B manufacturing files |
 | [Mechanical model](../mechanical/reference/README.md) | Generate case parts, drawings and patterns, and check [Rev A flex lengths](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) |

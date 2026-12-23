@@ -62,7 +62,7 @@ dyad.ink is a pocketable, book-style e-reader. Two 4.26" e-ink panels face each 
 
 | ID | Requirement | Target |
 |---|---|---|
-| PHY-01 | Size per half | Rev B: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Rev A body dimensions exclude the hinge projection (§3.3). |
+| PHY-01 | Size per half | Rev B enclosure target: 77.6 × 119.3 mm (Albert, 2026-12-11, dip-lly.5). From the Rev B size study on the CNC basis, per half: the spine takes 5.05 mm (hinge sweep, frame wall, cover pocket); the fore-edge 10.15, for a full wall round each closure magnet (MEC-17, MEC-18); top and bottom 7.0 each, the frame wall round the cover pocket inside a 4.4 mm end wall, kept so the inner frame's spine end takes a tapped M1.6 screw (decided 2026-11-08, MEC-08). Rev B turns J4 and moves the cell down, so the top no longer stands out for the cell and its plug. Each routed Rev B PCB measures 70.37 × 109.53 mm. The 117.4 mm glass pocket leaves only 0.965 mm per end at the 119.33 mm design length. Resolve MEC-07 wall thickness and frame screw lands before freezing the enclosure. Rev A body dimensions exclude the hinge projection (§3.3). |
 | PHY-02 | Closed thickness | Goal ≤17.5 mm. Both Rev A cases exceed this, including at the fore-edge (§3.3). |
 | PHY-03 | Mass | Goal ≤250 g. Weigh each complete build including the cell, glass and wrap. |
 | PHY-04 | Hinge | 180° range on a free pin hinge (MEC-04): the closure magnets hold it shut and its stops hold it open flat; it does not hold an angle between (decided 2026-11-29, when the constant-torque hinge was dropped) |
@@ -200,12 +200,18 @@ USB-C ─► BQ25180 charger ─► SYS ─► TPS63802 buck-boost ─► 3V3 (a
 
 ### 4.7 Hinge flex
 
-The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The bend target is 2.10 mm for 0.07 mm flex (30 times thickness). Fully open, the trial paths fall short at 1.80 mm for FDM and 1.53 mm for CNC. Both still need PHY-05 cycle testing. Verify seating, tape retention and movement on hardware before releasing artwork. Rev B uses its own connector layout.
+The Rev A 24-way, 0.5 mm pitch flex passes between the two knuckle groups. The leatherette shields it on the outside. Leave the bridge unbonded so it can fold inward. Dimensions in §3.3 include both connector ends with 1.50 mm nominal insertion per end. Preserve the 0.60 mm lateral jog. The bend target is 2.10 mm for 0.07 mm flex (30 times thickness). Fully open, the trial paths fall short at 1.80 mm for FDM and 1.53 mm for CNC. Both still need PHY-05 cycle testing. Verify seating, tape retention and movement on hardware before releasing artwork.
+
+**Rev B** uses two 30-way Hirose FH34D-30S-0.5SH(50) tab-lock sockets. The 16.5 mm flex has a 2.5 mm jog and mirrored contacts. See the [pin map](schematic.md#37-hinge-connector-hingekicad_sch) and [notched ends](figures/fh34d-flex-end.svg). The 22.6 and 27 mm layouts are fit candidates. Confirm notch clearance with the manufacturer, then check seating and wear on the actual enclosure.
+
+Rev B conductor allocation
 
 | Signal | Conductors |
 |---|---|
-| 3V3, GND | 2+ |
-| VBAT, GND (doubled) | 4 |
+| 3V3 | 3 |
+| VBAT | 5 |
+| GND | 6 |
+| Spare, unconnected | 1 |
 | NTC and its dedicated return (Kelvin to the charger's GND, PWR-07) | 2 |
 | SCLK, MOSI, DC, RST | 4 |
 | EPD_B_CS, EPD_B_BUSY | 2 |
@@ -505,7 +511,7 @@ There is no separate bench milestone. Rev A is the first hardware and doubles as
 | Cell | 1S LiPo, ~1,500 mAh, with PCM and NTC (Rev A: Jauch LP305166JH+PCM, NTC hand-fitted) |
 | Covers | Three stock AliExpress glass protectors per reader, sizes and preparation in MEC-23 |
 
-**Budget:** £550 to £1,000 through the JLC services, plus about £100 to £150 for a Rev B board. Confirm LS032B7DD02 pricing with DigiKey UK. Keep each import shipment under £135 so VAT is paid at checkout.
+**Budget.** Keep the overall project allowance of £550 to £1,000 separate from the board quote. The [23 December Rev B estimate](rev-b-order.md) is £111.27 per electronics set at five sets, including estimated delivery and VAT. Allow separately for displays, battery, enclosure, accessories and review or fitting fees. Recheck pricing before payment.
 
 ---
 

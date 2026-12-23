@@ -1,7 +1,7 @@
 [
   {
     "month": "2026-12",
-    "text": "<strong>Rev A cases.</strong> The printed reader keeps its 5.47 mm hinge gap, 25 mm cable and original wrap. The H2D project is sliced for PETG-CF with PLA interfaces. The A-05 aluminium design pairs a 4.55 mm gap with a 20.5 mm cable and a shorter leatherette bridge. Both folds still need wear testing. Rev B board work continues with a 30-way hinge connector."
+    "text": "<strong>Rev B boards routed and quoted.</strong> Both layouts passed electrical connectivity checks. Tab locks hold the 30-way cable, and each panel has its own reset line. The USB-C cutout and cable notches need supplier review. Rev A keeps its 5.47 mm printed hinge gap. The A-05 aluminium design uses a 4.55 mm gap. Both folds need wear testing."
   },
   {
     "month": "2026-11",
