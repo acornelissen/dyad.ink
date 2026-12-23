@@ -102,27 +102,70 @@ img { max-width: 100%; display: block; }
   .wires { grid-template-columns: 1fr; }
 }
 
-/* ---- firmware screenshots ---------------------------------------------- */
+/* ---- firmware screens -------------------------------------------------- */
 
-.shot { margin: 0; }
-.shot img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; }
-.shot-main { margin-top: 2rem; max-width: 640px; }
-
-.shots {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-top: 2rem;
+.screens-head {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 2.5rem 0 0;
 }
 
-.shot figcaption {
+.screens { margin-top: 1rem; }
+
+.screen {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.screen:first-child { border-top: 0; padding-top: 0.5rem; }
+
+/* The panel is 4.26 in at 800 x 480, so about 56 mm wide: 210 CSS px. */
+.spread {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  background: var(--lit);
+}
+
+.spread img {
+  width: 210px;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.spread-spine {
+  width: 8px;
+  background: var(--ink);
+  flex-shrink: 0;
+}
+
+.screen-text h3 {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 0.25rem;
+}
+
+.screen-text p {
+  font-size: 0.88rem;
+  color: var(--soft);
+  line-height: 1.5;
+  max-width: 24em;
+}
+
+.screens-note {
   font-size: 0.8rem;
   color: var(--soft);
   margin-top: 0.5rem;
 }
 
-@media (max-width: 40rem) {
-  .shots { grid-template-columns: 1fr; }
+@media (max-width: 44rem) {
+  .screen { grid-template-columns: 1fr; gap: 0.8rem; }
+  .spread { max-width: 100%; }
+  .spread img { width: calc((100% - 8px) / 2); }
 }
 
 /* ---- sections ----------------------------------------------------------- */
