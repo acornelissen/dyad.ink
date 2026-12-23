@@ -1,6 +1,6 @@
 # Reference model
 
-A parametric model of the dyad.ink envelope, written in build123d. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. It also builds the Rev A print case (below), an FDM case round the boards as ordered, and is where the M2 CNC case is built (decided 2026-10-30, dip-ydb), the print case ported to aluminium: Fusion imports its STEP only for the brushed finish, the MEC-02 drawing and the JLCCNC order (dip-s5l).
+A parametric model of the dyad.ink envelope, written in build123d. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. The [Rev B case](../../docs/rev-b-fdm.md) has its own generator and component capture. The model also builds the Rev A print case (below), an FDM case round the boards as ordered, and is where the M2 CNC case is built (decided 2026-10-30, dip-ydb), the print case ported to aluminium: Fusion imports its STEP only for the brushed finish, the MEC-02 drawing and the JLCCNC order (dip-s5l).
 
 ## Outputs
 
@@ -10,6 +10,7 @@ A parametric model of the dyad.ink envelope, written in build123d. This model ex
 | `mechanical/exports/board-main.dxf` | KiCad board outline, Half A, with keep-out under the cover display |
 | `mechanical/exports/board-half-b.dxf` | KiCad board outline, Half B |
 | `mechanical/exports/board-main-revb.dxf`, `board-half-b-revb.dxf` | The same for Rev B (below) |
+| `mechanical/exports/revb-fdm/` | Rev B assemblies, print files, one-piece wrap, fastener sections and renders. Rebuild locally with `mise run case:revb` and `mise run case:revb-render`. |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
 | `mechanical/exports/hinge-flex-25.dxf`, `hinge-flex-20.5.dxf` | Flat Rev A outlines for FDM and CNC respectively. Geometry only |
 | `mechanical/exports/cover-glass-panel.{dxf,step}`, `cover-glass-window.{dxf,step}` | AliExpress glass fit references. Each DXF contains the outline and each STEP a single solid |
@@ -21,7 +22,7 @@ mise run model       # regenerate the reference exports
 mise run test:mech   # the tests, as CI runs them
 ```
 
-The exports are checked in. `tests/test_exports.py` fails when they no longer match `params.py`, so change a number, run `mise run model`, and commit both. The build is deterministic: an unchanged model leaves the files byte for byte unchanged.
+The reference files from `mise run model` are checked in. The separate case builds stay local under `mechanical/exports/`. `tests/test_exports.py` fails when they no longer match `params.py`, so change a number, run `mise run model`, and commit both. The build is deterministic: an unchanged model leaves the files byte for byte unchanged.
 
 | File | What |
 |---|---|
@@ -32,9 +33,11 @@ The exports are checked in. `tests/test_exports.py` fails when they no longer ma
 
 ## Rev B
 
-`DYADINK_REV=B` builds Rev B's halves and boards (dip-lly); A, the default, is Rev A's, which both cases are built round. `mise run model` writes both revisions' board DXFs, and `scripts/check.sh` runs the tests that hold for both with Rev B's own (`tests/test_revb.py`). `case.py` refuses Rev B: Rev B's case is not built yet.
+Use `mise run case:revb` for [the Rev B FDM prototype](../../docs/rev-b-fdm.md). It sets `DYADINK_REV=B`, runs [fit and closure checks](check_revb.py), builds [the case](revb_case.py) and draws [three sections](revb_sections.py). `mise run model` generates the board outlines for both revisions. The default `mise run case` and `mise run cnc` still build Rev A.
 
-The [Rev B board pair](../../docs/rev-b-order.md) is routed and quoted. The following dimensions distinguish the PCB envelope from the proposed housing. The case target remains open for a fit check. At 119.33 mm, a centred 117.4 mm glass pocket leaves 0.965 mm per end. MEC-07 needs 1.2 mm per wall before adding fasteners. At the spine, the 5.05 mm panel margin leaves 3.54 mm beside the pocket, short of the 4.8 mm screw land used on Rev A.
+The [routed boards](../../docs/rev-b-order.md) measure 70.37 × 109.53 mm. The printed body is 78.6 × 122 mm per half and 22 mm closed across the wrap. The shell and carrier locate on a 0.8 mm perimeter step. The PCB nuts bear on the board, with 0.60 mm above them. Three spine ears reduce the longest fixing interval to 38 mm. Check the remaining 0.20 mm board clearance on the first print.
+
+The dimensions below use the board layout frame. The FDM model adds 4 mm to board y coordinates. The 77.6 × 119.3 mm target is a separate size study.
 
 - **Halves:** PHY-01 77.6 x 119.3 (Albert, 2026-12-11, dip-lly.5): from the panel, the spine face 5.05, the fore face 10.15, each end face 7.0. The model's half is the MEC-07 box inside the CNC case's 4.4 mm end walls and its 3.8 mm magnet strip, 73.77 x 112.93; the boards keep Rev A's 1.7 inset, 70.37 x 109.53.
 - **J1 (USB-C):** C3020051's notch, 10.20 x 4.95 (dip-lly.8), at x 64.78 between the FPC notch and the fore edge: under the turned module its pads had 0.70 to route through (Albert, 2026-12-12). The microSD (J2) turns 90 degrees above it, its card through the fore wall centred 20.2 up (`SD_FORE_Y`).
@@ -43,7 +46,8 @@ The [Rev B board pair](../../docs/rev-b-order.md) is routed and quoted. The foll
 - **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
 - **Hinge flex path:** `KEEPOUT_HINGE_FLEX` keeps parts off the flex's way in, from the spine edge to J6 and J1, across its 16.5 and FPC_CLEARANCE either side (dip-lly.16).
 - **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. The [two-part Rev B FDM prototype](../../docs/rev-b-fdm.md) has its own assembly, wrap and fit checks.
-- **Decided 2026-12-12 (Albert):** the cover display moves down to a 26.9 mm strip, so its top stays MCU-03's 10 mm from the antenna edge (dip-lly.22); the case's bottom end wall is pocketed 2.0 behind the panel FPC folds, leaving MEC-07 at the outer face (`FPC_FOLD_WALL_POCKET`, dip-lly.23); the bottom wall round USB-C thins to 2.0 so J1's face meets the outer face (`USB_FACE_REACH`, dip-lly.8). The two walls are for Rev B's case to cut.
+- **Printed assembly.** The LCD starts 31.4 mm up the shell, including the 4 mm offset and a further 0.5 mm to clear the radio. The top antenna recess clears it by 13.55 mm. The USB-C nose sits 3.2 mm inside the bottom edge with a plug recess. The microSD slot is centred 24.2 mm up the fore-edge.
+- **Hinge.** [The sweep](revb_route.py) models the 22.6 mm cable, 24.8 mm unbonded bridge and a 5.47 mm gap. Use the updated wrap DXF for the three spine tabs per side. See the [physical checks and radius limit](../../docs/rev-b-fdm.md#what-the-checks-establish).
 
 ## Rev A print case
 

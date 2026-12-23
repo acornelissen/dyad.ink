@@ -32,7 +32,7 @@
     </figure>
 <!-- END REV -->
 <!-- REV B -->
-    <p class="hero-sub">Rev B fits the electronics onto smaller boards and locks the hinge cable in place. Both boards are routed and quoted.</p>
+    <p class="hero-sub">Smaller boards, a locking hinge cable and a two-part case on each side. The case has passed its first fit checks in CAD.</p>
     <figure class="wire wire-hero">
         <div class="board-pair">
           <img src="img/rev-b-half-b.svg" width="744" height="1135" alt="Half B component side with a large cutout for the battery">
@@ -60,7 +60,7 @@
         <p>The aluminium case is ready for a fit review. Both case designs still need a wear test with the hinge cable taped in place.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>Both Rev B boards are routed. JLCPCB has quoted five sets. The new hinge sockets catch tabs in the cable to keep it seated as the book opens. The boards still need supplier review and a physical build.</p>
+        <p>Both boards are routed. JLCPCB has quoted five sets. The boards still need supplier review, and the PETG-CF case has yet to be printed.</p>
 <!-- END REV -->
       </div>
       <div>
@@ -76,6 +76,7 @@
         <h3>Before assembly</h3>
         <dl class="specs">
           <dt>Boards</dt><dd>Confirm USB-C cutout and panel rails with JLCPCB</dd>
+          <dt>Case</dt><dd>Check carrier flatness and screw fit on a dry assembly</dd>
           <dt>Hinge</dt><dd>Check notch clearance and cable retention</dd>
           <dt>Parts</dt><dd>Source the RTC backup capacitor before assembly</dd>
         </dl>
@@ -121,14 +122,14 @@
 <!-- END REV -->
 <!-- REV B -->
         <h3>Rev B boards</h3>
-        <p>Both boards measure 70.37 &times; 109.53 mm and have M2 mounting holes. A 30-way Hirose FH34D connector at each end holds the flex by its tabs. The panels now reset independently, so Rev B needs its own firmware. The first printed case design uses a rear shell and a display carrier on each side. It still needs a physical fit test.</p>
+        <p>Both boards measure 70.37 &times; 109.53 mm and have M2 mounting holes. A 30-way Hirose FH34D connector at each end holds the flex by its tabs. The panels now reset independently, so Rev B needs its own firmware.</p>
         <dl class="specs">
           <dt>Construction</dt><dd>Four layers, 0.8 mm FR-4 with ENIG finish</dd>
           <dt>Hinge flex</dt><dd>16.5 mm wide with a 2.5 mm offset</dd>
           <dt>Battery</dt><dd>Four-pin plug with a separate temperature sensor return</dd>
         </dl>
-        <h3>Enclosure</h3>
-        <p>The target is 77.6 &times; 119.3 mm per half. The frame needs more space around the 117 &times; 65 mm glass for the end walls and screws. The case design is still open.</p>
+        <h3>Glass</h3>
+        <p>The case uses two 117 &times; 65 mm pieces of <a href="https://www.aliexpress.com/item/1005012988087817.html">tempered glass</a> and a 75 &times; 50 mm cover window. Warm each loose protector with a hot air gun away from the reader, peel off the softened silicone adhesive and measure the glass once it cools.</p>
 <!-- END REV -->
       </div>
     </div>
@@ -145,6 +146,51 @@
     </div>
 <!-- END REV -->
   </section>
+
+<!-- REV B -->
+  <section class="section" id="case">
+    <div class="section-head">
+      <span class="num">{{NUM}}</span>
+      <h2>Printed case</h2>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Two parts per half</h3>
+        <p>A stepped edge locates the display carrier on the rear shell. Three screws hold each board to the shell. Nine separate screws secure the carrier, so tightening the case leaves the PCB clear.</p>
+        <p>Three of those screws sit along the spine. They cut the longest span between fasteners from 116.6 to 38 mm. The carrier has just 0.20 mm of clearance above the board, so the first print needs a flatness check.</p>
+      </div>
+      <div>
+        <h3>CAD prototype</h3>
+        <dl class="specs">
+          <dt>Body</dt><dd>78.6 &times; 122 mm per half, PETG-CF</dd>
+          <dt>Closed</dt><dd>22 mm across the wrapped backs</dd>
+          <dt>Glass gap</dt><dd>0.80 mm when closed</dd>
+          <dt>Hinge</dt><dd>1.5 mm steel pins and a 22.6 mm flex</dd>
+        </dl>
+        <p>The cable clears the wrap in the model. Its bend radius tightens to 1.65 mm when flat, below the 2.10 mm target. Cable life needs testing.</p>
+      </div>
+    </div>
+    <div class="wires case-views">
+      <figure class="wire">
+        <a href="img/rev-b-closed.jpg"><img src="img/rev-b-closed.jpg" width="1500" height="1200" alt="Closed reader with brown leatherette around the cover LCD" loading="lazy"></a>
+        <figcaption>Closed, with the screw heads under the wrap</figcaption>
+      </figure>
+      <figure class="wire">
+        <a href="img/rev-b-half-open.jpg"><img src="img/rev-b-half-open.jpg" width="1500" height="1200" alt="Reader half open on its steel hinge pins" loading="lazy"></a>
+        <figcaption>Half open, with the wrap folding inward</figcaption>
+      </figure>
+      <figure class="wire">
+        <a href="img/rev-b-open.jpg"><img src="img/rev-b-open.jpg" width="1500" height="1200" alt="The two reading faces side by side, with no screw heads visible" loading="lazy"></a>
+        <figcaption>Fully open, with a 5.47 mm hinge gap</figcaption>
+      </figure>
+      <figure class="wire">
+        <a href="img/rev-b-exploded.jpg"><img src="img/rev-b-exploded.jpg" width="1500" height="1200" alt="Main shell, PCB, display carrier, panel and glass separated in assembly order" loading="lazy"></a>
+        <figcaption>Main half exploded, showing the two printed parts</figcaption>
+      </figure>
+    </div>
+    <p class="case-links"><a href="img/rev-b-fasteners.png">Fastener cross-sections</a> <a href="https://github.com/acornelissen/dyad.ink/blob/main/docs/rev-b-fdm.md">Assembly and fit checks</a></p>
+  </section>
+<!-- END REV -->
 
   <!-- Hardware: Electronics -->
   <section class="section">
@@ -193,7 +239,7 @@
         <p>USB-C handles charging and mass storage. The microSD slot sits on the bottom edge. Hold MENU and press the pinhole reset to enter download mode.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>USB-C handles charging and mass storage. The microSD slot sits on the outer edge. Hold MENU and press the pinhole reset to enter download mode.</p>
+        <p>USB-C handles charging and mass storage. The microSD slot opens through the outer edge. A T-shaped cutout gives tweezers room to grip the card. Hold MENU and press the pinhole reset to enter download mode.</p>
 <!-- END REV -->
       </div>
     </div>
@@ -453,7 +499,7 @@
       <p>Check the first pair of boards before fitting the displays. Test the power rails, USB-C socket and hinge cable, then bring up each panel separately.</p>
       <ul>
         <li>Measure peak battery current with both displays refreshing and WiFi active</li>
-        <li>Check plug clearance, card access and glass fit in the new enclosure</li>
+        <li>Check USB-C plug clearance, microSD access and glass separation with the screws seated</li>
         <li>Cycle the hinge and inspect the cable for wear or movement</li>
       </ul>
     </div>

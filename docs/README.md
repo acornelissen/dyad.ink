@@ -1,6 +1,6 @@
 # dyad.ink documentation
 
-**Building a reader?** Start with the [Rev A parts list](buy-list.md) and the [printed case assembly guide](print-case-assembly.md). Both cases are designed around the Rev A boards. For the smaller routed boards, start with the [Rev B board review and quote](rev-b-order.md). The [Rev B FDM prototype](rev-b-fdm.md) awaits a physical fit test. Rev B needs its own firmware.
+**Building a reader?** Start with the [Rev A parts list](buy-list.md) and [printed case assembly guide](print-case-assembly.md) for the working reader. The routed Rev B boards have their own case, cable and firmware requirements.
 
 ## Choose a Rev A case
 
@@ -14,6 +14,12 @@ Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex lengt
 - **Print and assemble** · [H2D settings and hardware](print-case-assembly.md#1-what-you-need) · [Hinge cable](print-case-assembly.md#7-hinge-flex-and-install) · [Disassembly](print-case-assembly.md#9-taking-it-apart)
 - **Review the CNC parts** · [JLCCNC order instructions](../mechanical/reference/jlccnc/ORDER.md) · [First article inspection and USB-C solder clearance](../mechanical/reference/jlccnc/INSPECTION.md)
 - **See how the parts fit** · [Assembly drawings](figures/) · [Printed hinge movement](images/fdm-hinge.png) · [CNC hinge movement](images/cnc-hinge.png)
+
+## Rev B prototype
+
+- [Boards and ordering](rev-b-order.md) · PCB drawings, 30-way connector and supplier checks
+- [Printed case](rev-b-fdm.md) · [Four views](images/rev-b-fdm.png) · [Fastener sections](images/rev-b-fasteners.png) · [Hardware and flatness checks](rev-b-fdm.md#fasteners-and-flatness)
+- [Rebuild the CAD](rev-b-fdm.md#rebuild) · Generate the 78.6 × 122 mm shells and carriers, the new one-piece wrap with screw tabs and the 22.6 mm cable study. Physical fit and cable life remain unverified.
 
 ## Engineering reference
 

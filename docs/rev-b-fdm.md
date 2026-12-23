@@ -28,6 +28,19 @@ mise run case:revb-render
 
 The first command checks the saved component envelopes against both KiCad STEP exports. Use `--write` only after reviewing changes. The other two commands check and export the model, then render it. See `mechanical/exports/revb-fdm/` for the handed STEP and STL parts, three book assemblies, `one-piece.dxf`, the route coordinates in `layout.json`, the fastener sections in `fasteners.pdf` and four views. The DXF is in millimetres, viewed from the adhesive side with Main on the left. Check orientation against the outer window before cutting.
 
+To refresh the [Rev B page](https://dyad.ink/rev-b.html#case) and this guide after rendering, run the following on macOS. The site builder copies the full-size fastener drawing directly from this guide.
+
+```sh
+out=mechanical/exports/revb-fdm
+cp -f "$out/fasteners.png" docs/images/rev-b-fasteners.png
+cp -f "$out/views/overview.png" docs/images/rev-b-fdm.png
+for view in closed half-open open exploded; do
+  sips -s format jpeg -s formatOptions 88 "$out/views/$view.png" --out "site/img/rev-b-$view.jpg"
+done
+mise exec -- python site/build.py
+mise exec -- python scripts/test_site.py
+```
+
 ## Fasteners and flatness
 
 ![Sections through a PCB boss, an outer case screw and an intermediate spine screw](images/rev-b-fasteners.png)

@@ -175,6 +175,9 @@ def main():
         else:
             shutil.copy2(f, dest)
 
+    # Keep the full-size section drawing identical to the assembly guide.
+    shutil.copy2(ROOT / "docs/images/rev-b-fasteners.png", BUILD / "img")
+
 
 if __name__ == "__main__":
     main()

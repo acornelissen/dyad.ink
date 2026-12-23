@@ -18,7 +18,11 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 
 [See the FDM hinge through its travel](docs/images/fdm-hinge.png) · [See the CNC hinge through its travel](docs/images/cnc-hinge.png)
 
-**Rev B boards are routed and quoted.** The [board review](docs/rev-b-order.md) covers the 30-way tab-lock connector, revised power connections and JLCPCB checks. The estimated electronics cost is **£111.27 per set** at five sets, including estimated delivery and VAT. Displays, battery, case and any extra review or fitting fees cost more. No order has been placed. The [Rev B FDM case](docs/rev-b-fdm.md) is a CAD prototype. Rev B needs its own firmware build.
+**Rev B boards are routed and quoted.** The [board review](docs/rev-b-order.md) covers the 30-way tab-lock connector, revised power connections and JLCPCB checks. The estimated electronics cost is **£111.27 per set** at five sets, including estimated delivery and VAT. Displays, battery, case and any extra review or fitting fees cost more. No order has been placed. Rev B needs its own firmware build.
+
+**Rev B case** · The [two-part PETG-CF prototype](docs/rev-b-fdm.md) measures 78.6 × 122 mm per half. Three screws hold each board to its shell. Nine others secure the display carrier. The CAD checks pass, but the first print still needs flatness and hinge tests.
+
+[Four case views](https://dyad.ink/rev-b.html#case) · [Fastener cross-sections](docs/images/rev-b-fasteners.png) · [Build the model](docs/rev-b-fdm.md#rebuild)
 
 ## Repository layout
 
@@ -29,11 +33,12 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 | `docs/spec.md` | Product and engineering specification |
 | `docs/schematic.md` | Rev B schematic capture spec |
 | `docs/buy-list.md` | Bench parts list with sources and prices |
-| `docs/print-case-assembly.md` | Printed case assembly guide |
+| `docs/print-case-assembly.md` | Rev A printed case assembly guide |
+| `docs/rev-b-fdm.md` | Rev B case hardware, drawings and dry fit |
 | `hardware/` | KiCad 10 projects: main board, half-b, hinge flex, retired antenna relay |
 | `hardware/circuits/` | SKiDL circuits that generate the schematics |
 | `hardware/tests/` | Golden netlist and hardware checks |
-| `mechanical/reference/` | Parametric reference model (build123d): envelope, board outlines, print case, CNC case |
+| `mechanical/reference/` | Parametric reference model (build123d): envelope, board outlines, Rev A and B prints, Rev A CNC case |
 | `site/` | Project website for [Rev A](https://dyad.ink/) and [Rev B](https://dyad.ink/rev-b.html) |
 
 Schematics are generated from SKiDL circuits, not drawn by hand. The parametric model produces the board outlines that KiCad and the case designs work from.
