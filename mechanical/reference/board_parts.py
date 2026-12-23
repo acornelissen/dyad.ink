@@ -1,6 +1,6 @@
-"""Write board_parts.json: every part's footprint and height on each board.
+"""Verify board_parts.json: every part's footprint and height on each board.
 
-Run with `mise run case:parts`, after the boards change. It reads the STEP
+Run with `mise run case:parts`, using the pinned Rev A boards. It reads the STEP
 that `kforge board step` writes for each board and records, for each solid
 on the component side, its extent in the board view (mm, origin at the
 bottom left of the half's outline) and its height above the PCB's
@@ -48,14 +48,15 @@ def boxes(half, step_path):
     return sorted(out)
 
 
-def main():
-    data = {}
+def verify(data, saved):
+    expected = json.loads(saved.read_text())
     for half, name in BOARDS.items():
-        step = ROOT / "hardware" / name / "production" / f"{name}.step"
-        data[half] = boxes(half, step)
-    OUT.write_text(json.dumps(data, indent=0) + "\n")
-    print(f"wrote {OUT.name}: " + ", ".join(f"{h} {len(v)} boxes" for h, v in data.items()))
+        if data[half] != expected[half]:
+            raise ValueError(f"{name}: STEP differs from the Rev A capture. Review before changing either case.")
 
 
 if __name__ == "__main__":
-    main()
+    directory = Path(sys.argv[1])
+    data = {half: boxes(half, directory / f"{name}.step") for half, name in BOARDS.items()}
+    verify(data, OUT)
+    print("Verified Rev A: " + ", ".join(f"{h} {len(v)} boxes" for h, v in data.items()))

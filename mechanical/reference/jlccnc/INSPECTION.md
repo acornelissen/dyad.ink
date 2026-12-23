@@ -1,5 +1,7 @@
 # Rev A • First article A-04
 
+**Hold machining until both display stacks are measured.** The minimum combined panel and glass seat depth is 2.34 mm. A 2.40 mm bonded stack could be compressed by 0.06 mm. Include both tapes, measurement uncertainty and local flatness. Agree positive finished clearance on both halves with the shop before authorising production. Check the separate outer window too.
+
 These checks are for the builder. The drawings specify the metal parts. The first set is a prototype and the assembled fit remains unverified.
 
 ## USB-C J1 under the panel

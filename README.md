@@ -23,10 +23,10 @@ Both use [AliExpress tempered glass](docs/buy-list.md) and a one-piece leatheret
 | Path | What |
 |---|---|
 | `docs/spec.md` | Product and engineering specification |
-| `docs/schematic.md` | Rev A schematic capture spec |
+| `docs/schematic.md` | Rev B schematic capture spec |
 | `docs/buy-list.md` | Bench parts list with sources and prices |
 | `docs/print-case-assembly.md` | Printed case assembly guide |
-| `hardware/` | KiCad 10 projects: main board, half-b, hinge flex, antenna relay |
+| `hardware/` | KiCad 10 projects: main board, half-b, hinge flex, retired antenna relay |
 | `hardware/circuits/` | SKiDL circuits that generate the schematics |
 | `hardware/tests/` | Golden netlist and hardware checks |
 | `mechanical/reference/` | Parametric reference model (build123d): envelope, board outlines, print case, CNC case |

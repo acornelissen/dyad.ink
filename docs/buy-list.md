@@ -8,7 +8,7 @@ You will also need: a microSD card, USB-C cable, a multimeter, a soldering iron 
 
 ## Boards and flex
 
-Order the assembled boards from NextPCB. The production packages are in `hardware/*/production/nextpcb/`.
+The original Rev A NextPCB packages are local order records, excluded from Git. For a repeat order use the verified files from that order. If unavailable, rebuild from `rev-a.2` in a separate checkout and review the Gerbers, BOM and placements before quoting. The current `mise run fab` targets Rev B only.
 
 | Item | Source | Qty per device |
 |---|---|---|

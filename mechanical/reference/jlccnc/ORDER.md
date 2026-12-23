@@ -1,5 +1,7 @@
 # dyad.ink • Rev A • JLCCNC A-04
 
+**Hold machining until both display stacks are measured.** The minimum combined panel and glass seat depth is 2.34 mm. A 2.40 mm bonded stack could be compressed by 0.06 mm. Include both tapes, measurement uncertainty and local flatness. Agree positive finished clearance on both halves with the shop before authorising production. Check the separate outer window too.
+
 Use A-04 as a complete set. Both pin axes are 82.300 mm from their fore edges. Keep earlier trays separate. Hinge centres are 9.20 mm above the outside face on A and 8.70 mm on B. Preserve the offset.
 
 One prototype book, seven metal parts. Use [JLCCNC](https://jlccnc.com/) and choose **Review Before Payment**. No shop has approved the exceptions below. Use the engineering review to resolve them before authorising production.
