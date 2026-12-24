@@ -5,14 +5,22 @@ from math import cos, pi, radians, sin
 import numpy as np
 from shapely import LineString, box
 
+import params as p
+
 AX, AZ = -2.735, 10.4
 RIM = 10.2
 SLOT = 5.6 - 0.50
 # J6/J1 lie 4.5 from the spine. FH34D's local STEP is a bounding
 # box with mouth face at -1.55. Borrow the Rev A seat depth as a
 # trial only. Neither the stop nor the slot is detailed in the box.
-TIP = 4.50 - 1.55 + 1.50
-LENGTH = 22.6
+MOUTH = 4.50 - 1.55
+SEAT = 1.50
+LENGTH = p.REV_B_HINGE_FLEX_LENGTHS[0]
+BEND = 2.10
+CHANNEL_FLOOR, CHANNEL_ROOF = 4.50, 6.60
+BOARD_EDGE = 1.70
+TAPE_START, TAPE_END = 1.80, 2.60
+TAPE_THICKNESS = 0.10
 BRIDGE = 24.8
 MID = -0.1 - 0.5 / 2
 
@@ -23,11 +31,16 @@ def reflect(path, angle):
     return axis + (path - axis) @ np.array([[cos(t), sin(t)], [sin(t), -cos(t)]])
 
 
-def radius(angle):
-    return np.interp(angle, [100, 140, 180], [2.1, 1.9, 1.65])
+def release(angle):
+    """Prescribed tangency point inboard of each spine, not a fixed clamp.
+
+    Feed more free length into the span around the partly open reach
+    maximum. Let the fold roll back, then inboard again to store it flat.
+    """
+    return np.interp(angle, [0, 35, 65, 130, 180], [0.83, 1.34, 1.34, 1.18, 1.45])
 
 
-def fold(angle, leather=False):
+def fold(angle, leather=False, *, seat=SEAT):
     """Solve the first half of a symmetric constant-length rolling fold.
 
     The crown joins two equal pairs of reverse bends. On the wrap
@@ -47,11 +60,12 @@ def fold(angle, leather=False):
             [4.5, 4, 3.55, 3.1, 2.65, 2.2, 1.95, 1.6, 1.16, 0.72],
         )
     else:
-        x, z = min(0.70, max(angle, 0) * 0.014), SLOT
-        start = [complex(TIP, z), complex(x, z)]
-        length = LENGTH - 2 * (TIP - x)
+        tip = MOUTH + seat
+        x, z = release(angle), SLOT
+        start = [complex(tip, z), complex(x, z)]
+        length = LENGTH - 2 * (tip - x)
         shoulder = turn = 0
-        r = radius(angle)
+        r = BEND
     d = 0.0
 
     def arc(delta, rad):
@@ -89,34 +103,38 @@ def fold(angle, leather=False):
     return np.vstack([side, reflect(side[::-1], angle)])
 
 
-def route(angle):
-    return {"flex": fold(angle), "wrap": fold(angle, True)}
+def route(angle, *, seat=SEAT):
+    return {"flex": fold(angle, seat=seat), "wrap": fold(angle, True)}
 
 
-def sweep():
+def sweep(*, seat=SEAT):
     """Check both half sections at 0.1 degree steps, angles inclusive.
 
     The flex occupies the union of both socket widths and the jog. Bound
     the case by solid walls on either side of the slot through x=1.7,
-    then by the PCB and the space beneath the connector. The FH34D
-    seating zone itself is intentionally open. Thickness in the straight
-    sections bounds the stiffeners. Tape, connector latch action and
-    compression of the leatherette are outside this kinematic check.
+    then by the PCB. Leave the FH34D seating zone open. Bound the
+    stationary tape on either side of a maximum-thickness stiffener.
+    This checks equal seat depths and a prescribed path, not elasticity,
+    latch action or compression of the leatherette.
     """
     walls = (
-        box(0, 0, 1.7, 4.85),
-        box(0, 5.8, 1.7, RIM),
-        box(1.7, 5.6, 6, RIM),
-        box(1.7, 0, 6, 4.85),
+        box(0, 0, BOARD_EDGE, CHANNEL_FLOOR),
+        box(0, CHANNEL_ROOF, BOARD_EDGE, RIM),
+        box(BOARD_EDGE, 5.6, 6, RIM),
+        box(BOARD_EDGE, 0, 6, CHANNEL_FLOOR),
     )
+    tape = LineString([(TAPE_START, SLOT), (TAPE_END, SLOT)])
+    assert BOARD_EDGE <= TAPE_START < TAPE_END < MOUTH
     minimum = {
+        "tape_to_wall": min(tape.distance(w) for w in walls) - 0.165 - TAPE_THICKNESS,
+        "straight_min": float("inf"),
         "wrap_to_flex": float("inf"),
         "flex_to_wall": float("inf"),
         "wrap_to_wall": float("inf"),
     }
     for tenth in range(1801):
         angle = tenth / 10
-        paths = route(angle)
+        paths = route(angle, seat=seat)
         flex, wrap = paths["flex"], paths["wrap"]
         for name, path, length, half in (
             ("flex", flex, LENGTH, 0.035),
@@ -136,6 +154,9 @@ def sweep():
             gap = min(line.distance(w) for w in walls) - half
             if name == "flex":
                 straight = LineString(path[:2])
+                minimum["straight_min"] = min(minimum["straight_min"], straight.length)
+                if path[1, 0] > TAPE_START - 0.30:
+                    raise ValueError(f"Bend too close to tape at {angle}")
                 if straight.length < 2.8:
                     raise ValueError(f"Stiffener bends at {angle}")
                 gap = min(gap, min(straight.distance(w) for w in walls) - 0.165)
@@ -147,7 +168,7 @@ def sweep():
     minimum["flat_rim"] = RIM - max(flex[:, 1]) - 0.035
     if minimum["flat_rim"] <= 0:
         raise ValueError("Flat loop above rim")
-    minimum["trial_radius"] = radius(180)
+    minimum["trial_radius"] = BEND
     return {k: round(float(v), 4) for k, v in minimum.items()}
 
 

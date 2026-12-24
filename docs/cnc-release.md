@@ -23,7 +23,7 @@ The lower limits provide 1.97 + 0.37 = 2.34 mm. A 1.90 mm panel, 0.30 mm glass a
 | Design | What carries the load | What still needs proof |
 | --- | --- | --- |
 | Rev A CNC, 78.8 × 129.9 mm | Tray knuckles and steel dowels. Five screws seat each bezel and ten hold each inner frame. | Check the spine corners, cable and panel clearance on the actual stack. Body 17.7 mm at the fore-edge, 17.9 at the spine, about 19.4 over the window frame. |
-| Rev B FDM prototype, 78.6 × 122 mm | The [printed design](rev-b-fdm.md) uses separate board clamps, a two-part body and a 22.6 mm 30-way flex. The 77.6 × 119.3 mm size remains a target. | Test the print and cable before considering a Rev B CNC case. The Rev A machining pack fits Rev A only. |
+| Rev B FDM prototype, 78.6 × 122 mm | The [printed design](rev-b-fdm.md) uses separate board clamps, a two-part body and a 20.5 mm 30-way flex. The 77.6 × 119.3 mm size remains a target. | Test the print and cable before considering a Rev B CNC case. The Rev A machining pack fits Rev A only. |
 
 Record the final CAD commit on dip-s5l before releasing drawings. Keep the 65 × 117 mm covers and 50 × 75 mm window. Measure the actual sheets, tape and covering. Keep the [spec](spec.md) as the authority for finish, thickness and exceptions.
 
@@ -45,7 +45,7 @@ Keep the 20.50 mm cable and 0.60 mm jog. Leave 1.50 mm free inside each slot, ke
 
 `tests/test_cnc_route.py` checks the section every 0.1° through 180° and at the closed stop. The 0.07 mm cable clears the 0.50 mm wrap by just 0.065 mm and the rim by 0.070 mm when flat. The 13.1 mm cable envelope also clears the solids at seven sample positions. These nominal gaps can disappear with manufacturing variation. The model prescribes the fold and cannot predict twist, springback, drag or fatigue.
 
-The 22.6 and 27 mm 30-way layouts in `hardware/hinge-flex` are for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 25 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
+The 20.5 and 27 mm 30-way layouts in `hardware/hinge-flex` are for Rev B. The current Rev B model has a 2.5 mm jog. For Rev A, measure the socket exits and insertion depth on the rehearsal before releasing flex artwork. Do not transfer the print's 25 mm length or wrap bridge without checking the complete sweep. Keep the CNC antenna aperture and contact masking clear.
 
 ### One-piece wrap trial
 

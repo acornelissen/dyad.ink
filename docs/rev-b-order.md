@@ -6,7 +6,7 @@
 
 ## Estimated cost
 
-**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. It uses the dimensions of the 22.6 mm flex. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
+**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex. Requote the 20.5 mm layout before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
 
 ## Component sides
 
@@ -47,7 +47,7 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 
 Use routed edges. Rev A scoring interfered with the overhanging switches. Ask for the panel drawing before production. Keep tabs and rails off the switches, port openings and USB bottom edge. Confirm the 0.4 mm pitch packages, the mid-mount USB shell joints and the USB notch copper before payment. KiCad reports 14 accepted edge findings at main J1. These still need shop review.
 
-**Flex hold.** The 22.6 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. Each pattern has eight accepted copper-edge findings. The closest finger is 0.12 mm from the lock notch. [JLCPCB specifies 0.30 mm](https://jlcpcb.com/capabilities/flex-pcb-capabilities/). Obtain written acceptance of the actual outline and copper, with no automatic trimming of the contact or change to the lock. Measure seating and free length on the Rev B stack. The [Rev B sweep](rev-b-fdm.md#what-the-checks-establish) uses 22.6 mm. The flat bend radius drops to 1.65 mm against a 2.10 mm target. Verify both insertion depths and cycle the hinge before ordering a batch. The 27 mm layout has no fit result for this case.
+**Flex hold.** The 20.5 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. Each pattern has eight accepted copper-edge findings. The closest finger is 0.12 mm from the lock notch. [JLCPCB specifies 0.30 mm](https://jlcpcb.com/capabilities/flex-pcb-capabilities/). Obtain written acceptance of the actual outline and copper, with no automatic trimming of the contact or change to the lock. Measure seating and free length on the Rev B stack. The [Rev B sweep](rev-b-fdm.md#what-the-checks-establish) uses 20.5 mm. The model maintains the 2.10 mm bend target through the full sweep. Verify both insertion depths and cycle the hinge before ordering a batch. The 27 mm layout has no fit result for this case.
 
 ## Cost and acceptance
 

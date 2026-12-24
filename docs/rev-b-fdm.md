@@ -14,7 +14,7 @@
 | Inner glass | 117 × 65 × 0.30 mm |
 | Outer glass | 75 × 50 × 0.30 mm |
 | Closed clearance between reading glasses | 0.80 mm |
-| Flex / free leatherette bridge | 22.6 / 24.8 mm |
+| Flex / free leatherette bridge | 20.5 / 24.8 mm |
 
 The body occupies 9.9% less area than the 79.7 × 133.5 mm Rev A print. It exceeds the 77.6 × 119.3 mm target. The extra length leaves room around the glass and for mounting pillars outside the PCB. The wrapped stack is 4.5 mm above the thickness goal.
 
@@ -72,7 +72,7 @@ The shell has a 0.80 mm high perimeter step with 0.25 mm lateral clearance, inte
 - Keep the LCD face clear. Bond only its rear perimeter to measured spacers on clear areas of the board. The model reserves the LCD envelope and leaves 0.25 mm above the mask. Qualify spacer locations on the populated board. Check the battery plug, PCM leads, U.FL exit and spare antenna wire before closure. Use the top-edge recess for the 35.2 × 8.5 mm antenna. Fold the integral leatherette tab over it.
 - Bond the two pairs of 5 × 2 mm closure magnets against the roofs of the outer pockets, checking polarity first. Half B takes a fifth 5 × 2 mm trigger magnet. A continuous fore-edge land sets the closed position. The 1.5 × 16.5 mm steel pins press into Main and run in the 1.7 mm bores on Half B.
 - Use the [existing tempered glass](buy-list.md#glass-covers). Warm the silicone adhesive with a hot air gun before peeling it off. Measure each bare piece. The CAD allows 0.10 mm transfer tape on the ledges. Check edge adhesion and removal on scrap first. This trial relies on adhesive retention and has no separate glass frames.
-- Seat the FH34D tabs before locking. Tape the cable to the lands, keeping the first 0.85 mm from each spine edge free. Leave the whole bridge unbonded. Check that the leatherette folds inward and the heads stay flush beneath the covering.
+- Seat the FH34D tabs before locking. Use tape up to 0.10 mm thick on the straight ends. Place each 0.80 mm strip between 1.80 and 2.60 mm inboard of the spine edge. Keep the first 1.80 mm free so the bend can roll. Leave the whole bridge unbonded. Check that the leatherette folds inward and the heads stay flush beneath the covering.
 
 ## USB-C fit
 
@@ -88,4 +88,8 @@ The [fit check](../mechanical/reference/check_revb.py) tests 349 Main and 80 Hal
 
 Across 1,801 positions the rigid halves stay on opposite sides of the hinge bisector outside the barrels. Seven poses also check the shell and carrier solids directly. The closed Hall field estimate is at least 7.19 mT across the assumed 1.2 mm sensing depth, against 4.8 mT maximum trip. Measure release, magnetic pull, frame flatness and glass separation on the print.
 
-**The flex remains the limiting part.** The [sweep](../mechanical/reference/revb_route.py) checks a prescribed fold, with a 19 mm lateral envelope for the 16.5 mm cable and its 2.5 mm jog. Illustrations use a constant-width strip. The connector STEP has no internal stop. A 1.50 mm seat and a slot 0.50 mm below the PCB are assumptions. Verify both on a sample. The nominal wrap clears the cable by 0.506 mm. Stiffener and flat-loop clearances of 0.085 and 0.080 mm are too small to count on after printing. The trial bend tightens from 2.10 to 1.65 mm as the book opens. It misses the repeated-flex target. Inspect witness marks and run a hinge coupon through its full travel before bonding the wrap or ordering a batch.
+**The flex remains the limiting part.** The [sweep](../mechanical/reference/revb_route.py) checks a prescribed fold, with a 19 mm lateral envelope for the 16.5 mm cable and its 2.5 mm jog. Illustrations use a constant-width strip. The connector STEP has no internal stop. A 1.50 mm seat and a slot 0.50 mm below the PCB are assumptions. Verify both on a sample. Each shell has a 20.60 mm wide channel extending 1.70 mm inboard with a floor at Z = 4.50 mm.
+
+The model holds a 2.10 mm bend radius from closed to flat in 0.1° steps. At equal insertion depths of 1.40, 1.50 and 1.60 mm, the wrap clears the flex by at least 0.86 mm. The flat loop sits 0.25 mm below the rim at nominal seating and only 0.16 mm below it at 1.40 mm. The bend stays at least 0.35 mm clear of the tape.
+
+**Before bonding the wrap or ordering a batch**, cycle a printed sample through its full travel. Check for rubbing at the rim, tape lifting and a crease where the stiffener ends. The model prescribes the fold. It cannot predict how the real flex will settle or how long it will last.

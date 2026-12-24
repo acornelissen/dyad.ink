@@ -192,8 +192,20 @@ def services(a, b):
             pushed = c.at(cap, y=-0.5) if ref == "SW1" else c.at(cap, x=-0.5)
             for n in ("shell", "carrier", "board"):
                 check_overlap(side + " pressed " + ref + " " + n, pushed, parts[n])
-    assert c.SPAN[0] <= min(c.p.HINGE_CONN_Y.values()) + c.DY - 8.75
-    assert c.SPAN[1] >= max(c.p.HINGE_CONN_Y.values()) + c.DY + 8.75
+    # Verify the free section used in the sweep against the actual solids.
+    margin = c.p.HINGE_FLEX_WIDTH / 2 + 0.80
+    assert c.SPAN[0] <= min(c.p.HINGE_CONN_Y.values()) + c.DY - margin + 1e-6
+    assert c.SPAN[1] >= max(c.p.HINGE_CONN_Y.values()) + c.DY + margin - 1e-6
+    channel = c.box(0, c.route.BOARD_EDGE, *c.SPAN, c.route.CHANNEL_FLOOR, c.route.CHANNEL_ROOF)
+    allowance = 0.165 + c.route.TAPE_THICKNESS
+    tape = c.box(
+        c.route.TAPE_START, c.route.TAPE_END, *c.SPAN,
+        c.route.SLOT - allowance, c.route.SLOT + allowance,
+    )
+    for h, group in zip("AB", (a, b)):
+        for name in ("shell", "carrier", "board"):
+            check_overlap(f"{h} flex channel {name}", channel, group[name])
+            check_overlap(f"{h} taped end {name}", tape, group[name])
     foil = c.box(17.8, 53, 121.2, 122.05, 0.75, 9.25)
     assert foil.distance_to(a["lcd"]) > 10
     for n in ("shell", "carrier", "hide", "buttons"):
@@ -202,7 +214,8 @@ def services(a, b):
     field = closed_field()
     assert field > c.p.HALL_TRIP_FIELD * c.p.PRINT_HALL_MARGIN
     print(f"U8: closed axial field estimate >= {field * 1000:.2f} mT")
-    print("Cable/bridge (mm)", c.route.sweep())
+    for seat in (1.40, 1.50, 1.60):
+        print(f"Cable/bridge (mm) seat {seat:.2f}", c.route.sweep(seat=seat))
 
 
 errors = []

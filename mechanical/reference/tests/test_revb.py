@@ -205,10 +205,10 @@ def test_rev_b_keeps_rev_a_flex_path_across_the_spine():
 
 def test_rev_b_study_keeps_its_own_cable_lengths():
     # Rev B connector layout study, independent of both Rev A hinge sweeps.
-    assert p.REV_B_HINGE_FLEX_LENGTHS == (22.6, 27.0)
+    assert p.REV_B_HINGE_FLEX_LENGTHS == (20.5, 27.0)
 
 
-@pytest.mark.parametrize("length", [22.6, 27.0])
+@pytest.mark.parametrize("length", [20.5, 27.0])
 def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
     # P2 (half-b's J1) at the x = 0 tip on its centre line, P1 (main's J6)
     # at the far tip, 2.5 higher: the jog between the two connectors.
@@ -220,7 +220,7 @@ def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
     assert (bb.min.Y, bb.max.Y) == pytest.approx((0.0, 16.5 + 2.5), abs=1e-6)
 
 
-@pytest.mark.parametrize("length", [22.6, 27.0])
+@pytest.mark.parametrize("length", [20.5, 27.0])
 def test_rev_b_flex_ends_have_the_fh34d_notches(length):
     # Hirose FH34 catalogue p10 (dip-lly.25): each side of each tip is cut
     # 0.73 deep from 0.65 to 1.17 back from the tip, for the FH34D's lock

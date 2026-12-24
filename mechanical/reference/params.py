@@ -1143,8 +1143,8 @@ CNC_FLEX_RELEASE = 1.50
 CNC_FLEX_RADIUS = 2.10  # repeated-bend target, not attained throughout opening
 CNC_FLAT_FLEX_RADIUS = 1.53  # A-05 trial only. Verify fatigue on the actual cable.
 CNC_HINGE_FLEX_LENGTH = 20.5
-# Existing Rev B cable drawings predate the Rev A CNC ledge.
-REV_B_HINGE_FLEX_LENGTHS = (22.6, 27.0)
+# Rev B printed case first, followed by the longer layout without a case fit check.
+REV_B_HINGE_FLEX_LENGTHS = (20.5, 27.0)
 
 # Board support: the print's lip and ledges (BOARD_LIP_GAP, LEDGE_REACH),
 # clear of the keep-outs with JLCCNC's cutter round every notch.
