@@ -21,6 +21,7 @@ from build123d import (
     RegularPolygon,
     export_step,
     export_stl,
+    import_step,
     extrude,
 )
 
@@ -191,6 +192,25 @@ def fasteners(h):
     }
 
 
+def usb_opening():
+    # C3020051. Keep 0.40 mm around the 10.04 x 4.26 ring at either
+    # end of the assumed 0.30 mm vertical range. Both prints share the cut.
+    x = positions("A")["J1"][0]
+    margin = 0.40
+    half_width = 10.04 / 2 + margin
+    return box(x - half_width, x + half_width, 2.5, 7,
+               BOARD - 3.26 - margin, BOARD + 1.00 + 0.30 + margin)
+
+
+def usb_connector():
+    # J1 faces the rear shell. The component STEP has its origin at the leads.
+    library = HERE.parents[1] / "hardware/lib/dyadink.3dshapes"
+    path, = library.glob("*SHOUHAN*.step")
+    first, *others = import_step(path).solids()
+    body = first.fuse(*others).mirror(Plane.XY)
+    return at(body, *positions("A")["J1"], BOARD)
+
+
 def shell(h):
     base = slab(outline(), 0, SEAM)
     # The floor stays continuous beneath the radio and cable.
@@ -232,8 +252,8 @@ def shell(h):
     if h == "A":
         # Plug overmould recess followed by a close-fitting shell aperture.
         cuts += [
-            box(57.5, 72.06, -1, 2.8, 1.2, 8),
-            box(59.55, 70, 2.5, 7, 2.4, 7),
+            box(57.5, 72.06, -1, 2.8, 0.8, 8),
+            usb_opening(),
             rod(0.85, -1, 6, 22.5, 4.925),
             box(71, 80, 18.3, 30.1, 3.9, 5.95),
             box(72.6, 80, 15.5, 32.9, 3.25, 6.25),
@@ -304,8 +324,8 @@ def carrier(h):
     else:
         cuts += [
             antenna_recess(),
-            box(57.5, 72.06, -1, 2.8, 6, 8.45),
-            box(59.55, 70, 2.5, 7, 6, 6.9),
+            box(57.5, 72.06, -1, 2.8, 6, 8.55),
+            usb_opening(),
         ]
     return base.fuse(*adds).cut(*cuts).clean()
 
@@ -353,6 +373,7 @@ def parts(h):
     if h == "A":
         result["hide"] += end_fold()
         result.update(
+            usb=usb_connector(),
             lcd=box(LCD_X - 23.51, LCD_X + 23.51, LCD_Y, LCD_Y + 76, 3.2, 3.905),
             window=slab(rounded(LCD_X, WINDOW_Y, 50, 75, 1), 0.1, 0.4),
         )

@@ -10,16 +10,32 @@ at the notch's end), its edge 4.95 out at y 3.30; the nose 2.50 past it.
         hardware/lib/dyadink.3dshapes/USB-C-SMD_SHOUHAN_TYPE-C-16PFS-2JCB0.8-H7.45.step
 """
 import sys
+from pathlib import Path
 from build123d import Box, Location, export_step, Compound
 
 NOTCH_END, EDGE = -1.65, 3.30
-BELOW, ABOVE = 0.80, 2.86  # side view: 3.66, 0.80 below the leads
-NOSE_LEN, NOSE = 2.50, (9.64, BELOW + ABOVE)  # behind the ring; the ring (10.04 x 4.26) is not
-# modelled: the drawing does not place it vertically
-mid = (ABOVE - BELOW) / 2
-body = Box(10.00, EDGE - NOTCH_END, BELOW + ABOVE).moved(Location((0, -(NOTCH_END + EDGE) / 2, mid)))
-nose = Box(NOSE[0], NOSE_LEN, NOSE[1]).moved(Location((0, -(EDGE + NOSE_LEN / 2), mid)))
-shape = Compound(children=[body, nose], label="SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 (box model)")
+# A0 p1 dimensions the nose and ring, but not the step between the rear
+# wall and nose. Bound the rear body with the full nose height. Align the
+# board-side faces for maximum projection above the leads. The printed
+# case also checks a 0.30 mm shift in the opposite direction.
+BELOW, SHELL, RING = 0.80, 3.86, 4.26
+FACE = EDGE + 2.50
+mid = SHELL / 2 - BELOW
+
+
+def segment(width, height, start, end):
+    return Box(width, end - start, height).moved(Location((0, -(start + end) / 2, mid)))
+
+
+shape = Compound(children=[
+    segment(10.00, SHELL, NOTCH_END, EDGE),
+    segment(9.64, SHELL, EDGE, FACE - 1.50),
+    segment(10.04, RING, FACE - 1.50, FACE - 0.50),
+    segment(9.64, SHELL, FACE - 0.50, FACE),
+], label="SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 (fit envelope)")
 export_step(shape, sys.argv[1], timestamp="2026-01-01T00:00:00")
+# OCCT wraps STEP entities with trailing spaces. Keep the tracked text clean.
+out = Path(sys.argv[1])
+out.write_text("".join(line.rstrip() + "\n" for line in out.read_text().splitlines()))
 bb = shape.bounding_box()
 print("bbox", [round(v, 3) for v in (bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z, bb.max.Z)])

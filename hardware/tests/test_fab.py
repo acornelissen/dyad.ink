@@ -64,3 +64,19 @@ def test_missing_copper_layer_stops_release(tmp_path, monkeypatch):
         archive.writestr("main-F_Cu.gtl", "front")
     with pytest.raises(ValueError, match="B_Cu"):
         fab.export(ROOT, board, tmp_path)
+
+
+def test_main_placement_origins():
+    """Check the exported centres even if a future measurement replaces the facts."""
+    from kforge.board.fab import cpl_rows
+    from kforge.model.from_pcb import load_pcb
+
+    design = load_pcb(ROOT / "hardware/main/main.kicad_pcb")
+    rows = {row["Designator"]: row for row in cpl_rows(design, ROOT)}
+    # TI DBZ0003A centres U8 between its two rows, irrespective of pin count.
+    # J5's twelve matched pads give -0.0001 mm in CPL Y at export precision.
+    for ref, dy in (("U8", 0.0), ("J5", -0.0001)):
+        part, row = design.parts[ref], rows[ref]
+        assert (row["Layer"], row["Rotation"]) == ("Top", "0")
+        assert float(row["Mid X"]) == pytest.approx(part.x_mm, abs=0.00005)
+        assert float(row["Mid Y"]) == pytest.approx(-part.y_mm + dy, abs=0.00005)
