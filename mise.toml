@@ -265,6 +265,9 @@ for ref, (x, y, rot) in model.hinge_flex_fingers($len).items():
   spare=$(grep -o '^SPARE = [0-9]*' ../circuits/hinge.py | grep -o '[0-9]*$')
   pads=""; for n in $(seq 1 30); do [ "$n" = "$spare" ] || pads="$pads --pad $n"; done
   uv run kforge board join --pcb $pcb --from P1 --to P2 --mirror --lead 3.05 --width 0.25 $pads
+  # Avoid routing under the outer contacts beside the FH34D locks.
+  kipy=$(uv run python -c 'from kforge.board import kicad_python; print(kicad_python())')
+  "$kipy" ../../scripts/flex_ends.py "$pcb"
   uv run kforge board labels --pcb $pcb
 done
 """

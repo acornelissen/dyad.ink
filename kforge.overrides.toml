@@ -373,52 +373,31 @@ date = "2026-12-14"
 
 [[override]]
 gate = "PCB-DRC"
-key = "copper_edge_clearance:GND_1:b4976f3e"
-board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND_1:c37f59d4"
-board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:FL_WARM_RET:55c1fe47"
-board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
-
-[[override]]
-gate = "PCB-DRC"
 key = "copper_edge_clearance:GND_1:02131a2a"
 board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
+because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
+date = "2026-12-24"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:FL_WARM_RET:0610e35c"
 board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
+because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
+date = "2026-12-24"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:FL_WARM_RET:d5eead5c"
 board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
+because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
+date = "2026-12-24"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND_1:3912caad"
 board = "hardware/hinge-flex"
-because = "FH34D-30S flex end drawn to Hirose's recommended FPC (FH34 catalogue p10, dip-lly.25): the side notch for the lock contact stands 0.12 mm from fingers 1 and 30 and 0.17 to 0.25 from their tracks, under JLCPCB's 0.3 mm copper to edge. Albert kept Hirose's land on 2026-12-18 for JLCPCB to confirm before ordering (docs/schematic.md VERIFY 30)."
-date = "2026-12-18"
+because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
+date = "2026-12-24"
 
 [[override]]
 gate = "FP-KLC"
