@@ -2,7 +2,7 @@
 
 [Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
 
-**Both boards are routed and quoted. No order has been placed.** [Revision 849ef24](https://github.com/acornelissen/dyad.ink/commit/849ef24) passed the layout and fabrication checks with documented exceptions. Both boards have zero open connections. Half B has zero KiCad design rule violations. The USB-C and flex edge exceptions still need supplier approval.
+**Both boards are routed and quoted. No order has been placed.** [Revision 8dd2b7cf2](https://github.com/acornelissen/dyad.ink/commit/8dd2b7cf2) passed the layout and fabrication checks with documented exceptions. Both boards have zero open connections. Half B has zero KiCad design rule violations. The USB-C and flex edge exceptions still need supplier approval.
 
 ## Estimated cost
 

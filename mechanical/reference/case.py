@@ -1127,7 +1127,7 @@ def keepouts(half, cell=None, swing=True):
     parts = part_boxes(half)
     if half == "A":
         # Local component envelope on the 9 December board (6748918).
-        # It disappeared from board_parts.json in 3275498. Keep its relief
+        # It disappeared from board_parts.json in 25ba6f07b. Keep its relief
         # on the printed tray without changing the CNC component set.
         parts = [*parts, (71.26, 72.26, 18.0, 18.5, 0.34)]
     for x0, x1, y0, y1, h in parts:
