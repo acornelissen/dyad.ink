@@ -80,3 +80,23 @@ def test_main_placement_origins():
         assert (row["Layer"], row["Rotation"]) == ("Top", "0")
         assert float(row["Mid X"]) == pytest.approx(part.x_mm, abs=0.00005)
         assert float(row["Mid Y"]) == pytest.approx(-part.y_mm + dy, abs=0.00005)
+
+
+@pytest.mark.parametrize("length", [20.5, 27])
+def test_fh34d_outer_tracks_meet_the_finger_heels(length):
+    from kforge.model.from_pcb import load_pcb
+
+    board = load_pcb(ROOT / f"hardware/hinge-flex/hinge-flex-revb-{length}.kicad_pcb")
+    for ref, inward in (("P1", -1), ("P2", 1)):
+        part = board.parts[ref]
+        for number in ("1", "30"):
+            pad = next(p for p in part.lands if p.number == number)
+            assert (pad.size_x_mm, pad.size_y_mm) == (0.30, 1.30)
+            assert pad.y_mm == 0.95
+            tracks = [t for t in board.tracks if t.net == pad.net]
+            assert len(tracks) == 3
+            assert all(t.width_mm == 0.25 for t in tracks)
+            # The lead cap overlaps the pad by 0.125 mm at its rear edge.
+            nearest = min(inward * (x - part.x_mm) for t in tracks
+                          for x in (t.start_x_mm, t.end_x_mm))
+            assert nearest == pytest.approx(1.60)
