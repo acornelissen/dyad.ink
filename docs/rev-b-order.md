@@ -23,6 +23,17 @@ The two boards face each other at the hinge. The drawings show the pads, silkscr
 - Keep the 70.37 × 109.53 mm board envelopes. Main has about 0.52 mm from USB shell copper to the outer edge. Half B has about 0.54 mm from the hinge tab to the cell cutout. Moving those edges inward would use up the 0.5 mm design margin.
 - The [Rev B FDM model](rev-b-fdm.md) uses a 78.6 × 122 mm body, independent PCB mounts and a stepped joint. The 119.33 mm design study left only 0.965 mm at each end of the glass pocket. Check the revised print with the USB-C plug, microSD card, antenna lead and battery plug before bonding the glass.
 
+## Main board placement review
+
+Use a fresh [fabrication package](../hardware/README.md#manufacturing). Check these two top-side placements in the supplier preview. Neither rotation changes.
+
+| Part | CPL X, Y (mm) | Rotation | Origin check |
+| --- | --- | --- | --- |
+| J5, cover display connector | 56.8850, −110.7051 | 0° | All ten contacts and both anchors match. The correction is −0.0001 mm in Y. |
+| U8, Hall sensor | 86.7350, −78.5350 | 0° | Centre the package between its two pad rows. Averaging all three pad positions biases the result towards the two-lead side. |
+
+The [U8 measurement](../kforge.facts/rotations/C140921.toml) uses the package centre in TI drawing DBZ0003A and the EasyEDA body outline. Keep the centred origin when rechecking placement. For J1, check the [sealing ring and plug](rev-b-fdm.md#usb-c-fit) against the printed case.
+
 ## Quote settings
 
 Run [the release checks and export](../hardware/README.md#manufacturing) from a clean checkout. Use one commit for every upload. In the [JLCPCB quote](https://cart.jlcpcb.com/quote) use the Gerbers, BOM and placement file from the same board directory. Old packages with C324727 do not fit the tab-lock version.

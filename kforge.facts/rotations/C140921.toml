@@ -1,8 +1,14 @@
 lcsc = "C140921"
 rotation = 0
-measured_by = "forge facts verify-rotation"
-residual_mm = 0.044
+measured_by = "EasyEDA body centre and TI DBZ0003A package centreline"
+residual_mm = 0.09
 footprint = "dyadink:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR"
-verified_on = "2026-09-25"
-origin_dx_mm = 0.017
+note = "EasyEDA head (4000, 3000) is the centre of the layer 99 body outline. TI SLVSDC4 p32 puts the package centre between the pad rows. EasyEDA uses +/-1.14 mm and the PCB uses +/-1.05 mm. A pad centroid weights one side twice and shifts the body by -0.030 mm. Centre the body instead."
+verified_on = "2026-12-24"
+origin_dx_mm = 0.0
 origin_dy_mm = 0.0
+pads = [
+    ["1", 1.05, -0.95],
+    ["2", 1.05, 0.95],
+    ["3", -1.05, 0.0],
+]

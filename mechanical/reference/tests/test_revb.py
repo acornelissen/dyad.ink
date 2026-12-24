@@ -280,3 +280,37 @@ def test_tall_parts_cover_their_parts():
 def test_sd_slot_is_in_the_fore_wall_not_the_bottom():
     assert p.SD_CENTRE_X is None
     assert p.SD_FORE_Y == pytest.approx(_place("main", "J2")["y"])
+
+
+def test_usb_c_shell_and_ring_heights():
+    """SHOU HAN C3020051 drawing A0 p1. Bound both sides of the PCB."""
+    import tomllib
+    from pathlib import Path
+
+    from build123d import import_step
+
+    repo = Path(__file__).resolve().parents[3]
+    path = next((repo / "hardware/lib/dyadink.3dshapes").glob("*SHOUHAN*.step"))
+    model_j1 = import_step(path)
+    sizes = [solid.bounding_box().size for solid in model_j1.solids()]
+    assert any((s.X, s.Z) == pytest.approx((9.64, 3.86)) for s in sizes)
+    assert any((s.X, s.Z) == pytest.approx((10.04, 4.26)) for s in sizes)
+    body = tomllib.loads((repo / "kforge.facts/bodies/C3020051.toml").read_text())
+    bounds = model_j1.bounding_box()
+    assert bounds.max.Z == pytest.approx(body["height_above_mm"])
+    assert -bounds.min.Z == pytest.approx(body["height_below_mm"])
+
+
+def test_usb_c_ring_and_plug_clear_both_prints():
+    import revb_case as c
+
+    j1 = c.usb_connector().bounding_box()
+    assert (j1.min.X, j1.min.Y, j1.min.Z) == pytest.approx((59.76, 3.20, 2.34))
+    assert (j1.max.X, j1.max.Y, j1.max.Z) == pytest.approx((69.80, 10.65, 6.60))
+    # The side view does not dimension the step from rear shell to nose.
+    # Sweep the centre 0.30 mm towards the display from the flush assumption.
+    for part in (c.shell("A"), c.carrier("A")):
+        ring = c.box(59.76, 69.80, 3.7, 4.7, 2.34, 6.90)
+        assert part.distance_to(ring) >= 0.40 - 1e-6
+        plug = c.box(57.78, 71.78, -3, 2.6, 0.97, 8.27)
+        assert part.distance_to(plug) >= 0.15 - 1e-6

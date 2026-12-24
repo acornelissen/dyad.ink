@@ -164,10 +164,20 @@ def services(a, b):
             zone = c.box(left + 0.5, right - 0.5, 3.95, c.PY, 5.0, 9.5)
             for n in ("board", "carrier", "shell"):
                 check_overlap(h + " FPC " + n, zone, parts[n])
-    # Fit gauges for the shell opening, PCB recess, card and two tweezer tips.
+    # Component boxes stop at the lead plane. Check the full ring through
+    # both prints and the board, including the inferred shoulder offset.
+    x, y = c.positions("A")["J1"]
+    face = y - 3.30 - c.p.USB_FACE_REACH
+    ring = c.box(x - 5.02, x + 5.02, face + 0.5, face + 1.5, c.BOARD - 3.26, c.BOARD + 1.30)
+    plug = c.box(x - 7, x + 7, -3, face - 0.6, c.BOARD - 4.63, c.BOARD + 2.67)
+    for name in ("shell", "carrier", "board"):
+        gap = ring.distance_to(a[name])
+        spare = plug.distance_to(a[name])
+        print(f"J1 to {name}: ring {gap:.2f} mm, plug {spare:.2f} mm")
+        assert gap >= 0.40 - 1e-6 and spare >= 0.15 - 1e-6
+    # Fit gauges for the plug neck, card and two tweezer tips.
     for gauge in (
-        c.box(57.78, 71.78, -3, 2.6, 1.4, 8.4),
-        c.box(60, 69.56, 2.6, 3.2, 2.7, 6.4),
+        c.box(60, 69.56, 2.6, 3.2, 2.62, 6.62),
         c.box(72.1, 81, 18.7, 29.7, 4.35, 5.45),
         c.box(72.8, 81, 16.5, 18.5, 4.2, 5.6),
         c.box(72.8, 81, 29.9, 31.9, 4.2, 5.6),
