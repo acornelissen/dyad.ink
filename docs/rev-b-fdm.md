@@ -1,5 +1,7 @@
 # Rev B printed case
 
+[Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
+
 **Independent PCB mounts, awaiting a print.** The routed [Rev B boards](rev-b-order.md) fit a rear shell and display carrier on each side. Three loose button caps per side operate the switches. The two existing Rev A cases and their build commands are unchanged.
 
 ![Closed, half open, open and exploded views of the two-part case](images/rev-b-fdm.png)

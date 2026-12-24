@@ -17,6 +17,7 @@ import sys
 from collections import defaultdict
 from itertools import count
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
@@ -150,6 +151,37 @@ def render(template, revision, progress):
     return page.replace("    <!-- PROGRESS -->", progress)
 
 
+def downloads():
+    """Keep board libraries with their projects and package only tracked case files."""
+    dest = BUILD / "downloads"
+    dest.mkdir()
+    # Pin the assembled pair (rev-a.2), even if the tag is moved later.
+    for rev, ref in (("a", "f8e3af54aff0e8a3fae222a7403272c12dff2888"), ("b", "HEAD")):
+        name = f"rev-{rev}-boards"
+        subprocess.run([
+            "git", "archive", "--format=zip", f"--prefix={name}/",
+            f"--output={dest / (name + '.zip')}", ref, "--",
+            "LICENSE", "hardware/main", "hardware/half-b", "hardware/lib",
+        ], cwd=ROOT, check=True)
+    for name, folder in (("rev-a-fdm", "rev-a/fdm"), ("rev-a-cnc", "rev-a/cnc"),
+                         ("rev-b-fdm", "rev-b/fdm")):
+        base = ROOT / "mechanical" / folder
+        files = subprocess.check_output(["git", "ls-files", "-z"], cwd=base)
+        with ZipFile(dest / (name + ".zip"), "w", ZIP_DEFLATED) as archive:
+            archive.write(ROOT / "LICENSE", f"{name}/LICENSE")
+            for path in files.decode().split("\0"):
+                if Path(path).suffix in {".3mf", ".stl", ".step", ".dxf", ".pdf"}:
+                    archive.write(base / path, f"{name}/{path}")
+            if name == "rev-a-cnc":
+                for doc in ("ORDER.md", "INSPECTION.md"):
+                    archive.write(ROOT / "mechanical/reference/jlccnc" / doc, f"{name}/{doc}")
+            archive.writestr(f"{name}/README.txt", (
+                f"dyad.ink {name}\nhttps://dyad.ink/{'rev-b.html' if name.startswith('rev-b') else ''}#case\n"
+                f"https://github.com/acornelissen/dyad.ink/tree/main/mechanical/{folder.split('/')[0]}\n"
+                + ("Review only. Measure both display stacks before machining.\n" if name == "rev-a-cnc" else "")
+            ))
+
+
 def main():
     curated = json.loads((SITE / "progress.json").read_text())
     log_entries = git_log()
@@ -157,6 +189,7 @@ def main():
     if BUILD.exists():
         shutil.rmtree(BUILD)
     BUILD.mkdir()
+    downloads()
 
     for revision, filename in (("A", "index.html"), ("B", "rev-b.html")):
         progress = build_progress_html(curated, log_entries, revision)
@@ -167,7 +200,7 @@ def main():
     for f in SITE.iterdir():
         if f.name in ("_build", "__pycache__", "build.py", "progress.json"):
             continue
-        if f.name == "index.html":
+        if f.name in ("index.html", "README.md"):
             continue
         dest = BUILD / f.name
         if f.is_dir():

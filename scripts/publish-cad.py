@@ -1,0 +1,52 @@
+"""Refresh the public case files after building and reviewing all three cases."""
+
+import shutil
+import sys
+from pathlib import Path
+
+from build123d import Mesher, export_step, import_step
+
+ROOT = Path(__file__).resolve().parents[1] / "mechanical"
+sys.path.insert(0, str(ROOT / "reference"))
+import build_case as case  # noqa: E402
+
+
+def copy(source, dest, *files):
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        shutil.copyfile(ROOT / "exports" / source / name, dest / name)
+
+
+def publish():
+    a = ROOT / "rev-a" / "fdm"
+    b = ROOT / "rev-b" / "fdm"
+    cnc = ROOT / "rev-a" / "cnc"
+    copy("case", a, "case-closed.step", "cover-window.dxf", "inner-cover.dxf", "leatherette-wrap.dxf")
+    parts = {"frame-front": case.front_frame_piece(), "jig-5-display": case.display_jig_piece()}
+    for kind in case.PLUNGER_KINDS:
+        parts[kind] = case.plunger_piece(kind)
+    for half in "AB":
+        for name in ("tray", "bezel", "frame"):
+            parts[f"{name}-{half.lower()}"] = case.print_piece(half, name)
+        parts[f"rim-{half.lower()}-wrap"] = case.rim_piece(half)
+    for stem, shape in parts.items():
+        copy("case", a, stem + ".3mf", stem + ".stl")
+        if not export_step(shape, a / (stem + ".step"), timestamp=case.STEP_TIMESTAMP):
+            raise RuntimeError(stem)
+
+    copy("revb-fdm", b, "book-180.step", "one-piece.dxf", "fasteners.pdf")
+    for half in "AB":
+        for name in ("shell", "carrier", "buttons"):
+            stem = f"{half}-{name}"
+            copy("revb-fdm", b, stem + ".step", stem + ".stl")
+            mesh = Mesher()
+            mesh.add_shape(import_step(b / (stem + ".step")), linear_deflection=0.01, angular_deflection=0.1)
+            mesh.write(b / (stem + ".3mf"))
+
+    copy("cnc", cnc, "case-closed.step", "leatherette-wrap.dxf", "plunger-sprue.step", "plunger-sprue.stl")
+    for stem in ("tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front"):
+        copy("cnc/JLCCNC-A-05/01-metal", cnc / "01-metal", stem + ".step", stem + ".pdf")
+
+
+if __name__ == "__main__":
+    publish()

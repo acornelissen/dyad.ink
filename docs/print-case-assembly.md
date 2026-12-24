@@ -1,5 +1,7 @@
 # Rev A print case: assembly
 
+[Rev A boards](../hardware/rev-a/) · [Browse FDM files](../mechanical/rev-a/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-a-fdm.zip) · [All guides](README.md)
+
 How to print, prepare and assemble the Rev A FDM case (dip-3jm) round the Rev A boards. The design and its reasons are in `mechanical/reference/README.md`, Rev A print case. Every dimension here comes from `mechanical/reference/params.py`; if the two disagree, the code is right and this page is stale.
 
 **The 5.47 mm gap matches the working field hinge.** Check the taped flex and wrap on this build before bonding. The current Rev A print uses printed frames over the glass, 0.5 mm leatherette on the flat outer faces and a small pin hinge. The body measures 79.7 × 133.5 mm per half, excluding the hinge and buttons. Run `mise run case` for the heat-set insert design.
