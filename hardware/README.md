@@ -28,6 +28,8 @@ The relay remains in schematic regression checks for reference. Rev B fabricatio
 - `mise run gate:layout` and `mise run gate:fab` check the active layouts. Generated `kforge:gate-*` tasks also find historical layouts.
 - `mise run fab` requires a clean checkout. It checks a temporary copy of the commit and stages all four packages before publishing under `hardware/releases/production/rev-b/<commit>/<board>/<supplier>/`. Existing releases are protected. Inspect the generated files and confirm the connector and flex drawings before ordering.
 
+The 20.5 mm flex package includes the [JLCPCB notch drawing](hinge-flex/hinge-flex-revb-20.5-notch-clearance.pdf) beside `gerbers.zip`. Send both files together. `mise run fab` draws the PDF from the new plots and stops before publishing if the dimensioned geometry has changed. Run `mise run fab:drawing` to refresh the repository copy from a temporary export.
+
 Use `mise exec -- python scripts/board-views.py` to regenerate the component-side illustrations from the KiCad mask, silkscreen and outline layers. These drawings omit copper routing.
 
 ## Capture order

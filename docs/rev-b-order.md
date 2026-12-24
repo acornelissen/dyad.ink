@@ -47,6 +47,8 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 
 Use routed edges. Rev A scoring interfered with the overhanging switches. Ask for the panel drawing before production. Keep tabs and rails off the switches, port openings and USB bottom edge. Confirm the 0.4 mm pitch packages, the mid-mount USB shell joints and the USB notch copper before payment. KiCad reports 14 accepted edge findings at main J1. These still need shop review.
 
+For the 20.5 mm cable, send the [dimensioned notch drawing](../hardware/hinge-flex/hinge-flex-revb-20.5-notch-clearance.pdf) and `gerbers.zip` from the same `hinge-flex-revb-20.5/jlcpcb-flex/` release directory. Keep the PDF separate from the Gerber upload.
+
 **Flex hold.** The 20.5 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. The outer traces end at the backs of the fingers, giving the tracks at least 0.42 mm of clearance against the 0.30 mm rule. Each layout still has four local DRC exceptions for the fingers themselves. The minimum copper clearance remains 0.12 mm because the former track overlap was inside the pads.
 
 [JLCPCB lists](https://jlcpcb.com/capabilities/flex-pcb-capabilities/) 0.30 mm for copper to edges or slots and 0.20 mm for gold fingers to the board edge. Ask which rule applies to these notches. Request ±0.05 mm outline tolerance and written acceptance of the 0.12 mm gap. Reject automatic trimming of fingers 1 and 30 or changes to the locks.

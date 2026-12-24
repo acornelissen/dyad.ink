@@ -172,6 +172,10 @@ run = "uv run --only-group hardware python scripts/fab.py fab"
 description = "Show Rev B boards, vendors and release paths without exporting"
 run = "uv run --only-group hardware python scripts/fab.py plan"
 
+[tasks."fab:drawing"]
+description = "Refresh the tracked Rev B 20.5 mm notch drawing from a temporary Gerber export"
+run = "uv run --only-group hardware python scripts/fab.py drawing"
+
 [tasks.fab]
 description = "Gate and stage a clean Rev B commit, then publish its verified packages once"
 run = "uv run --only-group hardware python scripts/fab.py publish"
