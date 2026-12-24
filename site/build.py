@@ -8,6 +8,7 @@ writes the result to _build/.
 Run from the repo root:  python3 site/build.py
 """
 
+import hashlib
 import html
 import json
 import re
@@ -186,6 +187,8 @@ def main():
     curated = json.loads((SITE / "progress.json").read_text())
     log_entries = git_log()
     template = (SITE / "index.html").read_text()
+    version = hashlib.sha256((SITE / "style.css").read_bytes()).hexdigest()[:12]
+    template = template.replace('href="style.css"', f'href="style.css?v={version}"')
     if BUILD.exists():
         shutil.rmtree(BUILD)
     BUILD.mkdir()
