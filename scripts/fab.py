@@ -25,7 +25,7 @@ class Board:
 
 
 def boards(repo):
-    for name in ("main", "half-b", "hinge-flex-revb-22.6", "hinge-flex-revb-27"):
+    for name in ("main", "half-b", "hinge-flex-revb-20.5", "hinge-flex-revb-27"):
         project = "hinge-flex" if name.startswith("hinge-flex-") else name
         folder = repo / "hardware" / project
         pcb = folder / f"{name}.kicad_pcb"

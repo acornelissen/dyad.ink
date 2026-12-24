@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_release_plan():
     assert [str(b.destination) for b in fab.boards(ROOT)] == [
         "main/jlcpcb", "half-b/jlcpcb",
-        "hinge-flex-revb-22.6/jlcpcb-flex", "hinge-flex-revb-27/jlcpcb-flex",
+        "hinge-flex-revb-20.5/jlcpcb-flex", "hinge-flex-revb-27/jlcpcb-flex",
     ]
 
 

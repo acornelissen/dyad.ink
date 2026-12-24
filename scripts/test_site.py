@@ -44,7 +44,7 @@ class RevisionViews(unittest.TestCase):
             "B": ("rev-b-main.svg", "rev-b-half-b.svg", "FH34D", "GPIO48", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
                   "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-fdm.md",
-                  "78.6 &times; 122 mm", "1.65 mm"),
+                  "78.6 &times; 122 mm", "20.5 mm flex", "2.10 mm bend radius"),
         }
         for rev, file in (("A", "index.html"), ("B", "rev-b.html")):
             with self.subTest(revision=rev):

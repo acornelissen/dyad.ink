@@ -9,7 +9,7 @@ Both boards are routed and quoted. They still need a first build and matching fi
 | Main, cover display and USB-C | [main.kicad_pro](../main/main.kicad_pro) | [PCB](../main/main.kicad_pcb) | [View](../../site/img/rev-b-main.svg) |
 | Half B, battery and second display | [half-b.kicad_pro](../half-b/half-b.kicad_pro) | [PCB](../half-b/half-b.kicad_pcb) | [View](../../site/img/rev-b-half-b.svg) |
 
-The FH34D connectors take a **30-contact** cable. The separate [22.6 mm trial layout](../hinge-flex/hinge-flex-revb-22.6.kicad_pcb) needs a bend test. Rev A cables do not fit.
+The FH34D connectors take a **30-contact** cable. The separate [20.5 mm trial layout](../hinge-flex/hinge-flex-revb-20.5.kicad_pcb) needs a bend test. Rev A cables do not fit.
 
 To change the schematics, start with the [circuits](../circuits/) and follow the [capture workflow](../).
 

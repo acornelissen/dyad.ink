@@ -37,7 +37,7 @@ OUT = HERE.parent / "exports" / "revb-fdm"
 W, L, DY = 78.6, 122.0, 4.0
 AX, AZ, RIM = route.AX, route.AZ, route.RIM
 TAB = (27.5, 52.0)
-SPAN = (29.65, 49.65)
+SPAN = (29.35, 49.95)  # 19 mm jog envelope plus 0.80 each side
 SEAM, BOARD, FLOOR = 6.6, 5.6, 1.2
 PX, PY = p.PANEL_HINGE_MARGIN, p.PANEL_BOTTOM_MARGIN + DY
 CX, CY = PX + p.PANEL_WIDTH / 2, L / 2
@@ -231,7 +231,7 @@ def shell(h):
     # Spine ledges leave the connector and antenna plug unobstructed.
     for a, b in [(9, 17), (55, 67), (93, 107)] if h == "A" else [(8, 17), (20, 28)]:
         adds.append(box(0.8, 2.55, a, b, 1, BOARD))
-    cuts += [box(-1, 1.5, *SPAN, 4.75, 8)]
+    cuts += [box(-1, route.BOARD_EDGE, *SPAN, route.CHANNEL_FLOOR, 8)]
     for x, y in holes(h):
         adds.append(disk(x, y, 2.85, 1, BOARD))
         cuts += [

@@ -21,7 +21,7 @@ Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex lengt
 
 - [Boards and ordering](rev-b-order.md) · PCB drawings, 30-way connector and supplier checks
 - [Printed case](rev-b-fdm.md) · [Four views](images/rev-b-fdm.png) · [Fastener sections](images/rev-b-fasteners.png) · [Hardware and flatness checks](rev-b-fdm.md#fasteners-and-flatness)
-- [Rebuild the CAD](rev-b-fdm.md#rebuild) · Generate the 78.6 × 122 mm shells and carriers, the new one-piece wrap with screw tabs and the 22.6 mm cable study. Physical fit and cable life remain unverified.
+- [Rebuild the CAD](rev-b-fdm.md#rebuild) · Generate the 78.6 × 122 mm shells and carriers, the new one-piece wrap with screw tabs and the 20.5 mm cable study. Physical fit and cable life remain unverified.
 
 ## Engineering reference
 
