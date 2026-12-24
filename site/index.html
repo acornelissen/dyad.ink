@@ -17,28 +17,28 @@
   <!-- Hero -->
   <header class="hero">
     <div class="hero-bar">
-      <p class="hero-mark">Open hardware</p>
+      <p class="hero-mark">dyad.ink</p>
       <nav class="revisions" aria-label="Hardware revision">
         <a href="./"{{CURRENT_A}}>Rev A</a>
         <a href="rev-b.html"{{CURRENT_B}}>Rev B</a>
       </nav>
     </div>
-    <h1>An e-reader that feels like a book</h1>
-    <p class="hero-lede">dyad.ink is a pocketable e-reader with two 4.26-inch e-ink panels facing each other across a 180-degree hinge. A memory LCD on the front cover shows the time and the book's cover while it sleeps.</p>
+    <h1>It's an e-reader that feels like a book</h1>
+    <p class="hero-lede">Listen, I know it's hardly an original idea, and I'm not the first to build something like this. This is my take on it, though, so here you go: a dual-screen e-ink reader that anyone can build. Closes like an actual book, but isn't a real book. I also threw a reflective memory LCD on the front to show you the book cover and time, because I like the tech, and thought it would be pretty neat.</p>
 <!-- REV A -->
-    <p class="hero-sub">A printed case, tempered glass and physical buttons. Inspired by the Polaroid SX-70. The first printed reader is working.</p>
+    <p class="hero-sub">You can print the case on any old FDM 3D-printer. No touch screen, because I wanted tactile buttons like the 1st generation Kindle. After countless iterations I've got one of these I everyday carry and I am really enjoying it.</p>
     <figure class="wire wire-hero">
-      <img src="img/wire-open.svg" alt="Wireframe of dyad.ink open like a book: two e-ink panels either side of a pin hinge" width="900" height="788">
+      <img src="img/wire-open.svg" alt="dyad.ink in the open position, looks like a book, is not." width="900" height="788">
     </figure>
 <!-- END REV -->
 <!-- REV B -->
-    <p class="hero-sub">Smaller boards, a locking hinge cable and a two-part case on each side. The case has passed its first fit checks in CAD.</p>
+    <p class="hero-sub">Rev B is already in progress, because of course I can't leave well enough alone. Smaller boards, smaller case. When I have the money I'll have the boards fabbed and see whether the case that only exists as a CAD model actually fits.</p>
     <figure class="wire wire-hero">
         <div class="board-pair">
           <img src="img/rev-b-half-b.svg" width="744" height="1135" alt="Half B component side with a large cutout for the battery">
           <img src="img/rev-b-main.svg" width="744" height="1135" alt="Main board component side with the USB-C notch at the bottom">
         </div>
-        <figcaption>Rev B, component side. Half B on the left, main on the right.</figcaption>
+        <figcaption>Two PCBs, main on the right, half-b (no idea, Claude chose the name) on the left.</figcaption>
     </figure>
 <!-- END REV -->
     <nav class="repos" aria-label="Project repositories">
@@ -63,21 +63,21 @@
   <section class="section" id="status">
     <div class="section-head">
       <span class="num">&bull;</span>
-      <h2>Where it stands</h2>
+      <h2>As of Today</h2>
     </div>
     <div class="cols">
       <div>
 <!-- REV A -->
-        <p>The Rev A reader works in its original printed case. The two panels show facing pages. The cover clock runs while the reader sleeps. Lid detection, USB mass storage and WiFi work on the assembled reader.</p>
-        <p>The aluminium case is ready for a fit review. Both case designs still need a wear test with the hinge cable taped in place.</p>
+        <p>Rev A is built and fitted in a 3D-printed case. It took too much filament to get to this point. It works well, though. We have fancy stuff going like a real-time clock on the cover display, auto sleep and wake when you close and open it (magnets, whoo!), USB mass storage, WiFi, and lots of other goodies</p>
+        <p>The aluminium case is designed, but I can't afford it right now. Soon though.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>Both boards are routed. JLCPCB has quoted five sets. The boards still need supplier review, and the PETG-CF case has yet to be printed.</p>
+        <p>Even though I've not even got the cold smooth aluminium case of Rev A in my hands yet, Rev B's boards are ready to be ordered. Routed, quoted, waiting the shopping cart.</p>
 <!-- END REV -->
       </div>
       <div>
 <!-- REV A -->
-        <h3>The working reader</h3>
+        <h3>As first-gen as it comes, but it works!</h3>
         <dl class="specs">
           <dt>Boards</dt><dd>Rev A main board, daughterboard and 24-way hinge flex</dd>
           <dt>Case</dt><dd>FDM-printed PETG-CF, tempered glass and a one-piece leatherette wrap</dd>
@@ -85,7 +85,7 @@
         </dl>
 <!-- END REV -->
 <!-- REV B -->
-        <h3>Before assembly</h3>
+        <h3>Waiting to be assembled</h3>
         <dl class="specs">
           <dt>Boards</dt><dd>Confirm USB-C cutout and panel rails with JLCPCB</dd>
           <dt>Case</dt><dd>Check carrier flatness and screw fit on a dry assembly</dd>
@@ -106,7 +106,7 @@
     <div class="cols">
       <div>
         <h3>Main panels</h3>
-        <p>Two Good Display GDEQ0426T82-FL01C e-ink panels, 800 &times; 480 at about 220 ppi with four-level greyscale and a factory-bonded cool/warm frontlight. Each has its own SSD1677 booster circuit on the board in its half.</p>
+        <p>I use the same e-ink panels as in the XTEINK X3, but mine have a front light. I still love my X3. 800 x 480, 220ppi. Each powered by its own SSD1677 booster circuit.</p>
         <dl class="specs">
           <dt>Refresh</dt><dd>0.42 s partial, 1.5 s fast, 3.5 s full</dd>
           <dt>Interface</dt><dd>SPI, shared bus, individual CS and BUSY</dd>
@@ -115,12 +115,12 @@
         </dl>
 
         <h3>Cover display</h3>
-        <p>A Sharp LS032B7DD02 memory LCD on the front cover: 336 &times; 536 at 200 ppi, 1-bit, drawing microwatts to hold a static image. The RTC's 1 Hz CLKOUT toggles EXTCOMIN; the ULP updates the clock band each minute without waking the main cores.</p>
+        <p>Who hasn't loved a memory display since the original Pebble? Then Panic comes out of nowhere with the Playdate and man, I've just been waiting for these to become available and affordable for hobbyists. And here it is. And it's quite nice.</p>
       </div>
       <div>
 <!-- REV A -->
         <h3>Rev A cases</h3>
-        <p>Both cases use the same <a href="https://www.aliexpress.com/item/1005012988087817.html">AliExpress tempered glass</a>. Each inner frame holds a 117 &times; 65 mm protector. The front window measured 75 &times; 50 mm, sold as 75 &times; 49 mm. Before fitting, warm each loose protector with a hot air gun away from the reader, peel off the softened silicone adhesive and measure the cooled glass.</p>
+        <p>All the displays are protected by some cheap <a href="https://www.aliexpress.com/item/1005012988087817.html">tempered glass from AliExpress</a> (which needs some patience and a hot air gun to get the adhesive off), because I didn't like how frail and brittle acrylic at 0.3mm is, and holy moly I couldn't afford the quoted £250+ for ONE UNIT of custom sized glass.</p>
         <dl class="specs">
           <dt>FDM</dt><dd>79.7 &times; 133.5 mm per half, PETG-CF</dd>
           <dt>CNC</dt><dd>78.8 &times; 129.9 mm per half, brushed and clear-anodised 6061-T6 aluminium</dd>
@@ -130,18 +130,18 @@
         </dl>
 
         <h3>Hinge</h3>
-        <p>Three knuckles at each end turn on 1.5 mm steel pins. A single piece of leatherette covers both backs and folds inward over the 24-way cable. Open flat, the printed case has a 5.47 mm gap and a 25 mm cable. The aluminium case has a 4.55 mm gap and a 20.5 mm cable.</p>
+        <p>Wow was this a mission. Tried some friction hinges first. £8 for one! And then they weren't worth the effort and countless snapped hinges. I settled for the good old 1.5mm steel rods I've been using on my other prints for ages. It works well. It feels good. Sometimes good is good enough.</p>
 <!-- END REV -->
 <!-- REV B -->
         <h3>Rev B boards</h3>
-        <p>Both boards measure 70.37 &times; 109.53 mm and have M2 mounting holes. A 30-way Hirose FH34D connector at each end holds the flex by its tabs. The panels now reset independently, so Rev B needs its own firmware.</p>
+        <p>These boards are slightly smaller than the Rev A ones, and I forgot mounting holes on those, so these have them. Rev A's flex cable also needs some industrial-strength tape to stay in place, so hopefully this new socket with the little hooks in the flex cable will mitigate the need for taping.</p>
         <dl class="specs">
           <dt>Construction</dt><dd>Four layers, 0.8 mm FR-4 with ENIG finish</dd>
           <dt>Hinge flex</dt><dd>16.5 mm wide with a 2.5 mm offset</dd>
           <dt>Battery</dt><dd>Four-pin plug with a separate temperature sensor return</dd>
         </dl>
         <h3>Glass</h3>
-        <p>The case uses two 117 &times; 65 mm pieces of <a href="https://www.aliexpress.com/item/1005012988087817.html">tempered glass</a> and a 75 &times; 50 mm cover window. Warm each loose protector with a hot air gun away from the reader, peel off the softened silicone adhesive and measure the glass once it cools.</p>
+        <p><a href="https://www.aliexpress.com/item/1005012988087817.html">Same glass</a> as Rev A. If it ain't broke, don't fix it.</p>
 <!-- END REV -->
       </div>
     </div>
@@ -167,9 +167,9 @@
     </div>
     <div class="cols">
       <div>
-        <h3>Two parts per half</h3>
-        <p>A stepped edge locates the display carrier on the rear shell. Three screws hold each board to the shell. Nine separate screws secure the carrier, so tightening the case leaves the PCB clear.</p>
-        <p>Three of those screws sit along the spine. They cut the longest span between fasteners from 116.6 to 38 mm. The carrier has just 0.20 mm of clearance above the board, so the first print needs a flatness check.</p>
+        <h3>Here are some renders, I've not printed this yet.</h3>
+        <p>Rev B's case takes a different approach. Everything stacks from the rear. The fasteners come in from the rear as well, and the plan is to hide them by covering them with leatherette.</p>
+        <p>I have a feeling it will need quite a few additional iterations.</p>
       </div>
       <div>
         <h3>CAD prototype</h3>
@@ -179,7 +179,7 @@
           <dt>Glass gap</dt><dd>0.80 mm when closed</dd>
           <dt>Hinge</dt><dd>1.5 mm steel pins and a 20.5 mm flex</dd>
         </dl>
-        <p>The model keeps a 2.10 mm bend radius from closed to flat. We still need to check how the cable folds and wears in a printed case.</p>
+        <p>Yeah, a prototype. No sense in printing it if the boards don't exist in physical form yet, right?</p>
       </div>
     </div>
     <div class="wires case-views">
@@ -213,14 +213,14 @@
     <div class="cols">
       <div>
         <h3>MCU</h3>
-        <p>ESP32-S3-WROOM-1U-N16R8: 16 MB flash, 8 MB octal PSRAM, pre-certified WiFi module with a U.FL connector for an external adhesive antenna behind the front cover's leatherette. The ULP-RISC-V co-processor drives the cover display clock through deep sleep.</p>
+        <p>I just love using the ESP32 family of MCU's, so here I've gone with an ESP32-S3-WROOM that has 16MB of flash, 8MB of PSRAM, and pre-certified WiFi module. For some reason I decided to use an external antenna. Ooh, it also has an Ultra Low Power RISC co-processor. I use this to update the clock and other things on the external cover display.</p>
 
-        <h3>Power targets</h3>
+        <h3>Power</h3>
 <!-- REV A -->
-        <p>The working reader uses a 1,200 mAh cell, a BQ25180 charger and a TPS63802 regulator. A MAX17048 measures charge. The figures below are targets for a 1,500 mAh cell.</p>
+        <p>I thought the small 1,200 mAh cell was a mistake, but so far it's surprised me. Lasts ages. After hours and hours of battery life improvements in the firmware. But, I digress. It charges via USB and I have used a proper battery gauge to report battery life and not some half-arsed voltage divider.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>The BQ25180 charges the cell, a TPS63802 regulates the supply and the MAX17048 tracks charge. A supercapacitor keeps the clock running while the battery is disconnected. These targets assume a 1,500 mAh cell.</p>
+        <p>Mostly the same as Rev A, but I've added a supercapacitor to keep the real-time clock running if the main cell goes dead. Why not just a normal button cell? Because supercapacitors are futuristic.</p>
 <!-- END REV -->
         <dl class="specs">
           <dt>Standby</dt><dd>&le; 75 &micro;A with the clock running</dd>
@@ -248,10 +248,10 @@
 
         <h3>Ports</h3>
 <!-- REV A -->
-        <p>USB-C handles charging and mass storage. The microSD slot sits on the bottom edge. Hold MENU and press the pinhole reset to enter download mode.</p>
+        <p>It has USB-C for power and data, and a microSD slot, because it was cheaper than putting storage on the PCB.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>USB-C handles charging and mass storage. The microSD slot opens through the outer edge. A T-shaped cutout gives tweezers room to grip the card. Hold MENU and press the pinhole reset to enter download mode.</p>
+        <p>Same as REV A, USB-C for power and data, and a microSD slot, but the layout is slightly different so we could have a smaller case.</p>
 <!-- END REV -->
       </div>
     </div>
@@ -265,34 +265,34 @@
       <span class="num">{{NUM}}</span>
       <h2>Firmware</h2>
     </div>
-    <p style="max-width:42em; margin-bottom:0.5rem;">A fork of <a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">CrossPoint Reader</a> (MIT), the open-source ESP32-S3 EPUB engine. The HAL isolates device-specific code; generic improvements go back upstream. New code is written test-first, with domain logic in host unit tests under CI.</p>
-    <p style="color:var(--soft); max-width:42em; margin-bottom:1.2rem;">WiFi supports book uploads and KOReader progress sync. The current firmware runs on Rev A only. Install updates from a microSD card or over USB.</p>
+    <p style="max-width:42em; margin-bottom:0.5rem;">I adore <a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">CrossPoint Reader</a> on the X3, so I thought it would be a good starting point as an OS for the dyad.ink. Heavily customised with some neat features unique to dual-panel reading.</p>
+    <p style="color:var(--soft); max-width:42em; margin-bottom:1.2rem;">You upload books over WiFi using the built-in web UI, Calibre, or OPDS. Support CrossPoint progress sync. Updates are from the microSD card or over USB at the moment, with a web installer just around the corner. I promise.</p>
     <p style="max-width:42em; margin-bottom:1.2rem;">The same reader runs on jailbroken Kindles: <a href="https://kindle.dyad.ink/" target="_blank" rel="noopener noreferrer">install dyad.ink for Kindle</a> from your browser.</p>
 
     <div class="features">
       <div class="feature">
         <h3>Spread mode</h3>
-        <p>Page N on panel A, N+1 on panel B. Both panels refresh in parallel. Turns advance by two. Single-page mode puts chapter information on panel A.</p>
+        <p>Two pages at a time, just like a real book. But you can also use the second panel to look up words, or pin a map, notes, or chapter information (for those obscure characters you can never remember).</p>
       </div>
       <div class="feature">
         <h3>ULP clock</h3>
-        <p>The RV-3032's minute interrupt wakes the ULP, which updates the time on the cover display from a glyph atlas in RTC slow memory. The main cores never wake.</p>
+        <p>The cover clock uses almost no battery. Handy. Allows you to know the time minus the anxiety of knowing whether you'll be able to finish that nail-biting chapter.</p>
       </div>
       <div class="feature">
-        <h3>Lid awareness</h3>
-        <p>A hall sensor detects the lid closing. Sleep after one second shut, wake when it opens. Keys pressed while closed do nothing.</p>
+        <h3>Is it open? Is it closed?</h3>
+        <p>It knows? How? Magnets. Auto sleep and wake. Nice.</p>
       </div>
       <div class="feature">
-        <h3>Frontlight mixing</h3>
-        <p>Cool and warm LED chains mix by proportion: total current never exceeds one chain's maximum. No flicker from PWM dimming, under 1 &micro;A in shutdown.</p>
+        <h3>Frontlight</h3>
+        <p>Warm or cool, or a mix. Bright or off. Just how you like it.</p>
       </div>
       <div class="feature">
         <h3>USB mass storage</h3>
-        <p>TinyUSB exposes the microSD card over USB. The library rescans on eject. WiFi transfer works alongside.</p>
+        <p>Access the microSD card over USB, or use WiFi. Both are good.</p>
       </div>
       <div class="feature">
         <h3>Cover pets</h3>
-        <p>An optional companion on the cover display, fed by reading. Howard the duck, Bernard the cat or Benny the bookworm, animated by the ULP through deep sleep.</p>
+        <p>Oh, yeah, I thought this would be stupid, but fun. Choose a pet, feed it by reading. It can't die, don't worry. You don't have to, but it's pretty cute.</p>
       </div>
     </div>
 
@@ -306,7 +306,7 @@
         </div>
         <div class="screen-text">
           <h3>Reading</h3>
-          <p>Two pages at a time. The book's title runs over panel A and the chapter over panel B, with the page, time and progress along the bottom.</p>
+          <p>A page on each panel. Title top left, chapter top right, with the page, time and progress along the bottom.</p>
         </div>
       </div>
       <div class="screen">
@@ -317,7 +317,7 @@
         </div>
         <div class="screen-text">
           <h3>Home</h3>
-          <p>The day and the last line you read on the left. The book you're reading and the menu on the right.</p>
+          <p>A nice informational place to pick up from again. Especially if you're forgetful.</p>
         </div>
       </div>
       <div class="screen">
@@ -339,7 +339,7 @@
         </div>
         <div class="screen-text">
           <h3>Reader menu</h3>
-          <p>The menu takes panel A. Panel B keeps the book's title, chapter and progress in view.</p>
+          <p>The menu opens on the left. On the right you can glance at the book's title, chapter and progress.</p>
         </div>
       </div>
       <div class="screen">
@@ -350,11 +350,10 @@
         </div>
         <div class="screen-text">
           <h3>Settings</h3>
-          <p>Settings list on the left. Panel B explains whichever row is selected.</p>
+          <p>Settings list on the left. The right gives you a little info hint.</p>
         </div>
       </div>
     </div>
-    <p class="screens-note">Captured from the device's framebuffer, shown at about actual size.</p>
   </section>
 
   <!-- Software: Cover display layouts -->
@@ -363,7 +362,7 @@
       <span class="num">{{NUM}}</span>
       <h2>Cover display layouts</h2>
     </div>
-    <p style="max-width:42em; margin-bottom:0.4rem;">Ten layouts for the front cover's memory LCD: cover and clock, cover only, a custom image, a large clock, book info, a highlight, if found, the last line read, a literary clock, and a word you looked up. The ULP draws the clock band each minute at negligible power.</p>
+    <p style="max-width:42em; margin-bottom:0.4rem;">Lot of layouts for the front cover's memory LCD: cover and clock, cover only, a custom image, a large clock, book info, a highlight, if found, the last line read, a literary clock, and a word you looked up. Phew. You'll probably end up using only one.</p>
     <div class="lcd-shots">
       <figure class="lcd-shot">
         <img src="img/fw-cover-clock.png" alt="The book's cover art with a clock band below: 17:20, 23 December 2026, a reading goal ring and 87% battery. Benny the bookworm sits on the band." width="336" height="536" loading="lazy">
@@ -383,10 +382,9 @@
       </figure>
       <figure class="lcd-shot">
         <img src="img/fw-cover-if-found.png" alt="A note asking for contact details in if_found.txt on the SD card, above the clock band" width="336" height="536" loading="lazy">
-        <figcaption>If found</figcaption>
+        <figcaption>If found (I forgot to add the file to the SD card)</figcaption>
       </figure>
     </div>
-    <p class="screens-note">The clock band and pet are simulated. The ULP draws them in deep sleep, so they never reach a capture. Here the firmware's own drawing code adds them to real captures, with a made-up time, date and battery.</p>
   </section>
 <!-- END REV -->
 <!-- REV B -->
@@ -397,12 +395,8 @@
     </div>
     <div class="cols">
       <div>
-        <h3>Independent panel resets</h3>
-        <p>GPIO16 resets the main panel. GPIO48 resets the second panel across the hinge. This lets one display start up while the other is refreshing.</p>
-      </div>
-      <div>
-        <h3>Bring-up</h3>
-        <p>Rev B needs a dedicated board profile and firmware image. The microSD socket no longer has a wired card-detect signal. The existing firmware image is incompatible.</p>
+        <h3>Improved clever hardware panel magic</h3>
+        <p>On Rev B the panels refresh independently, letting one start up while the other refreshes. All for seamless reading.</p>
       </div>
     </div>
   </section>
@@ -417,11 +411,11 @@
     <div class="cols">
       <div>
 <!-- REV A -->
-        <p>Six physical buttons. A page pair on each outer edge (PREV above NEXT, where the fingers rest in a normal grip), MENU on the top-left and SELECT on the top-right. Square caps for the function buttons, elongated for pages, so they can be told apart by touch.</p>
-        <p>Both page pairs behave identically, so either hand can turn pages.</p>
+        <p>I opted for six physical buttons and no touch, because when I'm reading I don't want my fat fingers interrupting. Two page buttons on each side, and two function buttons on the top.</p>
+        <p>Why two set of page buttons? So Southpaws don't feel left out, of course. And more buttons, more better.</p>
 <!-- END REV -->
 <!-- REV B -->
-        <p>Each outer edge has a pair of page buttons. MENU and SELECT sit on the top edge. These are the planned controls for the first firmware build.</p>
+        <p>Exactly the same as Rev A, six physical buttons. Two page buttons on each side, and two function buttons on the top.</p>
 <!-- END REV -->
       </div>
       <div>
@@ -464,7 +458,7 @@
         <span class="milestone-title">Rev A + FDM case</span>
         <span class="milestone-status active">Working build</span>
       </div>
-      <p>The first printed reader works with the Rev A boards. The current H2D project uses 0.20 mm layers, PETG-CF parts and PLA support interfaces with 900 mm&sup3; purge in both directions. Check the hinge for wear with the cable taped in place and the leatherette free to fold.</p>
+      <p>FDM printed, rev A boards, works surprisingly well. Only time will tell how well the hinge's flex cable will hold up.</p>
       <ul>
         <li>Spread mode: two pages, parallel refresh, page turns by button</li>
         <li>Cover display with dithered book cover and live ULP clock</li>
@@ -480,10 +474,9 @@
         <span class="milestone-title">Aluminium case</span>
         <span class="milestone-status next">Designed</span>
       </div>
-      <p>The A-05 machining pack covers seven aluminium parts. The button caps are separate resin prints. The parts have not been ordered.</p>
+      <p>The aluminium case has been designed, but not ordered yet. The button caps are separate resin prints. Please convince me not to buy a desktop CNC machine to do this myself. Please.</p>
       <ul>
         <li>Assemble and validate fit</li>
-        <li>RF check (within 6 dB of bare dev kit at 5 m)</li>
         <li>Fit leatherette covering</li>
       </ul>
     </div>
@@ -494,10 +487,10 @@
         <span class="milestone-title">Daily driver</span>
         <span class="milestone-status next">Next</span>
       </div>
-      <p>Planned testing includes two weeks of daily reading with the one-piece wrap fitted and power consumption measured.</p>
+      <p>Planned testing includes two weeks of daily reading. Does it feel good? Is it frustrating to use? Do the electronics hold up? All these mysteries to be answered, hopefully.</p>
       <ul>
-        <li>Power targets met and measured</li>
-        <li>Check cable retention and battery draw on the printed reader</li>
+        <li>Power targets met and measured. When I can get around to buying a PPK2.</li>
+        <li>Check cable retention and battery draw (still waiting on that PPK2).</li>
         <li>Check the wrap for wear at the hinge</li>
       </ul>
     </div>
@@ -510,7 +503,6 @@
       </div>
       <p>Check the first pair of boards before fitting the displays. Test the power rails, USB-C socket and hinge cable, then bring up each panel separately.</p>
       <ul>
-        <li>Measure peak battery current with both displays refreshing and WiFi active</li>
         <li>Check USB-C plug clearance, microSD access and glass separation with the screws seated</li>
         <li>Cycle the hinge and inspect the cable for wear or movement</li>
       </ul>

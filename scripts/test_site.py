@@ -41,10 +41,11 @@ class RevisionViews(unittest.TestCase):
     def test_views(self):
         markers = {
             "A": ("wire-open.svg", "A-05", "24-way", "fw-home-a.png", "NextPCB"),
-            "B": ("rev-b-main.svg", "rev-b-half-b.svg", "FH34D", "GPIO48", "JLCPCB",
+            "B": ("rev-b-main.svg", "rev-b-half-b.svg", "little hooks in the flex cable",
+                  "Improved clever hardware panel magic", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
                   "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-fdm.md",
-                  "78.6 &times; 122 mm", "20.5 mm flex", "2.10 mm bend radius"),
+                  "78.6 &times; 122 mm", "20.5 mm flex", "Yeah, a prototype."),
         }
         for rev, file in (("A", "index.html"), ("B", "rev-b.html")):
             with self.subTest(revision=rev):
@@ -52,7 +53,7 @@ class RevisionViews(unittest.TestCase):
                 self.assertEqual(page.count('aria-current="page"'), 1)
                 self.assertIn(f'aria-current="page">Rev {rev}</a>', page)
                 for link in ('href="./"', 'href="rev-b.html"', "Hardware on GitHub",
-                             "Firmware on GitHub", "Main panels", 'class="log-entry"'):
+                             "Firmware on GitHub", "Main panels", "800 x 480, 220ppi", 'class="log-entry"'):
                     self.assertIn(link, page)
                 for name, items in markers.items():
                     for item in items:
