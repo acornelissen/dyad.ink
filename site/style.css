@@ -362,18 +362,31 @@ img { max-width: 100%; display: block; }
 
 /* ---- cover display captures --------------------------------------------- */
 
-/* The LCD is 336 px wide, about 43 mm: 150 CSS px keeps five in a row. */
+/* Size each capture and its caption together so long captions wrap below the image. */
 .lcd-shots {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.2rem;
 }
 
-.lcd-shot { margin: 0; }
+.lcd-shot {
+  flex: 0 0 calc((100% - 4rem) / 5);
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 48rem) {
+  .lcd-shot { flex-basis: min(10rem, (100% - 2rem) / 3); }
+}
+
+@media (max-width: 30rem) {
+  .lcd-shot { flex-basis: min(10rem, (100% - 1rem) / 2); }
+}
 
 .lcd-shot img {
-  width: 150px;
+  width: 100%;
   height: auto;
   border: 2px solid var(--ink);
   background: var(--lit);
@@ -384,6 +397,12 @@ img { max-width: 100%; display: block; }
   font-size: 0.72rem;
   font-weight: 700;
   margin-top: 0.4rem;
+}
+
+.lcd-shot figcaption span {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
 }
 
 /* ---- firmware features -------------------------------------------------- */
