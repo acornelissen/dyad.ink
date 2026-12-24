@@ -1,0 +1,5 @@
+mechanical/rev-*/**/*.step binary linguist-generated=true
+mechanical/rev-*/**/*.stl binary linguist-generated=true
+mechanical/rev-*/**/*.3mf binary linguist-generated=true
+mechanical/rev-*/**/*.dxf binary linguist-generated=true
+mechanical/rev-*/**/*.pdf binary linguist-generated=true

@@ -131,6 +131,15 @@ img { max-width: 100%; display: block; }
   color: var(--paper);
 }
 
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
 .wires {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -1,5 +1,7 @@
 # Rev A buy list
 
+[Rev A boards](../hardware/rev-a/) · [Browse FDM files](../mechanical/rev-a/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-a-fdm.zip) · [All guides](README.md)
+
 Everything you need to build one dyad.ink Rev A in its FDM-printed case. Prices are in GBP including VAT, read in October/November 2026. Stock and prices move: recheck at checkout.
 
 For Rev B, use the [separate fastener list](rev-b-fdm.md#fasteners-and-flatness) and [board review](rev-b-order.md). The glass sizes carry over. The cable, screws and wrap pattern differ.

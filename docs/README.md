@@ -1,5 +1,7 @@
 # dyad.ink documentation
 
+[Rev A boards](../hardware/rev-a/) · [Rev A cases](../mechanical/rev-a/) · [Rev B boards](../hardware/rev-b/) · [Rev B case](../mechanical/rev-b/)
+
 **Building a reader?** Start with the [Rev A parts list](buy-list.md) and [printed case assembly guide](print-case-assembly.md) for the working reader. The routed Rev B boards have their own case, cable and firmware requirements.
 
 ## Choose a Rev A case

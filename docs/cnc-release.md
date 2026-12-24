@@ -1,5 +1,7 @@
 # First aluminium case
 
+[Rev A boards](../hardware/rev-a/) · [Browse CNC files](../mechanical/rev-a/cnc/) · [Download CNC ZIP](https://dyad.ink/downloads/rev-a-cnc.zip) · [All guides](README.md)
+
 **A-05 restores the narrow hinge (dip-03y).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
 
 [Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version.

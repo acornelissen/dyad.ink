@@ -1,5 +1,7 @@
 # Reference model
 
+[Download the finished models](../) or use the commands below to regenerate them locally. The output paths below refer to the working build folders.
+
 A parametric model of the dyad.ink envelope, written in build123d. This model exists so that KiCad and Fusion work from the same numbers, and so those numbers are asserted by tests. The [Rev B case](../../docs/rev-b-fdm.md) has its own generator and component capture. The model also builds the Rev A print case (below), an FDM case round the boards as ordered, and is where the M2 CNC case is built (decided 2026-10-30, dip-ydb), the print case ported to aluminium: Fusion imports its STEP only for the brushed finish, the MEC-02 drawing and the JLCCNC order (dip-s5l).
 
 ## Outputs

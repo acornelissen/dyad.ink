@@ -1,12 +1,43 @@
 """Run after python3 site/build.py to check both published revision views."""
 import re
 import unittest
+from zipfile import ZipFile
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parents[1] / "site" / "_build"
 
 
 class RevisionViews(unittest.TestCase):
+    def test_downloads(self):
+        for rev, page in (("a", "index.html"), ("b", "rev-b.html")):
+            links = re.findall(r'href="downloads/([^"]+)"', (BUILD / page).read_text())
+            kinds = ["boards", "fdm", "cnc"] if rev == "a" else ["boards", "fdm"]
+            self.assertCountEqual(links, [f"rev-{rev}-{kind}.zip" for kind in kinds])
+            for link in links:
+                with ZipFile(BUILD / "downloads" / link) as archive:
+                    self.assertIsNone(archive.testzip())
+                    files = {path.split("/", 1)[1] for path in archive.namelist()}
+                    self.assertIn("LICENSE", files)
+                    if link.endswith("boards.zip"):
+                        for board in ("main", "half-b"):
+                            for ext in ("pro", "pcb", "sch"):
+                                self.assertIn(f"hardware/{board}/{board}.kicad_{ext}", files)
+                        library = "diptynch" if rev == "a" else "dyadink"
+                        self.assertIn(f"hardware/lib/{library}.kicad_sym", files)
+                    elif link.endswith("cnc.zip"):
+                        steps = [f for f in files if f.startswith("01-metal/") and f.endswith(".step")]
+                        self.assertEqual(len(steps), 7)
+                        for step in steps:
+                            self.assertIn(step[:-5] + ".pdf", files)
+                    else:
+                        meshes = [f[:-4] for f in files if f.endswith(".stl")]
+                        self.assertEqual(len(meshes), 12 if rev == "a" else 6)
+                        for stem in meshes:
+                            self.assertIn(stem + ".step", files)
+                            self.assertIn(stem + ".3mf", files)
+                        self.assertIn("leatherette-wrap.dxf" if rev == "a" else "one-piece.dxf", files)
+                        self.assertEqual("Dyad-Rev-A-H2D-PETG-CF-PLA.3mf" in files, rev == "a")
+
     def test_views(self):
         markers = {
             "A": ("wire-open.svg", "A-05", "24-way", "fw-home-a.png", "NextPCB"),
