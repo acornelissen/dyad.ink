@@ -1,32 +1,32 @@
 [
   {
     "month": "2026-12",
-    "text": "<strong>Rev A hinge checks.</strong> The printed case keeps its 5.47 mm hinge gap. The A-05 aluminium design uses a 4.55 mm gap. Both folds need wear testing.",
+    "text": "I've been using a Rev A prototype for more than a month now. I'm happy with it. I'll be ordering an aluminium CNCed case soon, and putting the rest of the parts I ordered into FDM cases. Keep an eye out, they'll be up for sale soon, and cheaper than you think.",
     "revision": "A"
   },
   {
     "month": "2026-12",
     "revision": "B",
-    "text": "<strong>Rev B boards routed and quoted.</strong> Both boards passed connectivity checks. The two-part case now has separate board mounts and three extra fasteners along each spine edge. The first print will check for bowing."
+    "text": "The Rev B boards are about ready. Both boards passed DRC and kicad-forge is happy. The two-part case now has separate board mounts and three extra fasteners along each spine edge, taking a slightly different approach than Rev A."
   },
   {
     "month": "2026-11",
-    "text": "<strong>Pin hinge replaces Southco cartridges.</strong> CNC case designed: three parts per half (tray, bezel, inner frame). Closure magnets sized. Glass covers measured and fitted. 45-degree chamfers, leather recesses and antenna window decided. Print case iterated with PETG-CF and SLA resin.",
+    "text": "What feels like a hundred iterations of cases later, I have something that feels good, assembles easy, and doesn't look too bad. FDM-printable, proper glass over the displays, leatherette.",
     "revision": "A"
   },
   {
     "month": "2026-11",
     "revision": "B",
-    "text": "<strong>Connector and reset changes.</strong> The design gained separate display resets, a dedicated battery temperature return and a 30-way hinge connection."
+    "text": "Newer models? Get them to start working on Rev B! What? Rev A isn't even cold yet? Who cares! Progress!"
   },
   {
     "month": "2026-10",
-    "text": "<strong>Rev A boards ordered.</strong> Cell measured (Jauch LP305166JH, 67.34 mm with protection board). Magnet pockets and covering recesses sized. FPC contact sides verified against datasheets. Good Display confirms the frontlight covers the driver IC.",
+    "text": "At great expense, and a lovely contact at NextPCB, the Rev A boards were ordered. The rest of the parts followed, and I was very relieved when the first boards worked right out the gate. That never happens. This was also where I started thinking maybe kicad-forge wasn't a waste of time (look it up, it's pretty neat).",
     "revision": "A"
   },
   {
     "month": "2026-09",
-    "text": "<strong>Repo scaffold.</strong> Spec v0.27, golden netlist, CI pipeline, parametric build123d model. First schematic capture: 5 V boost, panel FET, NTC return. Panel and FPC geometry confirmed from datasheets. VERIFY list started.",
+    "text": "I started with an idea, and with the help of LLMs, and a few years of designing and building my own PCBs, and a healthy dose of optimism, we were off to the races.",
     "revision": "A"
   }
 ]
