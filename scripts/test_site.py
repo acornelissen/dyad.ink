@@ -1,4 +1,5 @@
 """Run after python3 site/build.py to check both published revision views."""
+import hashlib
 import re
 import unittest
 from zipfile import ZipFile
@@ -37,6 +38,13 @@ class RevisionViews(unittest.TestCase):
                             self.assertIn(stem + ".3mf", files)
                         self.assertIn("leatherette-wrap.dxf" if rev == "a" else "one-piece.dxf", files)
                         self.assertEqual("Dyad-Rev-A-H2D-PETG-CF-PLA.3mf" in files, rev == "a")
+
+    def test_stylesheet_cache_key(self):
+        version = hashlib.sha256((BUILD / "style.css").read_bytes()).hexdigest()[:12]
+        for file in ("index.html", "rev-b.html"):
+            page = (BUILD / file).read_text()
+            links = re.findall(r'<link rel="stylesheet" href="(style[^"]+)"', page)
+            self.assertEqual(links, [f"style.css?v={version}"])
 
     def test_views(self):
         markers = {
