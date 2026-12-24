@@ -11,7 +11,7 @@
   },
   {
     "month": "2026-11",
-    "text": "What feels like a hundred iterations of cases later, I have something that feels good, assembles easy, and doesn't look too bad. FDM-printable, proper glass over the displays, leatherette.",
+    "text": "What feels like a hundred iterations of cases later, I have something that feels good, assembles easily, and doesn't look too bad. FDM-printable, proper glass over the displays, leatherette.",
     "revision": "A"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "month": "2026-10",
-    "text": "At great expense, and a lovely contact at NextPCB, the Rev A boards were ordered. The rest of the parts followed, and I was very relieved when the first boards worked right out the gate. That never happens. This was also where I started thinking maybe kicad-forge wasn't a waste of time (look it up, it's pretty neat).",
+    "text": "At great expense, and with the help of a lovely contact at NextPCB, the Rev A boards were ordered. The rest of the parts followed, and I was very relieved when the first boards worked right out of the gate. That never happens. This was also where I started thinking maybe kicad-forge wasn't a waste of time (look it up, it's pretty neat).",
     "revision": "A"
   },
   {
