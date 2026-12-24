@@ -7,6 +7,7 @@ Run commands from the repository root after [setup](../README.md#rebuild-from-so
 | Check the project | `mise run check` | [Hardware and mechanical checks](check.sh) |
 | Regenerate schematics | `mise run capture` | [Capture workflow](../hardware/) |
 | Review fabrication targets | `mise run fab:plan` | [Board review](../docs/rev-b-order.md) |
+| Refresh the Rev B notch drawing | `mise run fab:drawing` | [Generator](flex_drawing.py) · [Drawing](../hardware/hinge-flex/hinge-flex-revb-20.5-notch-clearance.pdf) |
 | Preview the website | `mise exec -- python site/build.py` | [Preview and tests](../site/) |
 
 ## Refresh case downloads
