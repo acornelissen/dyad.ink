@@ -12,7 +12,7 @@ Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repos
 
 ## Start here
 
-**Building your first reader?** Choose Rev A with the printed case. Start with the [parts list](docs/buy-list.md), then follow the [assembly guide](docs/print-case-assembly.md).
+**Building your first reader?** Choose Rev A with the printed case. Start with the [parts list](docs/buy-list.md), follow the [assembly guide](docs/print-case-assembly.md), then [install the firmware over USB](https://install.dyad.ink/). From 0.3.0, use Settings → System → Check for updates over Wi-Fi.
 
 | Revision | Board projects | Case files | Status |
 | --- | --- | --- | --- |
