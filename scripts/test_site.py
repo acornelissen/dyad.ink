@@ -33,6 +33,9 @@ class RevisionViews(unittest.TestCase):
                     elif link.endswith("cnc.zip"):
                         steps = [f for f in files if f.startswith("01-metal/") and f.endswith(".step")]
                         self.assertEqual(len(steps), 7)
+                        self.assertIn("hinge-flex-22.1.dxf", files)
+                        for doc in ("README.txt", "ORDER.md", "INSPECTION.md"):
+                            self.assertIn(b"A-06", archive.read(f"rev-a-cnc/{doc}"))
                         for step in steps:
                             self.assertIn(step[:-5] + ".pdf", files)
                     else:
@@ -53,7 +56,7 @@ class RevisionViews(unittest.TestCase):
 
     def test_views(self):
         markers = {
-            "A": ("wire-open.svg", "A-05", "24-way", "fw-home-a.png", "NextPCB"),
+            "A": ("wire-open.svg", "A-06", "24-way", "fw-home-a.png", "NextPCB"),
             "B": ("rev-b-main.svg", "rev-b-half-b.svg", "little hooks in the flex cable",
                   "Support will come as soon as it exists.", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",

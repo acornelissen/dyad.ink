@@ -12,6 +12,6 @@ For other printers, use the individual STL or geometry-only 3MF parts. The jig i
 
 ## Review the aluminium case
 
-[Browse A-05](cnc/) · [Download ZIP](https://dyad.ink/downloads/rev-a-cnc.zip) · [Fit checks](../../docs/cnc-release.md)
+[Browse A-06](cnc/) · [Download ZIP](https://dyad.ink/downloads/rev-a-cnc.zip) · [Fit checks](../../docs/cnc-release.md)
 
-Measure both display stacks and confirm machining clearances with the shop before ordering. Only [the seven metal parts and their drawings](cnc/01-metal/) go to the machinist. The plunger sprue is printed. Use the [CNC wrap](cnc/leatherette-wrap.dxf) and 20.5 mm cable.
+Measure both display stacks and confirm machining clearances with the shop before ordering. Only [the seven metal parts and their drawings](cnc/01-metal/) go to the machinist. The plunger sprue is printed. Use the [CNC wrap](cnc/leatherette-wrap.dxf) and [22.1 mm trial cable outline](../exports/hinge-flex-22.1.dxf). Rehearse the fold and obtain written acceptance of the 0.565 mm microSD roof before machining.

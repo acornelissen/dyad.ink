@@ -75,11 +75,9 @@ def test_a_plunger_at_rest_clears_the_parts(half, name):
     assert overlap(plunger(half, name), case.parts_solid(half)) < 1e-4
 
 
-def test_caps_are_centred_on_the_body():
-    """MEC-22: the bores stay centred on the body thickness. The print's sit
-    between the face's bevel and the seam (case.cap_centre_z); here that
-    would leave 0.3 of floor over the leather recess under the flanges."""
-    assert cnc_case.CAP_Z == pytest.approx(cnc_case.Z_RIM / 2)
+def test_caps_keep_the_rev_a_switch_alignment():
+    """The new stock grows outwards. Keep the proven bore and plunger datum."""
+    assert cnc_case.CAP_Z == pytest.approx(4.30)
     for half, name in SWITCHES:
         bb = cnc_case.plunger_section(half, name).bounding_box()
         assert (bb.min.Y + bb.max.Y) / 2 + case.switch_z() == pytest.approx(cnc_case.CAP_Z)

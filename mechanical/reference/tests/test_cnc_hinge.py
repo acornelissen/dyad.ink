@@ -187,14 +187,15 @@ def test_feet_stay_off_the_flex_span(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_feet_stay_off_the_table_and_carry_the_face_chamfer(half):
     """MEC-22: each half has a flat outer face. At 180 degrees A extends
-    0.50 mm below B. The barrel stays clear of both planes; MEC-24: along the spine the face's edge is the
+    1.20 mm below B. The barrel stays clear of both planes; MEC-24: along the spine the face's edge is the
     foot's, chamfered."""
     az = cnc_case.AZ + cnc_case.lift(half)
-    c, d = p.FACE_CHAMFER, 0.1
-    assert tray(half).bounding_box().min.Z == pytest.approx(0.0, abs=1e-6)
+    c, d = p.CNC_FACE_CHAMFER[half], 0.1
+    z = cnc_case.outer_z(half)
+    assert tray(half).bounding_box().min.Z == pytest.approx(z, abs=1e-6)
     assert az - R > 0.0
-    assert not inside(tray(half), AX + c - d - 0.05, 20.0, d)
-    assert inside(tray(half), AX + c - d + 0.05, 20.0, d)
+    assert not inside(tray(half), AX + c - d - 0.05, 20.0, z + d)
+    assert inside(tray(half), AX + c - d + 0.05, 20.0, z + d)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -209,10 +210,10 @@ def test_flex_passes_the_spine_wall(half):
 
 def test_flex_covers_every_angle_with_slack():
     """CNC_HINGE_FLEX_LENGTH covers the shortest path at every angle with
-    the A-05 nominal 2 mm reserve at the 1.50 mm release limit."""
+    the A-06 nominal 2 mm reserve at the 1.50 mm release limit."""
     worst = max(cnc_case.flex_path(a / 10) for a in range(-2, 1801))
     assert p.CNC_HINGE_FLEX_LENGTH >= worst + 2.0
-    assert p.CNC_HINGE_FLEX_LENGTH == 20.5
+    assert p.CNC_HINGE_FLEX_LENGTH == 22.1
     # Compare the diagonal between the two actual release points.
     run = 2 * (p.REV_A_HINGE_TIP - p.CNC_FLEX_RELEASE)
     gap = 2 * (p.CNC_FLEX_RELEASE - AX)
@@ -254,10 +255,10 @@ def test_wrap_channel_breaks_only_the_spine_border(half):
     a, b = cnc_case.wrap_tab()
     for y in (a, (a + b) / 2, b):
         for x in (0.8, 1.5, 2.1):
-            assert not inside(tray(half), x, y, 0.59)
-            assert inside(tray(half), x, y, 0.61)
+            assert not inside(tray(half), x, y, cnc_case.recess_z(half) - 0.01)
+            assert inside(tray(half), x, y, cnc_case.recess_z(half) + 0.01)
     for y in (a - 1, b + 1):
-        assert inside(tray(half), 1.5, y, 0.3)
+        assert inside(tray(half), 1.5, y, cnc_case.outer_z(half) + 0.3)
 
 
 def test_closed_sheet_is_continuous_and_clear_of_both_trays():
@@ -298,6 +299,6 @@ def test_free_section_matches_rolling_sweep(half):
     for solid in [tray(half), bezel(half), frame(half)]:
         assert overlap(solid, case.box(-10, 0, lo, hi, -3, 12)) < 1e-6
     floor = model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW
-    assert overlap(tray(half), case.box(0, 1.5, lo, hi, -1, cnc_case.Z_RECESS)) < 1e-6
+    assert overlap(tray(half), case.box(0, 1.5, lo, hi, -1, cnc_case.recess_z(half))) < 1e-6
     assert overlap(tray(half), case.box(0, 5, lo, hi, floor, 10)) < 1e-6
     assert case.board_slab(half).bounding_box().min.X >= 1.7 - 1e-6

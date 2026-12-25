@@ -54,7 +54,7 @@ def test_half_b_dxf_has_no_cover_display_layer():
 
 
 @rev_a_only
-@pytest.mark.parametrize("length", [25.0, 20.5])
+@pytest.mark.parametrize("length", [25.0, 20.5, 22.1])
 def test_hinge_flex_dxf_matches_the_model(length):
     doc = ezdxf.readfile(EXPORTS / f"hinge-flex-{length:g}.dxf")
     assert layer_bounds(doc, "OUTLINE") == pytest.approx(

@@ -19,7 +19,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 import build_cnc
 
 PARTS = ("tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front")
-ISSUE = "A-05"
+ISSUE = "A-06"
 INK, BLUE, RED, LIGHT = "#172938", "#006b79", "#a6361c", "#eaf1f3"
 
 
@@ -63,16 +63,16 @@ def inspect_part(name, solid):
     family = name if name.startswith("tray") or name == "frame-front" else name.split("-")[0]
     if tuple(sum(h.kind == k for h in axes) for k in "TFC") != expected[family]:
         raise ValueError(f"{name}: unexpected hole count")
-    tap_depth = 4 if name.startswith("tray") else 2.5 if name == "bezel-a" else 2
+    tap_depth = {"tray-a": 4.5, "tray-b": 4.3, "bezel-a": 2.8}.get(name, 2)
     for h in axes:
         if h.kind == "C":
             cones.remove((h.x, h.y, 0.0 if name == "frame-front" else h.depth))
-        elif h.depth != tap_depth:
+        elif h.depth != (4.4 if h.kind == "F" else tap_depth):
             raise ValueError(f"{name}: tap depth changed")
     if cones:
         raise ValueError(f"{name}: unmatched countersink")
     if name.startswith("tray"):
-        want = [(1.5, 9.2, d) for d in (3.5, 3.5, 6, 6)] if name == "tray-a" else [(1.55, 8.7, 6.6)] * 2
+        want = [(1.5, 10.9, d) for d in (3.5, 3.5, 6, 6)] if name == "tray-a" else [(1.55, 9.7, 6.6)] * 2
         fore = bb.min.X if name == "tray-a" else bb.max.X
         if sorted(v[:3] for v in pins) != want or any(abs(abs(v[3] - fore) - 81.073) > 0.001 for v in pins):
             raise ValueError(f"{name}: hinge changed")
@@ -111,16 +111,17 @@ def projection(ax, shape, direction, up, cx, cy):
 def notes(name):
     tray, bezel = name.startswith("tray"), name.startswith("bezel")
     if tray:
+        usable, total = (3.70, 4.50) if name == "tray-a" else (3.50, 4.30)
         yield (
             "T   /   INSIDE   +Z",
-            "5 × M1.6 × 0.35–6H blind. Full usable thread 3.50 min.",
-            "4.00 total depth MAX incl. tool point. Flat bottom / thread mill as needed.",
+            f"5 × M1.6 × 0.35–6H blind. Full usable thread {usable:.2f} min.",
+            f"{total:.2f} total depth MAX incl. tool point. Flat bottom / thread mill as needed.",
         )
         if name == "tray-a":
             yield (
                 "F   /   OUTSIDE   −Z",
                 "4 × M1.6 × 0.35–6H blind. Full usable thread 3.00 min.",
-                "4.00 total depth MAX incl. point. Keep 0.50 boss roof intact.",
+                "4.40 total depth MAX incl. point. Keep 0.80 boss roof intact.",
             )
         if name == "tray-a":
             yield (
@@ -136,7 +137,7 @@ def notes(name):
             )
         yield (
             "COMMON HINGE AXIS",
-            f"81.073 from fore edge, {9.2 if name == 'tray-a' else 8.7:.3f} above outside face, both ±0.02.",
+            f"81.073 from fore edge, {10.9 if name == 'tray-a' else 9.7:.3f} above outside face, both ±0.02.",
             "All lands within one Ø0.010 axis zone parallel to Y. Report sizes.",
         )
         yield (
@@ -148,10 +149,10 @@ def notes(name):
             yield (
                 "WINDOW   /   −Z",
                 "50.50 × 75.50 seat, depth 0.40. Preserve antenna and U.FL holes.",
-                "Protect 0.56 roof at card opening. Keep J1 and card openings burr-free.",
+                "Card roof 0.565 NOM, 0.50 MIN. Square edge. Reset Ø1.20, lead-in Ø1.35.",
             )
     elif bezel:
-        stock = 2.50 if name == "bezel-a" else 2.00
+        stock = 2.80 if name == "bezel-a" else 2.00
         yield (
             "T   /   THROUGH",
             f"10 × M1.6 × 0.35–6H THRU. Full thread through {stock:.2f} stock.",
@@ -162,29 +163,29 @@ def notes(name):
             "62.87 × 105.93 clear between straight faces, +0.05 / 0.",
             "Keep corner reliefs and tail cutouts. Stock 2.00 ±0.03."
             if stock == 2
-            else "Pocket 2.00 ±0.03 from +Z. Leave ledge 0.50 ±0.03 above −Z.",
+            else "Pocket 2.00 ±0.03 from +Z. Leave ledge 0.80 ±0.03 above −Z.",
         )
         if name == "bezel-a":
             yield (
                 "USB SHELL CLEARANCE   /   −Z",
-                "4 reliefs, depth 0.60 +0.05 / 0. Breakthrough at ledge per STEP.",
-                "Keep 2 mm support band clear of burrs. Preserve 0.70 port roof.",
+                "2 J1 slots, depth 0.90 +0.05 / 0. Through ledge per STEP.",
+                "Keep 2 mm support band clear of burrs. Port roof 1.00 before bevel.",
             )
         yield (
             "MAGNET FLOORS",
-            f"2 × Ø5.20 pockets from +Z. Leave {stock - 1.50:.2f} nominal floor.",
+            f"2 × Ø5.20 pockets from +Z. Leave {stock - 1.20:.2f} nominal floor.",
             "Do not break through. Protect thin webs and panel edges.",
         )
     elif name != "frame-front":
         yield (
             "GLASS SEAT   /   −Z",
             "65.40 × 117.40, +0.05 / 0. Depth 0.40 ±0.03.",
-            "Keep 0.60 nominal lip. Remove burrs without rounding the seat.",
+            "Keep 1.30 nominal lip. Remove burrs without rounding the seat.",
         )
         yield (
             "THIN WALL   /   REVIEW",
-            "2 × Ø5.20 blind pockets from −Z. Leave 0.40 nominal skin.",
-            "Local thin-wall approval required. No breakthrough or thickening.",
+            "2 × Ø5.20 blind pockets from −Z. Leave 0.80 nominal skin.",
+            "Confirm finished thickness. No breakthrough or thickening.",
         )
     else:
         yield (
@@ -352,7 +353,8 @@ def draw(name, shape, holes, pdf, digest):
         y -= 22
     if name.startswith(("tray", "bezel")):
         text(244, y, "BUTTON CENTRES    /    ASSEMBLED", 8.5, BLUE, True)
-        text(244, y - 6, "From bottom V 46.60 and 54.20. Top U 16.10. All Z 4.30 from tray outside.", 8.4)
+        z = 5.00 if name.endswith("-a") else 4.60
+        text(244, y - 6, f"From bottom V 46.60 and 54.20. Top U 16.10. All Z {z:.2f} from tray outside.", 8.4)
     fig.savefig(pdf, metadata={"CreationDate": None, "Title": f"dyad.ink {name} {ISSUE}"})
     plt.close(fig)
 

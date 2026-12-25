@@ -17,7 +17,7 @@ Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repos
 | Revision | Board projects | Case files | Status |
 | --- | --- | --- | --- |
 | [Rev A](hardware/rev-a/) | [KiCad ZIP](https://dyad.ink/downloads/rev-a-boards.zip) | [Printed case](mechanical/rev-a/fdm/) · [H2D project](mechanical/rev-a/fdm/Dyad-Rev-A-H2D-PETG-CF-PLA.3mf) | Working reader, 24-contact cable |
-| [Rev A aluminium](docs/cnc-release.md) | Same Rev A boards | [A-05 STEP and drawings](mechanical/rev-a/cnc/) | Measure both displays before machining |
+| [Rev A aluminium](docs/cnc-release.md) | Same Rev A boards | [A-06 STEP and drawings](mechanical/rev-a/cnc/) | Hold machining pending physical checks and shop review |
 | [Rev B](hardware/rev-b/) | [KiCad ZIP](https://dyad.ink/downloads/rev-b-boards.zip) | [Printed prototype](mechanical/rev-b/) | Unbuilt, 30-contact cable, needs firmware |
 
 [All case downloads](mechanical/) · [Documentation index](docs/) · [Rev B board review](docs/rev-b-order.md) · [Rev B assembly](docs/rev-b-fdm.md)

@@ -112,7 +112,7 @@ description = "Flag opposing planar cuts below 0.80 mm in a directory of seven C
 run = "uv run --quiet --only-group mechanical python mechanical/reference/cnc_walls.py"
 
 [tasks."cnc:stack"]
-description = "Screen measured A and B display stacks against A-05 drawing limits (mm)"
+description = "Screen measured A and B display stacks against A-06 drawing limits (mm)"
 run = "python mechanical/reference/cnc_stack.py"
 
 [tasks."cnc:order"]

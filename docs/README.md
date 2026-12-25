@@ -9,7 +9,7 @@
 | Case | Hinge gap | 24-contact flex | Build status |
 | --- | ---: | ---: | --- |
 | [PETG-CF print](print-case-assembly.md) | 5.47 mm | 25 mm | The field hinge works. Give the taped cable and wrap a [fit check](print-case-assembly.md#10-what-to-check-on-this-print). |
-| [Aluminium A-05](cnc-release.md) | 4.55 mm | 20.5 mm | [Measure both display stacks](cnc-release.md#before-machining) and confirm clearance with the shop before machining. |
+| [Aluminium A-06](cnc-release.md) | 4.55 mm | 22.1 mm | [Hold machining](cnc-release.md#before-machining) until the physical checks pass and the shop accepts the microSD roof and hinge fits. |
 
 Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex length and one-piece leatherette pattern for your case.
 

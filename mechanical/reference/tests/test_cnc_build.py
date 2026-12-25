@@ -38,7 +38,35 @@ def test_one_wrap_with_a_single_window_on_the_right():
     assert len(sheet.faces()) == 1
     assert len(sheet.wires()) == 2
     bb = sheet.bounding_box()
-    assert (bb.size.X, bb.size.Y) == pytest.approx((173.75, 125.9))
+    assert (bb.size.X, bb.size.Y) == pytest.approx((176.45, 125.9))
     window = sheet.faces()[0].inner_wires()[0].bounding_box()
     assert window.min.X > bb.size.X / 2
     assert window.size.X == pytest.approx(cnc_case.front_frame_outline().bounding_box().size.X + 0.8)
+
+
+def test_approved_stock_and_magnet_skins():
+    for side in ("a", "b"):
+        frame = PIECES[f"frame-{side}"][0]
+        assert frame.bounding_box().size.Z == pytest.approx(1.70, abs=1e-5)
+        half = side.upper()
+        skin = cnc_case.Z_RIM + cnc_case.lift(half) - cnc_case.magnet_top_z(half)
+        assert skin == pytest.approx(0.80)
+    assert cnc_case.lift("A") == pytest.approx(0.80)
+
+
+@pytest.mark.parametrize("stem", sorted(set(PIECES) - {"plunger-sprue"}))
+def test_opposing_cuts_keep_eight_tenths(stem):
+    """Check actual material after all cuts, including the PCB groove and wrap."""
+    from cnc_walls import thin_faces
+
+    shape = PIECES[stem][0]
+    patches = list(thin_faces(shape))
+    if stem == "tray-a":
+        # The enclosed microSD opening is the only approved exception.
+        [(depth, area, centre, normal)] = patches
+        assert depth == pytest.approx(0.565)
+        assert area == pytest.approx(9.72 * 4.40)
+        assert tuple(centre) == pytest.approx((-70.8456, -1.0, 6.0175), abs=0.0001)
+        assert abs(normal.Z) == pytest.approx(1)
+    else:
+        assert not patches, patches

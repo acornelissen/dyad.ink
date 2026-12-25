@@ -16,7 +16,7 @@ print's three parts, and Half A's front frame:
   panel's FPC folds pass through it; the closure magnets sit in its fore
   corners. Five countersunk M1.6 hold it to the tray, and the inner frame's
   ten tap into it;
-- the inner frame: FRAME_THICKNESS on the bezel, the cover in a seat in its
+- the inner frame: CNC_FRAME_THICKNESS on the bezel, the cover in a seat in its
   underside under a lap over its border, its opening inside the panel's
   active area (SUN-01), a skin over each closure magnet (MEC-17);
 - Half A's front frame round the cover window, as the print's.
@@ -31,7 +31,7 @@ The print's geometry is the default. What metal changes, each where it is
 built: inside corners take JLCCNC's cutter (opened), so the lip and ledges
 stand a cutter's radius off every keep-out; the screws are tapped M1.6; the
 closure magnets lie under a skin (MEC-17); the page and top bores are centred
-at the original Z. The cover sits in the frame. A-05 exceeds PHY-02.
+at the original Z. The cover sits in the frame. A-06 exceeds PHY-02.
 
 Every cut goes straight in from one side, as a cutter would:
 
@@ -51,7 +51,8 @@ Every cut goes straight in from one side, as a cutter would:
   underside: the cover's seat, the magnets' pockets.
 
 Same frame as case.py: x from the spine, y up from the bottom edge, z from
-the outer face (the leather border's face, z = 0) towards the inner cover.
+the original board-stack datum towards the inner cover. The two outer
+faces move outwards by CNC_OUTER_EXTRA without moving either PCB.
 """
 
 import functools
@@ -123,12 +124,10 @@ Z_BEZEL_TOP = Z_PANEL_FRONT + p.PANEL_THICKNESS_TOL
 Z_COVER_BACK = Z_BEZEL_TOP
 Z_COVER_FRONT = Z_COVER_BACK + p.PRINT_COVER_SHEET
 Z_LAP = Z_COVER_FRONT + p.CNC_COVER_TAPE
-Z_RIM = Z_BEZEL_TOP + p.FRAME_THICKNESS
-# MEC-22: the bores stay centred on the body thickness. The print sets its
-# caps between the face's bevel and the seam instead (case.cap_centre_z),
-# but here the leather recess lies under the flanges' pockets, which would
-# leave 0.3 of floor at that height; centred, they keep MEC-11's.
-CAP_Z = Z_RIM / 2
+Z_RIM = Z_BEZEL_TOP + p.CNC_FRAME_THICKNESS
+# Preserve the original button centre relative to the fixed Rev A switches
+# when the frame and the outer floor grow independently.
+CAP_Z = 4.3
 
 
 def corner_radius(depth):
@@ -397,6 +396,14 @@ def foot_spans():
     return [(BOTTOM_Y, f0), (f1, TOP_Y)]
 
 
+def outer_z(half):
+    return -p.CNC_OUTER_EXTRA[half]
+
+
+def recess_z(half):
+    return outer_z(half) + Z_RECESS
+
+
 def stop_feet(half):
     """Under the barrel, from the outer face to the rim, off the flex span,
     as the print's: they meet on the axis plane at 180 degrees (dip-ctw),
@@ -405,10 +412,11 @@ def stop_feet(half):
     outer edges (MEC-24). Above the walls it stands CNC_FRAME_GAP off the
     spine face, so the bezel and the inner frame go in past it."""
     out = []
-    reach = p.FACE_CHAMFER + 0.1
+    c, z = p.CNC_FACE_CHAMFER[half], outer_z(half)
+    reach = c + 0.1
     for y0, y1 in foot_spans():
-        low = case.box(AX, reach, y0, y1, 0.0, Z_PCB_B)
-        low = chamfer(low.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6 and e.center().X < reach - 0.05), p.FACE_CHAMFER)
+        low = case.box(AX, reach, y0, y1, z, Z_PCB_B)
+        low = chamfer(low.edges().filter_by(lambda e: abs(e.center().Z - z) < 1e-6 and e.center().X < reach - 0.05), c)
         out.append(low + case.box(AX, -p.CNC_FRAME_GAP, y0, y1, Z_PCB_B - 0.01, Z_RIM + lift(half)))
     return out
 
@@ -694,8 +702,8 @@ def trigger_pocket():
     d, t = p.CNC_TRIGGER_MAGNET
     top = trigger_magnet_top_z()
     bottom = top - t - p.MAGNET_GLUE
-    if bottom - Z_RECESS < p.CNC_MIN_WEB:
-        bottom = Z_RECESS - 1.0
+    if bottom - recess_z("B") < p.CNC_MIN_WEB:
+        bottom = recess_z("B") - 1.0
     return case.magnet_solid(x, y, bottom, d + 2 * p.MAGNET_POCKET_GAP, top + 0.1 - bottom)
 
 
@@ -978,18 +986,10 @@ def magnet_pockets(half):
 
 def bezel_screw_points(half):
     """(x, y) of the bezel's five screws, where the print's inserts are
-    (case.screw_points): three through its fore band at FORE_SCREWS_Y; one
-    in each end wall at its spine end. In the 4.4 mm end walls MEC-07 round
-    the thread would put the countersink 0.2 off the joint's V, so each
-    stands as far in as leaves JLCCNC's 0.5 there, which leaves 1.1 of wall
-    to the cavity: MEC-07's exception for the end walls (accepted
-    2026-11-30, when the two-part case's countersinks met the rim's
-    chamfer the same way). The print's fore inserts
-    stand MEC-07 off the board's lip, and its fore face stands out round
-    them; here PHY-01 holds the fore face, so they stand as far out as keeps
-    JLCCNC's recommended wall from the countersink to the joint's V, which
-    leaves MEC-07 to the fore face and to the lip, where the cutter's radius
-    round a keep-out takes it past BOARD_LIP_GAP. Half A's bottom one stands
+    (case.screw_points): three through the fore band at FORE_SCREWS_Y
+    and one in each end wall. Keep the original axes, dimensioned from
+    the print chamfer. The smaller CNC chamfer leaves 0.8 at the ends.
+    Half A's bottom one stands
     fore of the USB-C opening and its flared mouth and short of the reset
     pinhole, MEC-07 from each."""
     r = p.CNC_SCREW_THREAD / 2
@@ -1004,16 +1004,16 @@ def bezel_screw_points(half):
     return [(fore_x, y) for y in p.FORE_SCREWS_Y] + [(p.SPINE_SCREW_X, TOP_Y - end), (bottom_x, BOTTOM_Y + end)]
 
 
-def tray_tap_depth():
+def tray_tap_depth(half):
     """Each bezel screw's thread in the tray: its reach past the bezel and
     CNC_SCREW_TAP_BEYOND."""
-    return p.CNC_BEZEL_SCREW_LENGTH - (Z_BEZEL_TOP - Z_PCB_B) + p.CNC_SCREW_TAP_BEYOND
+    return p.CNC_BEZEL_SCREW_LENGTH[half] - (Z_BEZEL_TOP + lift(half) - Z_PCB_B) + p.CNC_SCREW_TAP_BEYOND
 
 
 def tray_taps(half):
-    """Drilled from the tray's top: the tap drill, a drill point's 0.5 past the thread."""
+    """Drilled from the tray's top: the tap drill, allow 0.80 beyond the usable thread for tool runout."""
     d = p.CNC_SCREW_TAP_DRILL
-    bottom = Z_PCB_B - tray_tap_depth() - 0.5
+    bottom = Z_PCB_B - tray_tap_depth(half) - 0.8
     return [case.magnet_solid(x, y, bottom, d, Z_PCB_B + 1.0 - bottom) for x, y in bezel_screw_points(half)]
 
 
@@ -1066,8 +1066,8 @@ def frame_screw_points(half):
 
 
 def bezel_taps(half):
-    """The inner frame's tapped holes, drilled and tapped through the 2.0 mm
-    bezel; each screw stops CNC_SCREW_TAP_BEYOND short of its underside."""
+    """Tap through the 2.80 mm A and 2.00 mm B bezels. The frame screws
+    stop 1.50 mm and 0.70 mm short of their respective undersides."""
     d = p.CNC_SCREW_TAP_DRILL
     return [case.magnet_solid(x, y, Z_PCB_B - 1.0, d, Z_BEZEL_TOP - Z_PCB_B + 2.0) for x, y in frame_screw_points(half)]
 
@@ -1077,21 +1077,23 @@ def bezel_taps(half):
 # --------------------------------------------------------------------------
 
 
-def body():
-    """The outline's slab up to the board's back face. MEC-24 and MEC-20:
-    the outer face's 1.0 mm chamfer all round, the spine too, and the
-    joint's V (SEAM_CHAMFER) round its top, as on the print, but not along
-    the spine, whose edge is the hinge's."""
-    shape = case.slab(outer_outline(), 0.0, Z_PCB_B)
-    shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6), p.FACE_CHAMFER)
-    return chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - Z_PCB_B) < 1e-6 and e.center().X > 1e-3), p.SEAM_CHAMFER)
+def body(half):
+    """Extend the outside faces without moving the board. Both have a
+    perimeter chamfer. Only B has a bevel at the bezel joint."""
+    z = outer_z(half)
+    shape = case.slab(outer_outline(), z, Z_PCB_B)
+    shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - z) < 1e-6), p.CNC_FACE_CHAMFER[half])
+    # Leave A square above the enclosed card slot and reset lead-in.
+    if half == "A":
+        return shape
+    return chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - Z_PCB_B) < 1e-6 and e.center().X > 1e-3), p.CNC_SEAM_CHAMFER)
 
 
 @functools.cache
 def blank(half):
     """The stock once its outside is shaped: body, stop feet and knuckles,
     with the other half's sweeps, the pin bores and the flex's slot."""
-    shape = body()
+    shape = body(half)
     for solid in stop_feet(half) + knuckles(half):
         shape += solid
     for solid in sweeps(half) + pin_bores(half) + [flex_slot()]:
@@ -1168,19 +1170,19 @@ def wrap_pattern():
     return Pos(-sheet.bounding_box().min.X, -sheet.bounding_box().min.Y) * sheet
 
 
-def closed_bridge(mid, thickness, length, y0, y1):
+def closed_bridge(mid_a, mid_b, thickness, length, y0, y1):
     """Two tangent bends and a straight section between asymmetric spine exits."""
     angle = closed_angle()
 
     # Equal-radius tangent arcs have different turns because the two exits
     # are at different distances from the axis. Solve for the cut length.
     def centres(radius):
-        dx = AX * (1 - math.cos(angle_rad)) - (AZ + lift("A") - mid - radius) * math.sin(angle_rad)
-        dz = -AX * math.sin(angle_rad) + (AZ + lift("A") - mid - radius) * math.cos(angle_rad) + AZ - mid - radius
+        dx = AX * (1 - math.cos(angle_rad)) - (AZ + lift("A") - mid_a - radius) * math.sin(angle_rad)
+        dz = -AX * math.sin(angle_rad) + (AZ + lift("A") - mid_a - radius) * math.cos(angle_rad) + AZ - mid_b - radius
         return dx, dz
 
     angle_rad = math.radians(angle)
-    lo, hi = thickness / 2, AZ - mid
+    lo, hi = thickness / 2, AZ - mid_b
     for _ in range(50):
         r = (lo + hi) / 2
         run = math.hypot(*centres(r)) + r * (math.pi - angle_rad)
@@ -1194,8 +1196,8 @@ def closed_bridge(mid, thickness, length, y0, y1):
     heading = math.degrees(math.atan2(dz, dx))
 
     def contour(radius):
-        arc = Plane.XZ * CenterArc((0, mid + r), radius, -90, heading - 180)
-        other = place_a(Plane.XZ * CenterArc((0, mid + r), radius, -90, angle - heading), angle)
+        arc = Plane.XZ * CenterArc((0, mid_b + r), radius, -90, heading - 180)
+        other = place_a(Plane.XZ * CenterArc((0, mid_a + r), radius, -90, angle - heading), angle)
         return [arc, Edge.make_line(arc @ 1, other @ 1), other]
 
     outer, inner = (contour(r + delta) for delta in (thickness / 2, -thickness / 2))
@@ -1207,14 +1209,14 @@ def closed_bridge(mid, thickness, length, y0, y1):
 def closed_wrap():
     """Trial constant-thickness bend, tangent to both panels at the closed stop."""
     thickness = p.LEATHERETTE_THICKNESS
-    mid = Z_RECESS - p.LEATHERETTE_TAPE - thickness / 2
+    mid_a, mid_b = (recess_z(side) - p.LEATHERETTE_TAPE - thickness / 2 for side in "AB")
     angle = closed_angle()
 
-    def skin(side):
+    def skin(side, mid):
         return case.slab(wrap_panel(side), mid - thickness / 2, mid + thickness / 2)
 
-    bridge = closed_bridge(mid, thickness, p.CNC_WRAP_RUN, *wrap_tab())
-    sheet = skin("B") + bridge + place_a(skin("A"), angle)
+    bridge = closed_bridge(mid_a, mid_b, thickness, p.CNC_WRAP_RUN, *wrap_tab())
+    sheet = skin("B", mid_b) + bridge + place_a(skin("A", mid_a), angle)
     sheet.label = "CNC one-piece leatherette"
     return sheet
 
@@ -1256,9 +1258,9 @@ def aperture():
 
 def face_cuts(half):
     """Solids cut from the outer face."""
-    cuts = [case.slab(recess_floor(half), -1.0, Z_RECESS)]
+    cuts = [case.slab(recess_floor(half), -1.0, recess_z(half))]
     if half == "A":
-        cuts.append(case.slab(window_pocket(), -1.0, p.CNC_WINDOW_POCKET))
+        cuts.append(case.slab(window_pocket(), -1.0, outer_z(half) + p.CNC_WINDOW_POCKET))
         cuts.append(case.slab(aperture(), -1.0, Z_DISPLAY + 0.01))
         cuts.append(case.slab(ufl_opening(), -1.0, Z_FLOOR + 0.01))
         cuts.append(case.slab(antenna_opening(), -1.0, Z_FLOOR + 0.01))
@@ -1278,7 +1280,10 @@ def usb_opening():
     """The print's round-ended USB-C opening through the bottom wall, with
     its flared mouth (dip-3jm.27), at this case's bottom face. Its top lies
     in the bezel, as on the print."""
-    return case.usb_opening(p.USB_OPENING, p.USB_OPENING_RADIUS, BOTTOM_Y)
+    # Move the 45° lead-in outwards. The inner end stays at the same
+    # board clearance and the full-sized plug still passes straight in.
+    mouth = BOTTOM_Y - (p.USB_MOUTH_FLARE - p.CNC_USB_MOUTH_FLARE)
+    return case.usb_opening(p.USB_OPENING, p.USB_OPENING_RADIUS, mouth)
 
 
 def sd_slot():
@@ -1325,7 +1330,9 @@ def tray(half):
         for tap in front_taps():
             shape -= tap
         shape -= sd_slot()
-        shape -= case.reset_hole(BOTTOM_Y)
+        # Move the 90° cone outwards without narrowing the straight pinhole.
+        setback = (p.RESET_COUNTERSINK - p.CNC_RESET_COUNTERSINK) / 2
+        shape -= case.reset_hole(BOTTOM_Y - setback)
     shape.label = f"cnc tray {half}"
     return shape
 
@@ -1388,8 +1395,8 @@ def fold_openings(half):
 def board_mark(half):
     """In plan: the print's groove tracing the board's outline in the
     bezel's underside (case.board_mark), BOARD_LIP_GAP outside it, kept
-    MEC-07 off each screw's thread and JLCCNC's minimum off each fold's
-    opening and the panel's pocket."""
+    MEC-07 off each screw's thread and CNC_WEB off each fold's opening
+    and the panel pocket."""
     board = case.board_local(half)
     w, _ = p.BOARD_MARK
     groove = offset(board, p.BOARD_LIP_GAP + w) - offset(board, p.BOARD_LIP_GAP)
@@ -1397,7 +1404,16 @@ def board_mark(half):
     for x, y in bezel_screw_points(half) + frame_screw_points(half):
         groove -= Pos(x, y) * Circle(keep)
     for face in fold_openings(half) + [panel_pocket_plan()]:
-        groove -= offset(face, p.CNC_MIN_WEB)
+        groove -= offset(face, p.CNC_WEB)
+    # The groove would take 0.4 off the opposite magnet pocket floors.
+    for x, y in closure_magnet_centres():
+        groove -= Pos(x, y) * Circle(MAGNET_POCKET_R + p.CNC_WEB)
+    # Stop the groove where it would leave narrow strips against the
+    # spine edge or either J1 relief. Keep the board clamped there.
+    groove -= case.rect(-1, p.CNC_WEB, BOTTOM_Y, TOP_Y)
+    if half == "A":
+        for slot in usb_leg_slots():
+            groove -= offset(slot, p.CNC_WEB)
     # A hair under the cutter's radius: it is the groove's half width.
     return opened(groove, R_SHALLOW - 0.01)
 
@@ -1409,23 +1425,27 @@ def board_mark_depth():
 
 def usb_leg_slots():
     """Over J1's through-hole shell legs (case.usb_leg_reliefs), rounded for
-    the cutter, from the underside as deep as the print's relief: its floor
-    less FLOOR_MIN (case.bezel). Where a slot runs under the panel's pocket
+    the cutter. Where a slot runs under the panel's pocket
     it opens through the ledge. The panel sits above the joint."""
     out = []
     for face in case.usb_leg_reliefs():
         bb = face.bounding_box()
-        out.append(rounded_rect(bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, R_SHALLOW))
+        # Open the spine-side slot through the panel corner relief. A
+        # narrower slot leaves a sliver between the two opposing cuts.
+        # Stop halfway across the 2 mm ledge to retain 1 mm of support.
+        right = max(bb.max.X, case.panel_pocket()[0] + 1.0)
+        out.append(rounded_rect(bb.min.X, right, bb.min.Y, bb.max.Y, R_SHALLOW))
     return out
 
 
 def usb_leg_slot_depth():
-    return p.PRINT_BEZEL_FLOOR - p.FLOOR_MIN
+    # Break through even at the upper tolerance of the ledge.
+    return p.CNC_A_LEDGE + 0.10
 
 
 def bezel_blank(half):
     """A now has enough stock above J1 without a raised boss."""
-    return chamfered_slab(Z_PCB_B, Z_BEZEL_TOP + lift(half), p.SEAM_CHAMFER, p.SEAM_CHAMFER)
+    return chamfered_slab(Z_PCB_B, Z_BEZEL_TOP + lift(half), p.CNC_SEAM_CHAMFER, p.CNC_SEAM_CHAMFER)
 
 
 def panel_ledge_opening():
@@ -1516,9 +1536,9 @@ def opening_chamfer(face, z, c):
 
 
 def frame_blank(half):
-    """FRAME_THICKNESS over the outline: the rim's 0.5 mm chamfer round its
+    """CNC_FRAME_THICKNESS over the outline: the rim's 0.5 mm chamfer round its
     top (MEC-24) and the joint's V below, as the print's frame."""
-    return chamfered_slab(Z_BEZEL_TOP + lift(half), Z_RIM + lift(half), p.SEAM_CHAMFER, p.RIM_CHAMFER)
+    return chamfered_slab(Z_BEZEL_TOP + lift(half), Z_RIM + lift(half), p.CNC_SEAM_CHAMFER, p.RIM_CHAMFER)
 
 
 @functools.cache
@@ -1543,7 +1563,7 @@ def frame(half):
     shape -= case.slab(frame_opening(), Z_BEZEL_TOP - 1.0, rim + 1.0)
     shape -= opening_chamfer(frame_opening(), rim, p.FRAME_WINDOW_CHAMFER)
     for x, y in frame_screw_points(half):
-        shape -= countersink(x, y, rim, p.FRAME_THICKNESS, +1)
+        shape -= countersink(x, y, rim, p.CNC_FRAME_THICKNESS, +1)
     if half == "A":
         shape -= usb_opening()
     shape.label = f"cnc frame {half}"
@@ -1606,7 +1626,7 @@ def front_frame_outline():
     return rounded_rect(x0, x1, y0, y1, p.FRONT_FRAME_CORNER)
 
 
-FRONT_FACE_Z = -p.FRONT_FRAME_THICKNESS
+FRONT_FACE_Z = outer_z("A") - p.FRONT_FRAME_THICKNESS
 
 
 @functools.cache
@@ -1615,7 +1635,7 @@ def front_frame():
     the glass's face, lapping the glass all round and holding it. In Half
     A's local frame."""
     z0, c = FRONT_FACE_Z, p.FRONT_FRAME_CHAMFER
-    shape = case.slab(front_frame_outline(), z0, 0.0)
+    shape = case.slab(front_frame_outline(), z0, outer_z("A"))
     shape = chamfer(shape.edges().filter_by(lambda e: abs(e.center().Z - z0) < 1e-6), c)
     opening = rounded_rect(*front_frame_window(), R_SHALLOW)
     shape -= case.slab(opening, z0 - 1.0, 1.0)

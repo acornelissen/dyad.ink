@@ -14,7 +14,7 @@ A parametric model of the dyad.ink envelope, written in build123d. This model ex
 | `mechanical/exports/board-main-revb.dxf`, `board-half-b-revb.dxf` | The same for Rev B (below) |
 | `mechanical/exports/revb-fdm/` | Rev B assemblies, print files, one-piece wrap, fastener sections and renders. Rebuild locally with `mise run case:revb` and `mise run case:revb-render`. |
 | `mechanical/exports/envelope.stl` | Print on the H2D for a proportions check |
-| `mechanical/exports/hinge-flex-25.dxf`, `hinge-flex-20.5.dxf` | Flat Rev A outlines for FDM and CNC respectively. Geometry only |
+| `mechanical/exports/hinge-flex-25.dxf`, `hinge-flex-22.1.dxf` | Flat Rev A outlines for FDM and CNC respectively. Geometry only |
 | `mechanical/exports/cover-glass-panel.{dxf,step}`, `cover-glass-window.{dxf,step}` | AliExpress glass fit references. Each DXF contains the outline and each STEP a single solid |
 
 ## Build
@@ -126,25 +126,29 @@ Albert, 2026-11-27 (dip-3jm.40): thin frames bulged at the spine and kept the bo
 
 ### Rev A hinge flex lengths
 
-Use a **25 mm Rev A flex** for the FDM case. Keep the 0.60 mm lateral jog. The outline is a mechanical reference. Confirm the [25 mm KiCad layout](../../hardware/hinge-flex/hinge-flex-25.kicad_pcb) is released before ordering. For CNC A-05, see [the CNC fold](#m2-cnc-case).
+Use a **25 mm Rev A flex** for the FDM case. Keep the 0.60 mm lateral jog. The outline is a mechanical reference. Confirm the [25 mm KiCad layout](../../hardware/hinge-flex/hinge-flex-25.kicad_pcb) is released before ordering. For CNC A-06, see [the CNC fold](#m2-cnc-case).
 
 Measure tip to tip including both stiffened ends. At J6 and J1 the footprint origin is 4.50 mm inside the case spine. The [24-pin STEP](../../hardware/lib/dyadink.3dshapes/FFC-SMD_24P-P0.50_FH34SRJ-24S-0.5SH-H1.0.step) has a mouth at Y = −1.55 and a stop at −0.05 mm, checked between contacts and near the slot edge. Full seating gives 1.50 mm insertion and 4.45 mm from spine to tip on each half. The old 5.75 mm estimate added 2.60 mm overall. The nominal slot centre is 0.494 mm above the mounting plane.
 
 The [Hirose FH34SRJ catalogue](https://www.hirose.com/product/p/CL0580-1255-6-50) shows 1.50 ± 0.30 mm of exposed contact and a 2.50 ± 0.30 mm stiffener on pp. 8–9. Those dimensions do not specify insertion tolerance. Check the seating line as shown on p. 17. The [Rev B FH34D](https://www.hirose.com/en/product/p/CL0580-1279-0-50) has only a box model here. Its seat remains unverified.
 
-The planar trial uses the original 26.301 mm bridge and 0.07 mm flex. The cable lifts off 0.12–0.70 mm inside each slot. At those positions the shortest R2.10 path peaks at 24.245 mm closed, leaving 0.755 mm spare. Storing the full 25 mm takes a tighter bend past 100°, down to R1.80 flat. The crown clears the rim by 0.090 mm. Minimum wrap clearance is 0.334 mm near 162°. The wrap shoulders rise 1.15 mm beyond the back covering flat. Check on a table.
+The FDM trial uses the original 26.301 mm bridge and 0.07 mm flex. The cable lifts off 0.12–0.70 mm inside each slot. At those positions the shortest R2.10 path peaks at 24.245 mm closed, leaving 0.755 mm spare. Storing the full 25 mm takes a tighter bend past 100°, down to R1.80 flat. The crown clears the rim by 0.090 mm. Minimum wrap clearance is 0.334 mm near 162°. The wrap shoulders rise 1.15 mm beyond the back covering flat. Check on a table.
 
 Mark both seated ends at the socket mouths. Check for movement and intermittent continuity through the full sweep in both directions. Repeat with the wrap temporarily taped and inspect for drag and wear before bonding.
 
 ## M2 CNC case
 
-**A-05 narrow hinge** (dip-03y). Keep the stiffeners flat and leave 1.50 mm free inside each slot. The 20.50 mm cable spans a 4.55 mm gap when flat. The full-length trial holds R2.10 through 110° and reaches R1.53 flat. The closed assembly includes a 13.1 mm wide envelope covering both socket positions. See the [sweep and physical checks](../../docs/cnc-release.md#cable-choice).
+**[A-06](../rev-a/cnc/) is the current Rev A CNC release. Hold machining pending [physical checks and shop acceptance](../../docs/cnc-release.md#before-machining).** Keep earlier parts separate. A-06 changes the outer floors, panel ledge, frames, screw lengths, magnet pockets, cable and wrap.
 
-Run `mise run cnc:order` to regenerate `mechanical/exports/cnc/JLCCNC-A-05.zip`. [Order guide](jlccnc/ORDER.md) · [Receiving checks and USB-C estimate](jlccnc/INSPECTION.md).
+Use the [22.10 mm Rev A trial cable outline](../exports/hinge-flex-22.1.dxf) with a 0.60 mm jog. Keep the stiffeners flat and leave 1.50 mm free inside each slot. The spine gap is 4.55 mm flat. The [modeled fold](cnc_route.py) holds R2.10 through 150° and reaches R1.789 flat. The closed assembly includes a 13.1 mm wide envelope covering both socket positions. Check the [physical fit](jlccnc/INSPECTION.md) on the new stack.
+
+Run `mise run cnc:order` to regenerate `mechanical/exports/cnc/JLCCNC-A-06.zip`. [Order guide](jlccnc/ORDER.md) · [Receiving checks and USB-C estimate](jlccnc/INSPECTION.md).
+
+Run `mise run cnc:walls -- --a06 mechanical/exports/cnc/JLCCNC-A-06/01-metal` to check the seven exported solids. The A-06 check requires the enclosed microSD roof at its specified location, area and thickness. Omit `--a06` to flag every planar overlap below 0.80 mm, including the roof. Inspect curved surfaces and edge transitions separately.
 
 See the [first aluminium case release plan](../../docs/cnc-release.md) for the Rev A drawing review, physical checks and Rev B differences.
 
-The A-05 case ports the three-part print to 6061-T6 with an integral panel ledge on Half A for the existing Rev A boards. `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
+The A-06 case ports the three-part print to 6061-T6 with an integral panel ledge on Half A for the existing Rev A boards. `cnc_case.py` builds it on `case.py`'s boards, keep-outs, parts, panel and glass; `params.py`'s "M2 CNC case" section holds its own numbers, `CNC_` prefixed where they differ from the print's. The print's geometry is the default; what metal and PHY-02 change is listed below. The two-part build it replaces (56e964e, dip-s5l.18) merged the bezel into the frame, so the board had 0.5 mm of play to the walls and the panel was held by tape alone; its machinability tests, offset helpers, hinge, plungers, openings, antenna window, front frame and coverings are reused here.
 
 ```sh
 mise run cnc   # STEP and STL of every part, the one-piece wrap DXF and case-closed.step into mechanical/exports/cnc (not committed)
@@ -153,36 +157,47 @@ mise run cnc   # STEP and STL of every part, the one-piece wrap DXF and case-clo
 | Part | Made | What it is |
 |---|---|---|
 | `tray-a`, `tray-b` | 6061-T6, JLCCNC | The print's tray: the outer face with its leather recess, the walls up to the board's back face, the lip 0.2 off the board and the ledges under its edge, the floor pockets, the knuckles and stop feet, the bores' lower halves, five tapped M1.6 for the bezel. Half A: the cover display's window, ledge, aperture and guides, USB-C, microSD with its tweezer notch, reset, the U.FL plug's opening, the antenna window and the front frame's bosses; Half B: the cell's guides and lead recess and the trigger magnet's boss |
-| `bezel-a`, `bezel-b` | 6061-T6, JLCCNC | 2.50 mm on A including a 0.50 mm panel ledge, 2.00 mm on B. Each bezel clamps its board, locates the panel and carries the closure magnets. Fasteners include five countersunk M1.6 into the tray, ten tapped holes for the inner frame |
-| `frame-a`, `frame-b` | 6061-T6, JLCCNC | The print's inner frame, 1.0 mm on the bezel, out to the spine face, with the cover in a seat in its underside under a 0.6 mm lap, its opening inside the active area (SUN-01); 0.4 mm of it over each closure magnet (MEC-17); ten countersunk M1.6 into the bezel |
+| `bezel-a`, `bezel-b` | 6061-T6, JLCCNC | 2.80 mm on A including a 0.80 mm panel ledge, 2.00 mm on B. Each bezel clamps its board, locates the panel and carries the closure magnets. Fasteners include five countersunk M1.6 into the tray, ten tapped holes for the inner frame |
+| `frame-a`, `frame-b` | 6061-T6, JLCCNC | The inner frame, 1.70 mm on the bezel, out to the spine face, with the cover in a seat in its underside under a 1.30 mm lap, its opening inside the active area (SUN-01); 0.80 mm over each closure magnet; ten countersunk M1.6 into the bezel |
 | `frame-front` | 6061-T6, JLCCNC | As the print's: 1.5 mm proud of Half A's face, lapping the cover window, four countersunk M1.6 from outside into bosses tapped from the face (MEC-13) |
 | `plunger-sprue` | JLC3DP resin | The print's six plungers at this case's lengths, on one runner |
 | `leatherette-wrap.dxf` | One-piece covering (MEC-14) | Outside up, window on the right, 0.4 mm clear of the front frame |
 
 The ordered resin rehearsal (dip-s5l.21) predates the one-piece wrap. Rehearse the revised tray pair before machining.
 
-**Hinge wrap (dip-s5l.27).** Cut the CNC pattern at 1:1 in mm. It measures 173.75 × 125.9 mm. The exposed bridge is 20.15 × 13.5 mm between the two spine faces. The outline includes the extra 2 mm across each border. Both trays now carry the 0.6 mm recess through the spine border at the flex. The 14.1 mm opening leaves 0.3 mm nominal clearance per end. Keep the R0.5 roots on the pattern and the recess.
+**Hinge wrap (dip-s5l.27).** Cut the CNC pattern at 1:1 in mm. It measures 176.45 × 125.9 mm. The exposed bridge is 22.85 × 13.5 mm between the two spine faces. The outline includes the extra 2 mm across each border. Both trays now carry the 0.6 mm recess through the spine border at the flex. The 14.1 mm opening leaves 0.3 mm nominal clearance per end. Keep the R0.5 roots on the pattern and the recess.
 
-Start with a paper template. With the book closed, align the window and both inset panels. Use temporary tape on the faces only. Leave the strip across both borders and the entire hinge free. The closed STEP models 0.5 mm leatherette over 0.1 mm tape and two tangent bends. The 20.15 mm run is a trial length for the CNC stack. Check the [cable and fold](../../docs/cnc-release.md#one-piece-wrap-trial) before final bonding.
+Start with a paper template. With the book closed, align the window and both inset panels. Use temporary tape on the faces only. Leave the strip across both borders and the entire hinge free. The closed STEP models 0.5 mm leatherette over 0.1 mm tape and two tangent bends. The 22.85 mm run is a trial length for the CNC stack. Check the [cable and fold](jlccnc/INSPECTION.md) before final bonding.
 
-Bench parts: two 1.5 x 16 mm hardened dowels (ISO 8734); ten M1.6 x 5 countersunk screws (ISO 7046) for the bezels, twenty M1.6 x 2 for the inner frames and four M1.6 x 4 for the front frame; four 5 x 2 N52 closure magnets and one for the trigger; a trial 20.5 mm Rev A hinge flex (`CNC_HINGE_FLEX_LENGTH`); thin transfer tape; epoxy. The print's display jig (`jig-5-display.stl`, `mise run case`) places the cover display: it registers on the board.
+**Bench parts**
 
-How it goes together: the closure magnets are epoxied into the bezels' pockets, poles opposite between the halves, and the trigger magnet into Half B's boss. The plungers go into their bores from inside the tray. Each board is taped to its bezel's underside, on the groove; the panel goes into the bezel's pocket, tape down, on to the 2 mm perimeter ledge on A or the board on B, its tails through the bezel into the board; the sandwich drops into the tray on to the ledges, inside the lip, and five screws hold it. The cover goes on the bezel round the panel; the inner frame over it, the cover's border taped to its lap, ten screws. The halves join on the two dowels, pressed through Half A's end knuckle and Half B's into Half A's middle knuckle at each end. Then the cover window on its tape into its pocket and the front frame over it.
+- Two Ø1.5 × 16 mm hardened dowels (ISO 8734).
+- ISO 7046 countersunk screws, M1.6 × 6 for bezel A (five), M1.6 × 5 for bezel B (five), M1.6 × 3 for the inner frames (twenty) and M1.6 × 4 for the front frame (four). See [engagement and blind depths](jlccnc/INSPECTION.md#hardware-and-receiving-checks).
+- Four Ø5 × 2 mm N52 closure magnets and one Ø5 × 3 mm N52 wake magnet for Half B.
+- One 22.10 mm Rev A trial flex, thin transfer tape and epoxy. Use the print's display jig (`jig-5-display.stl`, `mise run case`) to locate the cover display on the board.
 
-Machinable by construction (`tests/test_cnc_case.py`, `test_cnc_bezel.py`, `test_cnc_frame.py`): every cut goes straight in from one side. The tray from its top, the outer face, through a wall or along the spine; the bezel from its top, its underside, or through its fore, top and bottom faces (the bores' upper halves, USB-C's top); the inner frame from its top or underside. Each plan is opened by JLCCNC's cutter for its depth (depth / 10 + 0.5, R0.5 to 3 mm deep: R1.2 from the tray's top, R0.5 from the outer face, in the bezel and in the frame, more through the end walls and the top bores), so every keep-out is cut a cutter's radius round, and what stands in the tray's cavity (ledges, guides, bosses) has no gap a cutter can't enter. The tests slice each part at the heights of its cuts and hold every slice to the cutter and to the one above it, so nothing is undercut.
+**Assembly after the dry fit**
 
-A-05 keeps 78.8 × 129.9 mm per half (PHY-01). Face to rim is 9.1 mm on A and 8.6 on B. The closed book measures 17.7 mm at the fore-edge and 17.9 at the spine, exceeding PHY-02. Allow 19.4 over the window frame. The barrel is 3.95 mm, the 1.55 running bore and MEC-07; its axis 2.273 outside the spine edge and 0.1 above the rim, so the spine stands 4.248 proud closed. The cover lies 0.7 under the rim (MEC-19). The 8.73 mm gap to U8 exceeds the original 8.3 target. Verify sleep and wake on the actual boards.
+1. Check closure polarity and wake operation before bonding. Epoxy the four closure discs into the bezel pockets and the wake magnet into Half B’s boss.
+2. Insert the plungers from inside the trays. Align the boards using the interrupted outline grooves. Apply thin transfer tape on the flat bezel surface under each board.
+3. Route the panel tails to the boards. Tape the A panel to the 2 mm perimeter ledge, clear of the J1 reliefs and tail openings. Tape the B panel to the board. Lower each assembly inside its tray lip and secure it with the five correct screws for that side.
+4. Tape each cover to its inner frame’s glass lip. Seat the frames on the bezels and install ten screws per frame. Verify that the glass clears the panel.
+5. Join the halves on the two matched dowels. Each passes through A’s outer knuckle and B’s running bore into A’s blind land. Fit the outer window on its tape, then install the front frame.
+
+The cutter tests in `tests/test_cnc_case.py`, `test_cnc_bezel.py` and `test_cnc_frame.py` compare sections at selected cutting depths. [The wall check](cnc_walls.py) flags opposing planar faces less than 0.80 mm apart. Review curved features, edge transitions, thread diameters and tool access separately. Run `mise run cnc:walls -- --a06 mechanical/rev-a/cnc/01-metal` on the published set. The enclosed microSD roof on A remains the only flagged planar section and needs explicit shop acceptance at 0.565 mm nominal.
+
+A-06 keeps the 78.8 × 129.9 mm outline. Face to rim measures 10.80 mm on A and 9.60 on B. The closed book measures 20.40 mm at the fore-edge and 20.60 at the spine, exceeding PHY-02. Allow 22.10 over the window frame. The 3.95 mm barrel axis stays 2.273 mm outside the spine and 0.10 above the rim. The cover now lies 1.40 mm below the rim. The 10.43 mm gap to U8 exceeds the 8.3 mm target. Verify sleep and wake on hardware.
 
 How it departs from the print, and why:
 
-- **Half A panel support.** Tape the panel to the 0.50 mm ledge, interrupted for J1 and both tails. B retains tape directly on the PCB. The cover sits under the 0.6 mm frame lap. The flat bezel roof leaves 0.70 mm above the USB opening.
-- **J1 under the glass.** At x 15.62, y 7.80 the panel sits 0.60 mm above the board. [Measure the joints](jlccnc/INSPECTION.md) and check panel tail reach before bonding.
-- **Tapped M1.6 throughout** (MEC-08: no inserts or self-tappers in aluminium; an M2 doesn't fit PHY-01's fore wall with MEC-07 round its thread). The bezel's five where the print's heat-set inserts are, countersunk into its top, under the inner frame, which covers them as the print's does, M1.6 x 5 with 2.5 of thread in A and 3.0 in B. The inner frame's ten where the print's pilots are, tapped through the bezel: M1.6 x 2, 1.0 of thread, so the tip stops at least 1.0 short of the bezel's underside (2.5 isn't stocked, and a relief under an x 3's tip doesn't fit the walls), under which lie the tray's walls and, along the spine, the board. The print's fore inserts stand MEC-07 off the board's lip and the fore face stands out round them (79.7); PHY-01 holds it at 78.8 here, so they stand at x 76.0, as far out as keeps JLCCNC's recommended 0.8 from the countersink to the joint's V, which leaves MEC-07 to the fore face and to the lip. The end walls are 4.4, not the print's 6.2, so each end screw's countersink keeps JLCCNC's 0.5 to the joint's V and its thread 1.1 to the cavity, under MEC-07 (below). The inner frame's fore screws are at y 38 and 91, not 42: at 42 it would break into L-PREV's bore. Its corner screws are recomputed by the print's rule for this outline: (72.45, -0.08) and (72.45, 123.58).
+- **Half A panel support.** Tape the panel to the 0.80 mm ledge, interrupted for J1 and both tails. B retains tape directly on the PCB. The flat USB-C roof measures 1.00 mm before the mouth flare and seam bevel.
+- **J1 under the glass.** Two 0.90 mm deep slots clear four shell joints and break through the ledge. The spine slot opens the panel corner relief and leaves 1.00 mm of support. At x 15.62, y 7.80 the panel sits 0.90 mm above the board. [Measure the joints](jlccnc/INSPECTION.md) and check panel tail reach before bonding.
+- **Tapped M1.6 throughout.** Ten screws through each inner frame engage 1.30 mm of bezel and stop at least 0.70 mm before the underside. Keep the screw axes unchanged. The finer 0.10 mm seam leaves 0.80 mm beside the end countersinks.
 - **The outline is PHY-01's**, 78.8 x 129.9 against the print's 79.7 x 133.5: the end walls are CNC_END_WALL, and the fore corners take the print's rule, R5.9.
-- **Closure magnets under a skin** (MEC-17): blind in the bezel from its top, 1.0 of bezel on A and 0.5 on B under them, on up into the inner frame's underside, which leaves 0.4 over them. The print's open at the rim, as a printed skin was ragged (dip-3jm.2). Placed by the print's rule: (74.0, 5.1) and (74.0, 118.4).
-- **Button bores stay at Z 4.30 mm** on both halves, centred on B and 0.25 mm below centre on A, so each crosses the joint: its lower half in the tray, its upper in the bezel (the page bores' top 0.2, MENU's and SELECT's 0.5), which runs on past the bore's end over the plunger's travel. The print sets its caps between the face's bevel and the seam (`case.cap_centre_z`), in the tray alone, but there the leather recess under the flanges' pockets would leave 0.3 of floor. MENU and SELECT's caps take R1.2 corners, the print's R0.3, as their bores run 8.75 mm through the top wall and the lip (JLCCNC's R1.4); still square, so they can't turn (ERG-03).
-- **Every inside corner takes JLCCNC's cutter.** The lip and the ledges stand a cutter's radius (1.2) off every keep-out, not on it, so the ledges are shorter than the print's (three sides or more still hold each board). The panel's pocket is dog-boned; the cover's seat follows the glass's R1 corners (the print's pocket has square corners); the flanges' pockets are a cutter's radius wider than the flanges; the display guides stop 1.3 short of the display pocket's corners, so its dog-bones clear them, and fill to the front frame's bosses where the gap between was under a cutter.
-- **The folds' openings run through the bezel**, under the cover. The board's groove is the print's, kept MEC-07 off every thread and 0.5 off the panel's pocket and the folds.
+- **Closure magnets.** Each 5 × 2 mm magnet sits under a 0.80 mm skin. The pockets leave 1.60 mm of bezel A and 0.80 mm of bezel B. Check closure force across both skins before bonding.
+- **Button bores.** Keep the 4.30 mm centre in the PCB model coordinates. The extra stock grows outwards. The controls retain the same position relative to their switches.
+- **Cutter clearance.** The lip and the ledges stand a cutter's radius (1.2) off every keep-out, not on it, so the ledges are shorter than the print's (three sides or more still hold each board). The panel's pocket is dog-boned; the cover's seat follows the glass's R1 corners (the print's pocket has square corners); the flanges' pockets are a cutter's radius wider than the flanges; the display guides stop 1.3 short of the display pocket's corners, so its dog-bones clear them, and fill to the front frame's bosses where the gap between was under a cutter.
+- **The folds** pass through openings under the cover. Stop the PCB groove short of the magnet pockets, spine edge, fold openings and J1 slots to prevent thin strips.
 - **The stop feet stand 0.1 off the spine face above the walls** (CNC_FRAME_GAP), so the bezel and frame go in past them at JLCCNC's tolerance; the print's meet at zero.
 - **Kept from the two-part build, not the print**: the cover in the frame's seat (above), the leather recess depth (MEC-10, MEC-11), the antenna in a window through the floor (MEC-03; the print's lies on its plastic floor) and its cable route on the floor, the U.FL opening through the floor, the cell's guides (the cutter's radius round the cell's keep-out leaves the print's ledges none there), the hinge on dowels (`CNC_PIN_BORE_PRESS` and `CNC_PIN_BORE_RUN` nominal, CNC_HINGE_RAISE 0.1), the plungers on a sprue, the microSD slot's full round ends (1.89 tall, R0.94), the window pocket for bare 0.3 mm glass, the front frame, the single trigger disc.
 - **Dropped from the two-part build**: the panel jigs (the bezel's pocket places the panel), the hat, skirt and corner blocks, the top switches' bosses (the lip carries the top bores), the end walls' second screws.
@@ -190,14 +205,14 @@ How it departs from the print, and why:
 How it departs from the spec, and why:
 
 - **MEC-05** The pocket walls locate both panels without a jig. Only Half B retains the direct board bond.
-- **MEC-07**: the end screws' threads keep 1.1 to the cavity, under 1.2, within the exception accepted for the two-part case's end walls on 2026-11-30; here the countersinks keep 0.5 to the joint's V, where there they kept it to the rim's chamfer.
-- **MEC-08**: the inner frames take two screws along the spine again, into the bezel, as the print's; the spec says they have none. Their screws take a diameter of thread, under the 1.5 the others take.
-- **Thin features** The USB roof is 0.70, the panel ledge and B magnet floors 0.50, the microSD roof 0.56 and the magnet skins 0.40 mm. Obtain shop approval.
-- **Open flex** The crown clears the rim by 0.070 mm and the inward leatherette fold by 0.065 mm flat. Verify cable retention and life with the actual wrap.
+- **MEC-07** The end threads keep 1.10 mm to the cavity. The end countersinks keep 0.80 mm to the seam.
+- **MEC-08** The inner frames retain two screws along the spine and less than 1.5 diameters of thread engagement.
+- **Edge treatment** A has a square tray top edge, a 0.50 mm outer chamfer and a 0.10 mm USB lead-in. The port mouth retains 0.80 mm nominal. The Ø1.20 mm reset bore has a Ø1.35 mm countersink. B keeps the 1.00 mm outer chamfer.
+- **Open flex** The modeled crown clears the rim by 0.0608 mm and the inward leatherette fold by about 0.067 mm flat. Verify cable retention and life with the actual wrap.
 
-### A-05 machining limits
+### A-06 machining limits
 
-- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-05 drawing for the finished fit.
+- `CNC_PIN_BORE_PRESS` is 1.50 mm nominal in Half A. Use the A-06 drawing for the finished fit.
 - `CNC_PIN_BORE_RUN` is 1.55 mm nominal in Half B. Check both bores against the same dowel.
 - `USB_LEG_PROUD` is the 0.50 mm design limit for untrimmed joints. Verify actual clearance before fitting the panel.
 
