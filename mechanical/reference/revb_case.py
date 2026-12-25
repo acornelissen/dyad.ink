@@ -332,8 +332,8 @@ def tails(h):
 # Captive reading glass: all components enter from the board side.
 # Sites measured in local coordinates. Offset the two outer pilots for USB and the end post.
 CORNERS = [(2.15, 5.5), (2.15, L - 5.5), (73.35, 5.5), (70.55, L - 5.5)]
-GLASS_FRONT = 9.8
-KEEPER_FACE = 9.4
+GLASS_FRONT = 9.9
+KEEPER_FACE = 9.5
 PILOT = 0.65
 
 
@@ -342,18 +342,21 @@ def end_box(top, x, X, y, Y, z, Z):
 
 
 def backer(h):
-    """Drop-in panel cradle. The four ears tuck under the keepers."""
-    floor = box(3.85, 68.52, 7.5, 113.45, 6.6, 7.4)
-    rails = [box(a, b, 7.5, 113.45, 7.3, 9.3) for a, b in [(3.85, 4.8), (67.67, 68.52)]]
-    for top in (False, True):
-        for a, b in [(11.1, 14.05), (58.5, 63.2)]:
-            rails.append(end_box(top, a, b, 4.45, 7.5 if not top else 8.55, 8.55, 9.3))
-        # The ends locate the panel without loading either tail.
-        rails.append(
-            end_box(top, 3.85, 68.52, 6.05, 8.0 if not top else 9.05, 6.6, 9.3)
+    """Slide the panel in tail-last. The two lower keepers close the slot."""
+    floor = box(3.85, 68.52, 7.5, 113.45, 6.6, 7.2)
+    rails = [box(3.85, 68.52, 113.45, 115.95, 6.6, 9.6)]
+    for a, b in [(11.1, 14.05), (58.5, 63.2)]:
+        rails.append(box(a, b, 113.45, 117.55, 8.55, 9.6))
+    for a, b, u, v in [(3.85, 4.8, 3.85, 6.45), (67.67, 68.52, 66.02, 68.52)]:
+        rails.extend(
+            [
+                box(a, b, 7.5, 114, 6.6, 9.6),
+                box(a, b, 4.45, 8, 8.55, 9.6),
+                box(u, v, 8, 114, 9.2, 9.6),
+            ]
         )
     body = floor.fuse(*rails)
-    cuts = [box(4.8, 67.67, 7.5, 113.45, 7.4, 11)]
+    cuts = []
     for a, b in tails(h):
         cuts.append(box(a, b, 3, 8.25, 6, 11))
     for x, y in holes(h):
@@ -363,11 +366,6 @@ def backer(h):
     if h == "A":
         cuts.append(box(58.5, 69, 3, 7.4, 6, 7.95))
     return body.cut(*cuts).clean()
-
-
-def spacer():
-    # Loose PET sheet rests inside the tray, on the inactive margin only.
-    return rounded(CX, 60.475, 62.45, 105.45, 1) - rounded(CX, 62, 59, 101, 1)
 
 
 def keeper_site(x, y, clearance=0):
@@ -404,6 +402,20 @@ def keeper(x, y):
         if not top:
             body = body.fuse(box(68.45, 71.6, 3.1, 5.75, 7.0, KEEPER_FACE))
             body = body.cut(box(58, 70.4, 2, 7.75, 6, 7.9))
+    if not top:
+        # The lower ears sit outside the slide path. Stop the panel between its tails and the sides.
+        if spine:
+            tab = block(3.6, 5.05, 4.2, 8, 8.45, 10)
+            stop = block(7, 10, 5.3, 7.5, 8.05, KEEPER_FACE)
+        else:
+            tab = block(67.45, 68.75, 4.2, 8, 8.45, 10)
+            stop = block(60, 64, 5.3, 7.5, 8.05, KEEPER_FACE)
+        seat = (
+            block(3.8, 5.4, 5.4, 7.3, 7.95, 8.45)
+            if spine
+            else block(67.15, 68.8, 5.4, 7.3, 7.95, 8.45)
+        )
+        body = body.fuse(stop, seat)
     # M1.6 x 3 countersunk thread-former. Head bears on the retainer only.
     return body.cut(
         tab, disk(x, y, 0.9, 6, 8.5), at(Cone(1.6, 0.9, 0.7, align=M), x, y, 6.65)
@@ -504,12 +516,11 @@ def parts(h):
         "magnets": Compound(magnets),
         "hide": slab(hide(h), -0.6, -0.1),
         "buttons": Compound([control(h, r)[0] for r in ("SW1", "SW2", "SW3")]),
-        "spacer": slab(spacer(), 9.2, 9.4),
         "backer": backer(h),
         "keepers": Compound([keeper(x, y) for x, y in CORNERS]),
         "retainer_screws": Compound([keeper_screw(x, y) for x, y in CORNERS]),
-        "panel": box(PX, PX + p.PANEL_WIDTH, PY, PY + p.PANEL_LENGTH, 7.4, 9.2),
-        "page": slab(rounded(CX, CY, 65, 117, 1), 9.5, GLASS_FRONT),
+        "panel": box(PX, PX + p.PANEL_WIDTH, PY, PY + p.PANEL_LENGTH, 7.2, 9.0),
+        "page": slab(rounded(CX, CY, 65, 117, 1), 9.6, GLASS_FRONT),
     }
     if h == "A":
         result["hide"] += end_fold()
@@ -579,9 +590,6 @@ def build():
     dxf = ExportDXF()
     dxf.add_shape(wrap)
     dxf.write(OUT / "one-piece.dxf")
-    shim = ExportDXF()
-    shim.add_shape(spacer())
-    shim.write(OUT / "panel-spacer.dxf")
     halves = []
     for h in "AB":
         assembly = []

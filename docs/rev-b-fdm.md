@@ -13,7 +13,7 @@
 | Spine gap open | 5.47 mm |
 | Inner glass | 117 × 65 × 0.30 mm |
 | Outer glass | 75 × 50 × 0.30 mm |
-| Closed clearance between reading glasses | 1.20 mm |
+| Closed clearance between reading glasses | 1.00 mm |
 | Flex / free leatherette bridge | 20.5 / 24.8 mm |
 
 The body occupies 9.9% less area than the 79.7 × 133.5 mm Rev A print. It exceeds the 77.6 × 119.3 mm target. The extra length leaves room around the glass and for mounting pillars outside the PCB. The wrapped stack is 4.5 mm above the thickness goal.
@@ -63,14 +63,14 @@ These are fit envelopes. Measure the actual screws and inserts and trial the pil
 
 The nut seats on the PCB and has 0.60 mm of clearance above it. The screw end has 0.40 mm. Install heat-set inserts only at the separate case posts and ears.
 
-The shell has a 0.80 mm high perimeter step with 0.25 mm lateral clearance, interrupted at the ports, flex and fasteners. Three carrier ears at 21.5, 59.5 and 89.5 mm from the bottom occupy gaps in the hinge web, outside the steel pins and flex. They reduce the longest interval along the spine from 116.6 to 38 mm. The backer floor is 0.80 mm thick with 0.20 mm free above the board. Up to 0.10 mm of backer movement can consume half that allowance before accounting for bow and print errors.
+The shell has a 0.80 mm high perimeter step with 0.25 mm lateral clearance, interrupted at the ports, flex and fasteners. Three carrier ears at 21.5, 59.5 and 89.5 mm from the bottom occupy gaps in the hinge web, outside the steel pins and flex. They reduce the longest interval along the spine from 116.6 to 38 mm. The backer floor is 0.60 mm thick with 0.20 mm free above the board. Up to 0.10 mm of backer movement can consume half that allowance before accounting for bow and print errors.
 
 **Dry fit before fitting glass.** Check the unloaded carrier on a flat plate after installing the inserts. Assemble with a bare board or a flat 0.8 mm gauge, start all screws loosely, then seat the case in alternating steps. Check the seam and use a thin paper witness strip over the PCB to detect pinching. Stop if the board bows, the strip binds or a screw has to pull a lifted edge down. The section shows unloaded geometry. It cannot establish printed flatness or screw preload.
 
 ## Print and prepare
 
 - Print the shell, carrier, backer, four corner retainers (`keepers`) and three buttons for each half. Main also needs the LCD frame (`A-mask`) and four `A-tabs`. Split grouped parts into objects. Keep track of which corner each retainer fits.
-- Use PETG-CF, a 0.4 mm nozzle, PLA support interfaces and 900 mm³ purge both ways. Try 0.10 mm layers for the lips, tabs and countersinks. Print the carrier reading face down and the backer flat. Support the bores and overhangs. Remove all residue from the ledges. Check the 0.50 mm front lip, the thin step above USB-C and the screw pilots on a trial print.
+- Use PETG-CF, a 0.4 mm nozzle, PLA support interfaces and 900 mm³ purge both ways. Try 0.10 mm layers for the lips, tabs and countersinks. Print the carrier reading face down and the backer flat. Support the bores and overhangs. Remove all residue from the ledges. Check the 0.40 mm front rim and backer lips, the thin step above USB-C and the screw pilots on a trial print.
 - Before fitting glass, install four M2 inserts in each carrier, one M2 in each of its two spine-side retainers and three M1.6 inserts in its spine ears. Check the seats are flush. Dry-fit the empty stack first.
 - Warm the factory silicone on each loose [glass protector](buy-list.md#glass-covers) with a hot air gun away from the reader. Peel it off, let the glass cool and measure it. Check each piece sits flat without forcing it.
 
@@ -78,11 +78,12 @@ The shell has a 0.80 mm high perimeter step with 0.25 mm lateral clearance, inte
 
 ![Section through the reading glass, screw and panel backer](images/rev-b-glass.png)
 
-1. Lay the carrier face down on a clean flat surface. Drop the 117 × 65 mm glass into the rear opening. The continuous lip overlaps the long edges by 2.50 mm. There is 0.20 mm nominal clearance on each side.
-2. Cut two loose borders from 0.20 mm PET sheet using [panel-spacer.dxf](../mechanical/rev-b/fdm/panel-spacer.dxf) at 1:1 in millimetres. Lay one on each glass, wide end towards the panel tails. Lay the panel face down on it. Lower the backer over the panel and spacer, guiding the tails through the open slots. Check the border sits inside the rails and outside the image.
-3. Fit the two retainers with insert posts on the spine side. The stepped retainer clears USB-C on Main. Check all four shoulders overlap the glass and the backer tabs. Seat one M1.6 × 3 screw in each by hand. Stop when the plastic seats. Never pull a bowed part flat with the screws.
+1. Check the printed slot before trying a real display. Slide a flat, smooth 1.90 mm gauge through both rails. Check for bow, support residue and rough edges under the lips. The 2.00 mm slot leaves just 0.10 mm spare at maximum panel thickness. Stop if the gauge binds.
+2. Hold the backer with the rails facing up. Slide the panel under both lips, reading face up, plain end first. Leave the two tails trailing out of the open end. Check the panel reaches the far stop without force. Keep fingers off the active area.
+3. Lay the carrier reading face down on a clean surface. Drop in the 117 × 65 mm glass. The rim overlaps the long edges by 2.50 mm with 0.20 mm nominal side clearance. Holding the panel by its edges, turn the loaded backer over with the open end slightly raised. Lower it onto the glass with the tails at the bottom.
+4. Fit the two spine retainers with insert posts and the two outer retainers. The lower pair close the slot alongside the tails. The stepped outer one clears USB-C on Main. Check each shoulder captures a backer ear. Seat one M1.6 × 3 mm screw in each by hand. Stop when the plastic seats. Never pull a bowed part flat with the screws.
 
-The model allows 0.10 mm above each glass edge and backer tab. The nominal 0.30 mm gap between glass and panel includes the PET border. Check the measured stack for binding and rattle before installing the board.
+The glass rests on the two 0.40 mm printed lips. The gap to a nominal panel is 0.60 mm when it rests on the backer floor and 0.40 mm when it reaches the lips. Each glass corner and backer ear has 0.10 mm of play at its retainer. Check for rattle, binding and contact across the centre of the glass before fitting the board. To remove the panel, lift out the backer and slide the panel out by its edges. Keep the load off the ribbons.
 
 ## Cover LCD
 
@@ -110,7 +111,7 @@ Across that range the ring has 0.40 mm clearance to each print. The 14 × 7 mm p
 
 ## What the checks establish
 
-The [fit check](../mechanical/reference/check_revb.py) tests 349 Main and 80 Half B component boxes with 0.30 mm added around each outline and 0.15 mm below. It checks the display stack, cell, plug envelope, carrier, screw paths, button travel, FPC fold spaces and access gauges. The USB gauge represents a 14 × 7 mm plug body. Each tweezer gauge is 2 × 1.4 mm. The antenna recess is 13.55 mm from the LCD. RF performance, solder fillets, assembled plug shapes and lead dressing still need hardware checks.
+The [fit check](../mechanical/reference/check_revb.py) tests 349 Main and 80 Half B component boxes with 0.30 mm added around each outline and 0.15 mm below. It sweeps a 62.52 × 105.53 × 1.90 mm panel through the slot on both sides and checks the end stops, display stack, cell, plug envelope, carrier, screw paths, button travel, FPC fold spaces and access gauges. The USB gauge represents a 14 × 7 mm plug body. Each tweezer gauge is 2 × 1.4 mm. The antenna recess is 13.55 mm from the LCD. RF performance, solder fillets, assembled plug shapes and lead dressing still need hardware checks.
 
 Across 1,801 positions the rigid halves stay on opposite sides of the hinge bisector outside the barrels. Seven poses also check the shell and carrier solids directly. The closed Hall field estimate is at least 7.19 mT across the assumed 1.2 mm sensing depth, against 4.8 mT maximum trip. Measure release, magnetic pull, frame flatness and glass separation on the print.
 

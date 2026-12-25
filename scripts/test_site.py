@@ -42,7 +42,7 @@ class RevisionViews(unittest.TestCase):
                         meshes = [f[:-4] for f in files if f.endswith(".stl")]
                         self.assertEqual(len(meshes), 12)
                         if rev == "b":
-                            self.assertIn("panel-spacer.dxf", files)
+                            self.assertNotIn("panel-spacer.dxf", files)
                             self.assertIn("fasteners.pdf", files)
                             for part in ("A-mask", "A-tabs", "A-backer", "B-backer", "A-keepers", "B-keepers"):
                                 self.assertIn(part, meshes)
@@ -66,7 +66,7 @@ class RevisionViews(unittest.TestCase):
                   "Support will come as soon as it exists.", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
                   "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-glass.png",
-                  "rev-b-lcd.png", "1.20 mm when closed", "rev-b-fdm.md",
+                  "rev-b-lcd.png", "1.00 mm when closed", "rev-b-fdm.md",
                   "78.6 &times; 122 mm", "20.5 mm flex", "Yeah, a prototype."),
         }
         for rev, file in (("A", "index.html"), ("B", "rev-b.html")):

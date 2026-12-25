@@ -14,7 +14,6 @@ COLORS = {
     "shell": "#486375",
     "carrier": "#98c7cf",
     "panel": "#d9dddf",
-    "spacer": "#8063b0",
     "backer": "#a2bb91",
     "keepers": "#eb9e61",
     "retainer_screws": "#c3cbd2",
@@ -155,7 +154,7 @@ def drawing():
 
         if i == 0:
             label(65.53, 8.6, "Panel")
-            label(65.53, 7.1, "0.80 floor")
+            label(65.53, 6.9, "0.60 floor")
             label(65.6, 6.0, "0.80 PCB", "white")
             label(65.16, 4.39, "0.20 gap", RED)
             a.plot([65.16, 66.4, 66.4], [4.82, 5.14, 6.5], lw=1, c=RED)
@@ -213,64 +212,86 @@ def drawing():
             MUTED,
             True,
         )
-        text(0.46, 10.55, "The glass drops in from behind", 26, INK, True)
-        text(0.5, 10, "01    Lower spine corner    /    reading face up", 15, INK, True)
-        view(
+        text(0.46, 10.55, "The backer holds the glass off the panel", 26, INK, True)
+        text(0.5, 9.95, "01    Long edge    /    reading face up", 15, INK, True)
+        a = view(
             0.5,
-            5.38,
-            15,
-            4.4,
-            (0, 15),
-            (6.25, 10.65),
-            [(n, p) for n, p in cut(parts, 5.5) if n not in ("shell", "board", "hide")],
-        )
-        text(10.0, 9.17, "Carrier", 11, INK, True)
-        text(5.2, 8.77, "0.30 tempered glass", 11, INK, True)
-        text(7.2, 7.12, "Corner retainer", 16, INK, True)
-        text(11.98, 8.04, "Backer tab", 13, INK, True)
-        text(2.03, 6.26, "M1.6 × 3", 12, INK, True)
-        text(
             4.5,
-            5.56,
-            "The screw seats the retainer on the carrier. Leave 0.10 clearance under the glass and the backer tab.",
-            12,
-            MUTED,
+            10,
+            5.15,
+            (3.2, 11.2),
+            (6.24, 10.36),
+            [
+                (n, p)
+                for n, p in cut(parts, 76)
+                if n in ("carrier", "board", "backer", "panel", "page")
+            ],
         )
-        rule(0.5, 5.16, 15.5, 5.16)
+        for x, y, s in [
+            (7.35, 9.75, "0.30 tempered glass"),
+            (7.35, 8.15, "1.80 panel and frontlight"),
+            (7.35, 6.90, "0.60 backer floor"),
+            (4.28, 8.3, "Rail"),
+        ]:
+            a.text(
+                x,
+                y,
+                s,
+                ha="center" if x < 5 else "left",
+                va="center",
+                fontsize=12,
+                color=INK,
+                weight="bold",
+            )
+        a.annotate(
+            "0.40 printed lip",
+            xy=(5.9, 9.4),
+            xytext=(7.35, 9.40),
+            ha="left",
+            va="center",
+            fontsize=12,
+            weight="bold",
+            color=RED,
+            arrowprops=dict(arrowstyle="->", lw=1.6, color=RED),
+        )
+        for i, (key, label, desc) in enumerate(
+            [
+                ("carrier", "Front rim", "0.40 thick, 2.50 overlap"),
+                ("backer", "One printed backer", "The lips run along both sides."),
+                ("panel", "2.00 high slot", "0.10 spare at maximum thickness"),
+                ("page", "Glass to panel", "0.60 seated, 0.40 at the stops"),
+                ("board", "Board below", "0.20 nominal clearance"),
+            ]
+        ):
+            y = 9.3 - i * 1.02
+            text(10.84, y, "■", 19, COLORS[key])
+            text(11.28, y, label, 13, INK, True)
+            text(11.28, y - 0.34, desc, 11, MUTED)
+        rule(0.5, 4.23, 15.5, 4.23)
         text(
             0.5,
-            4.79,
-            "02    Long edge    /    through the reading panel",
+            3.85,
+            "02    Lower spine corner    /    through the screw and backer ear",
             15,
             INK,
             True,
         )
         view(
             0.5,
-            0.95,
-            8.35,
-            3.55,
-            (0, 10),
-            (6.3, 10.55),
-            [(n, p) for n, p in cut(parts, 76) if n not in ("shell", "board", "hide")],
+            0.55,
+            8.8,
+            2.94,
+            (0, 13.2),
+            (6.15, 10.56),
+            [(n, p) for n, p in cut(parts, 5.5) if n not in ("shell", "board", "hide")],
         )
-        for i, (key, title) in enumerate(
-            [
-                ("carrier", "0.50 front lip • 2.50 nominal side overlap"),
-                ("page", "0.30 glass • 0.40 pocket at each retainer"),
-                ("spacer", "0.20 loose PET border • no adhesive"),
-                ("panel", "1.80 display and frontlight"),
-                ("backer", "0.80 backer • 0.20 clearance above PCB"),
-            ]
-        ):
-            text(9.23, 4.04 - i * 0.61, "■", 18, COLORS[key])
-            text(9.62, 4.04 - i * 0.61, title, 12)
+        text(9.7, 3.05, "Slide the panel into the backer", 14, INK, True)
+        text(9.7, 2.65, "Feed the plain end first. Leave both tails out.", 12)
+        text(9.7, 2.08, "Lower the assembly onto the glass", 14, INK, True)
+        text(9.7, 1.68, "Fit the four orange corner retainers last.", 12)
+        text(9.7, 1.28, "The lower pair close the end of the slot.", 12)
         text(
-            0.5,
-            0.45,
-            "Nominal assembly. Shell and PCB omitted. Dry-fit the measured stack before tightening. The screws form threads in printed pilots.",
-            11,
-            MUTED,
+            9.7, 0.72, "Nominal CAD sections. Check the printed slot first.", 10, MUTED
         )
         pdf.savefig(fig)
         fig.savefig(c.OUT / "glass.png", dpi=145)

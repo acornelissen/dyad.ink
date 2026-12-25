@@ -110,9 +110,9 @@ def motion(a, b):
                 > -1e-5
             ), (h, name, bb)
     assert abs(a["carrier"].distance_to(b["carrier"].mirror(base))) < 1e-6
-    assert abs(a["page"].distance_to(b["page"].mirror(base)) - 1.2) < 1e-5
+    assert abs(a["page"].distance_to(b["page"].mirror(base)) - 1.0) < 1e-5
     print(
-        "Hinge: 1801 positions, seven CAD poses, 0.30 axial play, glass gap 1.20 mm",
+        "Hinge: 1801 positions, seven CAD poses, 0.30 axial play, glass gap 1.00 mm",
         flush=True,
     )
 
@@ -169,21 +169,49 @@ def check_glass(h, parts):
     assert len(clips.solids()) == 4
     assert len(backer.solids()) == 1
     assert abs(glass.distance_to(clips) - 0.10) < 1e-5
-    assert abs(glass.distance_to(panel) - 0.30) < 1e-5
+    assert abs(glass.distance_to(panel) - 0.60) < 1e-5
     assert abs(backer.distance_to(clips) - 0.10) < 1e-5
     assert abs(backer.distance_to(parts["board"]) - 0.20) < 1e-5
     # Unobstructed path from behind, before the clips, nuts and magnets go in.
     gauge = c.slab(c.rounded(c.CX, c.CY, 65.2, 117.2, 1), 0, c.GLASS_FRONT)
     check_overlap(h + " glass insertion", gauge, frame)
-    for name in ("backer", "panel", "spacer"):
+    assert "spacer" not in parts
+    # Full translation of the largest panel from the cable end into the tray.
+    wmax = c.p.PANEL_WIDTH + c.p.PANEL_WIDTH_TOL
+    ymax = c.PY + c.p.PANEL_LENGTH + c.p.PANEL_LENGTH_TOL
+    slide = c.box(
+        c.CX - wmax / 2,
+        c.CX + wmax / 2,
+        -110,
+        ymax,
+        7.2,
+        7.2 + c.p.PANEL_THICKNESS + c.p.PANEL_THICKNESS_TOL,
+    )
+    check_overlap(h + " panel insertion", slide, backer)
+    assert abs(glass.distance_to(backer)) < 1e-5
+    # After assembly the two cable-end stops block withdrawal. Test the
+    # panel against them at both limits of its vertical play.
+    for z in (0, 0.2):
+        for x, y in c.CORNERS:
+            if y < c.CY:
+                assert (c.at(panel, y=-0.4, z=z) & c.keeper(x, y)).volume > 0.1
+    assert (c.at(panel, z=0.21) & backer).volume > 1
+    assert (c.at(panel, y=0.42) & backer).volume > 1
+    assert abs(c.at(panel, z=0.20).distance_to(glass) - 0.4) < 1e-5
+    print(h, "62.52 x 105.53 x 1.90 slide gauge and cable-end stops checked")
+    for x in (5.8, 66.7):
+        for y in (16, 76, 109):
+            assert backer.is_inside((x, y, 9.21)) and backer.is_inside((x, y, 9.59))
+            assert not backer.is_inside((x, y, 9.15))
+    for name in ("backer", "panel"):
         assert (parts[name] - gauge).volume < 1e-5
     x, y = c.p.PANEL_ACTIVE_FROM
     w, l = c.p.PANEL_ACTIVE_AREA
     start = c.PX + (x if h == "B" else c.p.PANEL_WIDTH - x - w)
     view = c.box(
-        start - 0.5, start + w + 0.5, c.PY + y - 0.5, c.PY + y + l + 0.5, 9.2, 11
+        start - 0.5, start + w + 0.5, c.PY + y - 0.5, c.PY + y + l + 0.5, 9.0, 11
     )
-    for name in ("carrier", "spacer", "keepers", "backer"):
+    for name in ("carrier", "keepers", "backer"):
         check_overlap(h + " active area " + name, view, parts[name])
     # Straight driver access and intentional thread-forming interference only.
     for x, y in c.CORNERS:
