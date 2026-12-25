@@ -107,6 +107,10 @@ run = "uv run --quiet --only-group mechanical python mechanical/reference/build_
 description = "Write the M2 CNC case (trays, bezels, inner frames, front frame, plunger sprue, one-piece wrap, closed book) as STEP, STL and DXF into mechanical/exports/cnc"
 run = "uv run --quiet --only-group mechanical python mechanical/reference/build_cnc.py"
 
+[tasks."cnc:walls"]
+description = "Flag opposing planar cuts below 0.80 mm in a directory of seven CNC STEPs"
+run = "uv run --quiet --only-group mechanical python mechanical/reference/cnc_walls.py"
+
 [tasks."cnc:stack"]
 description = "Screen measured A and B display stacks against A-05 drawing limits (mm)"
 run = "python mechanical/reference/cnc_stack.py"
