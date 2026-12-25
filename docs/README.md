@@ -33,6 +33,6 @@ Both use the same [tempered glass](buy-list.md#glass-covers). Use the flex lengt
 | [Datasheet index](datasheets/README.md) | Vendor document revisions and the design decisions they support. Vendor PDFs are kept locally. |
 | [KiCad projects](../hardware/README.md) | Generate schematics, check layouts and prepare Rev B manufacturing files |
 | [Mechanical model](../mechanical/reference/README.md) | Generate case parts, drawings and patterns, and check [Rev A flex lengths](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) |
-| [Firmware](https://github.com/acornelissen/dyad.ink-firmware) | Reader features, build instructions and [USB or microSD updates](https://github.com/acornelissen/dyad.ink-firmware#updates) |
+| [Firmware](https://github.com/acornelissen/dyad.ink-firmware) | Reader features, build instructions and [Rev A USB installer](https://install.dyad.ink/) and [Wi-Fi or microSD updates](https://github.com/acornelissen/dyad.ink-firmware#updates) |
 
 [Hardware repository](../README.md) · [Project website](https://dyad.ink/)

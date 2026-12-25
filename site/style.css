@@ -126,6 +126,8 @@ img { max-width: 100%; display: block; }
   text-decoration: none;
 }
 
+.repos .install-link { flex-basis: 100%; }
+
 .repos a:hover, .repos a:focus-visible {
   background: var(--ink);
   color: var(--paper);
