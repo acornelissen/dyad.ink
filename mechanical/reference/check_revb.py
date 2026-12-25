@@ -1,4 +1,4 @@
-"""Geometric gates for the two-part prototype. Run with DYADINK_REV=B."""
+"""Geometric gates for the rear-loaded prototype. Run with DYADINK_REV=B."""
 
 import json
 from itertools import combinations
@@ -22,8 +22,13 @@ def fit(h):
     group = c.parts(h)
     # Press fit intentionally interferes in A. Check running fit in B.
     for (n, a), (m, b) in combinations(group.items(), 2):
-        if {n, m} == {"inserts", "carrier"}:
-            continue  # Knurls intentionally displace plastic in the pilot.
+        if {n, m} in (
+            {"inserts", "carrier"},
+            {"lcd_screws", "shell"},
+            {"inserts", "keepers"},
+            {"retainer_screws", "carrier"},
+        ):
+            continue  # Thread-forming screws and insert knurls displace pilot walls.
         check_overlap(h + " " + n + " " + m, a, b)
     components = json.loads((c.HERE / "revb_parts.json").read_text())[h]
     for row in components:
@@ -37,7 +42,16 @@ def fit(h):
             c.BOARD - height - 0.15,
             c.BOARD,
         )
-        for name in ("shell", "carrier", "cell", "buttons", "lcd"):
+        for name in (
+            "shell",
+            "carrier",
+            "cell",
+            "buttons",
+            "lcd",
+            "mask",
+            "tabs",
+            "lcd_screws",
+        ):
             if name in group:
                 check_overlap(f"{h} {name} {row}", group[name], b)
     print(h, len(components), "component envelopes checked", flush=True)
@@ -96,9 +110,9 @@ def motion(a, b):
                 > -1e-5
             ), (h, name, bb)
     assert abs(a["carrier"].distance_to(b["carrier"].mirror(base))) < 1e-6
-    assert abs(a["page"].distance_to(b["page"].mirror(base)) - 0.8) < 1e-5
+    assert abs(a["page"].distance_to(b["page"].mirror(base)) - 1.2) < 1e-5
     print(
-        "Hinge: 1801 positions, seven CAD poses, 0.30 axial play, glass gap 0.80 mm",
+        "Hinge: 1801 positions, seven CAD poses, 0.30 axial play, glass gap 1.20 mm",
         flush=True,
     )
 
@@ -131,7 +145,7 @@ def check_joints(h, parts):
         )
     for x, y in c.SCREWS:
         for dy in (-2.4, 2.4):
-            bears("shell", "carrier", x, y + dy, 3.45)
+            bears("shell", "keepers" if x == 8 else "carrier", x, y + dy, 3.45)
         bears("case_screws", "shell", x + 1.5, y, 1.8)
     for y in c.EARS:
         for dy in (-2, 2):
@@ -146,6 +160,63 @@ def check_joints(h, parts):
     print(h, "separate clamp seats verified, 0.20 PCB gap, 38 mm max spine spacing")
 
 
+def check_glass(h, parts):
+    frame = parts["carrier"]
+    clips = parts["keepers"]
+    panel = parts["panel"]
+    glass = parts["page"]
+    backer = parts["backer"]
+    assert len(clips.solids()) == 4
+    assert len(backer.solids()) == 1
+    assert abs(glass.distance_to(clips) - 0.10) < 1e-5
+    assert abs(glass.distance_to(panel) - 0.30) < 1e-5
+    assert abs(backer.distance_to(clips) - 0.10) < 1e-5
+    assert abs(backer.distance_to(parts["board"]) - 0.20) < 1e-5
+    # Unobstructed path from behind, before the clips, nuts and magnets go in.
+    gauge = c.slab(c.rounded(c.CX, c.CY, 65.2, 117.2, 1), 0, c.GLASS_FRONT)
+    check_overlap(h + " glass insertion", gauge, frame)
+    for name in ("backer", "panel", "spacer"):
+        assert (parts[name] - gauge).volume < 1e-5
+    x, y = c.p.PANEL_ACTIVE_FROM
+    w, l = c.p.PANEL_ACTIVE_AREA
+    start = c.PX + (x if h == "B" else c.p.PANEL_WIDTH - x - w)
+    view = c.box(
+        start - 0.5, start + w + 0.5, c.PY + y - 0.5, c.PY + y + l + 0.5, 9.2, 11
+    )
+    for name in ("carrier", "spacer", "keepers", "backer"):
+        check_overlap(h + " active area " + name, view, parts[name])
+    # Straight driver access and intentional thread-forming interference only.
+    for x, y in c.CORNERS:
+        tool = c.disk(x, y, 1.5, -1, 6.65)
+        for name in ("carrier", "keepers", "backer", "panel", "page"):
+            check_overlap(h + " driver " + name, tool, parts[name])
+        screw = c.keeper_screw(x, y)
+        thread = c.disk(x, y, 0.8, 7.8, 9.75)
+        check_overlap(h + " outside pilot", screw - thread, frame)
+        assert (
+            abs((thread & frame).volume - np.pi * (0.8**2 - c.PILOT**2) * 1.95) < 1e-5
+        )
+        # Check plastic on each side of the shoulder, clear of the head and pilot.
+        for dy in (-1.8, 1.8):
+            assert clips.is_inside((x, y + dy, 7.78))
+            assert frame.is_inside((x, y + dy, 7.82))
+        assert frame.is_inside((x, y, 10.05))
+        clip = c.keeper(x, y)
+        assert abs(clip.distance_to(glass) - 0.10) < 1e-5
+        assert (c.at(clip, z=0.15) & glass).volume > 0.2
+        assert (c.at(backer, z=-0.15) & clip).volume > 0.1
+        for dz in (-3, -1.5, -0.5, -0.1):
+            for name in ("carrier", "backer", "panel", "page"):
+                check_overlap(
+                    h + " keeper insertion " + name, c.at(clip, z=dz), parts[name]
+                )
+    print(
+        h,
+        "rear glass gauge, four stops, backer tabs, pilots and driver access OK",
+        flush=True,
+    )
+
+
 def services(a, b):
     # The mated battery plug is absent from the board STEP. Use the
     # specified 5 x 7 plug in the cutout, through the full component height.
@@ -157,20 +228,30 @@ def services(a, b):
         check_overlap("B J4 " + n, plug, b[n])
     for h, parts in zip("AB", (a, b)):
         check_joints(h, parts)
+        check_glass(h, parts)
         for ref, xy in c.positions(h).items():
             if ref.startswith("L"):
                 assert min(np.linalg.norm(np.subtract(xy, m)) for m in c.CLOSURE) > 15
         for left, right in c.tails(h):
-            zone = c.box(left + 0.5, right - 0.5, 3.95, c.PY, 5.0, 9.5)
-            for n in ("board", "carrier", "shell"):
+            zone = c.box(left + 0.5, right - 0.5, 3.95, c.PY, 5.0, 9.2)
+            for n in (
+                "board",
+                "carrier",
+                "shell",
+                "keepers",
+                "backer",
+                "retainer_screws",
+            ):
                 check_overlap(h + " FPC " + n, zone, parts[n])
     # Component boxes stop at the lead plane. Check the full ring through
     # both prints and the board, including the inferred shoulder offset.
     x, y = c.positions("A")["J1"]
     face = y - 3.30 - c.p.USB_FACE_REACH
-    ring = c.box(x - 5.02, x + 5.02, face + 0.5, face + 1.5, c.BOARD - 3.26, c.BOARD + 1.30)
+    ring = c.box(
+        x - 5.02, x + 5.02, face + 0.5, face + 1.5, c.BOARD - 3.26, c.BOARD + 1.30
+    )
     plug = c.box(x - 7, x + 7, -3, face - 0.6, c.BOARD - 4.63, c.BOARD + 2.67)
-    for name in ("shell", "carrier", "board"):
+    for name in ("shell", "carrier", "board", "keepers", "backer", "retainer_screws"):
         gap = ring.distance_to(a[name])
         spare = plug.distance_to(a[name])
         print(f"J1 to {name}: ring {gap:.2f} mm, plug {spare:.2f} mm")
@@ -184,7 +265,7 @@ def services(a, b):
         c.box(1.61, 9.62, 23.85, 31.85, 1.6, 5.6),  # conservative U.FL
         c.box(4.7, 6.55, 32, 114, 1.4, 2.75),  # wire corridor
     ):
-        for n in ("carrier", "shell", "board"):
+        for n in ("carrier", "shell", "board", "keepers", "backer", "retainer_screws"):
             check_overlap("A access " + n, gauge, a[n])
     for side, parts in zip("AB", (a, b)):
         for ref in ("SW1", "SW2", "SW3"):
@@ -196,16 +277,71 @@ def services(a, b):
     margin = c.p.HINGE_FLEX_WIDTH / 2 + 0.80
     assert c.SPAN[0] <= min(c.p.HINGE_CONN_Y.values()) + c.DY - margin + 1e-6
     assert c.SPAN[1] >= max(c.p.HINGE_CONN_Y.values()) + c.DY + margin - 1e-6
-    channel = c.box(0, c.route.BOARD_EDGE, *c.SPAN, c.route.CHANNEL_FLOOR, c.route.CHANNEL_ROOF)
+    channel = c.box(
+        0, c.route.BOARD_EDGE, *c.SPAN, c.route.CHANNEL_FLOOR, c.route.CHANNEL_ROOF
+    )
     allowance = 0.165 + c.route.TAPE_THICKNESS
     tape = c.box(
-        c.route.TAPE_START, c.route.TAPE_END, *c.SPAN,
-        c.route.SLOT - allowance, c.route.SLOT + allowance,
+        c.route.TAPE_START,
+        c.route.TAPE_END,
+        *c.SPAN,
+        c.route.SLOT - allowance,
+        c.route.SLOT + allowance,
     )
     for h, group in zip("AB", (a, b)):
-        for name in ("shell", "carrier", "board"):
+        for name in (
+            "shell",
+            "carrier",
+            "board",
+            "keepers",
+            "backer",
+            "retainer_screws",
+        ):
             check_overlap(f"{h} flex channel {name}", channel, group[name])
             check_overlap(f"{h} taped end {name}", tape, group[name])
+    # Lower each part straight into the open shell before the PCB goes in.
+    installed = ["shell"]
+    for part in ("window", "mask", "lcd", "tabs"):
+        for prior in installed:
+            for dz in (0.2, 0.6, 1.2, 2.4, 3.6):
+                check_overlap(
+                    f"LCD insertion {part} vs {prior}", c.at(a[part], z=dz), a[prior]
+                )
+        installed.append(part)
+    assert len(a["tabs"].solids()) == 4
+    assert abs(a["mask"].distance_to(a["window"]) - 0.15) < 1e-5
+    assert abs(a["tabs"].distance_to(a["lcd"]) - 0.245) < 1e-5
+    assert abs(a["tabs"].distance_to(a["mask"]) - 0.1) < 1e-5
+    width, height = c.p.COVER_DISPLAY_ACTIVE
+    cy = c.LCD_Y + c.p.COVER_DISPLAY_ACTIVE_FROM_FPC_EDGE
+    aperture = c.box(
+        c.LCD_X - width / 2 - 0.55,
+        c.LCD_X + width / 2 + 0.55,
+        cy - height / 2 - 0.55,
+        cy + height / 2 + 0.55,
+        -1,
+        3.2,
+    )
+    for name in ("mask", "shell", "hide"):
+        check_overlap("LCD active " + name, aperture, a[name])
+    assert (c.at(a["window"], z=0.2) & a["mask"]).volume > 1
+    for x, y in c.LCD_POSTS:
+        tab = c.lcd_tab(x, y)
+        assert (c.at(a["mask"], z=0.15) & tab).volume > 0.05
+        assert (c.at(a["lcd"], z=0.30) & tab).volume > 0.1
+        thread = c.disk(x, y, 0.8, 1.85, 3.65)
+        check_overlap("LCD screw outside pilot", c.lcd_screw(x, y) - thread, a["shell"])
+        assert (
+            abs((thread & a["shell"]).volume - np.pi * (0.8**2 - c.PILOT**2) * 1.8)
+            < 1e-5
+        )
+        driver = c.disk(x, y, 1.8, 4.96, 12)
+        for part in installed:
+            check_overlap("LCD driver " + part, driver, a[part])
+    tail = c.box(c.LCD_X - 5, c.LCD_X + 5, 29, 31.4, 2.5, 4.1)
+    for part in installed:
+        check_overlap("LCD tail exit " + part, tail, a[part])
+    print("Cover glass, frame, LCD, four tabs and driver access checked")
     foil = c.box(17.8, 53, 121.2, 122.05, 0.75, 9.25)
     assert foil.distance_to(a["lcd"]) > 10
     for n in ("shell", "carrier", "hide", "buttons"):

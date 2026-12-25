@@ -19,7 +19,6 @@ def copy(source, dest, *files):
 
 def publish():
     a = ROOT / "rev-a" / "fdm"
-    b = ROOT / "rev-b" / "fdm"
     copy("case", a, "case-closed.step", "cover-window.dxf", "inner-cover.dxf", "leatherette-wrap.dxf")
     parts = {"frame-front": case.front_frame_piece(), "jig-5-display": case.display_jig_piece()}
     for kind in case.PLUNGER_KINDS:
@@ -33,16 +32,21 @@ def publish():
         if not export_step(shape, a / (stem + ".step"), timestamp=case.STEP_TIMESTAMP):
             raise RuntimeError(stem)
 
-    copy("revb-fdm", b, "book-180.step", "one-piece.dxf", "fasteners.pdf")
+    publish_revb()
+    publish_cnc()
+
+
+def publish_revb():
+    b = ROOT / "rev-b" / "fdm"
+    copy("revb-fdm", b, "book-180.step", "one-piece.dxf", "panel-spacer.dxf", "fasteners.pdf")
     for half in "AB":
-        for name in ("shell", "carrier", "buttons"):
+        parts = ("shell", "carrier", "backer", "keepers", "buttons")
+        for name in parts + (("mask", "tabs") if half == "A" else ()):
             stem = f"{half}-{name}"
             copy("revb-fdm", b, stem + ".step", stem + ".stl")
             mesh = Mesher()
             mesh.add_shape(import_step(b / (stem + ".step")), linear_deflection=0.01, angular_deflection=0.1)
             mesh.write(b / (stem + ".3mf"))
-
-    publish_cnc()
 
 
 def publish_cnc():
@@ -55,7 +59,9 @@ def publish_cnc():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--cnc-only"]:
         publish_cnc()
+    elif sys.argv[1:] == ["--revb-only"]:
+        publish_revb()
     elif not sys.argv[1:]:
         publish()
     else:
-        raise SystemExit("Usage: publish-cad.py [--cnc-only]")
+        raise SystemExit("Usage: publish-cad.py [--cnc-only | --revb-only]")

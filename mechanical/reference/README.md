@@ -35,9 +35,9 @@ The reference files from `mise run model` are checked in. The separate case buil
 
 ## Rev B
 
-Use `mise run case:revb` for [the Rev B FDM prototype](../../docs/rev-b-fdm.md). It sets `DYADINK_REV=B`, runs [fit and closure checks](check_revb.py), builds [the case](revb_case.py) and draws [three sections](revb_sections.py). `mise run model` generates the board outlines for both revisions. The default `mise run case` and `mise run cnc` still build Rev A.
+Use `mise run case:revb` for [the Rev B FDM prototype](../../docs/rev-b-fdm.md). It sets `DYADINK_REV=B`, runs [fit and closure checks](check_revb.py), builds [the case](revb_case.py) and draws [six sections](revb_sections.py). `mise run model` generates the board outlines for both revisions. The default `mise run case` and `mise run cnc` still build Rev A.
 
-The [routed boards](../../docs/rev-b-order.md) measure 70.37 × 109.53 mm. The printed body is 78.6 × 122 mm per half and 22 mm closed across the wrap. The shell and carrier locate on a 0.8 mm perimeter step. The PCB nuts bear on the board, with 0.60 mm above them. Three spine ears reduce the longest fixing interval to 38 mm. Check the remaining 0.20 mm board clearance on the first print.
+The [routed boards](../../docs/rev-b-order.md) measure 70.37 × 109.53 mm. The printed body is 78.6 × 122 mm per half and 22 mm closed across the wrap. The shell and carrier locate on a 0.8 mm perimeter step. The PCB nuts bear on the board, with 0.60 mm above them. Three spine ears reduce the longest fixing interval to 38 mm. Check the 0.20 mm clearance between the panel backer and the board on the first print.
 
 The dimensions below use the board layout frame. The FDM model adds 4 mm to board y coordinates. The 77.6 × 119.3 mm target is a separate size study.
 
@@ -47,7 +47,7 @@ The dimensions below use the board layout frame. The FDM model adds 4 mm to boar
 - **Placement:** `place.toml` holds Rev B's layout since 2026-12-12 (`params.PLACE_REV`), so the tests that hold a board's placement to the model run in Rev B. `board_parts.json` stays Rev A's, verified against `25ba6f07b`, which corrects three component models after `rev-a.2`. Run `mise run case:parts` with full Git history to compare every box without changing the saved capture. The temporary STEP exports exclude mated plugs. Run `mise exec -- bash scripts/revb-parts.sh` to verify the separate Rev B capture.
 - **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
 - **Hinge flex path:** `KEEPOUT_HINGE_FLEX` keeps parts off the flex's way in, from the spine edge to J6 and J1, across its 16.5 and FPC_CLEARANCE either side (dip-lly.16).
-- **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. The [two-part Rev B FDM prototype](../../docs/rev-b-fdm.md) has its own assembly, wrap and fit checks.
+- **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. The [Rev B FDM prototype](../../docs/rev-b-fdm.md) has its own assembly, wrap and fit checks.
 - **Printed assembly.** The LCD starts 31.4 mm up the shell, including the 4 mm offset and a further 0.5 mm to clear the radio. The top antenna recess clears it by 13.55 mm. The USB-C nose sits 3.2 mm inside the bottom edge with a plug recess. The microSD slot is centred 24.2 mm up the fore-edge.
 - **Hinge.** [The sweep](revb_route.py) models the 20.5 mm cable, 24.8 mm unbonded bridge and a 5.47 mm gap. Use the updated wrap DXF for the three spine tabs per side. See the [physical checks and radius limit](../../docs/rev-b-fdm.md#what-the-checks-establish).
 

@@ -8,7 +8,7 @@ from shapely import LineString, box
 import params as p
 
 AX, AZ = -2.735, 10.4
-RIM = 10.2
+RIM = 10.3
 SLOT = 5.6 - 0.50
 # J6/J1 lie 4.5 from the spine. FH34D's local STEP is a bounding
 # box with mouth face at -1.55. Borrow the Rev A seat depth as a

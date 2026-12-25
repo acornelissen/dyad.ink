@@ -40,7 +40,12 @@ class RevisionViews(unittest.TestCase):
                             self.assertIn(step[:-5] + ".pdf", files)
                     else:
                         meshes = [f[:-4] for f in files if f.endswith(".stl")]
-                        self.assertEqual(len(meshes), 12 if rev == "a" else 6)
+                        self.assertEqual(len(meshes), 12)
+                        if rev == "b":
+                            self.assertIn("panel-spacer.dxf", files)
+                            self.assertIn("fasteners.pdf", files)
+                            for part in ("A-mask", "A-tabs", "A-backer", "B-backer", "A-keepers", "B-keepers"):
+                                self.assertIn(part, meshes)
                         for stem in meshes:
                             self.assertIn(stem + ".step", files)
                             self.assertIn(stem + ".3mf", files)
@@ -60,7 +65,8 @@ class RevisionViews(unittest.TestCase):
             "B": ("rev-b-main.svg", "rev-b-half-b.svg", "little hooks in the flex cable",
                   "Support will come as soon as it exists.", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
-                  "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-fdm.md",
+                  "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-glass.png",
+                  "rev-b-lcd.png", "1.20 mm when closed", "rev-b-fdm.md",
                   "78.6 &times; 122 mm", "20.5 mm flex", "Yeah, a prototype."),
         }
         for rev, file in (("A", "index.html"), ("B", "rev-b.html")):

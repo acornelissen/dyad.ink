@@ -122,7 +122,7 @@ At bring-up, measure the drop from the splice to J4's pad while charging (VERIFY
 
 ### Rev B compatibility
 
-For the [Rev B boards](rev-b-order.md), use the [two-part case and its own fasteners and wrap](rev-b-fdm.md). The battery wiring below is for identification only. The microSD slot moves to the fore edge, and the 30-way tab-lock cable cannot plug into the Rev A sockets.
+For the [Rev B boards](rev-b-order.md), use the [Rev B case and its own fasteners and wrap](rev-b-fdm.md). The battery wiring below is for identification only. The microSD slot moves to the fore edge, and the 30-way tab-lock cable cannot plug into the Rev A sockets.
 
 Rev B's J4 is a 4-pin ZX-SH1.0-4PWT, and the NTC has its own return (PWR-07, dip-lly.6): **pin 1 VBAT, pin 2 BAT_NTC, pin 3 BAT_NTC_RET, pin 4 GND** (`schematic.md` J4, VERIFY 25). Pin 3 is no longer ground: a Rev A plug wired to Rev B's pins would put the black lead on the NTC's return. Nothing on the board protects against a reversed cell, so check with the meter before every first plug-in.
 
