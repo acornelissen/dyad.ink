@@ -55,7 +55,7 @@ class RevisionViews(unittest.TestCase):
         markers = {
             "A": ("wire-open.svg", "A-05", "24-way", "fw-home-a.png", "NextPCB"),
             "B": ("rev-b-main.svg", "rev-b-half-b.svg", "little hooks in the flex cable",
-                  "Improved clever hardware panel magic", "JLCPCB",
+                  "Support will come as soon as it exists.", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
                   "rev-b-exploded.jpg", "rev-b-fasteners.png", "rev-b-fdm.md",
                   "78.6 &times; 122 mm", "20.5 mm flex", "Yeah, a prototype."),

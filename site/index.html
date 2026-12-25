@@ -24,7 +24,7 @@
       </nav>
     </div>
     <h1>It's an e-reader that feels like a book</h1>
-    <p class="hero-lede">Listen, I know it's hardly an original idea, and I'm not the first to build something like this. This is my take on it, though, so here you go: a dual-screen e-ink reader that anyone can build. Closes like an actual book, but isn't a real book. I also threw a reflective memory LCD on the front to show you the book cover and time, because I like the tech, and thought it would be pretty neat.</p>
+    <p class="hero-lede">I know it's hardly an original idea, and I'm not the first to build something like this. This is my take on it, though, so here you go: a dual-screen e-ink reader that anyone can build. Closes like an actual book, but isn't an actual book. I also threw a reflective memory LCD on the front to show you the book cover and time, because I like the tech, and thought it would be pretty neat.</p>
 <!-- REV A -->
     <p class="hero-sub">You can print the case on any old FDM 3D printer. No touch screen, because I wanted tactile buttons like the 1st generation Kindle. After countless iterations I've got one of these I carry every day and I am really enjoying it.</p>
     <figure class="wire wire-hero">
@@ -38,7 +38,7 @@
           <img src="img/rev-b-half-b.svg" width="744" height="1135" alt="Half B component side with a large cutout for the battery">
           <img src="img/rev-b-main.svg" width="744" height="1135" alt="Main board component side with the USB-C notch at the bottom">
         </div>
-        <figcaption>Two PCBs, main on the right, half-b (no idea, Claude chose the name) on the left.</figcaption>
+        <figcaption>Two PCBs, main on the right, half-b on the left.</figcaption>
     </figure>
 <!-- END REV -->
     <nav class="repos" aria-label="Project links">
@@ -109,7 +109,7 @@
     <div class="cols">
       <div>
         <h3>Main panels</h3>
-        <p>I use the same e-ink panels as in the <a href="https://www.xteink.com/products/xteink-x3">XTEINK X3</a>, but mine have a front light. I still love my X3. 800 x 480, 220ppi. Each powered by its own SSD1677 booster circuit.</p>
+        <p>Uses the same e-ink panels as in the <a href="https://www.xteink.com/products/xteink-x3">XTEINK X3</a>, but mine have a front light. I still love my X3. 800 x 480, 220ppi. Each powered by its own SSD1677 booster circuit.</p>
         <dl class="specs">
           <dt>Refresh</dt><dd>0.42 s partial, 1.5 s fast, 3.5 s full</dd>
           <dt>Interface</dt><dd>SPI, shared bus, individual CS and BUSY</dd>
@@ -220,7 +220,7 @@
 
         <h3>Power</h3>
 <!-- REV A -->
-        <p>I thought the small 1,200 mAh cell was a mistake, but so far it's surprised me. Lasts ages. After hours and hours of battery life improvements in the firmware. But, I digress. It charges via USB and I have used a proper battery gauge to report battery life and not some half-arsed voltage divider.</p>
+        <p>Choosing this small 1,200 mAh cell might be a trade-off that leads to regret, but so far it's surprised me. Lasts ages. After hours and hours of battery life improvements in the firmware. But, I digress. It charges via USB and I have used a proper battery gauge to report battery life and not some half-arsed voltage divider.</p>
 <!-- END REV -->
 <!-- REV B -->
         <p>Mostly the same as Rev A, but I've added a supercapacitor to keep the real-time clock running if the main cell goes dead. Why not just a normal button cell? Because supercapacitors are futuristic.</p>
@@ -269,7 +269,7 @@
       <h2>Firmware</h2>
     </div>
     <p style="max-width:42em; margin-bottom:0.5rem;">I adore <a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">CrossPoint Reader</a> on the X3, so I thought it would be a good starting point as an OS for the dyad.ink. Heavily customised with some neat features unique to dual-panel reading.</p>
-    <p style="color:var(--soft); max-width:42em; margin-bottom:1.2rem;">You upload books over WiFi using the built-in web UI, Calibre, or OPDS. Supports CrossPoint progress sync. You can <a href="install/">install the firmware over USB</a> or update it from the microSD card. From 0.3.0 you can also go to Settings → System → Check for updates and do it over WiFi.</p>
+    <p style="color:var(--soft); max-width:42em; margin-bottom:1.2rem;">You upload books over WiFi using the built-in web UI, Calibre, or OPDS. Supports CrossPoint progress sync. Install the firmware over USB, from the microSD card, or from the <a href="install/">web installer</a>. From 0.3.0 you can also go to Settings → System → Check for updates and do it wirelessly.</p>
     <p style="max-width:42em; margin-bottom:1.2rem;">The same reader runs on jailbroken Kindles: <a href="https://kindle.dyad.ink/" target="_blank" rel="noopener noreferrer">install dyad.ink for Kindle</a> from your browser.</p>
 
     <div class="features">
@@ -279,11 +279,11 @@
       </div>
       <div class="feature">
         <h3>ULP clock</h3>
-        <p>The cover clock uses almost no battery. Handy. Allows you to know the time minus the anxiety of knowing whether you'll be able to finish that nail-biting chapter.</p>
+        <p>The cover clock uses almost no battery. Now can know the time minus the anxiety of knowing whether you'll be able to finish that nail-biting chapter.</p>
       </div>
       <div class="feature">
         <h3>Is it open? Is it closed?</h3>
-        <p>It knows? How? Magnets. Auto sleep and wake. Nice.</p>
+        <p>It knows. How? Magnets. Auto sleep and wake. Nice.</p>
       </div>
       <div class="feature">
         <h3>Frontlight</h3>
@@ -398,8 +398,8 @@
     </div>
     <div class="cols">
       <div>
-        <h3>Improved clever hardware panel magic</h3>
-        <p>On Rev B the panels refresh independently, letting one start up while the other refreshes. All for seamless reading.</p>
+        <h3>Support will come as soon as it exists.</h3>
+        <p>And it will look and work exactly as the firmware that runs on Rev A does, with a few small changes under the hood to support the new boards.</p>
       </div>
     </div>
   </section>
