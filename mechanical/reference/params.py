@@ -1044,6 +1044,12 @@ CNC_END_WALL = 4.4
 CNC_RADIUS_SHALLOW = 0.5
 CNC_MIN_WEB = 0.5
 CNC_WEB = 0.8
+CNC_FRAME_THICKNESS = 1.7
+CNC_SEAM_CHAMFER = 0.1
+CNC_OUTER_EXTRA = {"A": 0.7, "B": 0.3}
+CNC_FACE_CHAMFER = {"A": 0.5, "B": 1.0}
+CNC_USB_MOUTH_FLARE = 0.1
+CNC_RESET_COUNTERSINK = 1.35
 # cnc: the cutter for every cut from the tray's top, 4.6 mm deep at most
 # (the walls' top to the display's face, 0.96 by the rule).
 CNC_RADIUS_DEEP = 1.2
@@ -1054,7 +1060,7 @@ MEC11_TALL_PART_FLOOR = 0.8  # MEC-11: floor left under the module and J4
 # A-02: tape the panel to a raised perimeter ledge on A and directly to
 # the PCB on B. The cover sits in the frame on both halves.
 CNC_PANEL_TAPE = 0.1
-CNC_A_LEDGE = 0.5  # Rev A J1 clearance, under the panel adhesive on A only
+CNC_A_LEDGE = 0.8  # Rev A J1 clearance, under the panel adhesive on A only
 CNC_COVER_TAPE = 0.1
 # Untrimmed joint design envelope, not an as-built measurement.
 USB_LEG_PROUD = 0.50
@@ -1062,10 +1068,8 @@ USB_LEG_PROUD = 0.50
 # inner frame's spine faces to the stop feet, which stand beside them above
 # the tray's walls. The print's meet at zero.
 CNC_FRAME_GAP = 0.1
-# MEC-17: the skin of the inner frame over each closure magnet, inside its
-# 0.3 to 0.5. The print's pockets open at the rim (a skin printed as a
-# ragged bridge, dip-3jm.2); metal takes MEC-17's skin.
-CNC_MAGNET_SKIN = 0.4
+# A-06 uses thicker skins than MEC-17. Check closure force on hardware.
+CNC_MAGNET_SKIN = 0.8
 # cnc: every screw is a countersunk M1.6 into a tapped hole (MEC-08: no
 # self-tappers or inserts in aluminium). The bezel's five go where the
 # print's heat-set inserts are, into the tray; the inner frame's ten where
@@ -1080,16 +1084,10 @@ CNC_COUNTERSINK = CNC_SCREW_HEAD + 0.2  # as the print's, so the head sits flush
 CNC_SCREW_CLEARANCE = 1.8  # M1.6 close fit
 CNC_SCREW_TAP_DRILL = 1.25  # M1.6 coarse
 CNC_SCREW_TAP_BEYOND = 0.5  # cnc: thread past the screw's tip
-# Lengths, head included as countersunk screws are measured: the bezel's
-# through the 2.0 mm bezel into the tray's walls, 3.0 of thread; the inner
-# frame's through the frame into the bezel, tapped through it, stopping
-# 1.0 short of its underside, under which lie the tray's walls and, along
-# the spine, the board: 1.0 of thread, about three turns. M1.6 countersunk
-# is stocked in 2 and 3 mm, not 2.5 (RS, Westfield, Zoro, searched
-# 2026-11-30), and a relief under an x 3's tip doesn't fit the walls, so
-# x 2 (Albert, 2026-11-30).
-CNC_BEZEL_SCREW_LENGTH = 5.0
-CNC_FRAME_SCREW_LENGTH = 2.0
+# Countersunk lengths include the head. The 3 mm frame screws engage
+# 1.3 mm and stop at least 0.7 mm short of the bezel underside.
+CNC_BEZEL_SCREW_LENGTH = {"A": 6.0, "B": 5.0}
+CNC_FRAME_SCREW_LENGTH = 3.0
 # cnc: y of the inner frame's two fore-edge screws. The print's 42 would
 # break into the L-PREV bore's upper half, which lies in the bezel here
 # (cnc_case.CAP_Z), so it moves below the page pair, MEC-07 off its bore.
@@ -1106,13 +1104,13 @@ CNC_FRAME_SCREW_SPINE_Y = (30.0, 85.0)
 # top. The leather recess leaves a flat island under it, so the covering
 # butts its edge.
 CNC_FRONT_SCREW_LENGTH = 4.0
-CNC_FRONT_TAP_TOP_GAP = 0.5
+CNC_FRONT_TAP_TOP_GAP = 0.8
 # cnc: the cover window, bare 0.3 mm tempered glass (Albert, 2026-11-25),
 # bonded flush on thin double-sided tape (MEC-13), so its pocket is 0.4 deep
-# and the ledge over the display 0.6, past JLCCNC's 0.5.
+# and the ledge over the display 1.3, past JLCCNC's 0.5.
 CNC_WINDOW_TAPE = 0.1
 CNC_WINDOW_POCKET = PRINT_WINDOW_SHEET + CNC_WINDOW_TAPE
-CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
+CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 1.25 over the recess
 
 # Hinge (MEC-04, MEC-15): the print's small pin hinge in metal. A hardened
 # steel dowel, ISO 8734, through each end, pressed into the owning half's end
@@ -1121,9 +1119,9 @@ CNC_FPC_FLOOR_Z = 1.15  # cnc: display FPC pocket's floor, 0.55 over the recess
 # half's into the middle knuckle, CNC_KNUCKLE_END a knuckle as the print's.
 CNC_PIN = (1.5, 16.0)
 CNC_KNUCKLE_END = 3.5  # the print's knuckle, the cartridge layout's half length
-# Nominal retaining diameter. The A-05 tray drawing specifies the finished fit.
+# Nominal retaining diameter. The A-06 tray drawing specifies the finished fit.
 CNC_PIN_BORE_PRESS = 1.5
-# Nominal running diameter. The A-05 tray drawing specifies the finished fit.
+# Nominal running diameter. The A-06 tray drawing specifies the finished fit.
 CNC_PIN_BORE_RUN = 1.55
 CNC_KNUCKLE_GAP = 0.2  # cnc: axial, between knuckles
 CNC_SWEEP_GAP = 0.3  # cnc: round the barrel where the other half's knuckles turn, the print's
@@ -1135,14 +1133,14 @@ CNC_HINGE_RAISE = 0.1
 # cnc: the flex is thin, so its cutout is smaller than the print's (Albert,
 # 2026-11-25): the gap to each knuckle end, and the spine wall's slot below it.
 CNC_FLEX_GAP = 0.5  # per end, including the wrap registration allowance
-CNC_WRAP_RUN = 20.15  # trial free length between x=0 exits, measured on the sheet mid-plane
+CNC_WRAP_RUN = 22.85  # trial free length between x=0 exits, measured on the sheet mid-plane
 CNC_FLEX_SLOT_BELOW = 0.3
-# A-05 lets the bending zone move into the open slot. Even at the
+# A-06 lets the bending zone move into the open slot. Even at the
 # inboard limit, 2.95 mm stays straight for the 2.50 ±0.30 mm stiffener.
 CNC_FLEX_RELEASE = 1.50
 CNC_FLEX_RADIUS = 2.10  # repeated-bend target, not attained throughout opening
-CNC_FLAT_FLEX_RADIUS = 1.53  # A-05 trial only. Verify fatigue on the actual cable.
-CNC_HINGE_FLEX_LENGTH = 20.5
+CNC_FLAT_FLEX_RADIUS = 1.789  # A-06 trial only. Verify fatigue on the actual cable.
+CNC_HINGE_FLEX_LENGTH = 22.1
 # Rev B printed case first, followed by the longer layout without a case fit check.
 REV_B_HINGE_FLEX_LENGTHS = (20.5, 27.0)
 
@@ -1169,7 +1167,5 @@ CNC_CELL_GUIDE_GAP = 0.3
 CNC_CELL_GUIDE_WIDTH = 1.0
 CNC_CELL_GUIDE_TOP = 3.0
 CNC_CELL_RECESS_Z = 1.1
-# cnc: the trigger magnet for U8: one 5 x 2 N52 disc, as docs/schematic.md
-# sizes it. A-02's 8.73 mm exceeds the 8.3 mm gap target. Verify U8 in
-# hardware despite the nominal field margin.
-CNC_TRIGGER_MAGNET = TRIGGER_MAGNET
+# The 10.43 mm closed gap needs a deeper wake magnet. Verify U8 on hardware.
+CNC_TRIGGER_MAGNET = (5.0, 3.0)

@@ -174,12 +174,13 @@ def downloads():
                 if Path(path).suffix in {".3mf", ".stl", ".step", ".dxf", ".pdf"}:
                     archive.write(base / path, f"{name}/{path}")
             if name == "rev-a-cnc":
+                archive.write(ROOT / "mechanical/exports/hinge-flex-22.1.dxf", f"{name}/hinge-flex-22.1.dxf")
                 for doc in ("ORDER.md", "INSPECTION.md"):
                     archive.write(ROOT / "mechanical/reference/jlccnc" / doc, f"{name}/{doc}")
             archive.writestr(f"{name}/README.txt", (
                 f"dyad.ink {name}\nhttps://dyad.ink/{'rev-b.html' if name.startswith('rev-b') else ''}#case\n"
                 f"https://github.com/acornelissen/dyad.ink/tree/main/mechanical/{folder.split('/')[0]}\n"
-                + ("Review only. Measure both display stacks before machining.\n" if name == "rev-a-cnc" else "")
+                + ("CNC A-06. Hold machining until the shop accepts the card roof and the fit checks pass. See ORDER.md and INSPECTION.md. The 22.1 mm flex DXF is a mechanical outline only.\n" if name == "rev-a-cnc" else "")
             ))
 
 

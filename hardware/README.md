@@ -12,7 +12,7 @@ The two rigid boards here are Rev B. The [antenna relay](antenna-relay/) is reti
 |---|---|---|---|
 | [main](main/) | Half A main board | 4 | MCU, power, frontlight drivers, cover display, microSD, panel A |
 | [half-b](half-b/) | Half B daughterboard | 4 | Panel B, battery, three buttons |
-| [hinge-flex](hinge-flex/) | Hinge FPC | 1 | Rev B uses 30 ways. The [Rev B case](../docs/rev-b-fdm.md) models the 20.5 mm layout. Rev A uses 24 ways, 25 mm for FDM and 20.5 mm for CNC. Check [artwork status and fit](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering. |
+| [hinge-flex](hinge-flex/) | Hinge FPC | 1 | Rev B uses 30 ways. The [Rev B case](../docs/rev-b-fdm.md) models the 20.5 mm layout. Rev A uses 24 ways, 25 mm for FDM and 22.1 mm for CNC A-06. Check [artwork status and fit](../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering. |
 
 Schematics are generated. Each sheet is a SKiDL circuit in `circuits/` (parts chosen once in `circuits/parts.py`), and `mise run capture` builds each board's netlist and draws it with `kforge sch render`, which refuses any drawing whose re-exported netlist differs from the circuit. Never edit a `.kicad_sch` by hand: `tests/test_capture_is_current.py` fails if the committed sheets differ from what the circuits render to.
 

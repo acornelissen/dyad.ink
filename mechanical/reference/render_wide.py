@@ -68,16 +68,16 @@ def parts(out):
         face = m.wrap_panel(h)
         if h == "A":
             save("front", m.front_frame())
-            save("lcd", c.slab(m.window_outline(), 0, 0.3))
-            save("fast", *heads(p.FRONT_FRAME_SCREWS, -p.FRONT_FRAME_THICKNESS, True))
+            save("lcd", c.slab(m.window_outline(), m.outer_z(h), m.outer_z(h) + p.PRINT_WINDOW_SHEET))
+            save("fast", *heads(p.FRONT_FRAME_SCREWS, m.FRONT_FACE_Z, True))
         else:
             save("pins", *m.pins())
         save(
             "hide",
             c.slab(
                 face,
-                m.Z_RECESS - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS,
-                m.Z_RECESS - p.LEATHERETTE_TAPE,
+                m.recess_z(h) - p.LEATHERETTE_TAPE - p.LEATHERETTE_THICKNESS,
+                m.recess_z(h) - p.LEATHERETTE_TAPE,
             ),
         )
         save("page", m.cover(h))
@@ -288,11 +288,11 @@ def overview(dest, *, fdm=False):
         from cnc_route import MID, R, route
         from cnc_route import bend_radius as trial_radius
 
-        name = "Rev A-05   /   CNC hinge"
+        name = "Rev A-06   /   CNC hinge"
         length = p.CNC_HINGE_FLEX_LENGTH
         axis = np.array([m.AX, m.AZ])
         lift = m.lift("A")
-        base, rim = m.Z_RECESS, m.Z_RIM
+        base, rim = m.recess_z("B"), m.Z_RIM
         floor = c.model.hinge_flex_z() - p.CNC_FLEX_SLOT_BELOW
         closed_angle = m.closed_angle
 
@@ -344,14 +344,15 @@ def overview(dest, *, fdm=False):
                     xy = (xy - axis) @ turn + axis
                 ax.fill(*xy.T, color=color, lw=0)
 
-            rect(0, 8, base, floor, "#ccd2d4")
+            delta = 0 if fdm else m.recess_z(h) - base
+            rect(0, 8, base + delta, floor, "#ccd2d4")
             rect(0, 8, c.Z_PCB_B, rim + (lift if h == "A" else 0), "#abb9bf")
             rect(1.7, 8, c.Z_PCB_F, c.Z_PCB_B, "#536569")
             rect(
                 0,
                 8,
-                MID - p.LEATHERETTE_THICKNESS / 2,
-                MID + p.LEATHERETTE_THICKNESS / 2,
+                MID + delta - p.LEATHERETTE_THICKNESS / 2,
+                MID + delta + p.LEATHERETTE_THICKNESS / 2,
                 leather,
             )
         for path, width, col in [
@@ -380,7 +381,7 @@ def overview(dest, *, fdm=False):
 
 
 def main():
-    dest = OUT / "A-05-views"
+    dest = OUT / "A-06-views"
     dest.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp:
         out = Path(tmp)

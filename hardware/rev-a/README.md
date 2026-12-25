@@ -11,6 +11,6 @@ This is the reader built and tested in hardware. The board sources are frozen at
 
 Extract the entire ZIP so both projects can find the adjacent library. The old project name `diptynch` in the library is intentional.
 
-Choose the **24-contact** cable separately. The printed case uses the [25 mm layout](../hinge-flex/hinge-flex-25.kicad_pcb). The aluminium case uses a [20.5 mm outline](../../mechanical/exports/hinge-flex-20.5.dxf) for fit review only. [Check the cable travel](../../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering.
+Choose the **24-contact** cable separately. The printed case uses the [25 mm layout](../hinge-flex/hinge-flex-25.kicad_pcb). The aluminium case uses a [22.1 mm outline](../../mechanical/exports/hinge-flex-22.1.dxf) for fit review only. [Check the cable travel](../../mechanical/reference/README.md#rev-a-hinge-flex-lengths) before ordering.
 
 [All hardware](../) · [Rev B boards](../rev-b/)

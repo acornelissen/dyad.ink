@@ -1,39 +1,39 @@
-# dyad.ink • Rev A • JLCCNC A-05
+# dyad.ink • Rev A • JLCCNC A-06
 
-**Hold machining until both display stacks are measured.** The minimum combined panel and glass seat depth is 2.34 mm. A 2.40 mm bonded stack could be compressed by 0.06 mm. Include both tapes, measurement uncertainty and local flatness. Agree positive finished clearance on both halves with the shop before authorising production. Check the separate outer window too.
+**Engineering review only. Hold machining.** A-06 is the current Rev A CNC release. Use all seven matching A-06 drawings and solids together. Keep earlier revisions separate. Earlier parts have different hinge heights, wall sections and screw lengths.
 
-Use A-05 as a complete set. Both pin axes are 81.073 mm from their fore edges. Keep earlier trays separate. Hinge centres are 9.20 mm above the outside face on A and 8.70 mm on B. Preserve the offset.
+Measure both bonded panel stacks including glass, both tapes, measurement uncertainty and local flatness. The minimum combined seat depth is 2.34 mm. A 2.40 mm stack could be compressed by 0.06 mm. Agree positive finished clearance on both halves and check the separate outer window. Rehearse the hinge, cable, wrap and magnets before releasing metal.
 
-One prototype book, seven metal parts. Use [JLCCNC](https://jlccnc.com/) and choose **Review Before Payment**. No shop has approved the exceptions below. Use the engineering review to resolve them before authorising production.
+## Request a review
 
-## Upload
+Choose **Review Before Payment** at [JLCCNC](https://jlccnc.com/). Upload the seven individual STEP files in `01-metal`, each with its matching A3 PDF. Ask for one of each in 6061-T6 aluminium. Keep the assembly, covering, electronics and resin sprue out of the metal quote.
 
-Unzip locally. Upload only the seven individual STEP files in `01-metal`. Attach the same-named A3 PDF to each line item. Keep all seven together for fit review. Do not order the assembly, leatherette, electronics or resin button sprue as metal. Do not use the old quote with separate rings.
+| File | Tapped locations | Countersinks | Check after finishing |
+| --- | ---: | ---: | --- |
+| tray-a | 5 inside + 4 outside | 0 | Interrupted retaining bores, USB-C mouth, reset countersink and enclosed microSD roof |
+| tray-b | 5 inside | 0 | Running bores and 0.80 mm floor under cell leads |
+| bezel-a | 10 through | 5 | 0.80 mm panel ledge, J1 reliefs and port roof |
+| bezel-b | 10 through | 5 | 0.80 mm closure magnet floors |
+| frame-a | 0 | 10 | 1.70 mm stock, 1.30 mm glass lip and 0.80 mm magnet skins |
+| frame-b | 0 | 10 | Same limits as frame A |
+| frame-front | 0 | 4 | Reverse countersinks and window overlap |
 
-| File stem | Qty | Threads | Countersinks | Key operation |
-| --- | ---: | --- | --- | --- |
-| tray-a | 1 | Yes, 5 inside + 4 outside | 0 | Retaining hinge bores, display and USB |
-| tray-b | 1 | Yes, 5 inside | 0 | Running hinge bores, cell side |
-| bezel-a | 1 | Yes, 10 through | 5 | Panel seat, 0.50 ledge and four J1 reliefs |
-| bezel-b | 1 | Yes, 10 through | 5 | Panel seat |
-| frame-a | 1 | No | 10 | Glass seat, flared USB mouth |
-| frame-b | 1 | No | 10 | Glass seat |
-| frame-front | 1 | No | 4 | Window surround, countersinks on reverse |
+- Specify a fine linear brush along the long axis on visible faces and hinge barrels, then clear natural anodise. Match all seven parts. Leave recess floors unbrushed and visible faces free of fixture marks.
+- Use the drawing tolerances after finishing. General ±0.10 mm. The 0.80 mm sections are nominal. Agree achievable lower limits with the shop. Keep the threads and pin fits clear of oxide build-up. Agree any bare electrical contact before finishing.
+- Confirm 34 tapped locations, 34 countersinks, no inserts, no mirroring and no supplier marks. Save the accepted drawings and deviations with the quote.
 
-- Select 6061-T6 aluminium, quantity one each. Fine linear brush along the long axis on visible faces and hinge barrels, then clear natural anodise. Match the seven parts. Leave recess floors unbrushed. Keep fixture marks off visible surfaces.
-- Choose drawing-specific tolerances. General ±0.10 mm after finish, exceptions on each PDF. No additional edge rounding. Include the drawings even where the portal asks only about threads.
-- Keep finished threads and pin fits clear of oxide build-up. The CAD defines no separate chassis contact pad. Do not invent one or rely on anodised surfaces for grounding. If a bare electrical bond is needed, agree its location before finishing.
-- Use the following text for the order review. If remarks are short, send the remaining details through the order's review thread.
+## Review exceptions
+
+- Obtain written acceptance of the **0.565 mm nominal roof over the enclosed microSD slot**. It falls below the 0.80 mm design target. The general ±0.10 mm tolerance could leave only 0.465 mm. Agree a finished lower limit of at least 0.50 mm with the shop before releasing the drawings. Keep the roof intact and the tray A top edge square.
+- Check the Ø1.20 mm reset bore and Ø1.35 mm countersink. Preserve the USB-C lead-in and the two 0.90 mm deep J1 slots through the panel ledge where shown.
+- Check the post-anodise bore limits on both trays, including the interrupted lands on A. A general tolerance confirmation cannot establish a hinge fit.
 
 ## Message for JLCCNC
 
-> Seven mating parts, one set, 6061-T6. Match each STEP to its A-05 PDF. All limits after clear anodise. Please confirm the thin frames, especially the four local 0.40 mm magnet skins, 0.50 mm B floors, 0.50 mm A panel ledge and 0.10 mm free-state flatness. Confirm the interrupted retaining bores in tray-a, the running bores in tray-b and common-axis control. Report actual finished bore sizes. Confirm M1.6 × 0.35-6H usable depths from both faces of tray-a and the inside of tray-b, including tool runout within the blind depths. Match-check split button openings and screw alignment. Keep flex exits smooth and the leather recesses unbrushed. No changes, substitutions or relaxed tolerances without written approval.
+> Please review all seven A-06 parts as one set. Confirm the 0.565 mm nominal microSD roof on tray A and state the minimum finished thickness you can hold. Keep the top edge of tray A square. Check the other thin sections, J1 reliefs, edge transitions, 0.10 mm free-state flatness on frames and bezels, panel seats and split button profiles.
+>
+> The pin axes are 81.073 mm from the fore edges, 10.90 mm above A’s outer face and 9.70 mm above B’s. Confirm the interrupted retaining bores on A, running bores on B and common-axis control. Report actual finished bore sizes.
+>
+> Confirm M1.6 × 0.35-6H blind threads including tool runout. The five inside taps on A need 3.70 mm usable in 4.50 mm total. The five on B need 3.50 mm usable in 4.30 mm total. A’s four outside taps need 3.00 mm usable in 4.40 mm total. Match-check all screw locations. Keep flex exits smooth and bonding lands unbrushed. Review only. Obtain written approval before machining or changing any limit.
 
-## Review before payment
-
-1. Obtain explicit acceptance of the 0.40 mm magnet skins. This is below the shop's published 0.50 mm minimum. Do not accept breakthrough, automatic thickening or loss of magnet depth.
-2. Get a yes on the ±0.05 mm button profiles, panel seats and finished hinge fits. A generic ±0.10 mm confirmation does not cover the pins. If precision bores are refused, request a revised quote before changing the files.
-3. Confirm the ten inside taps can take 3.50 mm usable thread within 4.00 mm total. The 0.50 mm remainder is below the shop's recommended 0.80 mm. A flat-bottom operation and thread milling may be necessary. The four outside taps need 3.00 mm usable in 4.00 mm.
-4. Check the quote shows seven lines, seven PDFs, 34 tapped locations, clear anodise, no inserts, no mirroring and no supplier markings. Save the accepted drawings and deviations with the order.
-
-[JLCCNC ordering instructions](https://jlccnc.com/help/article/how-to-place-cnc-orders) · [Machining guidelines](https://jlccnc.com/help/article/cnc-machining-design-guideline) · [Inspection and J1 estimate](INSPECTION.md)
+[Machining guidelines](https://jlccnc.com/help/article/cnc-machining-design-guideline) · [Inspection and J1 estimate](INSPECTION.md)

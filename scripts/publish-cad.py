@@ -20,7 +20,6 @@ def copy(source, dest, *files):
 def publish():
     a = ROOT / "rev-a" / "fdm"
     b = ROOT / "rev-b" / "fdm"
-    cnc = ROOT / "rev-a" / "cnc"
     copy("case", a, "case-closed.step", "cover-window.dxf", "inner-cover.dxf", "leatherette-wrap.dxf")
     parts = {"frame-front": case.front_frame_piece(), "jig-5-display": case.display_jig_piece()}
     for kind in case.PLUNGER_KINDS:
@@ -43,10 +42,20 @@ def publish():
             mesh.add_shape(import_step(b / (stem + ".step")), linear_deflection=0.01, angular_deflection=0.1)
             mesh.write(b / (stem + ".3mf"))
 
+    publish_cnc()
+
+
+def publish_cnc():
+    cnc = ROOT / "rev-a" / "cnc"
     copy("cnc", cnc, "case-closed.step", "leatherette-wrap.dxf", "plunger-sprue.step", "plunger-sprue.stl")
     for stem in ("tray-a", "tray-b", "bezel-a", "bezel-b", "frame-a", "frame-b", "frame-front"):
-        copy("cnc/JLCCNC-A-05/01-metal", cnc / "01-metal", stem + ".step", stem + ".pdf")
+        copy("cnc/JLCCNC-A-06/01-metal", cnc / "01-metal", stem + ".step", stem + ".pdf")
 
 
 if __name__ == "__main__":
-    publish()
+    if sys.argv[1:] == ["--cnc-only"]:
+        publish_cnc()
+    elif not sys.argv[1:]:
+        publish()
+    else:
+        raise SystemExit("Usage: publish-cad.py [--cnc-only]")

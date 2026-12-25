@@ -1,7 +1,7 @@
 """The M2 CNC case's inner frames and front frame (dip-s5l.19), and the
 closed book.
 
-Each inner frame is the print's (case.frame) in 6061: FRAME_THICKNESS on
+Each inner frame is the print's (case.frame) in 6061: CNC_FRAME_THICKNESS on
 the bezel and the cover, lapping the glass, its opening inside the panel's
 active area (SUN-01), a skin over each closure magnet (MEC-17), ten
 countersunk M1.6 into the bezel (MEC-08). Half A's front frame laps the
@@ -61,9 +61,11 @@ def test_frame_lies_on_the_bezel_out_to_its_edges(half):
 
 
 def test_frame_seats_a_countersunk_head():
-    """The print's 1.0 mm frame takes an M1.6's head flush."""
-    assert p.FRAME_THICKNESS >= p.CNC_SCREW_HEAD_HEIGHT
-    assert (p.CNC_COUNTERSINK - p.CNC_SCREW_CLEARANCE) / 2 <= p.FRAME_THICKNESS
+    """Keep at least 0.8 mm of straight bore below all countersinks."""
+    assert p.CNC_FRAME_THICKNESS >= p.CNC_SCREW_HEAD_HEIGHT
+    sink_depth = (p.CNC_COUNTERSINK - p.CNC_SCREW_CLEARANCE) / 2
+    for stock in (p.CNC_FRAME_THICKNESS, p.FRONT_FRAME_THICKNESS):
+        assert stock - sink_depth >= p.CNC_WEB - 1e-9
 
 
 # --------------------------------------------------------------------------
@@ -74,7 +76,7 @@ def test_frame_seats_a_countersunk_head():
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_seats_the_cover_under_its_lap(half):
     """The cover goes into a seat in the frame's underside, as wide as the
-    glass, taped to the 0.6 mm lap over its border on every side, so the
+    glass, taped to the 1.3 mm lap over its border on every side, so the
     frame holds it and only metal and the opening show (SUN-01)."""
     z_rim = cnc_case.Z_RIM + cnc_case.lift(half)
     bb = cnc_case.cover_outline().bounding_box()
@@ -87,8 +89,8 @@ def test_frame_seats_the_cover_under_its_lap(half):
     laps = [window[0] - bb.min.X, bb.max.X - window[1], window[2] - bb.min.Y, bb.max.Y - window[3]]
     assert min(laps) >= 5.0
     assert overlap(frame(half), cnc_case.cover(half)) < 1e-4
-    assert z_rim - (cnc_case.Z_LAP + cnc_case.lift(half)) == pytest.approx(0.6)
-    assert z_rim - (cnc_case.Z_LAP + cnc_case.lift(half)) >= p.CNC_MIN_WEB
+    assert z_rim - (cnc_case.Z_LAP + cnc_case.lift(half)) == pytest.approx(1.3)
+    assert z_rim - (cnc_case.Z_LAP + cnc_case.lift(half)) >= p.CNC_WEB
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -146,12 +148,12 @@ def test_frame_hides_the_folds_the_led_strip_and_the_ledge(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_closure_magnets_lie_under_a_skin_of_frame(half):
-    """MEC-17: blind pockets from inside, 0.3 to 0.5 mm of aluminium over
+    """MEC-17: blind pockets from inside, 0.8 mm of aluminium over
     each 5 x 2 disc, with its glue under it; invisible from the rim. The
     print's open at the rim, as a printed skin was ragged (dip-3jm.2)."""
     z_rim = cnc_case.Z_RIM + cnc_case.lift(half)
     d, t = p.CLOSURE_MAGNET
-    assert 0.3 <= p.CNC_MAGNET_SKIN <= 0.5
+    assert p.CNC_MAGNET_SKIN == 0.80
     for x, y in cnc_case.closure_magnet_centres():
         top = cnc_case.magnet_top_z(half)
         assert top == pytest.approx(z_rim - p.CNC_MAGNET_SKIN)
@@ -191,8 +193,8 @@ def test_frame_screws_sit_flush(half):
 
 @pytest.mark.parametrize("half", HALVES)
 def test_countersinks_keep_a_wall_to_the_frames_edge(half):
-    """At the rim, where the rim's chamfer has taken most, JLCCNC's 0.5
-    minimum; MEC-07 to the outer faces under the chamfer, and to the spine
+    """At the rim, where the rim's chamfer has taken most, JLCCNC's 0.8
+    recommendation; MEC-07 to the outer faces under the chamfer, and to the spine
     face, which has none."""
     z_rim = cnc_case.Z_RIM + cnc_case.lift(half)
     face = section(frame(half), z_rim - 0.01)
@@ -202,7 +204,7 @@ def test_countersinks_keep_a_wall_to_the_frames_edge(half):
     for x, y in cnc_case.frame_screw_points(half):
         at_rim = outline.exterior.distance(shapely.Point(x, y)) - r
         below = full.exterior.distance(shapely.Point(x, y)) - r
-        assert at_rim >= p.CNC_MIN_WEB - 0.03, (x, y)
+        assert at_rim >= p.CNC_WEB - 0.03, (x, y)
         assert below >= p.MIN_WALL - 0.03, (x, y)
 
 
@@ -236,7 +238,7 @@ def test_fore_screws_clear_the_page_bores():
 @functools.cache
 def outline_band():
     edge = plan([cnc_case.outer_outline()]).boundary
-    return edge.buffer(max(p.RIM_CHAMFER, p.SEAM_CHAMFER) + 0.05)
+    return edge.buffer(max(p.RIM_CHAMFER, p.CNC_SEAM_CHAMFER) + 0.05)
 
 
 UNDER_LEVELS = [Z_UNDER + 0.1, cnc_case.Z_LAP + 0.1]
@@ -286,10 +288,10 @@ def test_rim_edges_are_chamfered(half):
 @pytest.mark.parametrize("half", HALVES)
 def test_frame_carries_the_joints_v(half):
     z_under = cnc_case.Z_BEZEL_TOP + cnc_case.lift(half)
-    c, z = p.SEAM_CHAMFER, z_under + 0.05
+    c, z = p.CNC_SEAM_CHAMFER, z_under + 0.05
     for x, y, inward in ((FORE, 60.0, (-1, 0)), (30.0, cnc_case.BOTTOM_Y, (0, 1))):
-        assert not inside(frame(half), x + inward[0] * (c - 0.1), y + inward[1] * (c - 0.1), z)
-        assert inside(frame(half), x + inward[0] * (c + 0.05), y + inward[1] * (c + 0.05), z)
+        assert not inside(frame(half), x + inward[0] * (c - 0.075), y + inward[1] * (c - 0.075), z)
+        assert inside(frame(half), x + inward[0] * (c - 0.025), y + inward[1] * (c - 0.025), z)
 
 
 @pytest.mark.parametrize("half", HALVES)
@@ -317,8 +319,8 @@ def test_front_frame_is_one_solid_proud_of_the_face():
     """MEC-13 (2026-11-25): 1.5 mm proud of Half A's face, on it."""
     assert len(front().solids()) == 1
     bb = front().bounding_box()
-    assert bb.min.Z == pytest.approx(-p.FRONT_FRAME_THICKNESS)
-    assert bb.max.Z == pytest.approx(0.0, abs=1e-6)
+    assert bb.min.Z == pytest.approx(-0.70 - p.FRONT_FRAME_THICKNESS)
+    assert bb.max.Z == pytest.approx(-0.70, abs=1e-6)
     assert overlap(front(), tray("A")) < 1e-4
 
 
@@ -332,7 +334,8 @@ def test_front_frame_laps_the_window_glass_and_opens_over_the_aperture():
 
 
 def test_front_frame_holds_the_glass_flush_in_its_pocket():
-    glass = case.slab(cnc_case.window_outline(), p.CNC_WINDOW_TAPE, p.CNC_WINDOW_POCKET)
+    face = front().bounding_box().max.Z
+    glass = case.slab(cnc_case.window_outline(), face + p.CNC_WINDOW_TAPE, face + p.CNC_WINDOW_POCKET)
     assert overlap(glass, tray("A")) < 1e-4
     assert overlap(glass, front()) < 1e-4
 
@@ -352,7 +355,7 @@ def test_front_screws_sit_flush_in_tapped_bosses():
             r = p.CNC_SCREW_THREAD / 2 + W - 0.05
             assert inside(tray("A"), x + dx * r, y + dy * r, case.Z_FLOOR + 1.0), (x, y)
     bite = p.CNC_FRONT_SCREW_LENGTH - p.FRONT_FRAME_THICKNESS
-    assert bite <= cnc_case.front_boss_top() - p.CNC_FRONT_TAP_TOP_GAP
+    assert bite <= cnc_case.front_boss_top() - p.CNC_FRONT_TAP_TOP_GAP - front().bounding_box().max.Z
     assert bite >= 1.5 * p.CNC_SCREW_THREAD
 
 
@@ -395,17 +398,18 @@ def closed_thickness():
 def test_closed_book_is_the_three_parts_stack():
     """Closed on the fore rims, each half the stack from the face to the rim,
     the hinge's raise opening the spine by 0.2."""
-    assert closed_thickness() == pytest.approx(2 * Z_RIM + p.CNC_A_LEDGE + 2 * p.CNC_HINGE_RAISE, abs=0.02)
+    thickness = 2 * Z_RIM + p.CNC_A_LEDGE + 2 * p.CNC_HINGE_RAISE + sum(p.CNC_OUTER_EXTRA.values())
+    assert closed_thickness() == pytest.approx(thickness, abs=0.02)
     lo = min(s.bounding_box().min.Z for s in closed_pieces()[1])
     with_front = cnc_case.place_a(front(), cnc_case.closed_angle()).bounding_box().max.Z - lo
     assert with_front == pytest.approx(closed_thickness() + p.FRONT_FRAME_THICKNESS, abs=0.03)
 
 
-def test_closed_book_a02_thickness_exception():
-    assert 2 * Z_RIM + cnc_case.lift("A") == pytest.approx(17.7)
-    assert closed_thickness() == pytest.approx(17.9, abs=0.02)
+def test_closed_book_thickness_with_reinforced_floors():
+    assert 2 * Z_RIM + cnc_case.lift("A") == pytest.approx(19.4)
+    assert closed_thickness() == pytest.approx(20.6, abs=0.02)
     lo = min(s.bounding_box().min.Z for s in closed_pieces()[1])
-    assert cnc_case.place_a(front(), cnc_case.closed_angle()).bounding_box().max.Z - lo <= 19.4 + 0.02
+    assert cnc_case.place_a(front(), cnc_case.closed_angle()).bounding_box().max.Z - lo <= 22.1 + 0.02
 
 
 def test_closed_only_the_rims_touch():
