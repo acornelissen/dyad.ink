@@ -2,11 +2,31 @@
 
 [Rev A boards](../hardware/rev-a/) · [Browse CNC files](../mechanical/rev-a/cnc/) · [Download CNC ZIP](https://dyad.ink/downloads/rev-a-cnc.zip) · [All guides](README.md)
 
+**Hold machining.** Six of the seven A-05 parts have [thin sections](#wall-thickness-review) below the 0.80 mm target. The worst opposing cuts leave only 0.10 mm.
+
 **A-05 restores the narrow hinge (dip-03y).** Half A carries a 0.50 mm panel ledge to clear untrimmed J1 joints. Keep the original glass and PCBs. This prototype exceeds PHY-02 by 0.4 mm at the spine. Its 8.73 mm Hall gap exceeds the 8.3 mm target. Check wake and sleep even though the calculated field passes. Flat on a table, A stands 0.50 mm deeper than B. Check rocking and tail reach before bonding.
 
 [Order instructions](../mechanical/reference/jlccnc/ORDER.md) and [joint estimate](../mechanical/reference/jlccnc/INSPECTION.md). The shop has not accepted the exceptions or released the parts for machining. Albert selected the Rev A three-part CNC design for the first aluminium book (dip-s5l). Each half has a tray, bezel and inner frame. The front window has its own frame. Check the ordered resin set before cutting a new version.
 
 ![A-05 closed, half open and flat with hinge sections](images/cnc-hinge.png)
+
+## Wall thickness review
+
+Run `mise run cnc:walls -- mechanical/rev-a/cnc/01-metal` for the published set or `mise run cnc:walls -- mechanical/exports/cnc` after rebuilding. The check projects parallel planar faces onto one another. It exits with a review flag for any overlap below 0.80 mm. Inspect the section before accepting a result. A centroid can lie outside a ring or a concave patch. Curves, cutting access, tool runout and distortion need separate review.
+
+[JLCCNC’s metal wall guidance](https://jlccnc.com/help/article/cnc-machining-design-guideline) recommends 0.80 mm and gives 0.50 mm as the absolute minimum. The figures below are nominal dimensions in mm from the published A-05 STEP files. They exclude machining tolerances and finishing.
+
+| Part | What remains after cutting from both sides |
+| --- | --- |
+| Tray A | 0.10 between USB-C and the wrap recess over 17.55 mm². The flare meets the outer chamfer at a knife edge. The microSD roof is 0.565 before the seam bevel. The display seat leaves 0.60, its flex pocket 0.55 and four blind holes 0.50 each. |
+| Tray B | 0.50 under the cell leads over 126.33 mm². |
+| Bezel A | Two 0.10 strips between the PCB groove and J1 reliefs. The groove also leaves 0.60 under the magnets. Panel ledge 0.50, USB-C roof 0.70 before the flare. |
+| Bezel B | The PCB groove reduces both nominal 0.50 magnet floors to 0.10 over 5.17 and 2.60 mm². |
+| Both bezels | The groove leaves 0.50 at the spine. End countersinks have 0.50 to the seam bevel. Check the ends of cuts around the panel tails. |
+| Frames A and B | Each has two 0.40 magnet skins and a 0.60 glass lip before the window chamfer. Each 0.70 deep countersink leaves only 0.30 of straight bore. |
+| Front frame | No flagged planar overlaps. The 1.50 stock leaves 0.80 of straight bore under the countersinks. |
+
+Review the hinge bores, thread depths and free-state flatness with the shop even if the wall check passes. Increasing the inner frames or the panel ledge moves the hinge relative to the boards. Repeat the cable sweep, Hall and closure checks before releasing a revision.
 
 ## Glass preparation
 
