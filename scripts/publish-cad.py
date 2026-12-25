@@ -38,7 +38,7 @@ def publish():
 
 def publish_revb():
     b = ROOT / "rev-b" / "fdm"
-    copy("revb-fdm", b, "book-180.step", "one-piece.dxf", "panel-spacer.dxf", "fasteners.pdf")
+    copy("revb-fdm", b, "book-180.step", "one-piece.dxf", "fasteners.pdf")
     for half in "AB":
         parts = ("shell", "carrier", "backer", "keepers", "buttons")
         for name in parts + (("mask", "tabs") if half == "A" else ()):
