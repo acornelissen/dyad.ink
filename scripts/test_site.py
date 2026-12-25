@@ -10,8 +10,8 @@ BUILD = Path(__file__).resolve().parents[1] / "site" / "_build"
 
 class RevisionViews(unittest.TestCase):
     def test_installer(self):
-        self.assertIn('href="https://install.dyad.ink/"', (BUILD / "index.html").read_text())
-        self.assertNotIn('href="https://install.dyad.ink/"', (BUILD / "rev-b.html").read_text())
+        self.assertIn('href="install/"', (BUILD / "index.html").read_text())
+        self.assertNotIn('href="install/"', (BUILD / "rev-b.html").read_text())
         self.assertIn('https://install.dyad.ink/', (BUILD / "install" / "index.html").read_text())
 
     def test_downloads(self):

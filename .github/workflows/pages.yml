@@ -26,6 +26,43 @@ jobs:
       - name: Check revision views
         run: python3 scripts/test_site.py
 
+      # Keep USB recovery available over HTTPS even during certificate provisioning.
+      - name: Check installer availability
+        id: installer
+        run: |
+          if ! curl --fail --silent --show-error --max-time 15 https://install.dyad.ink/release.json >/dev/null; then
+            echo "fallback=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get the reviewed installer
+        if: steps.installer.outputs.fallback == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: acornelissen/dyad.ink-firmware
+          ref: cc2b396baac2f9ebf3ec9be4129e9df9c5f162dd
+          path: firmware
+          persist-credentials: false
+          sparse-checkout: |
+            installer
+            scripts
+            src/dyadink
+
+      - name: Serve the same verified USB installer locally
+        if: steps.installer.outputs.fallback == 'true'
+        working-directory: firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=acornelissen/dyad.ink-firmware
+          tag="$(gh release view --repo "$repo" --json tagName --jq .tagName)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$tag" -R "$repo" -D build/assets \
+            -p 'rev-a.ota' -p 'dyadink-*.bin' -p 'dyadink-*-web.zip'
+          python3 -m installer.build build/assets "$tag"
+          node --test installer/test.mjs
+          cp -R build/installer/. ../site/_build/install/
+
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
