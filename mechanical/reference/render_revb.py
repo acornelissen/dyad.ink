@@ -1,4 +1,4 @@
-"""Render the two-part Rev B case after exporting the individual STEP files.
+"""Render the rear-loaded Rev B case after exporting the individual STEP files.
 
 From the repository root (render_wide imports Rev A's material helpers) run
 mise exec -- env -u DYADINK_REV uv run --isolated --only-group mechanical --with mitsuba==3.9.1 python mechanical/reference/render_revb.py
@@ -33,11 +33,18 @@ def materials(tmp):
     return {
         "shell": charcoal,
         "carrier": charcoal,
+        "backer": charcoal,
+        "keepers": charcoal,
+        "retainer_screws": metal,
+        "spacer": mat([0.36, 0.38, 0.38]),
         "buttons": mat([0.089, 0.098, 0.11]),
         "panel": mat([0.14, 0.15, 0.15]),
         "page": mat([0.636, 0.629, 0.591], 0.19),
         "lcd": lcd,
         "window": lcd,
+        "mask": charcoal,
+        "tabs": charcoal,
+        "lcd_screws": metal,
         "board": mat([0.051, 0.114, 0.081]),
         "cell": mat([0.35, 0.37, 0.38]),
         "pins": metal,
@@ -68,6 +75,10 @@ def prepare(src, tmp):
             "panel",
             "shell",
             "carrier",
+            "keepers",
+            "retainer_screws",
+            "spacer",
+            "backer",
             "page",
             "hide",
             "board",
@@ -78,7 +89,11 @@ def prepare(src, tmp):
             "pcb_screws",
             "case_screws",
         ]
-        names.extend(["lcd", "window"] if side == "A" else ["cell", "pins"])
+        names.extend(
+            ["lcd", "window", "mask", "tabs", "lcd_screws"]
+            if side == "A"
+            else ["cell", "pins"]
+        )
         for name in names:
             stem = f"{side}-{name}"
             step = src / f"{stem}.step"
@@ -145,13 +160,22 @@ def assemble(tmp, layout, index):
             lift = {
                 "hide": -12,
                 "board": 16,
-                "inserts": 39,
+                "window": 2,
+                "mask": 4,
+                "lcd": 7,
+                "tabs": 10,
+                "lcd_screws": 12,
+                "inserts": 30,
                 "nuts": 21,
                 "pcb_screws": -6,
                 "case_screws": -6,
-                "carrier": 39,
-                "panel": 45,
-                "page": 52,
+                "carrier": 67,
+                "page": 58,
+                "spacer": 52,
+                "panel": 46,
+                "backer": 37,
+                "keepers": 30,
+                "retainer_screws": 24,
                 "magnets": 39,
             }
             tr = T.translate([0, 0, lift.get(name, 0)]) @ T.scale([-1, 1, 1])

@@ -1,4 +1,4 @@
-"""Section Main at the three fixing types. Run with DYADINK_REV=B."""
+"""Section Main at the case and display fasteners. Run with DYADINK_REV=B."""
 
 import matplotlib
 
@@ -14,6 +14,10 @@ COLORS = {
     "shell": "#486375",
     "carrier": "#98c7cf",
     "panel": "#d9dddf",
+    "spacer": "#8063b0",
+    "backer": "#a2bb91",
+    "keepers": "#eb9e61",
+    "retainer_screws": "#c3cbd2",
     "page": "#74d3eb",
     "board": "#29926d",
     "hide": "#ab6547",
@@ -21,7 +25,10 @@ COLORS = {
     "inserts": "#ebba62",
     "case_screws": "#c3cbd2",
     "pcb_screws": "#c3cbd2",
-    "lcd": "#78939e",
+    "lcd": "#a2bb91",
+    "mask": "#98c7cf",
+    "tabs": "#eb9e61",
+    "lcd_screws": "#c3cbd2",
     "window": "#74d3eb",
 }
 
@@ -148,7 +155,7 @@ def drawing():
 
         if i == 0:
             label(65.53, 8.6, "Panel")
-            label(65.53, 7.1, "1.00 floor")
+            label(65.53, 7.1, "0.80 floor")
             label(65.6, 6.0, "0.80 PCB", "white")
             label(65.16, 4.39, "0.20 gap", RED)
             a.plot([65.16, 66.4, 66.4], [4.82, 5.14, 6.5], lw=1, c=RED)
@@ -164,7 +171,7 @@ def drawing():
             a.scatter([73.04], [3.45], s=10, c=RED, zorder=5)
             label(x, 2.6, "M2")
         else:
-            label(3.7, 8.74, "Carrier")
+            label(2.0, 9.23, "Carrier")
             label(4.06, 6.0, "PCB", "white")
             label(3.74, 3.45, "Ear seat", RED)
             a.plot([2.74, 1.03, 0.99], [3.45, 4.2, 5.6], c=RED, lw=1)
@@ -191,9 +198,149 @@ def drawing():
         10,
         MUTED,
     )
-    for ext in ("png", "pdf"):
-        fig.savefig(c.OUT / ("fasteners." + ext), dpi=165)
-    plt.close(fig)
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    with PdfPages(c.OUT / "fasteners.pdf") as pdf:
+        fig.savefig(c.OUT / "fasteners.png", dpi=165)
+        pdf.savefig(fig)
+        plt.close(fig)
+        fig = plt.figure(figsize=(16, 11.6), facecolor=BG)
+        text(
+            0.5,
+            11.15,
+            "dyad.ink    /    REV B     •     READING GLASS                                 MAIN HALF    /    SECTIONS IN mm",
+            11,
+            MUTED,
+            True,
+        )
+        text(0.46, 10.55, "The glass drops in from behind", 26, INK, True)
+        text(0.5, 10, "01    Lower spine corner    /    reading face up", 15, INK, True)
+        view(
+            0.5,
+            5.38,
+            15,
+            4.4,
+            (0, 15),
+            (6.25, 10.65),
+            [(n, p) for n, p in cut(parts, 5.5) if n not in ("shell", "board", "hide")],
+        )
+        text(10.0, 9.17, "Carrier", 11, INK, True)
+        text(5.2, 8.77, "0.30 tempered glass", 11, INK, True)
+        text(7.2, 7.12, "Corner retainer", 16, INK, True)
+        text(11.98, 8.04, "Backer tab", 13, INK, True)
+        text(2.03, 6.26, "M1.6 × 3", 12, INK, True)
+        text(
+            4.5,
+            5.56,
+            "The screw seats the retainer on the carrier. Leave 0.10 clearance under the glass and the backer tab.",
+            12,
+            MUTED,
+        )
+        rule(0.5, 5.16, 15.5, 5.16)
+        text(
+            0.5,
+            4.79,
+            "02    Long edge    /    through the reading panel",
+            15,
+            INK,
+            True,
+        )
+        view(
+            0.5,
+            0.95,
+            8.35,
+            3.55,
+            (0, 10),
+            (6.3, 10.55),
+            [(n, p) for n, p in cut(parts, 76) if n not in ("shell", "board", "hide")],
+        )
+        for i, (key, title) in enumerate(
+            [
+                ("carrier", "0.50 front lip • 2.50 nominal side overlap"),
+                ("page", "0.30 glass • 0.40 pocket at each retainer"),
+                ("spacer", "0.20 loose PET border • no adhesive"),
+                ("panel", "1.80 display and frontlight"),
+                ("backer", "0.80 backer • 0.20 clearance above PCB"),
+            ]
+        ):
+            text(9.23, 4.04 - i * 0.61, "■", 18, COLORS[key])
+            text(9.62, 4.04 - i * 0.61, title, 12)
+        text(
+            0.5,
+            0.45,
+            "Nominal assembly. Shell and PCB omitted. Dry-fit the measured stack before tightening. The screws form threads in printed pilots.",
+            11,
+            MUTED,
+        )
+        pdf.savefig(fig)
+        fig.savefig(c.OUT / "glass.png", dpi=145)
+        plt.close(fig)
+
+        fig = plt.figure(figsize=(16, 11.6), facecolor=BG)
+        text(
+            0.5,
+            11.15,
+            "dyad.ink    /    REV B     •     COVER LCD                                MAIN HALF    /    SECTION IN mm",
+            11,
+            MUTED,
+            True,
+        )
+        text(0.46, 10.55, "The LCD and window lift out separately", 26, INK, True)
+        text(
+            0.5,
+            9.95,
+            "Inside of the shell facing up    /    section through a retaining tab",
+            15,
+            INK,
+            True,
+        )
+        view(
+            0.5,
+            3.1,
+            15,
+            6.6,
+            (5.5, 20),
+            (-0.5, 5.88),
+            [
+                (n, p)
+                for n, p in cut(parts, 54)
+                if n
+                in ("shell", "window", "mask", "lcd", "tabs", "lcd_screws", "board")
+            ],
+        )
+        for i, (key, label) in enumerate(
+            [
+                ("shell", "Shell and screw post"),
+                ("window", "0.30 cover glass"),
+                ("mask", "Removable LCD frame"),
+                ("lcd", "0.705 LCD"),
+                ("tabs", "Printed retaining tab"),
+                ("lcd_screws", "M1.6 × 3 screw"),
+            ]
+        ):
+            x = 0.5 + 5 * (i % 3)
+            y = 2.65 - 0.55 * (i // 3)
+            text(x, y, "■", 18, COLORS[key])
+            text(x + 0.4, y, label, 13)
+        rule(0.5, 1.65, 15.5, 1.65)
+        text(
+            0.5,
+            1.18,
+            "Fit the glass first, then the frame and LCD. Point each tab inward. Seat it on the post without pressing on the display.",
+            14,
+            INK,
+            True,
+        )
+        text(
+            0.5,
+            0.6,
+            "Nominal clearances at the seated position    /    0.15 above the glass    •    0.10 above the frame    •    0.245 above the LCD. Check with the real parts.",
+            12,
+            MUTED,
+        )
+        pdf.savefig(fig)
+        fig.savefig(c.OUT / "lcd.png", dpi=145)
+        plt.close(fig)
 
 
 if __name__ == "__main__":

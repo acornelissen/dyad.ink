@@ -213,7 +213,8 @@ def main():
             shutil.copy2(f, dest)
 
     # Keep the full-size section drawing identical to the assembly guide.
-    shutil.copy2(ROOT / "docs/images/rev-b-fasteners.png", BUILD / "img")
+    for drawing in ("fasteners", "glass", "lcd"):
+        shutil.copy2(ROOT / f"docs/images/rev-b-{drawing}.png", BUILD / "img")
 
 
 if __name__ == "__main__":

@@ -4,8 +4,9 @@
 
 ![Rev B closed, half open, open and exploded](../../docs/images/rev-b-fdm.png)
 
-- Inspect the [open assembly](fdm/book-180.step) and [fastener section](fdm/fasteners.pdf).
-- For each half, load the shell, carrier and button set as STL or 3MF. Both formats contain geometry only. Orient and slice them for your printer.
+- Inspect the [open assembly](fdm/book-180.step) and [fastener and display sections](fdm/fasteners.pdf).
+- For each half, load the shell, carrier, backer, corner retainers (keepers) and button set as STL or 3MF. Both formats contain geometry only. Orient and slice them for your printer.
+- Main also needs the LCD frame (A-mask) and four tabs (A-tabs). Cut two [spacers](fdm/panel-spacer.dxf) from 0.20 mm PET sheet. All three windows and displays fit without adhesive.
 - Dry-fit the boards and check flatness before bonding the [wrap](fdm/one-piece.dxf). The 20.5 mm trial cable meets the 2.10 mm bend target in the model. Verify seating and cycle the hinge on a print.
 
 [All cases](../)

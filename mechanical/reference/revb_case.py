@@ -1,4 +1,4 @@
-"""Two structural prints per half. Local x measured from spine, z from back.
+"""Rear-loaded Rev B display stack. Local x measured from spine, z from back.
 Run in its own process with DYADINK_REV=B. All dimensions in mm.
 """
 
@@ -198,17 +198,59 @@ def usb_opening():
     x = positions("A")["J1"][0]
     margin = 0.40
     half_width = 10.04 / 2 + margin
-    return box(x - half_width, x + half_width, 2.5, 7,
-               BOARD - 3.26 - margin, BOARD + 1.00 + 0.30 + margin)
+    return box(
+        x - half_width,
+        x + half_width,
+        2.5,
+        7,
+        BOARD - 3.26 - margin,
+        BOARD + 1.00 + 0.30 + margin,
+    )
 
 
 def usb_connector():
     # J1 faces the rear shell. The component STEP has its origin at the leads.
     library = HERE.parents[1] / "hardware/lib/dyadink.3dshapes"
-    path, = library.glob("*SHOUHAN*.step")
+    (path,) = library.glob("*SHOUHAN*.step")
     first, *others = import_step(path).solids()
     body = first.fuse(*others).mirror(Plane.XY)
     return at(body, *positions("A")["J1"], BOARD)
+
+
+LCD_POSTS = [(x, y) for x in (8.9, 2 * LCD_X - 8.9) for y in (54, 98)]
+
+
+def lcd_frame():
+    # Seat on the shell floor outside the glass pocket. Leave J5's tail open.
+    frame = slab(rounded(LCD_X, 69.4, 51.8, 78.4, 1), FLOOR, 3.2)
+    frame -= slab(rounded(LCD_X, LCD_Y + 39.784, 44.2, 69.6, 0.4), 1, 5)
+    frame -= box(LCD_X - 6, LCD_X + 6, 29, 32.3, 2.4, 5)
+    rails = [box(x, x + 1, 34, 106, 3, 4) for x in (LCD_X - 24.76, LCD_X + 23.76)]
+    for x in (23, 46):
+        for y in (30.2, 107.6):
+            rails.append(box(x, x + 3, y, y + 1, 3, 4))
+    return (
+        frame.fuse(*rails)
+        .cut(
+            box(9, 22.9, 29, 31.4, 2, 5),
+            box(60.5, 63, 41.3, 47.6, 3.2, 5),
+        )
+        .clean()
+    )
+
+
+def lcd_tab(x, y):
+    # Countersink from the PCB side. The lower step catches the frame.
+    tab = box(6.9, 14.95, y - 2, y + 2, 3.3, 4.95)
+    tab -= box(6, 10.9, y - 3, y + 3, 3, 3.65)
+    tab -= box(11.85, 16, y - 3, y + 3, 3, 4.15)
+    tab -= disk(8.9, y, 0.9, 3, 5)
+    tab -= at(Cone(0.9, 1.6, 0.7, align=M), 8.9, y, 4.25)
+    return tab if x < LCD_X else at(tab.mirror(Plane.YZ), 2 * LCD_X)
+
+
+def lcd_screw(x, y):
+    return disk(x, y, 0.8, 1.85, 4.15) + at(Cone(0.8, 1.5, 0.7, align=M), x, y, 4.15)
 
 
 def shell(h):
@@ -228,6 +270,8 @@ def shell(h):
                 at(Cone(1.6, 0.95, 0.65, align=M), SPINE_X, y, 0.4),
             ]
         )
+    for x, y in CORNERS[:2]:
+        cuts.append(box(0.3, 1.55, y - 2.3, y + 2.3, 6.6, 8))
     # Spine ledges leave the connector and antenna plug unobstructed.
     for a, b in [(9, 17), (55, 67), (93, 107)] if h == "A" else [(8, 17), (20, 28)]:
         adds.append(box(0.8, 2.55, a, b, 1, BOARD))
@@ -258,11 +302,17 @@ def shell(h):
             box(71, 80, 18.3, 30.1, 3.9, 5.95),
             box(72.6, 80, 15.5, 32.9, 3.25, 6.25),
         ]
-        # LCD hangs from rear perimeter spacers. The land masks its border.
-        adds.append(slab(rounded(LCD_X, WINDOW_Y, 51.5, 77.8, 2), 1, 2.95))
+        # The window enters from inside. Short fences locate the removable frame.
+        for x, y in LCD_POSTS:
+            adds.append(disk(x, y, 1.9, 1, 3.65))
+            cuts.append(disk(x, y, 0.65, 1.65, 4))
+        for x in (LCD_X - 27.1, LCD_X + 26.1):
+            for y in (49, 102):
+                adds.append(box(x, x + 1, y, y + 3, 1, 2.6))
+        adds.extend([box(32, 41, 108.8, 109.8, 1, 2.2), box(25, 29, 29, 30, 1, 2.2)])
         cuts += [
-            slab(rounded(LCD_X, WINDOW_Y, 50.5, 75.5, 1), -1, 0.5),
-            slab(rounded(LCD_X, LCD_Y + 39.784, 43.8, 69.3, 1), -1, 3.1),
+            slab(rounded(LCD_X, WINDOW_Y, 50.5, 75.5, 1), 0.75, 2),
+            slab(rounded(LCD_X, LCD_Y + 39.784, 44.6, 70, 1), -1, 3.1),
             antenna_recess(),
             box(14.4, 56.4, 121.55, 123, -1, 0.5),
             box(28, 43, 116.5, 122, 1.2, 3.4),
@@ -279,11 +329,95 @@ def tails(h):
         yield a - 0.5, b + 0.5
 
 
+# Captive reading glass: all components enter from the board side.
+# Sites measured in local coordinates. Offset the two outer pilots for USB and the end post.
+CORNERS = [(2.15, 5.5), (2.15, L - 5.5), (73.35, 5.5), (70.55, L - 5.5)]
+GLASS_FRONT = 9.8
+KEEPER_FACE = 9.4
+PILOT = 0.65
+
+
+def end_box(top, x, X, y, Y, z, Z):
+    return box(x, X, L - Y if top else y, L - y if top else Y, z, Z)
+
+
+def backer(h):
+    """Drop-in panel cradle. The four ears tuck under the keepers."""
+    floor = box(3.85, 68.52, 7.5, 113.45, 6.6, 7.4)
+    rails = [box(a, b, 7.5, 113.45, 7.3, 9.3) for a, b in [(3.85, 4.8), (67.67, 68.52)]]
+    for top in (False, True):
+        for a, b in [(11.1, 14.05), (58.5, 63.2)]:
+            rails.append(end_box(top, a, b, 4.45, 7.5 if not top else 8.55, 8.55, 9.3))
+        # The ends locate the panel without loading either tail.
+        rails.append(
+            end_box(top, 3.85, 68.52, 6.05, 8.0 if not top else 9.05, 6.6, 9.3)
+        )
+    body = floor.fuse(*rails)
+    cuts = [box(4.8, 67.67, 7.5, 113.45, 7.4, 11)]
+    for a, b in tails(h):
+        cuts.append(box(a, b, 3, 8.25, 6, 11))
+    for x, y in holes(h):
+        cuts.append(nut(x, y, 4.6, 6, 9.6))
+    if h == "B":
+        cuts.append(disk(*TRIGGER, 2.8, 6, 10))
+    if h == "A":
+        cuts.append(box(58.5, 69, 3, 7.4, 6, 7.95))
+    return body.cut(*cuts).clean()
+
+
+def spacer():
+    # Loose PET sheet rests inside the tray, on the inactive margin only.
+    return rounded(CX, 60.475, 62.45, 105.45, 1) - rounded(CX, 62, 59, 101, 1)
+
+
+def keeper_site(x, y, clearance=0):
+    # Rear shoulder on the rail. The two end posts move with the spine keepers.
+    top = y > CY
+    a, b = (0.55, 3.8) if x < 10 else (68.6, x + 1.7)
+    seat = end_box(
+        top, a - clearance, b + clearance, 3.45 - clearance, 7.55 + clearance, 6, 7.8
+    )
+    if not top and x > 10:
+        seat += box(68.5, 71.8, 2.9, 6, 6, 9.55)
+    return seat
+
+
+def keeper(x, y):
+    top, spine = y > CY, x < 10
+
+    def block(*args):
+        return end_box(top, *args)
+
+    if spine:
+        body = block(0.55, 3.58, 3.45, 7.55, 6.65, 7.8)
+        body = body.fuse(
+            block(3.0, 4.5, 3.45, 5.75, 6.65, 7.8),
+            block(3.8, 14.1, 2.65, 5.75, 6.65, KEEPER_FACE),
+            block(5.35, 10.65, 0, 5.4, 3.45, 8),
+        )
+        body = body.cut(disk(8, L - 2.7 if top else 2.7, 1.6, 3, 8))
+        tab = block(10.85, 15, 4.2, 8, 8.45, 10)
+    else:
+        body = block(68.82, x + 1.7, 3.45, 7.55, 6.65, 7.8)
+        body = body.fuse(block(58.5, 68.85, 3.1, 5.75, 6.65, KEEPER_FACE))
+        tab = block(58, 63.45, 4.2, 8, 8.45, 10)
+        if not top:
+            body = body.fuse(box(68.45, 71.6, 3.1, 5.75, 7.0, KEEPER_FACE))
+            body = body.cut(box(58, 70.4, 2, 7.75, 6, 7.9))
+    # M1.6 x 3 countersunk thread-former. Head bears on the retainer only.
+    return body.cut(
+        tab, disk(x, y, 0.9, 6, 8.5), at(Cone(1.6, 0.9, 0.7, align=M), x, y, 6.65)
+    ).clean()
+
+
+def keeper_screw(x, y):
+    return at(Cone(1.5, 0.8, 0.7, align=M), x, y, 6.75) + disk(x, y, 0.8, 7.45, 9.75)
+
+
 def carrier(h):
     base = slab(outline(), SEAM, RIM)
     adds, cuts = [], []
-    # The nut clears the roof even when seated against the PCB. The
-    # relieved inner flat opens into the panel pocket instead of a thin fin.
+    # Nut wells open into the rear pocket. Matching notches clear the backer.
     base = base.cut(box(-1, 0.55, 0, L, 6, 11), slab(rebate(1.45), 6, SEAM + LIP))
     for x, y in holes(h):
         cuts.append(nut(x, y, 4.3, 6, 8.6))
@@ -299,22 +433,25 @@ def carrier(h):
     for x, y in SCREWS:
         post = disk(x, y, 2.8, 3.45, 7.8) & box(0, W - 1.05, 0, L, 3, 9)
         if x == 8:
-            post = box(5.35, 10.65, y - 2.7, y + 2.7, 3.45, 7.8)
+            cuts.append(
+                box(
+                    5.1,
+                    10.9,
+                    -1 if y < CY else L - 2.3,
+                    2.3 if y < CY else L + 1,
+                    3,
+                    8.25,
+                )
+            )
+            continue
         adds.append(post)
         cuts.append(disk(x, y, 1.6, 3, 8))
     cuts += [
-        box(
-            PX - 0.25,
-            PX + p.PANEL_WIDTH + 0.25,
-            PY - 0.3,
-            PY + p.PANEL_LENGTH + 0.3,
-            7.6,
-            11,
-        ),
-        slab(rounded(CX, CY, 65.4, 117.4, 1), 9.6, 11),
+        slab(rounded(CX, CY, 65.4, 117.4, 1), 3, GLASS_FRONT),
+        slab(rounded(CX, CY, 60, 102, 1.5), 9.6, 11),
     ]
-    for a, b in tails(h):
-        cuts.append(box(a, b, 3.4, PY + 0.45, 6, 9.6))
+    for x, y in CORNERS:
+        cuts += [keeper_site(x, y, 0.2), disk(x, y, PILOT, 6, 9.9)]
     for x, y in CLOSURE:
         cuts.append(disk(x, y, 2.6, 6, 9.8))
     # One uninterrupted fore-edge land keeps the glass faces apart.
@@ -367,15 +504,22 @@ def parts(h):
         "magnets": Compound(magnets),
         "hide": slab(hide(h), -0.6, -0.1),
         "buttons": Compound([control(h, r)[0] for r in ("SW1", "SW2", "SW3")]),
-        "panel": box(PX, PX + p.PANEL_WIDTH, PY, PY + p.PANEL_LENGTH, 7.7, 9.5),
-        "page": slab(rounded(CX, CY, 65, 117, 1), 9.7, 10),
+        "spacer": slab(spacer(), 9.2, 9.4),
+        "backer": backer(h),
+        "keepers": Compound([keeper(x, y) for x, y in CORNERS]),
+        "retainer_screws": Compound([keeper_screw(x, y) for x, y in CORNERS]),
+        "panel": box(PX, PX + p.PANEL_WIDTH, PY, PY + p.PANEL_LENGTH, 7.4, 9.2),
+        "page": slab(rounded(CX, CY, 65, 117, 1), 9.5, GLASS_FRONT),
     }
     if h == "A":
         result["hide"] += end_fold()
         result.update(
             usb=usb_connector(),
             lcd=box(LCD_X - 23.51, LCD_X + 23.51, LCD_Y, LCD_Y + 76, 3.2, 3.905),
-            window=slab(rounded(LCD_X, WINDOW_Y, 50, 75, 1), 0.1, 0.4),
+            window=slab(rounded(LCD_X, WINDOW_Y, 50, 75, 1), 0.75, 1.05),
+            mask=lcd_frame(),
+            tabs=Compound([lcd_tab(x, y) for x, y in LCD_POSTS]),
+            lcd_screws=Compound([lcd_screw(x, y) for x, y in LCD_POSTS]),
         )
     else:
         result.update(
@@ -435,6 +579,9 @@ def build():
     dxf = ExportDXF()
     dxf.add_shape(wrap)
     dxf.write(OUT / "one-piece.dxf")
+    shim = ExportDXF()
+    shim.add_shape(spacer())
+    shim.write(OUT / "panel-spacer.dxf")
     halves = []
     for h in "AB":
         assembly = []
@@ -445,8 +592,16 @@ def build():
             # Export true handed parts, as seen looking into the open reader.
             physical = body.mirror(Plane.YZ) if h == "A" else body
             assert export_step(physical, OUT / (body.label + ".step"))
-            if name in ("shell", "carrier", "buttons"):
-                if name != "buttons":
+            if name in (
+                "shell",
+                "carrier",
+                "buttons",
+                "backer",
+                "keepers",
+                "mask",
+                "tabs",
+            ):
+                if name not in ("buttons", "keepers", "tabs"):
                     assert len(body.solids()) == 1
                 assert export_stl(
                     physical,

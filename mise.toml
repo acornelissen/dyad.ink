@@ -87,7 +87,7 @@ exit $rc
 '''
 
 [tasks."case:revb"]
-description = "Check the Rev B two-part FDM trial and export STEP, STL and the wrap DXF"
+description = "Check the Rev B FDM trial and export STEP, STL, wrap and spacer DXFs"
 env = { DYADINK_REV = "B" }
 run = [
   "uv run --quiet --only-group mechanical python mechanical/reference/check_revb.py",

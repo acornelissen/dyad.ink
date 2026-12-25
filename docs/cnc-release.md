@@ -44,7 +44,7 @@ The lower limits provide 1.97 + 0.37 = 2.34 mm. A 1.90 mm panel, 0.30 mm glass a
 | Design | What carries the load | What still needs proof |
 | --- | --- | --- |
 | Rev A CNC, 78.8 × 129.9 mm | Tray knuckles and steel dowels. Five screws seat each bezel and ten hold each inner frame. | Check the spine corners, cable and panel clearance on the actual stack. Body 20.4 mm at the fore-edge, 20.6 at the spine and about 22.1 over the window frame. This exceeds PHY-02. A stands 1.20 mm deeper than B when open. Check rocking on a table. |
-| Rev B FDM prototype, 78.6 × 122 mm | The [printed design](rev-b-fdm.md) uses separate board clamps, a two-part body and a 20.5 mm 30-way flex. The 77.6 × 119.3 mm size remains a target. | Test the print and cable before considering a Rev B CNC case. The Rev A machining pack fits Rev A only. |
+| Rev B FDM prototype, 78.6 × 122 mm | The [printed design](rev-b-fdm.md) uses separate board clamps, rear-loaded glass and a 20.5 mm 30-way flex. The 77.6 × 119.3 mm size remains a target. | Test the print and cable before considering a Rev B CNC case. The Rev A machining pack fits Rev A only. |
 
 Record the A-06 CAD commit with the shop review on dip-s5l. Keep the 65 × 117 mm covers and 50 × 75 mm window. Measure the actual sheets, tape and covering. Keep the [spec](spec.md) as the authority for finish, thickness and exceptions.
 

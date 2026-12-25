@@ -56,7 +56,7 @@ check_mechanical() {
   echo "tests: mechanical reference model"
   uv run --quiet --only-group mechanical python -m pytest -q mechanical/reference/tests || fail=1
   # Rev B's halves and boards (params.REV): the tests of the model that
-  # apply to both board revisions, followed by the two-part Rev B fit checks.
+  # apply to both board revisions, followed by the Rev B fit checks.
   echo "tests: Rev B"
   DYADINK_REV=B uv run --quiet --only-group mechanical python -m pytest -q \
     mechanical/reference/tests/test_boards.py \
