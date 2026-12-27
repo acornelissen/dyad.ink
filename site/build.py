@@ -157,7 +157,7 @@ def downloads():
     dest = BUILD / "downloads"
     dest.mkdir()
     # Pin the assembled pair (rev-a.2), even if the tag is moved later.
-    for rev, ref in (("a", "54d39072555bed518f5aac4d77cb3924d2a73ef0"), ("b", "HEAD")):
+    for rev, ref in (("a", "d0ff17498f1e4e66699a370ca17a191b35d2fca9"), ("b", "HEAD")):
         name = f"rev-{rev}-boards"
         subprocess.run([
             "git", "archive", "--format=zip", f"--prefix={name}/",
