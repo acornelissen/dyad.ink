@@ -295,7 +295,7 @@ def test_usb_c_shell_and_ring_heights():
     sizes = [solid.bounding_box().size for solid in model_j1.solids()]
     assert any((s.X, s.Z) == pytest.approx((9.64, 3.86)) for s in sizes)
     assert any((s.X, s.Z) == pytest.approx((10.04, 4.26)) for s in sizes)
-    body = tomllib.loads((repo / "kforge.facts/bodies/C3020051.toml").read_text())
+    body = tomllib.loads((repo / "kforge.facts/bodies/ShouHan__TYPE-C_16PFS_2JCB0.8-H7.45_IPX8.toml").read_text())
     bounds = model_j1.bounding_box()
     assert bounds.max.Z == pytest.approx(body["height_above_mm"])
     assert -bounds.min.Z == pytest.approx(body["height_below_mm"])
