@@ -11305,6 +11305,14 @@
 		(uuid "9ed34482-2760-4a25-be8b-2db86864dc1a")
 	)
 	(segment
+		(start 87.280896 113.656146)
+		(end 87.143821 113.987075)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "3V3")
+		(uuid "a3f59004-edd9-499a-bc0d-1a697e30b8d4")
+	)
+	(segment
 		(start 66.785 123.935)
 		(end 66.785 122.3083)
 		(width 0.25)
