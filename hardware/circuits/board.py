@@ -1,11 +1,11 @@
-"""Build one board's circuit and write its netlist.
+"""The boards' circuits, which each board's entry file builds.
 
-Usage: python hardware/circuits/board.py main|half-b|hinge-flex|antenna-relay OUT.net
-
-A board is assembled from the sheet modules captured so far. Before writing
-the netlist it fails on any pin that is neither connected nor marked NC: the
-rendered schematic flags every open pin no-connect, so this is where a
-forgotten pin is caught (decided 2026-09-24).
+Each <board>.py beside this file calls build() for its board, and is what
+`kforge sch render --circuit` runs (mise run capture). A board is assembled
+from the sheet modules captured so far. Before writing the netlist it fails
+on any pin that is neither connected nor marked NC: the rendered schematic
+flags every open pin no-connect, so this is where a forgotten pin is caught
+(decided 2026-09-24).
 """
 
 import builtins
@@ -134,11 +134,11 @@ def open_pins(circuit):
     )
 
 
-if __name__ == "__main__":
-    name, out = sys.argv[1], sys.argv[2]
+def build(name):
+    """Build one board and write its netlist where kforge looks for it."""
     BOARDS[name]()
     # SKiDL keeps its default circuit in builtins rather than exporting it.
     missing = open_pins(builtins.default_circuit)
     if missing:
         sys.exit(f"{name}: pins neither connected nor marked NC: {', '.join(missing)}")
-    generate_netlist(file_=out)
+    generate_netlist()

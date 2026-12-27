@@ -144,7 +144,19 @@ run = [
 
 [tasks.capture]
 description = "Build each board's SKiDL circuit and render its schematic"
-run = "scripts/capture.sh"
+# The .kicad_sch files under hardware/<board>/ are generated: change the
+# circuit in hardware/circuits/ and re-run this, never edit the sheets. kforge
+# runs each board's entry file, renders its sheets, removes any sheet the
+# circuit no longer has, and keeps the netlist and SKiDL's log in hardware/build.
+run = '''
+for board in $(cat scripts/schematics.txt); do
+  echo "capture: $board"
+  uv run --quiet --only-group hardware kforge sch render \
+    --circuit "hardware/circuits/$board.py" --build hardware/build \
+    --out "hardware/$board" --name "$board" \
+    --sym-lib dyadink=hardware/lib/dyadink.kicad_sym || exit 1
+done
+'''
 
 [tasks.board]
 description = "Sync main.kicad_pcb from the schematic, the model's outline and place.toml"

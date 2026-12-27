@@ -6,6 +6,7 @@ import filecmp
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -22,13 +23,18 @@ needs_kicad = pytest.mark.skipif(
 
 @needs_kicad
 def test_committed_schematics_match_the_circuits(tmp_path):
-    subprocess.run(
-        [str(REPO / "scripts" / "capture.sh")],
-        cwd=REPO,
-        env={**os.environ, "CAPTURE_OUT": str(tmp_path)},
-        check=True,
-        capture_output=True,
-    )
+    # What mise run capture does, drawn into tmp_path instead of hardware/.
+    kforge = Path(sys.executable).parent / "kforge"
+    for board in BOARDS:
+        subprocess.run(
+            [str(kforge), "sch", "render",
+             "--circuit", str(REPO / "hardware/circuits" / f"{board}.py"),
+             "--out", str(tmp_path / board), "--name", board,
+             "--sym-lib", f"dyadink={REPO / 'hardware/lib/dyadink.kicad_sym'}"],
+            cwd=REPO,
+            check=True,
+            capture_output=True,
+        )
     assert set(BOARDS) == {p.parent.name for p in (REPO / "hardware").glob("*/*.kicad_sch")}
     for board in BOARDS:
         fresh = sorted(p.name for p in (tmp_path / board).glob("*.kicad_sch"))
