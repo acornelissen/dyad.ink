@@ -75,7 +75,9 @@ def export(repo, board, out):
             # Retain the inputs recorded by Forge before plotting. Include
             # the drawing in the package digest without editing the ZIP.
             original = json.loads((out / MANIFEST).read_text())
-            write_manifest(out, board.pcb, [out / "gerbers.zip", pdf], before=original)
+            # Keep every file kforge wrote (gerbers.zip, assembly.md, ...).
+            files = [out / name for name in original["files"] if name != pdf.name]
+            write_manifest(out, board.pcb, [*files, pdf], before=original)
             if not any(p.folder == out and p.state == "current" for p in packages(repo, board.pcb)):
                 raise ValueError("Drawing package failed manifest verification")
             print(f"Generated {board.destination / pdf.name}")
