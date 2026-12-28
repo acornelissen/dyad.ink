@@ -30,20 +30,6 @@ date = "2026-10-06"
 
 [[override]]
 gate = "FAB-PACKAGE"
-key = "no-record:hardware/main/production/nextpcb"
-board = "hardware/main"
-because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
-date = "2026-12-09"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "no-record:hardware/half-b/production/nextpcb"
-board = "hardware/half-b"
-because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
-date = "2026-12-09"
-
-[[override]]
-gate = "FAB-PACKAGE"
 key = "no-record:hardware/antenna-relay/production/nextpcb"
 board = "hardware/antenna-relay"
 because = "A package of an order already placed, written before kforge kept a record of the board a package comes from. Kept as it was sent, so it is not written again (user decision 2026-12-09)."
@@ -419,3 +405,87 @@ key = "FPC_Fingers_30P_P0.50_FH34D.kicad_mod:model"
 board = "hardware/half-b"
 because = "The hinge flex's contact fingers are copper on the flex itself, not a bought part; there is no body to model (as the FH34SRJ fingers)."
 date = "2026-12-18"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/21755d2370ba4b59986e1e6ed4d0530a91fb6e8e/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/251b02b611508ac7e7a4abbaaf86dab67aea0c1e/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/849ef24685be4d9494ae28a91d929bfb9a5c7590/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/8d2008300423a853e4b86bb4d9f2f82fb8ffd8c3/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/9b624020b5a37ba9226a904689aed8332d9d3c5b/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/bd5cff172efa7060d31751ead61289cd60a4d051/main/jlcpcb"
+board = "hardware/main"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/21755d2370ba4b59986e1e6ed4d0530a91fb6e8e/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/251b02b611508ac7e7a4abbaaf86dab67aea0c1e/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/849ef24685be4d9494ae28a91d929bfb9a5c7590/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/8d2008300423a853e4b86bb4d9f2f82fb8ffd8c3/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/9b624020b5a37ba9226a904689aed8332d9d3c5b/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
+
+[[override]]
+gate = "FAB-PACKAGE"
+key = "stale:hardware/releases/production/rev-b/bd5cff172efa7060d31751ead61289cd60a4d051/half-b/jlcpcb"
+board = "hardware/half-b"
+because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
+date = "2026-12-28"
