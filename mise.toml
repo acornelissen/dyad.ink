@@ -397,7 +397,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> includes obsolete boards. Use gate:layout and gate:fab for Rev B.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.6.0
+# kforge:begin v0.7.0
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
