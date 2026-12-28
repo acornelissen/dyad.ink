@@ -158,6 +158,19 @@ for board in $(cat scripts/schematics.txt); do
 done
 '''
 
+[tasks."capture:check"]
+description = "Fail if any committed schematic is not what its circuit draws"
+# Renders in memory and writes nothing; the hardware check runs the same
+# comparison as a test (hardware/tests/test_capture_is_current.py).
+run = '''
+for board in $(cat scripts/schematics.txt); do
+  uv run --quiet --only-group hardware kforge sch render \
+    --circuit "hardware/circuits/$board.py" --build hardware/build \
+    --out "hardware/$board" --name "$board" \
+    --sym-lib dyadink=hardware/lib/dyadink.kicad_sym --check || exit 1
+done
+'''
+
 [tasks.board]
 description = "Sync main.kicad_pcb from the schematic, the model's outline and place.toml"
 run = """
@@ -397,7 +410,7 @@ run = "scripts/check.sh mechanical"
 # kforge:gate-<stage> includes obsolete boards. Use gate:layout and gate:fab for Rev B.
 # --------------------------------------------------------------------------
 
-# kforge:begin v0.8.0
+# kforge:begin v0.8.1
 [tasks."kforge:gate-sch:antenna-relay"]
 description = "Run kforge's schematic-stage gates on antenna-relay"
 run = "kforge gate --stage sch --sch hardware/antenna-relay/antenna-relay.kicad_sch --pcb hardware/antenna-relay/antenna-relay.kicad_pcb"
