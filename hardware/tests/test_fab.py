@@ -61,7 +61,9 @@ def test_nextpcb_changes_via_drills_and_nothing_else(nextpcb, name):
 
 
 @pytest.mark.parametrize("name", ["main", "half-b"])
-def test_nextpcb_package(nextpcb, name, tmp_path):
+def test_nextpcb_package(nextpcb, name, monkeypatch):
+    # kforge asks LCSC for makers the schematic does not name.
+    monkeypatch.setattr("kforge.board.fab.lcsc_makers", lambda *args: ({}, []))
     board = next(b for b in fab.rigid(nextpcb) if b.pcb.stem == name)
     out = nextpcb / "release" / board.destination
     fab.export(nextpcb, board, out)
