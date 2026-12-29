@@ -2,7 +2,7 @@
 
 [Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
 
-**Both boards are routed and quoted. No order has been placed.** Order only from release `073d89581eaaa083b852bfd6e5269b25c6d7543b` ([revision 073d89581](https://github.com/acornelissen/dyad.ink/commit/073d89581)), or a later one named here. All four layouts passed the layout and fabrication checks with documented exceptions and zero open connections. Earlier packages are archived: main's USB-C connector does not fit their notch. The reliefs in the [USB-C notch](#main-usb-c-notch) and the flex edge still need supplier approval.
+**Both boards are routed and quoted. No order has been placed.** Order only from release `cbadb143cae0852f100b084a928d755a5e93848f` ([revision cbadb143c](https://github.com/acornelissen/dyad.ink/commit/cbadb143c)), or a later one named here. All four layouts passed the layout and fabrication checks with documented exceptions and zero open connections. Earlier packages are archived: main's USB-C connector does not fit their notch. The reliefs in the [USB-C notch](#main-usb-c-notch) and the flex edge still need supplier approval.
 
 ## Estimated cost
 
