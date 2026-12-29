@@ -108,9 +108,9 @@ JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capa
 
 The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
 
-**C38 and the FH34D connectors were pre-ordered on 29 December 2026.** C38 is the Seiko CPH3225A, through JLCPCB's global sourcing, quoted at 8 to 18 business days. Wait until both show in your JLCPCB parts library before ordering either board.
+**Hold the order: C38 has no source.** JLCPCB cancelled and refunded the CPH3225A pre-order on 29 December 2026 because it cannot assemble the part. The FH34D pre-order of the same day stands. What replaces C38 is not decided (dip-60s).
 
-In the BOM step on main, JLCPCB will not find C38: the BOM lists it as C6048128, which is not in its assembly catalogue. Pick the pre-ordered CPH3225A from your parts library for that line, and tick it. On both boards, pick the pre-ordered FH34D from your library for C24118878, because the public stock was down to 14. Every other part had at least 38 times the stock five sets need.
+On both boards, pick the pre-ordered FH34D from your JLCPCB parts library for C24118878, because the public stock was down to 14. Wait until it shows there. Every other part except C38 had at least 38 times the stock five sets need.
 
 Verify C38's polarity, and recheck the placement and price. Five sets need five C38 and ten FH34D, plus any assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
 
