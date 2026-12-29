@@ -135,7 +135,7 @@ Rev B's J4 is a 4-pin ZX-SH1.0-4PWT, and the NTC has its own return (PWR-07, dip
 
 The steps are as above, with four tails and no splice:
 
-1. **Find pin 1 on the housing** against the **+** on half-b's silkscreen beside J4's pad 1, mated the way it will plug in.
+1. **Find pin 1 on the housing** against the **+** and **VBAT** on half-b's silkscreen beside J4's pad 1 (**-** marks pad 4), mated the way it will plug in.
 2. **Crimp four tails**, one wire per contact, and pull-test each.
 3. **Solder one lead at a time**, heatshrinking each joint before the next: red to pin 1, black to pin 4, one NTC leg to pin 2 and the other to pin 3. The NTC's return joins ground only on main, at U2 (NT1), so no charge current crosses the reading.
 4. **Check with a meter** before it goes near a board:
