@@ -42,7 +42,7 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 | --- | --- | --- |
 | Rigid PCB | 4 layers, 0.8 mm FR-4, ENIG | 4 layers, 0.8 mm FR-4, ENIG |
 | Outline | Routed, high precision ±0.1 mm, for J1's notch | Routed, regular ±0.2 mm |
-| Assembly | Front, 104 placements per board | Front, 33 placements per board |
+| Assembly | Front, 105 placements per board | Front, 33 placements per board |
 | Hinge | J6, C24118878 | J1, C24118878 |
 | Review | Confirm J1, C3020051 is selected and C38 is priced | Confirm the battery connector orientation and access to TP1 |
 
