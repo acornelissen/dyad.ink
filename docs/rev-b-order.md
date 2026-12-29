@@ -2,11 +2,11 @@
 
 [Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
 
-**Both boards are routed and quoted. No order has been placed.** [Revision 03fece680](https://github.com/acornelissen/dyad.ink/commit/03fece680) passed the layout and fabrication checks with documented exceptions. Both boards have zero open connections. Half B has zero KiCad design rule violations. The USB-C and flex edge exceptions still need supplier approval.
+**Both boards are routed and quoted. No order has been placed.** Order only from release `073d89581eaaa083b852bfd6e5269b25c6d7543b` ([revision 073d89581](https://github.com/acornelissen/dyad.ink/commit/073d89581)), or a later one named here. All four layouts passed the layout and fabrication checks with documented exceptions and zero open connections. Earlier packages are archived: main's USB-C connector does not fit their notch. The reliefs in the [USB-C notch](#main-usb-c-notch) and the flex edge still need supplier approval.
 
 ## Estimated cost
 
-**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex. Requote the 20.5 mm layout before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
+**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex and boards without the notch reliefs or high precision outline. Requote all three layouts before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
 
 ## Component sides
 
