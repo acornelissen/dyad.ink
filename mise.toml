@@ -398,6 +398,10 @@ uv run kforge board stitch --pcb $pcb --net GND --pad U3:8 --pad C7:2 --pad C8:2
 # SYS at U3: its F.Cu pour joins the B.Cu column by vias beside C7's SYS pad.
 for i in 1 2 3; do uv run kforge board stitch --pcb $pcb --net SYS --pad C7:1 --have 0.0 --search 2 --clearance 0.15 || true; done
 uv run kforge board clean --pcb $pcb
+# Short links and ground vias the steps above leave out (dip-lly.28). The
+# sync after it pours round them.
+"$(uv run python -c 'from kforge.board import kicad_python; print(kicad_python())')" scripts/main_copper.py $pcb
+mise run board
 """
 
 [tasks."test:mech"]

@@ -10,9 +10,10 @@ y = 15.02
 rot = 270
 
 [place.C2]
-x = 23.7
-y = 11.0
-rot = 90
+# Beside U1's 3V3 pin, not the 18.6 mm away the packer left it (dip-lly.28).
+x = 5.5
+y = 6.6
+rot = 0
 
 [place.C3]
 x = 3.24
