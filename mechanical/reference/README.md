@@ -48,7 +48,7 @@ The dimensions below use the board layout frame. The FDM model adds 4 mm to boar
 - **J4:** its plug lies in a 5.5 x 8.0 notch in half-b's cut edge, its lead end 30 from the spine where the cell's leads leave, J4 0.5 back from the notch's end facing the fore edge, so the plug heads for the spine (dip-lly.2).
 - **Hinge flex path:** `KEEPOUT_HINGE_FLEX` keeps parts off the flex's way in, from the spine edge to J6 and J1, across its 16.5 and FPC_CLEARANCE either side (dip-lly.16).
 - **Case work** The board outlines, placement constraints and hinge flex outlines are in the model. The [wire-spine study](sketch_wire_spine.py) remains available for reference. The Rev B decision in dip-lly.17 carries forward the single flex and leatherette bridge. The [Rev B FDM prototype](../../docs/rev-b-fdm.md) has its own assembly, wrap and fit checks.
-- **Printed assembly.** The LCD starts 31.4 mm up the shell, including the 4 mm offset and a further 0.5 mm to clear the radio. The top antenna recess clears it by 13.55 mm. The USB-C nose sits 3.2 mm inside the bottom edge with a plug recess. The microSD slot is centred 24.2 mm up the fore-edge.
+- **Printed assembly.** The LCD starts 31.4 mm up the shell, including the 4 mm offset and a further 0.5 mm to clear the radio. The top antenna recess clears it by 13.55 mm. The USB-C nose sits 3.05 mm inside the bottom edge with a plug recess. The microSD slot is centred 24.2 mm up the fore-edge.
 - **Hinge.** [The sweep](revb_route.py) models the 20.5 mm cable, 24.8 mm unbonded bridge and a 5.47 mm gap. Use the updated wrap DXF for the three spine tabs per side. See the [physical checks and radius limit](../../docs/rev-b-fdm.md#what-the-checks-establish).
 
 ## Rev A print case

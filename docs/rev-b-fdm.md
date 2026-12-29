@@ -107,7 +107,7 @@ Use the matching Main shell and carrier. The 10.84 × 5.36 mm opening spans both
 
 SHOU HAN drawing A0 shows a 3.86 mm nose and a 10.04 × 4.26 mm sealing ring. The 0.80 mm lead datum is at the rear. The drawing does not dimension the shoulder step to the nose. The model centres the ring on the nose and the fit check allows the centre to shift 0.30 mm towards the display. This is a design allowance, not a measured manufacturing tolerance.
 
-Across that range the ring has 0.40 mm clearance to each print. The 14 × 7 mm plug gauge has 0.17 mm to the shell and 0.20 mm to the carrier. The nearest corner retainer clears the ring by 0.60 mm and the plug by 0.50 mm. Dry-fit the actual connector and plug before wrapping. Check that the plug seats fully and the ring stays clear when the carrier screws are tight.
+Across that range the ring has 0.40 mm clearance to each print. The 14 × 7 mm plug gauge has 0.17 mm to the shell and 0.28 mm to the carrier. The nearest corner retainer clears the ring by 0.60 mm and the plug by 0.65 mm. The connector seats by its two side bumps in the board notch's reliefs, which puts its face 2.65 mm past the board edge. Dry-fit the actual connector and plug before wrapping. Check that the plug seats fully and the ring stays clear when the carrier screws are tight.
 
 ## What the checks establish
 

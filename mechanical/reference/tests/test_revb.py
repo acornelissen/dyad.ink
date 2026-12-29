@@ -8,6 +8,8 @@ the fore edge stand outside it, as on Rev A. These run only in that mode;
 scripts/check.sh runs them with the tests that hold for both revisions.
 """
 
+import math
+
 import pytest
 from build123d import Vector
 
@@ -109,11 +111,11 @@ def test_the_fold_pocket_leaves_mec07_at_the_outer_face():
 
 
 def test_usb_c_face_meets_the_outer_face_through_a_thinned_wall():
-    # dip-lly.8: the face stands 2.50 past the board edge, so the wall round
-    # the opening is that less BOARD_TO_WALL: under the 4.4 end wall, and
-    # still MEC-07.
+    # dip-lly.8: the face stands 2.65 past the board edge, seated by its bumps
+    # in the notch's reliefs (dip-lly.27), so the wall round the opening is
+    # that less BOARD_TO_WALL: under the 4.4 end wall, and still MEC-07.
     wall = p.USB_FACE_REACH - p.BOARD_TO_WALL
-    assert wall == pytest.approx(2.0)
+    assert wall == pytest.approx(2.15)
     assert p.MIN_WALL <= wall < END_WALL
 
 
@@ -162,6 +164,37 @@ def test_usb_c_signal_pads_start_at_the_notch_end():
 
     place = tomllib.loads((Path(__file__).resolve().parents[3] / "hardware/main/place.toml").read_text())["place"]["J1"]
     assert place["y"] + 1.65 == pytest.approx(INSET + p.USB_NOTCH_DEPTH, abs=0.005)
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_usb_c_side_bumps_clear_the_notch(side):
+    # C3020051 drawing: the shell is 10.80 over two side bumps 0.50 long with
+    # half-round ends, which reach 0.40 below the lead plane, inside the
+    # board. The recommended layout opens the 10.20 notch to 10.95 at a 0.65
+    # half-round each side, centred 1.80 from the PCB edge (dip-lly.27).
+    board = model.board_outline("A")
+    cx, y = p.USB_NOTCH_CENTRE_X, INSET + 1.80
+    for deg in range(-90, 91, 15):  # the bump's outline: R0.25 about 5.15
+        a = math.radians(deg)
+        bump = Vector(cx + side * (5.15 + 0.25 * math.cos(a)), y + 0.25 * math.sin(a), 0)
+        assert not board.is_inside(bump)
+    assert not board.is_inside(Vector(cx + side * 5.46, y, 0))
+    assert board.is_inside(Vector(cx + side * 5.49, y, 0))
+    for dy in (-0.34, 0.34):
+        assert board.is_inside(Vector(cx + side * 5.12, y + dy, 0))
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_usb_c_notch_has_the_drawings_inner_corner_reliefs(side):
+    # The rear of the shell fills the notch to its end, so a cutter's corner
+    # radius would foul it. The drawing relieves each inner corner with a
+    # 0.50 circle on the end wall, tangent to the notch's side.
+    board = model.board_outline("A")
+    cx, end = p.USB_NOTCH_CENTRE_X, INSET + p.USB_NOTCH_DEPTH
+    assert not board.is_inside(Vector(cx + side * 4.85, end + 0.24, 0))
+    assert board.is_inside(Vector(cx + side * 4.85, end + 0.26, 0))
+    assert board.is_inside(Vector(cx + side * 4.55, end + 0.05, 0))
+    assert board.is_inside(Vector(cx + side * 5.15, end + 0.05, 0))
 
 
 def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
@@ -305,8 +338,9 @@ def test_usb_c_ring_and_plug_clear_both_prints():
     import revb_case as c
 
     j1 = c.usb_connector().bounding_box()
-    assert (j1.min.X, j1.min.Y, j1.min.Z) == pytest.approx((59.76, 3.20, 2.34))
-    assert (j1.max.X, j1.max.Y, j1.max.Z) == pytest.approx((69.80, 10.65, 6.60))
+    # 10.80 over the side bumps; the 7.45 shell seated 0.15 off the notch's end.
+    assert (j1.min.X, j1.min.Y, j1.min.Z) == pytest.approx((59.38, 3.05, 2.34))
+    assert (j1.max.X, j1.max.Y, j1.max.Z) == pytest.approx((70.18, 10.50, 6.60))
     # The side view does not dimension the step from rear shell to nose.
     # Sweep the centre 0.30 mm towards the display from the flush assumption.
     for part in (c.shell("A"), c.carrier("A")):

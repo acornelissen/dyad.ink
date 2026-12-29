@@ -532,6 +532,31 @@ def cell_outline():
     return rect_between(right - width, right, top - length, top)
 
 
+def usb_notch_reliefs():
+    """What Rev B's J1 needs beyond its rectangular notch (C3020051 drawing
+    A0): a half-round in each side for the shell's bumps, with the short
+    straight run that carries it to the notch, and a circle at each inner
+    corner, where a cutter's own radius would foul the shell."""
+    inset = p.MIN_WALL + p.BOARD_TO_WALL
+    r = p.USB_SIDE_RELIEF_DIAMETER / 2
+    y = inset + p.USB_SIDE_RELIEF_FROM_EDGE
+    side = p.USB_NOTCH_WIDTH / 2
+    centre = p.USB_SIDE_RELIEF_ACROSS / 2 - r
+    corner = p.USB_CORNER_RELIEF_DIAMETER / 2
+    reliefs = []
+    for s in (-1, 1):
+        x = p.USB_NOTCH_CENTRE_X
+        inner, outer = sorted((x + s * (side - r), x + s * centre))
+        reliefs += [
+            Circle(r).moved(Location((x + s * centre, y))),
+            rect_between(inner, outer, y - r, y + r),
+            Circle(corner).moved(
+                Location((x + s * (side - corner), inset + p.USB_NOTCH_DEPTH))
+            ),
+        ]
+    return reliefs
+
+
 def board_outline(half):
     """The board inside the MEC-07 wall, with a PLACEHOLDER clearance, and
     the notch the panel FPCs fold through. Half A's has the USB-C notch in
@@ -549,6 +574,8 @@ def board_outline(half):
         board -= rect_between(
             x0, x0 + p.USB_NOTCH_WIDTH, inset - 1.0, inset + p.USB_NOTCH_DEPTH
         )
+        if p.REV_B:
+            board -= usb_notch_reliefs()
     else:
         across, down = p.CELL_CUT
         board -= rect_between(

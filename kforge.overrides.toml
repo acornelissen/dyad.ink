@@ -109,7 +109,7 @@ date = "2026-12-12"
 gate = "FAB-PANEL"
 key = "overhang:J1"
 board = "hardware/main"
-because = "Meant: Rev B J1 (C3020051) is mid-mount in its notch and its mouth stands 2.50 past the board edge to meet the case's outer face (dip-lly.8). Order the bottom edge routed, not V-cut (dip-lly.16)."
+because = "Meant: Rev B J1 (C3020051) is mid-mount in its notch and its mouth stands 2.65 past the board edge, seated by its bumps in the notch's reliefs (dip-lly.8, dip-lly.27). Order the bottom edge routed, not V-cut (dip-lly.16)."
 date = "2026-12-12"
 
 [[override]]
@@ -151,91 +151,91 @@ date = "2026-12-12"
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:2621745f"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:775d998c"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:VBUS:9790f470"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_CC1:8788274d"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DP:31747d46"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DN:9c3f9662"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:unconnected-(J1-SBU1-PadA8):e29620ba"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:GND:5d7b004b"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:VBUS:bff06006"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_CC2:81370110"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DP:88c78f24"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:USB_DN:606d31a0"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]
 gate = "PCB-DRC"
 key = "copper_edge_clearance:unconnected-(J1-SBU2-PadB8):7b244a34"
 board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-12."
+because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
 date = "2026-12-13"
 
 [[override]]

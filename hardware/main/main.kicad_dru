@@ -12,7 +12,7 @@
 # in its notch as the manufacturer's recommended layout draws it (drawing
 # A0, 2021-10-27; dip-lly.8): the signal pads run flush to the notch's end
 # and the shell pads straddle its sides. Checked against the drawing
-# 2026-12-12. Its pads, and the tracks inside its courtyard (fanout and
+# 2026-12-29, with the side and corner reliefs it draws (dip-lly.27). Its pads, and the tracks inside its courtyard (fanout and
 # stitch stubs), keep no edge clearance; all other copper keeps the 0.5 mm.
 # Typed, so an Edge.Cuts segment through the courtyard exempts nothing.
 # KiCad still flags a pad that touches the edge (0.000) whatever the rule:

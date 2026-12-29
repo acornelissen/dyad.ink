@@ -283,11 +283,23 @@ if REV_B:
     # 10.20 wide and 4.95 deep, the face 2.50 past the board edge.
     USB_NOTCH_WIDTH = 10.20
     USB_NOTCH_DEPTH = 4.95
-    # Its face stands 2.50 past the board edge (the same drawing). Rev B's
-    # case thins the bottom wall round the opening until the face meets the
-    # outer face (Albert, 2026-12-12, dip-lly.8): BOARD_TO_WALL less than
-    # that. Confirm the reach on a sample before the case is cut.
-    USB_FACE_REACH = 2.50
+    # The same layout relieves the notch in four places (dip-lly.27). Each
+    # side is opened to 10.95 across by a 0.65 half-round, 1.80 from the PCB
+    # edge, for the shell's side bumps: 10.80 over them, 0.40 below the leads.
+    # Each inner corner has a 0.50 circle on the notch's end wall, tangent to
+    # its side: drawn, not dimensioned, so read off the PDF's own vectors,
+    # which scale to the printed 10.20, 4.95, 10.95 and 0.65 within 0.001.
+    USB_SIDE_RELIEF_DIAMETER = 0.65
+    USB_SIDE_RELIEF_ACROSS = 10.95
+    USB_SIDE_RELIEF_FROM_EDGE = 1.80
+    USB_CORNER_RELIEF_DIAMETER = 0.50
+    # Its face stands 2.65 past the board edge. The 7.45 shell less the 4.95
+    # notch is 2.50, but the drawing puts the bumps 3.00 from the shell's rear
+    # and the reliefs 3.15 from the notch's end, so a seated part stands 0.15
+    # further out (dip-lly.27); EasyEDA's outline ends at 2.66 too. Rev B's
+    # case recesses the socket from the outer face (docs/rev-b-fdm.md).
+    # Confirm the reach on a sample before the case is cut.
+    USB_FACE_REACH = 2.65
     # Under the turned module J1's pads ended 0.70 below the module's, too
     # little to route D+, D- and CC out (Albert, 2026-12-12): J1 moves to the
     # bottom edge between the FPC notch and the fore edge, its shell pads
