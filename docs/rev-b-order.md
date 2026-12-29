@@ -64,7 +64,7 @@ The boards arrive with the rails on. Remove them before fitting any flex, card o
 2. Bend the rail away with flat pliers, one tab at a time. If it does not give, cut between the holes with flush cutters.
 3. On main, cut the lowest tab on the right with flush cutters instead of bending it. It is beside the microSD socket's joints.
 4. On Half B, the right rail and the piece filling the cell cutout come away together. Cut the two tabs below J1 first, then the two on the narrow arm.
-5. File the stubs flush.
+5. File every stub flush. The Rev B case leaves 0.28 to 0.48 mm beside them, and the tightest is on Half B's outer edge, opposite the cell cutout, about 30 mm up from the bottom.
 
 The rails added $1.20 to JLCPCB's bare board price for each design on 29 December 2026.
 

@@ -111,7 +111,7 @@ Across that range the ring has 0.40 mm clearance to each print. The 14 × 7 mm p
 
 ## What the checks establish
 
-The [fit check](../mechanical/reference/check_revb.py) tests 352 Main and 80 Half B component boxes with 0.30 mm added around each outline and 0.15 mm below. It sweeps a 62.52 × 105.53 × 1.90 mm panel through the slot on both sides and checks the end stops, display stack, cell, plug envelope, carrier, screw paths, button travel, FPC fold spaces and access gauges. The USB gauge represents a 14 × 7 mm plug body. Each tweezer gauge is 2 × 1.4 mm. The antenna recess is 13.55 mm from the LCD. RF performance, solder fillets, assembled plug shapes and lead dressing still need hardware checks.
+The [fit check](../mechanical/reference/check_revb.py) tests 351 Main and 80 Half B component boxes with 0.30 mm added around each outline and 0.15 mm below. It sweeps a 62.52 × 105.53 × 1.90 mm panel through the slot on both sides and checks the end stops, display stack, cell, plug envelope, carrier, screw paths, button travel, FPC fold spaces and access gauges. The USB gauge represents a 14 × 7 mm plug body. Each tweezer gauge is 2 × 1.4 mm. The antenna recess is 13.55 mm from the LCD. RF performance, solder fillets, assembled plug shapes and lead dressing still need hardware checks.
 
 Across 1,801 positions the rigid halves stay on opposite sides of the hinge bisector outside the barrels. Seven poses also check the shell and carrier solids directly. The closed Hall field estimate is at least 7.19 mT across the assumed 1.2 mm sensing depth, against 4.8 mT maximum trip. Measure release, magnetic pull, frame flatness and glass separation on the print.
 
