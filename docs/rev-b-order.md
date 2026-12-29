@@ -41,11 +41,43 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 | Item | Main | Half B |
 | --- | --- | --- |
 | Rigid PCB | 4 layers, 0.8 mm FR-4, ENIG | 4 layers, 0.8 mm FR-4, ENIG |
+| Outline | Routed, high precision ±0.1 mm, for J1's notch | Routed, regular ±0.2 mm |
 | Assembly | Front, 104 placements per board | Front, 33 placements per board |
 | Hinge | J6, C24118878 | J1, C24118878 |
 | Review | Confirm J1, C3020051 is selected and C38 is priced | Confirm the battery connector orientation and access to TP1 |
 
 Use routed edges. Rev A scoring interfered with the overhanging switches. Ask for the panel drawing before production. Keep tabs and rails off the switches, port openings and USB bottom edge. Confirm the 0.4 mm pitch packages, the mid-mount USB shell joints and the USB notch copper before payment. KiCad reports 14 accepted edge findings at main J1. These still need shop review.
+
+### Main USB-C notch
+
+J1 seats by two bumps on its shell, which drop into half-round reliefs in the sides of its notch. Without the reliefs it stands off its pads. Packages from before 29 December 2026 do not have them. The outline follows the maker's drawing (SHOU HAN A0, C3020051):
+
+| Feature | Size | Position |
+| --- | --- | --- |
+| Notch | 10.20 × 4.95 mm | Open at the bottom edge |
+| Two side reliefs | 0.65 mm half-rounds, 10.95 mm across the pair | Centred 1.80 mm from the board edge |
+| Two inner corner reliefs | 0.50 mm circles | Centred on the notch's end wall, tangent to its sides |
+
+[JLCPCB lists](https://jlcpcb.com/capabilities/pcb-capabilities) 1.0 mm as its narrowest non-plated slot and 0.50 mm as its smallest non-plated hole, so a cutter cannot make the reliefs but a drill can. Put this in the order remark and wait for a written answer:
+
+> Main board, USB-C notch at the bottom edge: please keep all four small reliefs in the outline. Drill them as non-plated holes before routing the notch (two 0.65 mm at the sides, two 0.50 mm at the inner corners) and use a 1.0 mm cutter for the notch. Do not remove, enlarge or fill them. The finished notch must be 10.20 mm wide and no narrower than 10.15 mm. Please confirm how you will cut it.
+
+High precision routing asks for three 1.5 mm tooling holes on different corners. Main's three mounting holes run down one side, so ask whether the panel rails supply them. If you can, buy one C3020051 and try it in a cut notch first.
+
+### Hinge flex settings
+
+| Setting | Value |
+| --- | --- |
+| Layout | `hinge-flex-revb-20.5` |
+| Layers and base | 1 layer, 25 µm PI |
+| Copper | 0.5 oz, **rolled-annealed**, not electro-deposited |
+| Finished thickness | 0.07 mm |
+| Coverlay | Black, 12.5 µm PI with 15 µm adhesive |
+| Finish | ENIG |
+| Stiffener | 0.25 mm PI on the back at both ends, 0.3 ±0.03 mm total at the contacts |
+| Outline tolerance | ±0.05 mm |
+
+Ask for **one coverlay window at each end**, across the full width and 1.60 mm back from the tip, as the F.Mask layer draws it. Check the production file for it before approving: no coverlay may stay between the fingers.
 
 For the 20.5 mm cable, send the [dimensioned notch drawing](../hardware/hinge-flex/hinge-flex-revb-20.5-notch-clearance.pdf) and `gerbers.zip` from the same `hinge-flex-revb-20.5/jlcpcb-flex/` release directory. Keep the PDF separate from the Gerber upload.
 
