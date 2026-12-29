@@ -1,9 +1,13 @@
 """Manufacturing must never replace a previous order or publish a partial set."""
+import re
+import shutil
 import subprocess
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
+from kforge.model.from_pcb import load_pcb
 from scripts import fab
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +18,62 @@ def test_release_plan():
         "main/jlcpcb", "half-b/jlcpcb",
         "hinge-flex-revb-20.5/jlcpcb-flex", "hinge-flex-revb-27/jlcpcb-flex",
     ]
+
+
+def nextpcb_copy(tmp_path):
+    for path in ("kforge.toml", "kforge.facts", "hardware/lib"):
+        source = ROOT / path
+        (shutil.copytree if source.is_dir() else shutil.copyfile)(source, tmp_path / path)
+    for project in ("main", "half-b", "hinge-flex"):
+        shutil.copytree(ROOT / "hardware" / project, tmp_path / "hardware" / project,
+                        ignore=shutil.ignore_patterns("production"))
+    fab.adapt_for_nextpcb(tmp_path)
+    return tmp_path
+
+
+@pytest.fixture(scope="module")
+def nextpcb(tmp_path_factory):
+    return nextpcb_copy(tmp_path_factory.mktemp("nextpcb"))
+
+
+def test_nextpcb_makes_the_rigid_boards_only(nextpcb):
+    # Its thinnest flex is 0.1 mm; the Rev B case needs JLCPCB's 0.07.
+    assert [str(b.destination) for b in fab.rigid(nextpcb)] == ["main/nextpcb", "half-b/nextpcb"]
+
+
+@pytest.mark.parametrize("name", ["main", "half-b"])
+def test_nextpcb_changes_via_drills_and_nothing_else(nextpcb, name):
+    # NextPCB asks for a 0.0889 mm ring; 0.45 mm vias drilled 0.3 leave 0.075.
+    def board(repo):
+        return (repo / f"hardware/{name}/{name}.kicad_pcb").read_text()
+
+    def vias(text):
+        return re.findall(r"\(via\n.*?\n\t\)", text, re.S)
+
+    ours, theirs = vias(board(ROOT)), vias(board(nextpcb))
+    assert ours and all("(drill 0.3)" in v for v in ours)
+    # KiCad may save them in another order.
+    assert sorted(v.replace("(drill 0.3)", "(drill 0.25)") for v in ours) == sorted(theirs)
+    before = load_pcb(ROOT / f"hardware/{name}/{name}.kicad_pcb")
+    after = load_pcb(nextpcb / f"hardware/{name}/{name}.kicad_pcb")
+    assert before.parts == after.parts
+    assert sorted(map(repr, before.tracks)) == sorted(map(repr, after.tracks))
+
+
+@pytest.mark.parametrize("name", ["main", "half-b"])
+def test_nextpcb_package(nextpcb, name, tmp_path):
+    board = next(b for b in fab.rigid(nextpcb) if b.pcb.stem == name)
+    out = nextpcb / "release" / board.destination
+    fab.export(nextpcb, board, out)
+    assert {"gerbers.zip", "bom.xlsx", "cpl.xlsx"} <= {p.name for p in out.iterdir()}
+    with ZipFile(out / "gerbers.zip") as archive:
+        drills = "".join(archive.read(n).decode() for n in archive.namelist() if n.endswith(".drl"))
+    sizes = {float(d) for d in re.findall(r"^T\d+C([\d.]+)", drills, re.M)}
+    assert 0.25 in sizes and 0.3 not in sizes
+    bom = (out / "bom.csv").read_text()
+    hinge, parts = {"main": ("J6", 104), "half-b": ("J1", 33)}[name]
+    assert re.search(rf'FH34D-30S-0\.5SH\(50\).*\b{hinge}\b|\b{hinge}\b.*FH34D-30S-0\.5SH\(50\)', bom)
+    assert len((out / "cpl.csv").read_text().splitlines()) == parts + 1
 
 
 def test_release_is_atomic(tmp_path, monkeypatch):
@@ -52,7 +112,6 @@ def test_release_is_atomic(tmp_path, monkeypatch):
 
 def test_missing_copper_layer_stops_release(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from zipfile import ZipFile
 
     board = next(fab.boards(ROOT))
     report = SimpleNamespace(layers=["F.Cu", "B.Cu"], bom_lines=2, placed=2, notes=[])
@@ -69,7 +128,6 @@ def test_missing_copper_layer_stops_release(tmp_path, monkeypatch):
 def test_main_placement_origins():
     """Check the exported centres even if a future measurement replaces the facts."""
     from kforge.board.fab import cpl_rows
-    from kforge.model.from_pcb import load_pcb
 
     design = load_pcb(ROOT / "hardware/main/main.kicad_pcb")
     rows = {row["Designator"]: row for row in cpl_rows(design, ROOT)}
@@ -89,8 +147,6 @@ def test_main_placement_origins():
 
 @pytest.mark.parametrize("length", [20.5, 27])
 def test_fh34d_outer_tracks_meet_the_finger_heels(length):
-    from kforge.model.from_pcb import load_pcb
-
     board = load_pcb(ROOT / f"hardware/hinge-flex/hinge-flex-revb-{length}.kicad_pcb")
     for ref, inward in (("P1", -1), ("P2", 1)):
         part = board.parts[ref]

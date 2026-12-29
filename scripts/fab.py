@@ -16,6 +16,7 @@ from kforge.config import board_config, board_names
 
 ROOT = Path(__file__).resolve().parents[1]
 RAILS = Path(__file__).with_name("rails.py")
+NEXTPCB_VIAS = Path(__file__).with_name("nextpcb_vias.py")
 RELEASE_PATH = Path("hardware/releases/production/rev-b")
 RELEASES = ROOT / RELEASE_PATH
 
@@ -40,6 +41,24 @@ def boards(repo):
         if not vendor or Path(vendor).name != vendor or vendor == "..":
             raise ValueError(f"Invalid fab house for {name}")
         yield Board(sch, pcb, Path(name) / vendor)
+
+
+def rigid(repo):
+    return [b for b in boards(repo) if b.pcb.parent.name != "hinge-flex"]
+
+
+def adapt_for_nextpcb(repo):
+    """Turn a snapshot of the repo into the one NextPCB's packages are gated
+    and written from. The flexes stay with JLCPCB: NextPCB's thinnest is
+    0.1 mm, and the Rev B case bends 0.07."""
+    config = repo / "kforge.toml"
+    text = config.read_text()
+    ours = 'fab = "jlcpcb"\n'
+    if text.count(ours) != 2:
+        raise ValueError("kforge.toml: expected main and half-b to name jlcpcb")
+    config.write_text(text.replace(ours, 'fab = "nextpcb"\n'))
+    for board in rigid(repo):
+        subprocess.run([kicad_python(), NEXTPCB_VIAS, board.pcb], check=True)
 
 
 def gate(repo, board, stage):
@@ -86,10 +105,12 @@ def export(repo, board, out):
         print(f"{board.pcb.name}: {note}")
 
 
-def publish(repo, release):
+def publish(repo, release, nextpcb=False):
     if release.exists() or release.is_symlink():
         raise FileExistsError(release)
-    active = list(boards(repo))
+    if nextpcb:
+        adapt_for_nextpcb(repo)
+    active = list(rigid(repo) if nextpcb else boards(repo))
     for board in active:
         gate(repo, board, "fab")
     # Keep the staging area inside the isolated snapshot for Forge's manifest
@@ -99,6 +120,12 @@ def publish(repo, release):
     stage.mkdir(parents=True)
     for board in active:
         export(repo, board, stage / board.destination)
+        if nextpcb:
+            # Written from the redrilled board, so FAB-PACKAGE would call it a
+            # stale package of the board in the repo. Keep the record by
+            # another name.
+            folder = stage / board.destination
+            (folder / MANIFEST).rename(folder / "package-record.json")
     release.parent.mkdir(parents=True, exist_ok=True)
     stage.rename(release)
 
@@ -106,16 +133,22 @@ def publish(repo, release):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "layout", "fab", "publish"))
-    action = parser.parse_args().action
+    parser.add_argument("--nextpcb", action="store_true",
+                        help="plan or publish main and half-b for NextPCB instead")
+    args = parser.parse_args()
+    action, nextpcb = args.action, args.nextpcb
+    if nextpcb and action not in ("plan", "publish"):
+        parser.error("--nextpcb goes with plan or publish, which gates its own copy")
     if action in ("layout", "fab"):
         for board in boards(ROOT):
             gate(ROOT, board, action)
         return
 
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    release = RELEASES / commit
-    for board in boards(ROOT):
-        print(f"{board.pcb.name} -> {release / board.destination}", flush=True)
+    release = RELEASES / (f"{commit}-nextpcb" if nextpcb else commit)
+    for board in rigid(ROOT) if nextpcb else boards(ROOT):
+        folder = board.destination.with_name("nextpcb") if nextpcb else board.destination
+        print(f"{board.pcb.name} -> {release / folder}", flush=True)
     if action == "plan":
         return
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
@@ -130,7 +163,7 @@ def main():
         data = subprocess.check_output(["git", "archive", commit], cwd=ROOT)
         with tarfile.open(fileobj=io.BytesIO(data)) as archive:
             archive.extractall(snapshot, filter="data")
-        publish(snapshot, release)
+        publish(snapshot, release, nextpcb)
 
 
 if __name__ == "__main__":

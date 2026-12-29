@@ -27,6 +27,7 @@ The relay remains in schematic regression checks for reference. Rev B fabricatio
 - `mise run fab:plan` lists each layout, supplier and destination.
 - `mise run gate:layout` and `mise run gate:fab` check the active layouts. Generated `kforge:gate-*` tasks also find historical layouts.
 - `mise run fab` requires a clean checkout. It checks a temporary copy of the commit and stages all four packages before publishing under `hardware/releases/production/rev-b/<commit>/<board>/<supplier>/`. Existing releases are protected. Inspect the generated files and confirm the connector and flex drawings before ordering.
+- `mise run fab:nextpcb` does the same for main and half-b at NextPCB, in a folder of its own. It drills the vias 0.25 mm to suit. See [Ordering the boards from NextPCB instead](../docs/rev-b-order.md#ordering-the-boards-from-nextpcb-instead).
 
 The two rigid packages carry [snap-off rails](../docs/rev-b-order.md#snap-off-rails), which [`rails.py`](../scripts/rails.py) adds while the board is exported. The KiCad boards do not have them. Move a tab there if a part moves near one: the export refuses a tab beside a chip part.
 

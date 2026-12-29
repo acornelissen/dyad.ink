@@ -293,3 +293,17 @@ key = "VBUS"
 board = "hardware/main"
 because = "1.00 A at 10 K against the 1.05 A the charger can draw: about 11 K of rise at its maximum, on the 0.3 mm stretches the 0.5 mm widening could not reach. Charging runs at 300 mA today, about 500 mA planned (PWR-02, dip-lly.29)."
 date = "2026-12-29"
+
+[[override]]
+gate = "SRC-LIVE"
+key = "TYPE-C 16PFS 2JCB0.8-H7.45 IPX8"
+board = "hardware/main"
+because = "Only for a NextPCB package, whose parts are looked up at DigiKey and Mouser. LCSC has it: C3020051, 819 in stock on 2026-12-29. NextPCB bought LCSC-only parts for Rev A (dip-1cr). Confirm in its quote."
+date = "2026-12-29"
+
+[[override]]
+gate = "SRC-LIVE"
+key = "ZX-SH1.0-4PWT"
+board = "hardware/half-b"
+because = "Only for a NextPCB package, whose parts are looked up at DigiKey and Mouser. LCSC has it: C7430446, over 160,000 in stock on 2026-12-29. NextPCB bought LCSC-only parts for Rev A (dip-1cr). Confirm in its quote."
+date = "2026-12-29"

@@ -205,6 +205,10 @@ run = "uv run --only-group hardware python scripts/fab.py plan"
 description = "Gate and stage a clean Rev B commit, then publish its verified packages once"
 run = "uv run --only-group hardware python scripts/fab.py publish"
 
+[tasks."fab:nextpcb"]
+description = "Publish main and half-b for NextPCB, from a clean commit. The flexes stay with JLCPCB"
+run = "uv run --only-group hardware python scripts/fab.py publish --nextpcb"
+
 [tasks.step]
 description = "Export main as STEP for the Fusion fit check, into hardware/main/production/"
 run = """

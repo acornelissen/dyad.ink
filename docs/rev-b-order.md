@@ -104,6 +104,28 @@ JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capa
 
 **Fit check.** Measure seating and free length on the Rev B stack. The [Rev B sweep](rev-b-fdm.md#what-the-checks-establish) uses 20.5 mm. The model maintains the 2.10 mm bend target through the full sweep. Verify both insertion depths and cycle the hinge before ordering a batch. The 27 mm layout has no fit result for this case.
 
+## Ordering the boards from NextPCB instead
+
+JLCPCB remains the plan. This is the alternative for main and Half B if NextPCB sponsors them. Order the flex from JLCPCB either way: [NextPCB's thinnest](https://www.nextpcb.com/pcb-type/flexible-pcb) is 0.10 mm, and the Rev B case is designed for 0.07 mm.
+
+`mise run fab:nextpcb` writes both packages from a clean commit, under `hardware/releases/production/rev-b/<commit>-nextpcb/`. Never mix files from the two suppliers' packages.
+
+| | JLCPCB | NextPCB |
+| --- | --- | --- |
+| Vias | 0.45 mm, drilled 0.3 mm | 0.45 mm, drilled 0.25 mm |
+| Parts list | LCSC numbers | Manufacturer and part number, `bom.xlsx` |
+| Placement angles | Corrected for its part library | KiCad's own, `cpl.xlsx` |
+
+NextPCB [asks for](https://www.nextpcb.com/pcb-capabilities) 0.0889 mm of copper round a via. A 0.3 mm drill leaves 0.075 mm and a 0.25 mm drill leaves 0.10 mm. Copper, outline, rails, parts and positions are the same in both.
+
+Use the rigid board settings [above](#quote-settings), with 1 oz outer copper, tented vias and green solder mask. Ask NextPCB to confirm:
+
+- **Parts.** It will buy J1 on main (SHOU HAN, LCSC C3020051) and J4 on Half B (Megastar, LCSC C7430446) from LCSC. DigiKey and Mouser do not list either. No substitutes without asking.
+- **Hinge connector.** It will buy FH34D-30S-0.5SH(50). Mouser had 10,487 and DigiKey 4,662 on 29 December 2026. The ones pre-ordered at JLCPCB cannot be used here.
+- **Rails.** It will use the rails in the Gerbers and add none. Ask for the panel drawing before production. Rev A's V-score ran along the edge where the side switches overhang.
+- **USB-C.** It will solder J1's four shell legs, and its cutter fits the 1.10 mm reliefs in the notch.
+- **DSBGA parts.** It will check the orientation of U2 and U11 on main, which cannot be seen once they are fitted.
+
 ## Cost and acceptance
 
 The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
