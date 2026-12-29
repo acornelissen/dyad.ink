@@ -16,7 +16,7 @@ from kforge.board.fab import cpl_rows
 from kforge.board.package import packages
 from kforge.kicad import kicad_cli
 from kforge.model.from_pcb import load_pcb
-from scripts import fab
+from scripts import fab, rails
 
 
 @pytest.fixture(scope="module", params=["main", "half-b"])
@@ -89,3 +89,38 @@ def test_railed_board_passes_kicads_rules(package, tmp_path):
     finally:
         for path in board.pcb.parent.glob("railed.*"):
             path.unlink()
+
+
+def test_tabs_meet_jlcpcbs_mouse_bite_rule():
+    # jlcpcb.com/capabilities/pcb-capabilities, "Mouse bites Panel", read
+    # 2026-12-29: a tab with snap holes is at least 5 mm wide, its holes 0.5
+    # to 0.8 mm, 0.2 to 0.3 mm apart.
+    assert rails.NECK >= 5.0
+    assert 0.5 <= rails.BITE <= 0.8
+    assert 0.2 <= rails.PITCH - rails.BITE <= 0.3 + 1e-9
+
+
+def flashes(out, layer, size):
+    """Where a layer flashes a round aperture of this diameter."""
+    rows, current, found = plotted(out, layer).splitlines(), None, set()
+    tools = {m[1] for r in rows if (m := re.match(rf"%ADD(\d+)C,{size}\*%", r))}
+    for row in rows:
+        if m := re.match(r"D(\d+)\*", row):
+            current = m[1]
+        elif current in tools and (m := re.match(r"X(-?\d+)Y(-?\d+)D03\*", row)):
+            found.add((int(m[1]) / 1e6, int(m[2]) / 1e6))
+    return found
+
+
+def test_rails_carry_fiducials(package):
+    # jlcpcb.com/capabilities/pcb-capabilities, "Mouse bites Panel": 1 mm,
+    # centred 3.85 mm from the panel's edge; the usual 2 mm mask opening.
+    # Three, so the board has one way round.
+    _, _, out = package
+    xs = [int(x) / 1e6 for x in re.findall(r"^X(-?\d+)Y", plotted(out, "Edge_Cuts"), re.M)]
+    from_edge = {at: min(at[0] - min(xs), max(xs) - at[0])
+                 for at in flashes(out, "F_Cu", "1.000000")}
+    on_rails = {at for at, inset in from_edge.items() if inset < rails.RAIL}
+    assert len(on_rails) == 3
+    assert all(from_edge[at] == pytest.approx(3.85, abs=0.01) for at in on_rails)
+    assert on_rails <= flashes(out, "F_Mask", "2.000000")

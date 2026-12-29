@@ -4,7 +4,8 @@ JLCPCB's Standard assembly needs 5 mm rails. It does not say how it joins
 its own to a single board, and Rev A's were V-scored along the edge where the
 side switches overhang (dip-2o2). These are drawn in the outline instead, so
 the order needs no instruction: 5 mm down each long side, over a 2 mm routed
-gap, held by tabs with a row of 0.5 mm holes. The top and bottom stay clear
+gap, held by tabs with a row of 0.5 mm holes, with the tooling holes
+and fiducials the assembly line looks for. The top and bottom stay clear
 for SW1 and the USB-C. The board's own outline, parts and origin do not move,
 so the BOM and placement file are the board's own.
 
@@ -16,23 +17,33 @@ from pathlib import Path
 
 GAP = 2.0  # a routed slot, its ends full rounds
 RAIL = 5.0
-NECK = 3.0  # a tab at its narrowest; the round slot ends widen it by GAP
-BITE, PITCH, BITES = 0.5, 0.8, 5
+# A tab at its narrowest; the round slot ends widen it by GAP. JLCPCB's least
+# for a tab with snap holes, which it wants 0.5 to 0.8 across, 0.2 to 0.3 apart.
+NECK = 5.0
+BITE, PITCH, BITES = 0.5, 0.8, 7
 # The holes sit this far outside the edge, so what is left of a snapped tab
 # stands under the 0.5 mm between board and case.
 BITE_OUT = 0.1
 TOOLING = 2.0
+# For the assembly line's camera: 1 mm copper in a 2 mm opening, centred this
+# far in from the panel's edge. One corner goes without, so a panel turned
+# round is seen to be.
+FIDUCIAL, FIDUCIAL_OPENING, FIDUCIAL_IN = 1.0, 2.0, 3.85
+FIDUCIAL_FROM_END = 12.0
 PART_CLEARANCE = 0.5  # along the edge, from a tab's root to a courtyard
 EDGE_BAND = 2.0  # parts within this of the edge count
 # Snapping a tab strains the board beside it, which cracks chip parts and
-# their joints. A socket, a fiducial or a test pad does not mind.
+# their joints. A fiducial or a test pad does not mind, nor does a socket, so
+# long as none of its signal pads is beside the neck.
 TOLERANT = ("J", "FID", "TP")
 
 # Tab centres, y on the KiCad page, clear of the parts near each edge.
 # Half B's cell cutout is filled: the right rail alone would hang from the
-# lower half. `cutout` holds the filler to the arm beside the cell.
+# lower half. `cutout` holds the filler to the arm beside the cell. Main's
+# lowest on the right is beside J2's unused DAT1 and its ground tab, between
+# D0 and R2.
 TABS = {
-    "main": {"left": (45, 70, 94), "right": (58.5, 79, 126)},
+    "main": {"left": (45, 70, 94), "right": (58.5, 79, 132.3)},
     "half-b": {"left": (60, 78, 114, 134), "right": (126, 138), "cutout": (45, 75)},
 }
 
@@ -85,6 +96,32 @@ def add(path, out):
         board.Add(part)
         part.SetPosition(at(x, y))
 
+    def fiducial(x, y):
+        part = pcbnew.FOOTPRINT(board)
+        holes.append(part)
+        part.SetReference(f"RAIL{len(holes)}")
+        part.Reference().SetVisible(False)
+        part.SetAttributes(
+            pcbnew.FP_EXCLUDE_FROM_BOM
+            | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+            | pcbnew.FP_BOARD_ONLY
+        )
+        pad = pcbnew.PAD(part)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+        pad.SetProperty(pcbnew.PAD_PROP_FIDUCIAL_GLBL)
+        pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(VECTOR2I(FromMM(FIDUCIAL), FromMM(FIDUCIAL)))
+        opening = FromMM((FIDUCIAL_OPENING - FIDUCIAL) / 2)
+        pad.SetLocalSolderMaskMargin(opening)
+        pad.SetLocalClearance(opening)
+        layers = pcbnew.LSET()
+        layers.AddLayer(pcbnew.F_Cu)
+        layers.AddLayer(pcbnew.F_Mask)
+        pad.SetLayerSet(layers)
+        part.Add(pad)
+        board.Add(part)
+        part.SetPosition(at(x, y))
+
     def side(x):
         """The one straight edge that runs down x: (shape, top, bottom)."""
         found = [
@@ -111,6 +148,21 @@ def add(path, out):
             for part in board.GetFootprints():
                 box = part.GetCourtyard(pcbnew.F_CrtYd).BBox()
                 if part.GetReference().startswith(TOLERANT):
+                    for pad in part.Pads():
+                        pad_box = pad.GetBoundingBox()
+                        near = pad_box.GetRight() if out_dir > 0 else pad_box.GetLeft()
+                        if (
+                            pad.GetNetname() not in ("", "GND")
+                            and not pad.GetNetname().startswith("unconnected-")
+                            and part.GetReference().startswith("J")
+                            and abs(ToMM(near) - x) < EDGE_BAND
+                            and ToMM(pad_box.GetTop()) < y + NECK / 2
+                            and ToMM(pad_box.GetBottom()) > y - NECK / 2
+                        ):
+                            raise ValueError(
+                                f"{name}: tab at {y} is beside "
+                                f"{part.GetReference()}.{pad.GetNumber()}"
+                            )
                     continue
                 if not part.GetCourtyard(pcbnew.F_CrtYd).OutlineCount():
                     continue
@@ -185,6 +237,10 @@ def add(path, out):
     for x in (left - GAP - RAIL / 2, right + GAP + RAIL / 2):
         for y in (top + RAIL, bottom - RAIL):
             hole(x, y, TOOLING)
+    outer_left, outer_right = left - GAP - RAIL, right + GAP + RAIL
+    fiducial(outer_left + FIDUCIAL_IN, top + FIDUCIAL_FROM_END)
+    fiducial(outer_left + FIDUCIAL_IN, bottom - FIDUCIAL_FROM_END)
+    fiducial(outer_right - FIDUCIAL_IN, bottom - FIDUCIAL_FROM_END)
 
     # Not refilled: the pours keep the shape the gates checked.
     if not pcbnew.SaveBoard(str(out), board):
