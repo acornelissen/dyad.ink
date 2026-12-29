@@ -75,3 +75,26 @@ def test_flex_end_has_one_coverlay_window():
     assert (x, across) == (0, 17.0)
     assert (y - along / 2, y + along / 2) == pytest.approx((-0.25, 1.60))
     assert len([p for p in found if p[5] == {"F.Cu"}]) == 30
+
+
+def test_flex_outer_fingers_stand_off_the_lock_notch():
+    # JLCPCB cuts gold fingers back to 0.2 from the flex's edge
+    # (flex-pcb-capabilities, read 2026-12-29). The FH34D's notch is 0.70
+    # deep (HINGE_FLEX_NOTCH) in a tip 16.5 wide, so its floor is 7.55 from
+    # the centre line. Only the outer flank of fingers 1 and 30 gives way.
+    copper = {p[0]: p[1:5] for p in pads("FPC_Fingers_30P_P0.50_FH34D") if p[5] == {"F.Cu"}}
+    for number, side in (("1", 1), ("30", -1)):
+        x, _, across, _ = copper[number]
+        assert side * x + across / 2 == pytest.approx(7.55 - 0.20)
+        assert side * x - across / 2 == pytest.approx(7.25 - 0.15)
+    assert all(copper[str(n)][2] == 0.3 for n in range(2, 30))
+
+
+def test_usb_c_pads_stand_off_the_notch():
+    # JLCPCB: copper 0.2 from a routed edge. The notch's end is at y -1.65
+    # and the leads run 0.80 from the shell's rear at -1.50, so each still
+    # covers 0.45 of its pad.
+    signal = [p for p in pads("USB-C-SMD_SHOUHAN_TYPE-C-16PFS-2JCB0.8-H7.45") if p[0] != "0"]
+    assert len(signal) == 12
+    for _, _, y, _, along, _ in signal:
+        assert (y - along / 2, y + along / 2) == pytest.approx((-2.65, -1.85))

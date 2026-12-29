@@ -18,7 +18,7 @@ def finish(path):
         for number in ("1", "30"):
             pad = footprint.FindPadByNumber(number)
             center = pad.GetPosition()
-            if sorted((pad.GetSizeX(), pad.GetSizeY())) != [FromMM(0.30), FromMM(1.30)]:
+            if sorted((pad.GetSizeX(), pad.GetSizeY())) != [FromMM(0.25), FromMM(1.30)]:
                 raise ValueError(f"Unexpected FH34D pad at {ref}.{number}")
             heel = pcbnew.VECTOR2I(center.x + sign * FromMM(0.65), center.y)
             ends = []

@@ -148,97 +148,6 @@ because = "Meant: J4 (ZX-SH1.0-4PWT) mates into its notch in the cut edge (dip-l
 date = "2026-12-12"
 
 [[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND:2621745f"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND:775d998c"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:VBUS:9790f470"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_CC1:8788274d"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DP:31747d46"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DN:9c3f9662"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:unconnected-(J1-SBU1-PadA8):e29620ba"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND:5d7b004b"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:VBUS:bff06006"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_CC2:81370110"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DP:88c78f24"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:USB_DN:606d31a0"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:unconnected-(J1-SBU2-PadB8):7b244a34"
-board = "hardware/main"
-because = "Rev B J1 (SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, C3020051) sits in its board-edge notch as the manufacturer's recommended layout draws it (drawing A0, 2021-10-27): the signal pads run flush to the notch's end and the shell pads straddle its sides, so each touches the edge (0.000). main.kicad_dru's J1 rule clears J1's copper that only comes near the edge; KiCad flags a pad touching it whatever the rule. Checked against the drawing 2026-12-29, when the notch gained the side and corner reliefs it draws (dip-lly.27)."
-date = "2026-12-13"
-
-[[override]]
 gate = "FP-KLC"
 key = "FPC_Fingers_30P_P0.50_FH34SRJ.kicad_mod:model"
 board = "hardware/hinge-flex"
@@ -356,34 +265,6 @@ key = "H3"
 board = "hardware/half-b"
 because = "M2 mounting hole (dip-lly.1): the courtyard is the ISO 7380 head's outline, no part to break off; the plated pad keeps 0.6 mm from the routed edge. Set 2.35 mm in so the head clears the panel"
 date = "2026-12-14"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND_1:02131a2a"
-board = "hardware/hinge-flex"
-because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
-date = "2026-12-24"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:FL_WARM_RET:0610e35c"
-board = "hardware/hinge-flex"
-because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
-date = "2026-12-24"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:FL_WARM_RET:d5eead5c"
-board = "hardware/hinge-flex"
-because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
-date = "2026-12-24"
-
-[[override]]
-gate = "PCB-DRC"
-key = "copper_edge_clearance:GND_1:3912caad"
-board = "hardware/hinge-flex"
-because = "FH34D gold fingers 1 and 30 retain Hirose's geometry (catalogue p10). Minimum notch clearance is 0.12 mm. Tracks clear 0.30 mm. This local exception requires written JLCPCB approval without pad trimming before order (docs/schematic.md VERIFY 30)."
-date = "2026-12-24"
 
 [[override]]
 gate = "FP-KLC"

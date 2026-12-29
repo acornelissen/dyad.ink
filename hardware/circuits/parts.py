@@ -171,9 +171,10 @@ def test_pad(*, ref):
 def usb_c(*, ref):
     """Rev B (dip-lly.8): SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, mid-mount for a
     0.8 mm board, its 2.50 mm nose standing past the board edge so it meets
-    the case's outer face. Drawing (2021-10-27): notch 10.20 wide, 4.95 deep;
-    signal pads 1.00 long from the notch's inner edge. easyeda's land kept
-    for its notched shell pads; its pins renumbered to Rev A's (A1B12, B4A9,
+    the case's outer face. Drawing (2021-10-27): notch 10.20 wide, 4.95 deep
+    (10.40 on our board, for JLCPCB's regular outline);
+    signal pads 1.00 long from the notch's inner edge, trimmed here with the
+    shell pads to stand 0.20 off it. easyeda's pins renumbered to Rev A's (A1B12, B4A9,
     one shell pin 0 named SHIELD) so the golden netlist holds."""
     return _part("dyadink", "TYPE-C16PFS2JCB0.8-H7.45IPX8", value="TYPE-C 16PFS 2JCB0.8-H7.45",
                  footprint="dyadink:USB-C-SMD_SHOUHAN_TYPE-C-16PFS-2JCB0.8-H7.45",

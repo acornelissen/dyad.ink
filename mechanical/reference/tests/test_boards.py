@@ -41,13 +41,13 @@ def test_main_board_has_the_usb_c_notch():
     # recommended PCB layout: 9.24 wide, and 2.10 + 4.60 = 6.70 deep from
     # the PCB edge, its face flush with the edge. Rev B: SHOU HAN TYPE-C
     # 16PFS 2JCB0.8-H7.45 IPX8 (C3020051) drawing: 10.20 wide, 4.95 deep,
-    # its face 2.50 past the edge.
+    # opened to 10.40 so JLCPCB's ordinary +/-0.2 outline still passes it.
     from build123d import Vector
 
     outline = model.board_outline("A")
     inset = p.MIN_WALL + p.BOARD_TO_WALL
     cx = p.USB_NOTCH_CENTRE_X
-    width, depth = (10.20, 4.95) if p.REV_B else (9.24, 6.70)
+    width, depth = (10.40, 4.95) if p.REV_B else (9.24, 6.70)
     assert (p.USB_NOTCH_WIDTH, p.USB_NOTCH_DEPTH) == pytest.approx((width, depth))
 
     def inside(x, y):

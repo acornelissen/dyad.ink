@@ -22,7 +22,6 @@ hardware = [
     "pyyaml>=6",
     "kicad-forge==0.8.1",
     "skidl==2.3.0",
-    "reportlab>=4.4,<5",
 ]
 mechanical = [
     "pytest>=8",

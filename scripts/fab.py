@@ -1,7 +1,6 @@
 """Gate the active Rev B set and publish one immutable, complete local release."""
 import argparse
 import io
-import json
 import subprocess
 import tarfile
 import tempfile
@@ -10,13 +9,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from kforge.board.fab import STIFFENER_NAME, export_fab
-from kforge.board.package import MANIFEST, packages, write_manifest
+from kforge.board.package import packages
 from kforge.config import board_config, board_names
-
-if __package__:
-    from . import flex_drawing
-else:
-    import flex_drawing
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_PATH = Path("hardware/releases/production/rev-b")
@@ -53,10 +47,10 @@ def gate(repo, board, stage):
 
 
 def export(repo, board, out):
+    flex = board.pcb.parent.name == "hinge-flex"
     report = export_fab(board.pcb, out, repo=repo)
     if not any(p.folder == out and p.state == "current" for p in packages(repo, board.pcb)):
         raise ValueError(f"{board.pcb}: missing or stale package manifest")
-    flex = board.pcb.parent.name == "hinge-flex"
     if not flex and (not report.bom_lines or not report.placed):
         raise ValueError(f"{board.pcb}: missing BOM or placements")
     # KiCad uses both Protel and .gbr extensions. Check the actual layer stems.
@@ -69,18 +63,6 @@ def export(repo, board, out):
                    for n in archive.namelist() if not n.endswith((".drl", ".gbrjob"))}
         if plotted != expected or archive.testzip() is not None:
             raise ValueError(f"{board.pcb}: check Gerbers, differing layers {plotted ^ expected}")
-        if board.pcb.stem == flex_drawing.BOARD:
-            pdf = out / flex_drawing.PDF
-            flex_drawing.generate(archive, pdf)
-            # Retain the inputs recorded by Forge before plotting. Include
-            # the drawing in the package digest without editing the ZIP.
-            original = json.loads((out / MANIFEST).read_text())
-            # Keep every file kforge wrote (gerbers.zip, assembly.md, ...).
-            files = [out / name for name in original["files"] if name != pdf.name]
-            write_manifest(out, board.pcb, [*files, pdf], before=original)
-            if not any(p.folder == out and p.state == "current" for p in packages(repo, board.pcb)):
-                raise ValueError("Drawing package failed manifest verification")
-            print(f"Generated {board.destination / pdf.name}")
     for note in report.notes:
         print(f"{board.pcb.name}: {note}")
 
@@ -104,19 +86,8 @@ def publish(repo, release):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "layout", "fab", "publish", "drawing"))
+    parser.add_argument("action", choices=("plan", "layout", "fab", "publish"))
     action = parser.parse_args().action
-    if action == "drawing":
-        board = next(b for b in boards(ROOT) if b.pcb.stem == flex_drawing.BOARD)
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "plot"
-            export_fab(board.pcb, out, repo=ROOT)
-            with ZipFile(out / "gerbers.zip") as archive:
-                flex_drawing.generate(archive, out / flex_drawing.PDF)
-            target = board.pcb.parent / flex_drawing.PDF
-            target.write_bytes((out / flex_drawing.PDF).read_bytes())
-            print(target)
-        return
     if action in ("layout", "fab"):
         for board in boards(ROOT):
             gate(ROOT, board, action)

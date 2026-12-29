@@ -154,11 +154,9 @@ def test_j4_mates_at_the_notch_end_facing_the_spine():
     assert place["y"] == pytest.approx((y0 + y1) / 2, abs=0.005)
 
 
-def test_usb_c_signal_pads_start_at_the_notch_end():
-    # C3020051 drawing, recommended layout: the signal pads run 1.00 from
-    # the notch's end, flush with it. In the footprint their inner ends are
-    # 1.65 below J1's origin (pads at -2.15, 1.00 long), so the origin sits
-    # 1.65 short of the notch end.
+def test_usb_c_origin_sits_where_the_notch_puts_it():
+    # C3020051 drawing, recommended layout: the notch's end is 1.65 behind
+    # J1's origin. The pads start 0.2 past it (hardware/tests/test_apertures).
     import tomllib
     from pathlib import Path
 
@@ -166,35 +164,62 @@ def test_usb_c_signal_pads_start_at_the_notch_end():
     assert place["y"] + 1.65 == pytest.approx(INSET + p.USB_NOTCH_DEPTH, abs=0.005)
 
 
+# J1's shell in the board view, from its centre line and the board edge
+# (C3020051 drawing A0): 10.00 +/-0.15 wide, its rear 3.00 behind its bumps,
+# which the layout centres 1.80 from the edge.
+SHELL_HALF, SHELL_REAR = 10.00 / 2, 1.80 + 3.00
+OUTLINE_TOLERANCE = 0.2  # JLCPCB's regular routed outline, no extra charge
+
+
+def test_usb_c_shell_passes_a_notch_cut_to_the_regular_tolerance():
+    assert p.USB_NOTCH_WIDTH - OUTLINE_TOLERANCE >= 2 * SHELL_HALF + 0.15
+    # The maker's own opening over the bumps is 10.95.
+    assert p.USB_SIDE_RELIEF_ACROSS - OUTLINE_TOLERANCE >= 10.95
+
+
+def test_usb_c_notch_needs_no_cutter_under_one_millimetre():
+    # JLCPCB's narrowest routed slot is 1.0, so every inner radius takes it.
+    for diameter in (p.USB_SIDE_RELIEF_DIAMETER, p.USB_CORNER_RELIEF_DIAMETER):
+        assert diameter >= 1.0
+    radii = [e.radius for e in model.board_outline("A").edges() if e.geom_type.name == "CIRCLE"]
+    assert min(radii) >= 0.5
+
+
 @pytest.mark.parametrize("side", [-1, 1])
 def test_usb_c_side_bumps_clear_the_notch(side):
     # C3020051 drawing: the shell is 10.80 over two side bumps 0.50 long with
     # half-round ends, which reach 0.40 below the lead plane, inside the
-    # board. The recommended layout opens the 10.20 notch to 10.95 at a 0.65
-    # half-round each side, centred 1.80 from the PCB edge (dip-lly.27).
+    # board (dip-lly.27). Its layout leaves 0.075 round each bump; keep that.
     board = model.board_outline("A")
     cx, y = p.USB_NOTCH_CENTRE_X, INSET + 1.80
-    for deg in range(-90, 91, 15):  # the bump's outline: R0.25 about 5.15
+    for deg in range(-90, 91, 15):  # the bump's outline, R0.25 about 5.15
         a = math.radians(deg)
-        bump = Vector(cx + side * (5.15 + 0.25 * math.cos(a)), y + 0.25 * math.sin(a), 0)
+        reach = 0.25 + 0.075
+        bump = Vector(cx + side * (5.15 + reach * math.cos(a)), y + reach * math.sin(a), 0)
         assert not board.is_inside(bump)
-    assert not board.is_inside(Vector(cx + side * 5.46, y, 0))
-    assert board.is_inside(Vector(cx + side * 5.49, y, 0))
-    for dy in (-0.34, 0.34):
-        assert board.is_inside(Vector(cx + side * 5.12, y + dy, 0))
 
 
 @pytest.mark.parametrize("side", [-1, 1])
-def test_usb_c_notch_has_the_drawings_inner_corner_reliefs(side):
-    # The rear of the shell fills the notch to its end, so a cutter's corner
-    # radius would foul it. The drawing relieves each inner corner with a
-    # 0.50 circle on the end wall, tangent to the notch's side.
+def test_usb_c_solder_legs_keep_the_board_under_them(side):
+    # The legs are 0.80 wide and 11.80 across the pair, 2.30 and 3.70 from
+    # the shell's rear: the left one 0.70 into the board from its bump, the
+    # right one 0.70 toward the edge. Only the tip of a relief may reach one.
     board = model.board_outline("A")
-    cx, end = p.USB_NOTCH_CENTRE_X, INSET + p.USB_NOTCH_DEPTH
-    assert not board.is_inside(Vector(cx + side * 4.85, end + 0.24, 0))
-    assert board.is_inside(Vector(cx + side * 4.85, end + 0.26, 0))
-    assert board.is_inside(Vector(cx + side * 4.55, end + 0.05, 0))
-    assert board.is_inside(Vector(cx + side * 5.15, end + 0.05, 0))
+    cx, y = p.USB_NOTCH_CENTRE_X, INSET + 1.80 - side * 0.70
+    for dx in (5.25, 5.55, 5.85):
+        for dy in (-0.36, 0, 0.36):
+            assert board.is_inside(Vector(cx + side * dx, y + dy, 0))
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_usb_c_shell_corners_clear_the_cutters_radius(side):
+    # The shell's square rear corners stand 0.15 off the notch's end, where a
+    # cutter would leave its radius. The maker relieves each inner corner
+    # with a circle on the end wall, tangent to the side; so does this.
+    board = model.board_outline("A")
+    corner = Vector(p.USB_NOTCH_CENTRE_X + side * SHELL_HALF, INSET + SHELL_REAR, 0)
+    assert not board.is_inside(corner)
+    assert board.distance_to(corner) >= 0.15
 
 
 def test_usb_c_sits_between_the_fpc_notch_and_the_fore_edge():
@@ -256,16 +281,18 @@ def test_rev_b_flex_fingers_sit_on_each_connector_centre_line(length):
 @pytest.mark.parametrize("length", [20.5, 27.0])
 def test_rev_b_flex_ends_have_the_fh34d_notches(length):
     # Hirose FH34 catalogue p10 (dip-lly.25): each side of each tip is cut
-    # 0.73 deep from 0.65 to 1.17 back from the tip, for the FH34D's lock
-    # contacts; the ear between the notch and the tip stays.
+    # 0.73 +/-0.05 deep from 0.65 to 1.17 back from the tip, for the FH34D's
+    # lock contacts; the ear between the notch and the tip stays. 0.70 leaves
+    # JLCPCB's 0.2 from the outer finger to the edge.
+    assert p.HINGE_FLEX_NOTCH[0] == pytest.approx(0.73, abs=0.05)
     face = model.hinge_flex_outline(length)
     w = p.HINGE_FLEX_WIDTH
     jog = p.HINGE_CONN_Y["A"] - p.HINGE_CONN_Y["B"]
     mid = (0.65 + 1.17) / 2
     for x, y0 in [(mid, 0.0), (length - mid, jog)]:
         for y, inward in [(y0, 1), (y0 + w, -1)]:
-            assert not face.is_inside(Vector(x, y + inward * 0.73 / 2))  # notch
-            assert face.is_inside(Vector(x, y + inward * 0.9))  # past its floor
+            assert not face.is_inside(Vector(x, y + inward * 0.68))  # notch
+            assert face.is_inside(Vector(x, y + inward * 0.72))  # past its floor
             assert face.is_inside(Vector(0.4 if x < 2 else length - 0.4, y + inward * 0.3))  # ear
             assert face.is_inside(Vector(1.5 if x < 2 else length - 1.5, y + inward * 0.3))  # behind it
 

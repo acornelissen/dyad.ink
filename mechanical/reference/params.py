@@ -279,20 +279,25 @@ USB_NOTCH_DEPTH = 2.10 + 4.60
 USB_NOTCH_CENTRE_X = 10.0
 if REV_B:
     # Rev B's J1 is the SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45 IPX8 (LCSC
-    # C3020051, dip-lly.8). Its drawing's recommended PCB layout: a notch
-    # 10.20 wide and 4.95 deep, the face 2.50 past the board edge.
-    USB_NOTCH_WIDTH = 10.20
+    # C3020051, dip-lly.8). Its drawing recommends a notch 10.20 wide and 4.95
+    # deep, with 0.65 half-rounds opening its sides to 10.95 across for the
+    # shell's bumps, and 0.50 circles at its inner corners (dip-lly.27).
+    # JLCPCB routes with nothing finer than a 1.0 cutter and holds an outline
+    # to +/-0.2, so those would need drilling and a paid tolerance. The same
+    # features are opened here to what the ordinary process makes: every inner
+    # radius takes the 1.0 cutter, and the notch cut 0.2 tight still passes
+    # the shell, 10.00 +/-0.15 wide and 10.80 over the bumps.
+    USB_NOTCH_WIDTH = 10.40
     USB_NOTCH_DEPTH = 4.95
-    # The same layout relieves the notch in four places (dip-lly.27). Each
-    # side is opened to 10.95 across by a 0.65 half-round, 1.80 from the PCB
-    # edge, for the shell's side bumps: 10.80 over them, 0.40 below the leads.
-    # Each inner corner has a 0.50 circle on the notch's end wall, tangent to
-    # its side: drawn, not dimensioned, so read off the PDF's own vectors,
-    # which scale to the printed 10.20, 4.95, 10.95 and 0.65 within 0.001.
-    USB_SIDE_RELIEF_DIAMETER = 0.65
-    USB_SIDE_RELIEF_ACROSS = 10.95
-    USB_SIDE_RELIEF_FROM_EDGE = 1.80
-    USB_CORNER_RELIEF_DIAMETER = 0.50
+    USB_SIDE_RELIEF_DIAMETER = 1.10
+    USB_SIDE_RELIEF_ACROSS = 11.20
+    # The bumps stay 1.80 from the edge. A solder leg starts 0.30 from each
+    # bump's centre line: on the board side on the left, on the edge side on
+    # the right. Each relief is centred 0.20 away from its leg, so the leg
+    # keeps its board.
+    USB_BUMP_FROM_EDGE = 1.80
+    USB_SIDE_RELIEF_SHIFT = 0.20
+    USB_CORNER_RELIEF_DIAMETER = 1.10
     # Its face stands 2.65 past the board edge. The 7.45 shell less the 4.95
     # notch is 2.50, but the drawing puts the bumps 3.00 from the shell's rear
     # and the reliefs 3.15 from the notch's end, so a seated part stands 0.15
@@ -373,7 +378,7 @@ HINGE_FLEX_TIP_RADIUS = 0.2  # Hirose FH34 catalogue p8: R0.2 +/-0.1 on the tip 
 # Rev B's FH34D-30S (dip-lly.25): a notch in each side of each tip for the
 # connector's lock contacts, (depth, from the tip, to the tip), its corners
 # R0.1 (Hirose FH34 catalogue p10, the FH34D's recommended FPC).
-HINGE_FLEX_NOTCH = (0.73, 0.65, 1.17) if REV_B else None
+HINGE_FLEX_NOTCH = (0.70, 0.65, 1.17) if REV_B else None
 HINGE_FLEX_NOTCH_RADIUS = 0.1
 # JLCPCB single-layer flex, 25 um PI, 0.5 oz copper, 12.5/15 um coverlay: 0.07 mm (order form, 2026-11-05; dip-3jm.23).
 # Rev A's 36 mm flexes are NextPCB's 0.1 mm build (dip-0qh).

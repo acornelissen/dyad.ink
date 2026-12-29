@@ -1,0 +1,8 @@
+(version 1)
+# JLCPCB flex (jlcpcb.com/capabilities/flex-pcb-capabilities, read
+# 2026-12-29): copper to the edge or a slot 0.3 mm, which the project's edge
+# clearance carries, but gold fingers 0.2 mm; it cuts back a finger that
+# comes closer. Fingers 1 and 30 stand 0.2 from the FH34D's lock notches.
+(rule "Gold fingers to the edge, JLCPCB flex"
+  (constraint edge_clearance (min 0.2mm))
+  (condition "A.Type == 'Pad' && (A.memberOfFootprint('P1') || A.memberOfFootprint('P2'))"))

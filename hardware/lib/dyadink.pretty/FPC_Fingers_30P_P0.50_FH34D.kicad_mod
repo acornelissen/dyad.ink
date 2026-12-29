@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Contact end of a 30-way 0.5 mm FPC for Hirose FH34D-30S-0.5SH, the tab-lock FH34 (dip-lly.25). Hirose FH34 catalogue p10: width G 16.5, contacts 0.3 at 0.5 pitch, first contact centre 1.0 from each side, a notch 0.73 deep from 0.65 to 1.17 back from the tip in each side (drawn in the board outline, from the model), one coverlay window across the whole width, 1.5 +/-0.3 from the tip (1.60 here, and 0.25 past the tip and sides), stiffener 2.5 +/-0.3 on the back, 0.3 +/-0.03 thick at the contacts. Copper starts 0.3 from the tip (JLCPCB flex: copper to edge >= 0.3). The notch stands 0.12 from fingers 1 and 30, under that 0.3: Hirose's land, kept for JLCPCB to confirm (Albert, 2026-12-18). Origin at the tip centre; the flex runs towards +y.")
+	(descr "Contact end of a 30-way 0.5 mm FPC for Hirose FH34D-30S-0.5SH, the tab-lock FH34 (dip-lly.25). Hirose FH34 catalogue p10: width G 16.5, contacts 0.3 at 0.5 pitch, first contact centre 1.0 from each side, a notch 0.73 +/-0.05 deep (0.70 here) from 0.65 to 1.17 back from the tip in each side (drawn in the board outline, from the model), one coverlay window across the whole width, 1.5 +/-0.3 from the tip (1.60 here, and 0.25 past the tip and sides), stiffener 2.5 +/-0.3 on the back, 0.3 +/-0.03 thick at the contacts. Copper starts 0.3 from the tip (JLCPCB flex: copper to edge >= 0.3). Fingers 1 and 30 are 0.25 wide, trimmed 0.05 on the outer flank, so they stand 0.2 from the notch: JLCPCB cuts back a gold finger that comes closer (Albert, 2026-12-29). Origin at the tip centre; the flex runs towards +y.")
 	(attr smd exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 	(property "Reference" "REF**"
 		(at 0 4 0)
@@ -85,8 +85,8 @@
 		(uuid "7cc7479d-85e2-4820-901e-f9e97d835f7f")
 	)
 	(pad "1" smd rect
-		(at 7.25 0.95)
-		(size 0.3 1.3)
+		(at 7.225 0.95)
+		(size 0.25 1.3)
 		(layers "F.Cu")
 		(uuid "f84a7911-7028-4ed7-b389-69f894002649")
 	)
@@ -259,8 +259,8 @@
 		(uuid "eb217524-ffd5-4044-91fa-9ccb75fc606c")
 	)
 	(pad "30" smd rect
-		(at -7.25 0.95)
-		(size 0.3 1.3)
+		(at -7.225 0.95)
+		(size 0.25 1.3)
 		(layers "F.Cu")
 		(uuid "22ba038a-3002-4736-bb47-977e0678c347")
 	)

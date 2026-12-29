@@ -80,6 +80,11 @@ def test_main_placement_origins():
         assert (row["Layer"], row["Rotation"]) == ("Top", "0")
         assert float(row["Mid X"]) == pytest.approx(part.x_mm, abs=0.00005)
         assert float(row["Mid Y"]) == pytest.approx(-part.y_mm + dy, abs=0.00005)
+    # J1's signal pads are trimmed back from its notch, so their centres say
+    # nothing about its seat. Its shell pads and lead ends put EasyEDA's
+    # origin within 0.02 of ours.
+    assert float(rows["J1"]["Mid X"]) == pytest.approx(design.parts["J1"].x_mm, abs=0.02)
+    assert float(rows["J1"]["Mid Y"]) == pytest.approx(-design.parts["J1"].y_mm, abs=0.02)
 
 
 @pytest.mark.parametrize("length", [20.5, 27])
@@ -91,7 +96,7 @@ def test_fh34d_outer_tracks_meet_the_finger_heels(length):
         part = board.parts[ref]
         for number in ("1", "30"):
             pad = next(p for p in part.lands if p.number == number)
-            assert (pad.size_x_mm, pad.size_y_mm) == (0.30, 1.30)
+            assert (pad.size_x_mm, pad.size_y_mm) == (0.25, 1.30)
             assert pad.y_mm == 0.95
             tracks = [t for t in board.tracks if t.net == pad.net]
             assert len(tracks) == 3
