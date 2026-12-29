@@ -2,7 +2,7 @@
 
 [Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
 
-**Both boards are routed and quoted. No order has been placed.** Order only from release `3f59e6a8ef7d5704dab308e83387ea98979330c2` ([revision 3f59e6a8e](https://github.com/acornelissen/dyad.ink/commit/3f59e6a8e)), or a later one named here. All four layouts passed the layout and fabrication checks with zero open connections. The order needs no remark, no attachment and no supplier approval: every setting is on the order form. Earlier packages are archived. Do not order them.
+**Both boards are routed and quoted. No order has been placed.** Order only from release `fd7f4e84bd3e81f758a4ba9cfafacdc3df2bdc36` ([revision fd7f4e84b](https://github.com/acornelissen/dyad.ink/commit/fd7f4e84b)), or a later one named here. All four layouts passed the layout and fabrication checks with zero open connections. The order needs no remark, no attachment and no supplier approval: every setting is on the order form. Earlier packages are archived. Do not order them.
 
 ## Estimated cost
 
