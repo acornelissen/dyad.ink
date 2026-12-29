@@ -14,9 +14,9 @@ from parts import (NC, button, cap, hall, microsd, r_4k7, r_10k, r_100k, rtc,
 @subcircuit
 def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd, sd_d0, sd_d3,
                 lid, btn_menu, btn_l_prev, btn_l_next):
-    # RTC. EVI must not float, so it goes to VSS through 10 kOhm. Rev B backs
-    # VBACKUP with a supercap the RTC charges itself (dip-60s, schematic.md
-    # 3.6). CLKOUT drives the cover display's EXTCOMIN (DSP-10).
+    # RTC with no backup source (dip-60s, schematic.md 3.6): neither EVI nor
+    # VBACKUP may float, so each goes to VSS through 10 kOhm (app manual 4.2.1,
+    # 8.1). CLKOUT drives the cover display's EXTCOMIN (DSP-10).
     u5, c37 = rtc(ref="U5"), cap("100nF 50V", ref="C37")
     evi, vbackup = Net("RTC_EVI"), Net("RTC_VBACKUP")
     v3v3 += u5["VDD"], c37[1]
@@ -30,13 +30,15 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     r31 = r_10k(ref="R31")
     evi += r31[1]
     gnd += r31[2]
+    r32 = r_10k(ref="R32")
+    vbackup += r32[1]
+    gnd += r32[2]
+    # C38 is not fitted: JLCPCB cannot assemble it. Its land stays for a
+    # supercap, which needs R32 off, or it drains in minutes.
     c38 = rtc_supercap(ref="C38")
+    c38.dnp = True
     vbackup += c38[1]
     gnd += c38[2]
-    # App manual 8.3: 100 nF at VBACKUP as well as VDD (dip-lly.30).
-    c40 = cap("100nF 50V", ref="C40")
-    vbackup += c40[1]
-    gnd += c40[2]
     r17 = r_100k(ref="R17")
     rtc_int += r17[1]
     v3v3 += r17[2]

@@ -290,7 +290,8 @@ def rtc_supercap(*, ref):
     at 24 C, 2.1 at -20 and 60 C), 160 ohm; drawing 3048 CPH1 for the land.
     The RV-3032 charges it from VDD through its Schottky (DSM, TCM = 01), to
     about 3.05 V, under the 3.3 V limit. JLCPCB lists it as C6048128
-    (Extended, SMT; found 2026-12-13), which LCSC's own catalogue does not."""
+    (Extended, SMT; found 2026-12-13), but cannot assemble it: it cancelled
+    a pre-order on 2026-12-29."""
     return _part("Device", "C_Polarized", value="CPH3225A 11mF 3.3V",
                  footprint="dyadink:CPH3225A_Seiko", lcsc="C6048128", mpn="CPH3225A", ref=ref)
 

@@ -6,7 +6,7 @@
 
 ## Estimated cost
 
-**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex and boards without rails. Requote all three layouts before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
+**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes delivery, 20% VAT including delivery, and an allowance for a clock backup capacitor that is no longer fitted. The estimate used the earlier 22.6 mm flex and boards without rails. Requote all three layouts before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
 
 ## Component sides
 
@@ -46,9 +46,9 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 | Outline tolerance | ±0.2 mm (Regular) | ±0.2 mm (Regular) |
 | Edge rails and fiducials, if the form asks | Added by the customer | Added by the customer |
 | PCB remark | None | None |
-| Assembly | Front, 105 placements per board | Front, 33 placements per board |
+| Assembly | Front, 104 placements per board | Front, 33 placements per board |
 | Hinge | J6, C24118878 | J1, C24118878 |
-| Review | Confirm J1, C3020051 is selected and C38 is priced | Confirm the battery connector orientation and access to TP1 |
+| Review | Confirm J1, C3020051 is selected | Confirm the battery connector orientation and access to TP1 |
 
 Leave everything else at its default. In the placement preview, check that both boards show their rails and that J1, the 0.4 mm pitch packages and the hinge connectors sit on their pads.
 
@@ -108,11 +108,11 @@ JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capa
 
 The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
 
-**Hold the order: C38 has no source.** JLCPCB cancelled and refunded the CPH3225A pre-order on 29 December 2026 because it cannot assemble the part. The FH34D pre-order of the same day stands. What replaces C38 is not decided (dip-60s).
+**The FH34D connectors were pre-ordered on 29 December 2026.** Wait until they show in your JLCPCB parts library, then pick them there for C24118878 in the BOM step on both boards. Five sets need ten. The public stock was down to 14. Every other part had at least 38 times the stock five sets need.
 
-On both boards, pick the pre-ordered FH34D from your JLCPCB parts library for C24118878, because the public stock was down to 14. Wait until it shows there. Every other part except C38 had at least 38 times the stock five sets need.
+C38, the clock's backup capacitor, is not fitted, and is not in the BOM or placement file. JLCPCB cannot assemble it. Its two bare pads on main are expected. The clock needs setting again after the battery has been flat or unplugged.
 
-Verify C38's polarity, and recheck the placement and price. Five sets need five C38 and ten FH34D, plus any assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
+Verify effective capacitance and body height before substituting any power capacitors.
 
 Rev B drives panel B reset on GPIO48. Rev A shares GPIO16 between panels and uses GPIO48 for card detect. Use a Rev B firmware profile before powering the displays. The existing Rev A image and both Rev A cases are incompatible with this layout.
 
