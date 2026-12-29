@@ -47,7 +47,7 @@ def test_drawing_matches_tracked_copy_and_manifest(package):
     [
         ("Edge_Cuts", b"Y-23230000", b"Y-23240000", "Notch|quarter circle"),
         ("F_Cu", b"1.300000X0.300000", b"1.300000X0.250000", "apertures"),
-        ("F_Mask", b"X20950000", b"X20960000", "Mask"),
+        ("F_Mask", b"X20675000", b"X20685000", "Mask"),
     ],
 )
 def test_changed_gerbers_refuse_old_dimensions(

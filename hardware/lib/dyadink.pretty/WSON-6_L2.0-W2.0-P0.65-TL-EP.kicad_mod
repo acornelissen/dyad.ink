@@ -171,9 +171,12 @@
 		(at 0 0)
 		(size 1 1.6)
 		(roundrect_rratio 0.0500)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "69420211-b654-4614-b328-b58342af94f1")
 	)
+	(pad "" smd roundrect (at 0 -0.45) (size 1 0.7) (layers "F.Paste") (roundrect_rratio 0.0714))
+	(pad "" smd roundrect (at 0 0.45) (size 1 0.7) (layers "F.Paste") (roundrect_rratio 0.0714))
+	(fp_text user "Paste: TI's two 1.0 x 0.7 windows, 88% of the pad, 0.125 mm stencil (tps61161 p39)" (at 0 0 0) (layer "Cmts.User") (effects (font (size 0.2 0.2) (thickness 0.03))))
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/WSON-6_L2.0-W2.0-H0.8-P0.65.wrl"
 		(offset

@@ -144,9 +144,12 @@ def check_geometry(pads, tracks, edges):
 def generate(archive: ZipFile, pdf: Path):
     finger = "%ADD10R,1.300000X0.300000*%"
     pads, tracks = read_plot(layer(archive, "F_Cu"), [finger, "%ADD11C,0.250000*%"])
-    mask, strokes = read_plot(layer(archive, "F_Mask"), [finger])
-    if mask != pads or strokes:
-        raise ValueError("Mask must match all 60 fingers")
+    # One coverlay window over each end's fingers, to 1.60 mm from the tip and
+    # 0.25 mm past the tip and sides (Hirose FH34 p10). P2 is at x = 0.
+    window = "%ADD10R,1.850000X17.000000*%"
+    mask, strokes = read_plot(layer(archive, "F_Mask"), [window])
+    if mask != [(0.675, 10.75), (19.825, 8.25)] or strokes:
+        raise ValueError("Mask must be one window over each end's fingers")
     _, edges = read_plot(layer(archive, "Edge_Cuts"), ["%ADD10C,0.050000*%"])
     roots = check_geometry(pads, tracks, edges)
     render(pdf, pads, tracks, edges, roots)

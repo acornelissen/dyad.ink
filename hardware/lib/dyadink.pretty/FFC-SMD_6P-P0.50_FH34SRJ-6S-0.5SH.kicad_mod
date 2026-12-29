@@ -176,37 +176,37 @@
 	(pad "1" smd rect
 		(at 1.25 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "b2441c17-688f-4c31-9a35-69f9fd21b34f")
 	)
 	(pad "2" smd rect
 		(at 0.75 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "8f69aeae-9d00-46bf-af43-851fc3fc274f")
 	)
 	(pad "3" smd rect
 		(at 0.25 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "b39a6158-ccf9-41a2-8bc2-f919f65dbceb")
 	)
 	(pad "4" smd rect
 		(at -0.25 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "5aa9f1ad-4519-4eda-8d7a-93c66296580f")
 	)
 	(pad "5" smd rect
 		(at -0.75 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "e89b334c-72cb-4862-9f30-7a73589fd95a")
 	)
 	(pad "6" smd rect
 		(at -1.25 -1.25)
 		(size 0.3 0.8)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "07d9a1c4-2f01-4b6c-a40a-cfe6b30055b4")
 	)
 	(pad "7" smd rect
@@ -221,6 +221,13 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "1f2d31a6-6611-4bd4-8d9d-abec624d5b6d")
 	)
+	(pad "" smd rect (at 1.25 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(pad "" smd rect (at 0.75 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(pad "" smd rect (at 0.25 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(pad "" smd rect (at -0.25 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(pad "" smd rect (at -0.75 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(pad "" smd rect (at -1.25 -1.325) (size 0.25 0.65) (layers "F.Paste"))
+	(fp_text user "Paste: Hirose's 0.25 x 0.65 per contact, outer ends kept, 0.1 mm stencil (FH34 catalogue p8)" (at 0 0 0) (layer "Cmts.User") (effects (font (size 0.2 0.2) (thickness 0.03))))
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/dyadink.3dshapes/FFC-SMD_6P-P0.50_FH34SRJ-6S-0.5SH-H1.0.step"
 		(offset
