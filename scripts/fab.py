@@ -1,6 +1,7 @@
 """Gate the active Rev B set and publish one immutable, complete local release."""
 import argparse
 import io
+import json
 import subprocess
 import tarfile
 import tempfile
@@ -8,11 +9,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from zipfile import ZipFile
 
+from kforge.board import kicad_python
 from kforge.board.fab import STIFFENER_NAME, export_fab
-from kforge.board.package import packages
+from kforge.board.package import MANIFEST, packages, record, write_manifest
 from kforge.config import board_config, board_names
 
 ROOT = Path(__file__).resolve().parents[1]
+RAILS = Path(__file__).with_name("rails.py")
 RELEASE_PATH = Path("hardware/releases/production/rev-b")
 RELEASES = ROOT / RELEASE_PATH
 
@@ -46,9 +49,25 @@ def gate(repo, board, stage):
     )
 
 
+def export_with_rails(repo, pcb, out):
+    """Export a rigid board with its snap-off rails (scripts/rails.py). The
+    rails are in the file only while it is plotted, so the gated board is what
+    stays on disk and what the manifest records."""
+    before, original = record(repo, pcb), pcb.read_bytes()
+    try:
+        subprocess.run([kicad_python(), RAILS, pcb, pcb], check=True)
+        report = export_fab(pcb, out, repo=repo)
+    finally:
+        pcb.write_bytes(original)
+    files = json.loads((out / MANIFEST).read_text())["files"]
+    write_manifest(out, pcb, [out / name for name in files], before=before)
+    return report
+
+
 def export(repo, board, out):
     flex = board.pcb.parent.name == "hinge-flex"
-    report = export_fab(board.pcb, out, repo=repo)
+    report = (export_fab(board.pcb, out, repo=repo) if flex
+              else export_with_rails(repo, board.pcb, out))
     if not any(p.folder == out and p.state == "current" for p in packages(repo, board.pcb)):
         raise ValueError(f"{board.pcb}: missing or stale package manifest")
     if not flex and (not report.bom_lines or not report.placed):

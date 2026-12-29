@@ -83,8 +83,8 @@ load = "U2"
 # Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
 # (dip-2o2): hold pads and courtyards this far in. 0.5 is JLCPCB's copper
 # to routed edge; kforge has no V-cut figure. The side switches, J1 and J4
-# overhang on purpose and are recorded: order those edges routed, not
-# V-cut (dip-lly.16).
+# overhang on purpose and are recorded. scripts/rails.py draws the rails with
+# routed gaps, so no edge is V-cut (dip-lly.16).
 edge_keepout_mm = 0.5
 
 [boards.half-b]
@@ -104,6 +104,6 @@ load = "J1"
 # Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
 # (dip-2o2): hold pads and courtyards this far in. 0.5 is JLCPCB's copper
 # to routed edge; kforge has no V-cut figure. The side switches, J1 and J4
-# overhang on purpose and are recorded: order those edges routed, not
-# V-cut (dip-lly.16).
+# overhang on purpose and are recorded. scripts/rails.py draws the rails with
+# routed gaps, so no edge is V-cut (dip-lly.16).
 edge_keepout_mm = 0.5

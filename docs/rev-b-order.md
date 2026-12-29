@@ -2,11 +2,11 @@
 
 [Rev B boards](../hardware/rev-b/) · [Browse FDM files](../mechanical/rev-b/fdm/) · [Download FDM ZIP](https://dyad.ink/downloads/rev-b-fdm.zip) · [All guides](README.md)
 
-**Both boards are routed and quoted. No order has been placed.** Order only from release `cbadb143cae0852f100b084a928d755a5e93848f` ([revision cbadb143c](https://github.com/acornelissen/dyad.ink/commit/cbadb143c)), or a later one named here. All four layouts passed the layout and fabrication checks with documented exceptions and zero open connections. Earlier packages are archived: main's USB-C connector does not fit their notch. The reliefs in the [USB-C notch](#main-usb-c-notch) and the flex edge still need supplier approval.
+**Both boards are routed and quoted. No order has been placed.** Order only from release `cbadb143cae0852f100b084a928d755a5e93848f` ([revision cbadb143c](https://github.com/acornelissen/dyad.ink/commit/cbadb143c)), or a later one named here. All four layouts passed the layout and fabrication checks with zero open connections. The order needs no remark, no attachment and no supplier approval: every setting is on the order form. Earlier packages are archived. Do not order them.
 
 ## Estimated cost
 
-**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex and boards without the notch reliefs or high precision outline. Requote all three layouts before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
+**£111.27 per set** for a batch of five, estimated on 23 December 2026. Each set covers two assembled boards and a hinge flex. The estimate includes a pre-order allowance for the RTC backup capacitor, delivery and 20% VAT including delivery. The estimate used the earlier 22.6 mm flex and boards without rails. Requote all three layouts before ordering. Final cable length, freight, taxes, component availability and review or fitting charges can change the price. No coupons are assumed. Displays, battery, antenna and enclosure are separate.
 
 ## Component sides
 
@@ -41,28 +41,35 @@ Run [the release checks and export](../hardware/README.md#manufacturing) from a 
 | Item | Main | Half B |
 | --- | --- | --- |
 | Rigid PCB | 4 layers, 0.8 mm FR-4, ENIG | 4 layers, 0.8 mm FR-4, ENIG |
-| Outline | Routed, high precision ±0.1 mm, for J1's notch | Routed, regular ±0.2 mm |
+| Size | 84.4 × 109.5 mm, with its rails | 84.4 × 109.5 mm, with its rails |
+| Delivery format | Panel by Customer, 1 column, 1 row | Panel by Customer, 1 column, 1 row |
+| Outline tolerance | ±0.2 mm (Regular) | ±0.2 mm (Regular) |
+| Edge rails and fiducials, if the form asks | Added by the customer | Added by the customer |
+| PCB remark | None | None |
 | Assembly | Front, 105 placements per board | Front, 33 placements per board |
 | Hinge | J6, C24118878 | J1, C24118878 |
 | Review | Confirm J1, C3020051 is selected and C38 is priced | Confirm the battery connector orientation and access to TP1 |
 
-Use routed edges. Rev A scoring interfered with the overhanging switches. Ask for the panel drawing before production. Keep tabs and rails off the switches, port openings and USB bottom edge. Confirm the 0.4 mm pitch packages, the mid-mount USB shell joints and the USB notch copper before payment. KiCad reports 14 accepted edge findings at main J1. These still need shop review.
+Leave everything else at its default. In the placement preview, check that both boards show their rails and that J1, the 0.4 mm pitch packages and the hinge connectors sit on their pads.
+
+### Snap-off rails
+
+Standard assembly needs 5 mm rails. JLCPCB does not say how it joins its own to a single board, and Rev A's scored edges hit the side switches. The release therefore draws them in ([`rails.py`](../scripts/rails.py)): one down each long side, over a 2 mm gap, on tabs with a row of 0.5 mm holes. The top and bottom edges stay open for the buttons and USB-C. Half B's right rail also fills its cell cutout.
+
+The boards arrive with the rails on. Hold the board beside a tab, bend the rail away with flat pliers, one tab at a time, then file the stubs flush. On main, remove the microSD card first. The rails added $1.20 to JLCPCB's bare board price for each design on 29 December 2026.
 
 ### Main USB-C notch
 
-J1 seats by two bumps on its shell, which drop into half-round reliefs in the sides of its notch. Without the reliefs it stands off its pads. Packages from before 29 December 2026 do not have them. The outline follows the maker's drawing (SHOU HAN A0, C3020051):
+J1 seats by two bumps on its shell, which drop into half-round reliefs in the sides of its notch. The maker's drawing (SHOU HAN A0, C3020051) needs reliefs smaller than [JLCPCB's 1.0 mm cutter](https://jlcpcb.com/capabilities/pcb-capabilities) and a tighter outline than its regular ±0.2 mm. The notch is opened up to suit the ordinary process instead:
 
-| Feature | Size | Position |
+| Feature | Maker | Here |
 | --- | --- | --- |
-| Notch | 10.20 × 4.95 mm | Open at the bottom edge |
-| Two side reliefs | 0.65 mm half-rounds, 10.95 mm across the pair | Centred 1.80 mm from the board edge |
-| Two inner corner reliefs | 0.50 mm circles | Centred on the notch's end wall, tangent to its sides |
+| Notch | 10.20 × 4.95 mm | 10.40 × 4.95 mm |
+| Side reliefs | 0.65 mm circles, 10.95 mm across | 1.10 mm circles, 11.20 mm across, each 0.20 mm away from the solder leg beside it |
+| Inner corner reliefs | 0.50 mm circles | 1.10 mm circles |
+| Copper to the notch | Flush | 0.20 mm |
 
-[JLCPCB lists](https://jlcpcb.com/capabilities/pcb-capabilities) 1.0 mm as its narrowest non-plated slot and 0.50 mm as its smallest non-plated hole, so a cutter cannot make the reliefs but a drill can. Put this in the order remark and wait for a written answer:
-
-> Main board, USB-C notch at the bottom edge: please keep all four small reliefs in the outline. Drill them as non-plated holes before routing the notch (two 0.65 mm at the sides, two 0.50 mm at the inner corners) and use a 1.0 mm cutter for the notch. Do not remove, enlarge or fill them. The finished notch must be 10.20 mm wide and no narrower than 10.15 mm. Please confirm how you will cut it.
-
-High precision routing asks for three 1.5 mm tooling holes on different corners. Main's three mounting holes run down one side, so ask whether the panel rails supply them. If you can, buy one C3020051 and try it in a cut notch first.
+**What this costs.** The socket has up to 0.2 mm of play each side until it is soldered, so its pads locate it. Each signal lead covers 0.45 mm of its pad instead of 0.65 mm, and each shell leg about 0.5 × 0.8 mm. The case holds the socket against plug forces. Check the first board's shell joints before plugging anything in.
 
 ### Hinge flex settings
 
@@ -74,16 +81,15 @@ High precision routing asks for three 1.5 mm tooling holes on different corners.
 | Finished thickness | 0.07 mm |
 | Coverlay | Black, 12.5 µm PI with 15 µm adhesive |
 | Finish | ENIG |
-| Stiffener | 0.25 mm PI on the back at both ends, 0.3 ±0.03 mm total at the contacts |
-| Outline tolerance | ±0.05 mm |
+| Stiffener | Polyimide, 0.25 mm. The Gerbers place it on the back at both ends |
+| Outline tolerance | ±0.05 mm, under Advanced Options |
+| Gold fingers | No |
+| Confirm production file | Yes |
+| PCB remark | None |
 
-Ask for **one coverlay window at each end**, across the full width and 1.60 mm back from the tip, as the F.Mask layer draws it. Check the production file for it before approving: no coverlay may stay between the fingers.
+Upload `gerbers.zip` alone. Look at the production file before approving it: there must be one coverlay window at each end, across the full width and 1.60 mm back from the tip, with no coverlay between the fingers, and a stiffener behind each end.
 
-For the 20.5 mm cable, send the [dimensioned notch drawing](../hardware/hinge-flex/hinge-flex-revb-20.5-notch-clearance.pdf) and `gerbers.zip` from the same `hinge-flex-revb-20.5/jlcpcb-flex/` release directory. Keep the PDF separate from the Gerber upload.
-
-**Flex hold.** The 20.5 and 27 mm patterns have a 2.5 mm jog and 0.25 mm PI stiffeners on the back. Confirm the contact thickness against Hirose. The outer traces end at the backs of the fingers, giving the tracks at least 0.42 mm of clearance against the 0.30 mm rule. Each layout still has four local DRC exceptions for the fingers themselves. The minimum copper clearance remains 0.12 mm because the former track overlap was inside the pads.
-
-[JLCPCB lists](https://jlcpcb.com/capabilities/flex-pcb-capabilities/) 0.30 mm for copper to edges or slots and 0.20 mm for gold fingers to the board edge. Ask which rule applies to these notches. Request ±0.05 mm outline tolerance and written acceptance of the 0.12 mm gap. Reject automatic trimming of fingers 1 and 30 or changes to the locks.
+JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capabilities/) closer than 0.20 mm to the edge. Hirose's drawing leaves 0.12 mm between the lock notches and fingers 1 and 30. Here the notches are 0.70 mm deep (Hirose: 0.73 ±0.05 mm), and those two fingers are 0.25 mm wide, trimmed on the outer side only (Hirose: 0.3 ±0.03 mm). That leaves 0.20 mm. The other 28 fingers are unchanged. The outer tracks clear the notches by more than 0.4 mm against the 0.30 mm rule.
 
 **Fit check.** Measure seating and free length on the Rev B stack. The [Rev B sweep](rev-b-fdm.md#what-the-checks-establish) uses 20.5 mm. The model maintains the 2.10 mm bend target through the full sweep. Verify both insertion depths and cycle the hinge before ordering a batch. The 27 mm layout has no fit result for this case.
 

@@ -56,7 +56,7 @@ def test_missing_copper_layer_stops_release(tmp_path, monkeypatch):
 
     board = next(fab.boards(ROOT))
     report = SimpleNamespace(layers=["F.Cu", "B.Cu"], bom_lines=2, placed=2, notes=[])
-    monkeypatch.setattr(fab, "export_fab", lambda *args, **kwargs: report)
+    monkeypatch.setattr(fab, "export_with_rails", lambda *args: report)
     monkeypatch.setattr(fab, "packages", lambda *args: [
         SimpleNamespace(folder=tmp_path, state="current")
     ])
