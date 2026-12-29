@@ -91,7 +91,7 @@ For the 20.5 mm cable, send the [dimensioned notch drawing](../hardware/hinge-fl
 
 The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
 
-**C38 is missing from the main assembly quote.** [Seiko CPH3225A, C6048128](https://jlcpcb.com/partdetail/SEIKO_INSTRUMENTSINC-CPH3225A/C6048128) was out of stock. The minimum pre-order was ten. Once stock arrives, match C38 from parts inventory, verify its polarity and recheck the placement and price. Confirm the ten FH34D connectors plus assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
+**C38 and the FH34D connectors were pre-ordered on 29 December 2026.** C38 is the Seiko CPH3225A, through JLCPCB's global sourcing, quoted at 8 to 18 business days. Wait until both show in the parts library, then match them there in the BOM step. The BOM lists C38 as C6048128, so the sourced part may need matching by hand. Do not add C6048128 from the pre-order page as well: one assembly order cannot mix the two sources. Verify C38's polarity, and recheck the placement and price. Five sets need five C38 and ten FH34D, plus any assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
 
 Rev B drives panel B reset on GPIO48. Rev A shares GPIO16 between panels and uses GPIO48 for card detect. Use a Rev B firmware profile before powering the displays. The existing Rev A image and both Rev A cases are incompatible with this layout.
 
