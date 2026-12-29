@@ -248,7 +248,4 @@ def add(path, out):
 
 
 if __name__ == "__main__":
-    import wx
-
-    wx.App(False)
     add(sys.argv[1], sys.argv[2])
