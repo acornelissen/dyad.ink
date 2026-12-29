@@ -20,7 +20,7 @@ The two boards face each other at the hinge. The drawings show the pads, silkscr
 
 - The FH34D tab locks address cable walkout on Rev A. Changing stiffener thickness alone did not stop it. Check the [notched ends](figures/fh34d-flex-end.svg) and [contact map](schematic.md#37-hinge-connector-hingekicad_sch) before fitting. The actual retention force on 30 contacts is unmeasured.
 - Main J6 and Half B J1 both take C24118878. The two lock contacts and two mounting pads connect to ground. The 30 signal positions retain the mirrored order. Main keeps the previous USB and power routing away from the connector. Its battery pour now reaches the shifted contact bank. Half B puts TP1 directly on VBAT and connects C10 to the 3V3 plane.
-- Keep the 70.37 × 109.53 mm board envelopes. Main has about 0.52 mm from USB shell copper to the outer edge. Half B has about 0.54 mm from the hinge tab to the cell cutout. Moving those edges inward would use up the 0.5 mm design margin.
+- Keep the 70.37 × 109.53 mm board envelopes. Main has 0.40 mm from USB shell copper to the outer edge. Half B has about 0.54 mm from the hinge tab to the cell cutout. JLCPCB needs 0.20 mm. Do not move those edges inward.
 - The [Rev B FDM model](rev-b-fdm.md) uses a 78.6 × 122 mm body, independent PCB mounts and a stepped joint. The 119.33 mm design study left only 0.965 mm at each end of the glass pocket. Check the revised print with the USB-C plug, microSD card, antenna lead and battery plug before fitting the glass.
 
 ## Main board placement review
@@ -56,7 +56,17 @@ Leave everything else at its default. In the placement preview, check that both 
 
 Standard assembly needs 5 mm rails. JLCPCB does not say how it joins its own to a single board, and Rev A's scored edges hit the side switches. The release therefore draws them in ([`rails.py`](../scripts/rails.py)): one down each long side, over a 2 mm gap, on tabs with a row of 0.5 mm holes. The top and bottom edges stay open for the buttons and USB-C. Half B's right rail also fills its cell cutout.
 
-The boards arrive with the rails on. Hold the board beside a tab, bend the rail away with flat pliers, one tab at a time, then file the stubs flush. On main, remove the microSD card first. The rails added $1.20 to JLCPCB's bare board price for each design on 29 December 2026.
+Each tab is 5 mm wide with a row of 0.5 mm holes 0.3 mm apart, JLCPCB's [published minimum](https://jlcpcb.com/capabilities/pcb-capabilities) for a tab that snaps. The rails carry the 2 mm tooling holes and 1 mm fiducials its assembly line looks for.
+
+The boards arrive with the rails on. Remove them before fitting any flex, card or battery:
+
+1. Hold the board flat beside a tab, never by a part.
+2. Bend the rail away with flat pliers, one tab at a time. If it does not give, cut between the holes with flush cutters.
+3. On main, cut the lowest tab on the right with flush cutters instead of bending it. It is beside the microSD socket's joints.
+4. On Half B, the right rail and the piece filling the cell cutout come away together. Cut the two tabs below J1 first, then the two on the narrow arm.
+5. File the stubs flush.
+
+The rails added $1.20 to JLCPCB's bare board price for each design on 29 December 2026.
 
 ### Main USB-C notch
 
@@ -65,11 +75,12 @@ J1 seats by two bumps on its shell, which drop into half-round reliefs in the si
 | Feature | Maker | Here |
 | --- | --- | --- |
 | Notch | 10.20 × 4.95 mm | 10.40 × 4.95 mm |
-| Side reliefs | 0.65 mm circles, 10.95 mm across | 1.10 mm circles, 11.20 mm across, each 0.20 mm away from the solder leg beside it |
+| Side reliefs | 0.65 mm circles, 10.95 mm across | 1.10 mm circles, 11.30 mm across, each 0.08 mm away from the solder leg beside it |
 | Inner corner reliefs | 0.50 mm circles | 1.10 mm circles |
+| Room round each bump | 0.075 mm | 0.21 mm |
 | Copper to the notch | Flush | 0.20 mm |
 
-**What this costs.** The socket has up to 0.2 mm of play each side until it is soldered, so its pads locate it. Each signal lead covers 0.45 mm of its pad instead of 0.65 mm, and each shell leg about 0.5 × 0.8 mm. The case holds the socket against plug forces. Check the first board's shell joints before plugging anything in.
+**What this costs.** The socket has up to 0.2 mm of play each side until it is soldered, so its pads locate it. At the full 0.2 mm its leads would nearly reach the next pad: on the first board, look for solder bridges along the row. Each signal lead covers 0.45 mm of its pad instead of 0.65 mm, and each shell leg about 0.33 mm². The case holds the socket against plug forces. Check the first board's shell joints before plugging anything in.
 
 ### Hinge flex settings
 
@@ -81,13 +92,13 @@ J1 seats by two bumps on its shell, which drop into half-round reliefs in the si
 | Finished thickness | 0.07 mm |
 | Coverlay | Black, 12.5 µm PI with 15 µm adhesive |
 | Finish | ENIG |
-| Stiffener | Polyimide, 0.25 mm. The Gerbers place it on the back at both ends |
+| Stiffener | Polyimide, 0.25 mm, both ends. If the form asks for a side, choose bottom |
 | Outline tolerance | ±0.05 mm, under Advanced Options |
 | Gold fingers | No |
 | Confirm production file | Yes |
 | PCB remark | None |
 
-Upload `gerbers.zip` alone. Look at the production file before approving it: there must be one coverlay window at each end, across the full width and 1.60 mm back from the tip, with no coverlay between the fingers, and a stiffener behind each end.
+Upload `gerbers.zip` alone. Look at the production file before approving it: there must be one coverlay window at each end, across the full width and 1.60 mm back from the tip, with no coverlay between the fingers, and a stiffener at each end on the side **opposite** the exposed gold. A stiffener over the gold makes the flex useless. The stiffener Gerber carries the material, thickness and side as text below the outline, as JLCPCB asks.
 
 JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capabilities/) closer than 0.20 mm to the edge. Hirose's drawing leaves 0.12 mm between the lock notches and fingers 1 and 30. Here the notches are 0.70 mm deep (Hirose: 0.73 ±0.05 mm), and those two fingers are 0.25 mm wide, trimmed on the outer side only (Hirose: 0.3 ±0.03 mm). That leaves 0.20 mm. The other 28 fingers are unchanged. The outer tracks clear the notches by more than 0.4 mm against the 0.30 mm rule.
 
@@ -97,7 +108,11 @@ JLCPCB [cuts back any gold finger](https://jlcpcb.com/capabilities/flex-pcb-capa
 
 The quote uses Standard top-side assembly and regular production time. Check the build time on both uploads. JLCPCB initially selected rush production for Half B and left main J1 at zero quantity. The revised quote includes five USB-C connectors and five FH34D connectors on each board design.
 
-**C38 and the FH34D connectors were pre-ordered on 29 December 2026.** C38 is the Seiko CPH3225A, through JLCPCB's global sourcing, quoted at 8 to 18 business days. Wait until both show in the parts library, then match them there in the BOM step. The BOM lists C38 as C6048128, so the sourced part may need matching by hand. Do not add C6048128 from the pre-order page as well: one assembly order cannot mix the two sources. Verify C38's polarity, and recheck the placement and price. Five sets need five C38 and ten FH34D, plus any assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
+**C38 and the FH34D connectors were pre-ordered on 29 December 2026.** C38 is the Seiko CPH3225A, through JLCPCB's global sourcing, quoted at 8 to 18 business days. Wait until both show in your JLCPCB parts library before ordering either board.
+
+In the BOM step on main, JLCPCB will not find C38: the BOM lists it as C6048128, which is not in its assembly catalogue. Pick the pre-ordered CPH3225A from your parts library for that line, and tick it. On both boards, pick the pre-ordered FH34D from your library for C24118878, because the public stock was down to 14. Every other part had at least 38 times the stock five sets need.
+
+Verify C38's polarity, and recheck the placement and price. Five sets need five C38 and ten FH34D, plus any assembly allowance. Verify effective capacitance and body height before substituting any power capacitors.
 
 Rev B drives panel B reset on GPIO48. Rev A shares GPIO16 between panels and uses GPIO48 for card detect. Use a Rev B firmware profile before powering the displays. The existing Rev A image and both Rev A cases are incompatible with this layout.
 
