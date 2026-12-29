@@ -71,9 +71,9 @@ def test_main_board_area_loses_exactly_the_two_notches():
     usb = p.USB_NOTCH_WIDTH * p.USB_NOTCH_DEPTH
     if p.REV_B:
         # The reliefs: on each side the part of a 1.10 circle that stands
-        # past the notch, centred 0.15 inside it, and half of a 1.10 circle
+        # past the notch, centred 0.10 inside it, and half of a 1.10 circle
         # at the corner.
-        r, d = 0.55, 0.15
+        r, d = 0.55, 0.10
         segment = r**2 * math.acos(d / r) - d * math.sqrt(r**2 - d**2)
         usb += 2 * (segment + math.pi * r**2 / 2)
     assert model.board_outline("A").area == pytest.approx(full - corners - usb - fpc)

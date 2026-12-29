@@ -290,13 +290,14 @@ if REV_B:
     USB_NOTCH_WIDTH = 10.40
     USB_NOTCH_DEPTH = 4.95
     USB_SIDE_RELIEF_DIAMETER = 1.10
-    USB_SIDE_RELIEF_ACROSS = 11.20
+    USB_SIDE_RELIEF_ACROSS = 11.30
     # The bumps stay 1.80 from the edge. A solder leg starts 0.30 from each
     # bump's centre line: on the board side on the left, on the edge side on
-    # the right. Each relief is centred 0.20 away from its leg, so the leg
-    # keeps its board.
+    # the right. Each relief is centred 0.08 away from its leg: it leaves 0.2
+    # all round the bump, what an outline cut tight and a part at its largest
+    # take up, and costs the leg one corner of its board.
     USB_BUMP_FROM_EDGE = 1.80
-    USB_SIDE_RELIEF_SHIFT = 0.20
+    USB_SIDE_RELIEF_SHIFT = 0.08
     USB_CORNER_RELIEF_DIAMETER = 1.10
     # Its face stands 2.65 past the board edge. The 7.45 shell less the 4.95
     # notch is 2.50, but the drawing puts the bumps 3.00 from the shell's rear

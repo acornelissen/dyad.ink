@@ -189,12 +189,14 @@ def test_usb_c_notch_needs_no_cutter_under_one_millimetre():
 def test_usb_c_side_bumps_clear_the_notch(side):
     # C3020051 drawing: the shell is 10.80 over two side bumps 0.50 long with
     # half-round ends, which reach 0.40 below the lead plane, inside the
-    # board (dip-lly.27). Its layout leaves 0.075 round each bump; keep that.
+    # board (dip-lly.27). Its layout leaves 0.075 round each bump, for a
+    # +/-0.05 outline. +/-0.2 takes 0.1 off each edge, and the part's own
+    # +/-0.15 another 0.075, so leave 0.2 all round.
     board = model.board_outline("A")
     cx, y = p.USB_NOTCH_CENTRE_X, INSET + 1.80
     for deg in range(-90, 91, 15):  # the bump's outline, R0.25 about 5.15
         a = math.radians(deg)
-        reach = 0.25 + 0.075
+        reach = 0.25 + 0.19
         bump = Vector(cx + side * (5.15 + reach * math.cos(a)), y + reach * math.sin(a), 0)
         assert not board.is_inside(bump)
 
@@ -203,12 +205,14 @@ def test_usb_c_side_bumps_clear_the_notch(side):
 def test_usb_c_solder_legs_keep_the_board_under_them(side):
     # The legs are 0.80 wide and 11.80 across the pair, 2.30 and 3.70 from
     # the shell's rear: the left one 0.70 into the board from its bump, the
-    # right one 0.70 toward the edge. Only the tip of a relief may reach one.
+    # right one 0.70 toward the edge. A relief takes a corner at most: the
+    # half of the leg away from the bump keeps its board, and so does its tip.
     board = model.board_outline("A")
     cx, y = p.USB_NOTCH_CENTRE_X, INSET + 1.80 - side * 0.70
     for dx in (5.25, 5.55, 5.85):
-        for dy in (-0.36, 0, 0.36):
-            assert board.is_inside(Vector(cx + side * dx, y + dy, 0))
+        for toward_bump in (-0.38, 0, 0.15):
+            assert board.is_inside(Vector(cx + side * dx, y + side * toward_bump, 0))
+    assert board.is_inside(Vector(cx + side * 5.65, y + side * 0.38, 0))
 
 
 @pytest.mark.parametrize("side", [-1, 1])
