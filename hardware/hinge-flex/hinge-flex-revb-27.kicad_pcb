@@ -1247,6 +1247,18 @@
 		(layer "Edge.Cuts")
 		(uuid "badd1e6c-dafd-4590-a59b-0e3706a0816c")
 	)
+	(gr_text "STIFFENER BOTH ENDS\nPI 0.25mm\nBOTTOM SIDE"
+		(at 33.5 42.025 0)
+		(layer "User.3")
+		(uuid "c73d5a66-0fcb-4101-9566-f16e20e31c9a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify top)
+		)
+	)
 	(segment
 		(start 24 37.975)
 		(end 21.6 37.975)

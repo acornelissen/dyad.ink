@@ -5,6 +5,7 @@ pad it serves carries no opening of its own there.
 """
 
 import re
+import tomllib
 
 import pytest
 
@@ -98,3 +99,19 @@ def test_usb_c_pads_stand_off_the_notch():
     assert len(signal) == 12
     for _, _, y, _, along, _ in signal:
         assert (y - along / 2, y + along / 2) == pytest.approx((-2.65, -1.85))
+
+
+@pytest.mark.parametrize("length", ["20.5", "27"])
+def test_flex_says_what_its_stiffeners_are(length):
+    # JLCPCB reads stiffeners off their own layer and wants the material and
+    # thickness written there, clear of the board (flex-pcb-capabilities,
+    # "Other EDA Software", read 2026-12-29). The side is ours to add: on the
+    # front they would cover the contacts.
+    process = tomllib.loads((fab.ROOT / "kforge.toml").read_text())["boards"]["hinge-flex"]
+    text = (fab.ROOT / f"hardware/hinge-flex/hinge-flex-revb-{length}.kicad_pcb").read_text()
+    notes = [b for b in text.split("\n\t(gr_text ")[1:] if '(layer "User.3")' in b[:400]]
+    assert len(notes) == 1
+    says = notes[0].split('"')[1].replace("\\n", " ")
+    assert process["stiffener_side"] == "B" and "BOTTOM" in says
+    assert process["stiffener_material"] in says.split()
+    assert f"{process['stiffener_thickness_mm']}mm" in says

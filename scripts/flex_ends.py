@@ -1,13 +1,38 @@
-"""Terminate Rev B outer traces at the heel of each FH34D contact.
+"""Finish a Rev B hinge flex: its outer leads and its stiffener note.
+
+Terminate the outer traces at the heel of each FH34D contact.
 
 Run with KiCad's Python after kforge board join. The rounded track cap
 overlaps the pad by half the track width, away from the locking notch.
+
+Then write what the stiffeners are on their own layer, below the board:
+JLCPCB asks for the material and thickness there, off the board area.
 """
 
 import sys
 
 import pcbnew
 from pcbnew import FromMM
+
+# As kforge.toml has them; test_apertures holds the two together.
+STIFFENER_NOTE = "STIFFENER BOTH ENDS\nPI 0.25mm\nBOTTOM SIDE"
+STIFFENER_LAYER = pcbnew.User_3
+
+
+def annotate(board):
+    if any(isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == STIFFENER_LAYER
+           for d in board.GetDrawings()):
+        return False
+    box = board.GetBoardEdgesBoundingBox()
+    text = pcbnew.PCB_TEXT(board)
+    text.SetText(STIFFENER_NOTE)
+    text.SetLayer(STIFFENER_LAYER)
+    text.SetTextSize(pcbnew.VECTOR2I(FromMM(1), FromMM(1)))
+    text.SetTextThickness(FromMM(0.15))
+    text.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+    text.SetPosition(pcbnew.VECTOR2I(box.GetCenter().x, box.GetBottom() + FromMM(3)))
+    board.Add(text)
+    return True
 
 
 def finish(path):
@@ -40,11 +65,11 @@ def finish(path):
             point, move = ends[0]
             if point != heel:
                 edits.append((move, heel))
-    if edits:
-        for move, heel in edits:
-            move(heel)
-        if not pcbnew.SaveBoard(path, board):
-            raise RuntimeError(f"Cannot write {path}")
+    for move, heel in edits:
+        move(heel)
+    noted = annotate(board)
+    if (edits or noted) and not pcbnew.SaveBoard(path, board):
+        raise RuntimeError(f"Cannot write {path}")
 
 
 if __name__ == "__main__":
