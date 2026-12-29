@@ -407,85 +407,15 @@ because = "The hinge flex's contact fingers are copper on the flex itself, not a
 date = "2026-12-18"
 
 [[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/21755d2370ba4b59986e1e6ed4d0530a91fb6e8e/main/jlcpcb"
+gate = "PCB-AMPACITY"
+key = "SYS"
 board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
+because = "The escape from U2's 0.4 mm-pitch SYS ball, 0.76 mm of 0.2 to 0.25 mm track to its via; no wider copper fits. IPC-2221 assumes a long track. Conduction along so short a one holds 1.5 A to under 1 K, even with the pour at the via end as its only sink (I2 rho L2 / 2k A2, 0.2 mm of 35 um copper) (dip-lly.29)."
+date = "2026-12-29"
 
 [[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/251b02b611508ac7e7a4abbaaf86dab67aea0c1e/main/jlcpcb"
+gate = "PCB-AMPACITY"
+key = "VBUS"
 board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/849ef24685be4d9494ae28a91d929bfb9a5c7590/main/jlcpcb"
-board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/8d2008300423a853e4b86bb4d9f2f82fb8ffd8c3/main/jlcpcb"
-board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/9b624020b5a37ba9226a904689aed8332d9d3c5b/main/jlcpcb"
-board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/bd5cff172efa7060d31751ead61289cd60a4d051/main/jlcpcb"
-board = "hardware/main"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/21755d2370ba4b59986e1e6ed4d0530a91fb6e8e/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/251b02b611508ac7e7a4abbaaf86dab67aea0c1e/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/849ef24685be4d9494ae28a91d929bfb9a5c7590/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/8d2008300423a853e4b86bb4d9f2f82fb8ffd8c3/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/9b624020b5a37ba9226a904689aed8332d9d3c5b/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
-
-[[override]]
-gate = "FAB-PACKAGE"
-key = "stale:hardware/releases/production/rev-b/bd5cff172efa7060d31751ead61289cd60a4d051/half-b/jlcpcb"
-board = "hardware/half-b"
-because = "Archived release package: it records what was published for that commit, so it is kept as written; kforge 0.6.0 changed rotation facts since (user decision 2026-12-28)."
-date = "2026-12-28"
+because = "1.00 A at 10 K against the 1.05 A the charger can draw: about 11 K of rise at its maximum, on the 0.3 mm stretches the 0.5 mm widening could not reach. Charging runs at 300 mA today, about 500 mA planned (PWR-02, dip-lly.29)."
+date = "2026-12-29"

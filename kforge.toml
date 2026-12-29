@@ -16,12 +16,18 @@ file = "hardware/tests/golden-netlist.yaml"
 # pad and declares tented vias (dip-jbn), so re-quote every house on its
 # standard process. Set back to "jlcpcb" to order there.
 fab = "nextpcb"
+# Rev B is ordered as five sets (docs/rev-b-order.md): SRC-LIVE holds LCSC's
+# stock to that many of each part.
+build_qty = 5
+# PCB-VIAPAD: the least mask between a tented via's drill and an SMD pad, so
+# the tent holds. The same 0.05 the boards' .kicad_dru rule keeps.
+via_mask_margin_mm = 0.05
 
 [boards.hinge-flex]
 # JLCPCB's flex process (docs/schematic.md 3.7), for black coverlay (Albert,
-# 2026-11-05, dip-3jm.23). It offers only electro-deposited copper on one
-# layer; Rev A's 36 mm flexes came from NextPCB in adhesiveless
-# rolled-annealed copper (dip-0qh), and their packages stay under
+# 2026-11-05, dip-3jm.23). Its form offers rolled-annealed copper on one
+# layer (2026-12-09, dip-0qh): choose it, a hinge needs it. Rev A's 36 mm
+# flexes came from NextPCB, also rolled-annealed, and their packages stay under
 # production/nextpcb-flex-*. KiCad keeps B.Cu on every board, so single-layer
 # is declared here; the PI stiffener at each end is drawn filled in the
 # finger footprint on User.3, which FAB-FLEX checks and kforge board fab plots
@@ -49,14 +55,29 @@ plane_layers = ["In1.Cu", "In2.Cu"]
 [boards.main.nets.GND]
 volts = 0
 [boards.main.nets.3V3]
-# U3, the TPS63802, set to 3.3 V.
+# U3, the TPS63802, set to 3.3 V. Its rated 2 A output.
 volts = 3.3
+amps = 2.0
+source = "U3"
 [boards.main.nets.SYS]
-# The BQ25180's SYS regulation at its reset default (docs/schematic.md, U2).
+# The BQ25180's SYS regulation at its reset default (docs/schematic.md, U2),
+# and the 1.5 A it allows from battery to SYS (VERIFY 21).
 volts = 4.5
+amps = 1.5
+source = "U2"
+load = "U3"
+[boards.main.nets.VBAT]
+volts = 4.2
+amps = 1.5
+source = "J6"
+load = "U2"
 [boards.main.nets.VBUS]
-# USB 2.0's upper VBUS limit.
+# USB 2.0's upper VBUS limit, and the most U2 draws from it (dip-lly.16's
+# review, 2026-12-14).
 volts = 5.25
+amps = 1.05
+source = "J1"
+load = "U2"
 
 [boards.main.panel]
 # Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
@@ -71,6 +92,13 @@ edge_keepout_mm = 0.5
 fab = "jlcpcb"
 # In1 is the GND plane and In2 the 3V3 plane (PCB-PLANE; Rev B, dip-lly.16).
 plane_layers = ["In1.Cu", "In2.Cu"]
+
+[boards.half-b.nets.VBAT]
+# The battery path's 1.5 A, as main, from the cell's plug to the hinge.
+volts = 4.2
+amps = 1.5
+source = "J4"
+load = "J1"
 
 [boards.half-b.panel]
 # Rev A's panel was V-scored along the edge where SW2 and SW3 overhang
