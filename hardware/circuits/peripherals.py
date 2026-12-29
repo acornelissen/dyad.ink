@@ -33,6 +33,10 @@ def peripherals(v3v3, gnd, sda, scl, rtc_int, rtc_clkout, sd_en, sd_clk, sd_cmd,
     c38 = rtc_supercap(ref="C38")
     vbackup += c38[1]
     gnd += c38[2]
+    # App manual 8.3: 100 nF at VBACKUP as well as VDD (dip-lly.30).
+    c40 = cap("100nF 50V", ref="C40")
+    vbackup += c40[1]
+    gnd += c40[2]
     r17 = r_100k(ref="R17")
     rtc_int += r17[1]
     v3v3 += r17[2]
