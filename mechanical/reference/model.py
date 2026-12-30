@@ -318,19 +318,6 @@ def cover_display_fpc_zone():
     return rect_between(x - half, x + half, bottom, y - p.FH34_COURTYARD)
 
 
-def antenna_window():
-    """POM window through Half A's top wall (MEC-03, MCU-03).
-
-    Centred on the body thickness, through the MEC-07 wall.
-    """
-    x0 = p.ANTENNA_WINDOW_CENTRE_X - p.ANTENNA_WINDOW_LENGTH / 2
-    z0 = (half_body_thickness() - p.ANTENNA_WINDOW_HEIGHT) / 2
-    return box_between(
-        x0, x0 + p.ANTENNA_WINDOW_LENGTH, p.HALF_LENGTH - p.MIN_WALL, p.HALF_LENGTH,
-        z0, z0 + p.ANTENNA_WINDOW_HEIGHT, "antenna window",
-    )
-
-
 def cover_display_active_area():
     """(x0, x1, y0, y1) of the cover display's active area, nominal (Fig. 14-1)."""
     d = cover_display().bounding_box()
@@ -413,7 +400,7 @@ def half_parts(half):
     parts = [half_body(f"half {half}"), panel(half)]
     parts += fpc_fold_zones(half)
     if half == "A":
-        parts += [cover_display(), antenna_window()]
+        parts.append(cover_display())
     return parts
 
 
@@ -636,14 +623,14 @@ def board_layers(half):
         # its run back to J5 (dip-d9r).
         layers["KEEPOUT_LCD_FPC"] = [cover_display_fpc_zone()]
 
-        # MCU-03: no metal within 10 mm of the antenna face, which is the
-        # inside of the window in the top wall.
-        window = antenna_window().bounding_box()
+        # MCU-03: no metal within 10 mm of the antenna, along the inside of
+        # the top wall. The boards are drawn to it, so it stays.
+        mid, reach = p.ANTENNA_KEEPOUT_CENTRE_X, p.ANTENNA_WINDOW_LENGTH / 2 + p.ANTENNA_CLEARANCE
         face_y = p.HALF_LENGTH - p.MIN_WALL
         layers["KEEPOUT_ANTENNA"] = [
             rect_between(
-                window.min.X - p.ANTENNA_CLEARANCE,
-                window.max.X + p.ANTENNA_CLEARANCE,
+                mid - reach,
+                mid + reach,
                 face_y - p.ANTENNA_CLEARANCE,
                 face_y,
             )

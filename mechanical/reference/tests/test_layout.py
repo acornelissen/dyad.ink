@@ -112,9 +112,9 @@ def test_cover_display_leaves_the_bottom_strip():
     assert model.cover_display().bounding_box().min.Y == pytest.approx(strip)
 
 
-def test_cover_display_clears_the_antenna_window():
-    # 3.1 (v0.29) and MCU-03: the display's top edge at least 10 mm from the
-    # antenna window in Half A's top edge.
+def test_cover_display_clears_the_top_edge_for_the_antenna():
+    # 3.1 (v0.29) and MCU-03: at least 10 mm, kept for the antenna, above the
+    # display.
     top = model.cover_display().bounding_box().max.Y
     assert p.HALF_LENGTH - top >= 10.0
 
@@ -124,14 +124,10 @@ def test_cover_display_sits_behind_a_flush_window():
     assert model.cover_display().bounding_box().min.Z == pytest.approx(1.0)
 
 
-def test_antenna_window_is_in_half_a_top_edge():
-    # MCU-03: at least 25 x 8 mm. MEC-03: part of Half A's top edge.
-    bb = model.antenna_window().bounding_box()
-    assert bb.size.X >= 25.0
-    assert bb.size.Z >= 8.0
-    assert bb.max.Y == pytest.approx(p.HALF_LENGTH)
-    assert bb.min.Z >= 0.0
-    assert bb.max.Z <= model.half_body_thickness()
+def test_envelope_has_no_antenna_window():
+    # MEC-03 (2026-11-08): the opening is through the floor, in the CNC case
+    # (cnc_case.antenna_opening). The case has no plastic part in its wall.
+    assert not [part.label for part in model.half_parts("A") if "antenna" in part.label]
 
 
 def test_closed_envelope_is_both_halves_and_the_barrel():

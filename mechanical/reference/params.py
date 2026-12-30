@@ -225,12 +225,14 @@ FH34_COURTYARD = 1.9
 # PLACEHOLDER: where an inserted FPC's end sits, above the origin; the catalogue gives no insertion depth, and the fold's straight drop takes up the error.
 FH34_FPC_END = 1.25
 
-# PLACEHOLDER: MCU-03 minimum length; final window size and position set in CAD (MEC-03).
+# MCU-03: the smallest opening for the antenna. The CNC case cuts its own
+# through the floor (cnc_case.antenna_opening, MEC-03).
 ANTENNA_WINDOW_LENGTH = 25.0
-# PLACEHOLDER: MCU-03 minimum height; final window size set in CAD (MEC-03).
 ANTENNA_WINDOW_HEIGHT = 8.0
-# PLACEHOLDER: MEC-03 sets the position in CAD; centred for now. The window stays on the top edge: the bottom edge has no 25 mm stretch clear of J1, the FPC notch and J2 (2026-10-01, dip-4dx).
-ANTENNA_WINDOW_CENTRE_X = HALF_WIDTH / 2
+# The middle of the boards' antenna keep-out along the top edge: the bottom
+# edge has no 25 mm stretch clear of J1, the FPC notch and J2 (2026-10-01,
+# dip-4dx).
+ANTENNA_KEEPOUT_CENTRE_X = HALF_WIDTH / 2
 ANTENNA_CLEARANCE = 10.0  # MCU-03: no metal within 10 mm of the antenna face
 # M2's antenna relay board (MCU-02, dip-4dx): two U.FL receptacles joined by
 # a 50 ohm trace, so the module's lead meets the antenna's 100 mm cable.

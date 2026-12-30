@@ -245,9 +245,6 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 - `FH34_SLOT_HEIGHT` = 0.5 mm in that layout. The Rev A hinge sweep uses the STEP seat above.
 - `HINGE_FLEX_END_LENGTH` = 4.0: the straight, stiffened length at each end of the hinge flex, Hirose's 2.5 mm stiffener plus 1.5 mm.
 - `HINGE_FLEX_SLACK` and `HINGE_FLEX_VARIANTS` describe the historical board envelope only. See [Rev A hinge flex lengths](#rev-a-hinge-flex-lengths) for both cases.
-- `ANTENNA_WINDOW_LENGTH` = 25.0: the MCU-03 minimum.
-- `ANTENNA_WINDOW_HEIGHT` = 8.0: the MCU-03 minimum.
-- `ANTENNA_WINDOW_CENTRE_X` = 37.5: centred on Half A's top edge; MEC-03 sets it in CAD. The top edge itself is settled: the bottom edge was ruled out on 2026-10-01 (dip-4dx).
 - `RELAY_BOARD_SIZE` = 16.0 × 7.0: M2's antenna relay board, sized round two U.FL-R-SMT-1 courtyards 10 mm apart with 1.2 mm to each edge, and mounted by tape. Its place in the case is set in `case.py` (dip-4dx, dip-s5l.6).
 - `FUNCTION_BUTTON_FROM_CORNER` = 12.5: the midpoint of ERG-02's 10 to 15 mm. Rev B: 11.5, so MENU's pads clear the antenna keep-out.
 - `MAGNET_DIAMETER` = 8.0: the largest MEC-18 candidate, so the keep-out errs large.
@@ -264,9 +261,9 @@ Rev A is ordered with these values (decided 2026-10-08, dip-cat): its boards' ou
 Resolved in spec v0.29 (2026-09-24):
 
 - **PHY-02 against MEC-19.** PHY-02 is now 17.5 mm. With MEC-19's rim step the body is 17.2 mm nominal and 17.4 mm with both panels at +0.1 mm, so 0.1 mm of margin remains. `tests/test_stack.py` asserts both.
-- **The strip below the cover display.** 3.1 now sets the display towards the top edge. Its bottom edge is 30 mm up (`COVER_DISPLAY_BOTTOM_STRIP`) and its top edge stays at least 10 mm clear of the antenna window (MCU-03). Both are asserted in `tests/test_layout.py`.
+- **The strip below the cover display.** 3.1 now sets the display towards the top edge. Its bottom edge is 30 mm up (`COVER_DISPLAY_BOTTOM_STRIP`) and its top edge stays at least 10 mm below the top edge for the antenna (MCU-03). Both are asserted in `tests/test_layout.py`.
 
-Still open, tracked in beads: the unallocated 2.1 mm under the display, the thin wall round the antenna window, and the magnet keep-outs in the bottom strip. Half B's board beside the cell is settled: the Jauch cell (`CELL_SIZE`) stands in Half B's top corner by the spine and the board is an L round it.
+Still open, tracked in beads: the unallocated 2.1 mm under the display and the magnet keep-outs in the bottom strip. Half B's board beside the cell is settled: the Jauch cell (`CELL_SIZE`) stands in Half B's top corner by the spine and the board is an L round it.
 
 ## FPC route to the connectors
 

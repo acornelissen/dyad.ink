@@ -105,13 +105,13 @@ def test_fpc_fold_reaches_through_the_pcb():
 
 
 def test_main_board_has_the_antenna_keep_out():
-    # MCU-03: no metal within 10 mm of the antenna face, which lies on the
-    # inside of the window in Half A's top wall.
+    # MCU-03: no metal within 10 mm of the antenna, on the boards as drawn: a
+    # 25 mm length centred on the top wall's inside face.
     (keep_out,) = model.board_layers("A")["KEEPOUT_ANTENNA"]
-    window = model.antenna_window().bounding_box()
+    mid = p.HALF_WIDTH / 2
     face_y = p.HALF_LENGTH - p.MIN_WALL
     assert bounds(keep_out) == pytest.approx(
-        (window.min.X - 10.0, face_y - 10.0, window.max.X + 10.0, face_y)
+        (mid - 22.5, face_y - 10.0, mid + 22.5, face_y)
     )
 
 
@@ -146,7 +146,7 @@ def test_button_positions_follow_erg01_and_erg02():
 
 
 def test_menu_is_clear_of_the_antenna_keep_out():
-    # ERG-02: MENU clear of the antenna window. MCU-03: no metal within 10 mm.
+    # ERG-02, MCU-03: no metal within 10 mm of the antenna.
     (keep_out,) = model.board_layers("A")["KEEPOUT_ANTENNA"]
     menu_x = model.button_positions("A")["MENU"][0]
     assert menu_x > keep_out.bounding_box().max.X + EPS
