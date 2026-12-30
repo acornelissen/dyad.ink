@@ -32,12 +32,13 @@ NextPCB's minimum order is 5 boards. Order spare flexes: they are a wear item (s
 
 | Item | Source | Qty | Notes |
 |---|---|---|---|
-| E-ink panel | [Good Display GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c) | 2 | 4.26", 800x480, cool/warm frontlight. Marked EOL Nov 2026; check stock. |
+| E-ink panel | [Good Display GDEQ0426T82-FL01C](https://buy-lcd.com/products/gdeq0426t82-fl01c) | 2 | 4.26", 800x480, cool/warm frontlight. Marked EOL Nov 2026; if out of stock, buy the [GDEY0426T82-FL01C](https://www.good-display.com/product/880.html). |
 | Cover display | [Sharp LS032B7DD02](https://www.digikey.co.uk/en/products/detail/sharp-microelectronics/LS032B7DD02/23349498) (DigiKey) | 1 | Memory LCD, 336x536, 200 ppi, 1-bit |
 
 - Diode-test each panel's frontlight FPC before first power.
 - Good Display ships from China; economy takes 10 to 30 working days.
-- The store URL says GDEQ, not GDEY: check the order confirmation names GDEQ0426T82-FL01C.
+- The GDEY0426T82-FL01C is Good Display's current part. Its datasheet and drawing match the GDEQ's (compared 2026-12-30), but it is untested here. Use the same type for both panels in a device until one has been tested beside a GDEQ.
+- Check the order confirmation names the type you meant to buy, and that it ends in FL01C: FT01C adds touch and is 1.98 mm thick, not 1.8 mm.
 
 ---
 
