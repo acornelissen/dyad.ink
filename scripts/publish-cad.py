@@ -26,14 +26,7 @@ def publish():
 def publish_reva():
     a = ROOT / "rev-a" / "fdm"
     copy("case", a, "case-closed.step", "cover-window.dxf", "inner-cover.dxf", "leatherette-wrap.dxf")
-    parts = {"frame-front": case.front_frame_piece(), "jig-5-display": case.display_jig_piece()}
-    for kind in case.PLUNGER_KINDS:
-        parts[kind] = case.plunger_piece(kind)
-    for half in "AB":
-        for name in ("tray", "bezel", "frame"):
-            parts[f"{name}-{half.lower()}"] = case.print_piece(half, name)
-        parts[f"rim-{half.lower()}-wrap"] = case.rim_piece(half)
-    for stem, shape in parts.items():
+    for stem, shape in case.print_pieces().items():
         copy("case", a, stem + ".3mf", stem + ".stl")
         if not export_step(shape, a / (stem + ".step"), timestamp=case.STEP_TIMESTAMP):
             raise RuntimeError(stem)

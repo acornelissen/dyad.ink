@@ -1,8 +1,9 @@
 """Build the current PETG-CF case with mise run case.
 
 Tray, bezel, frame and plunger meshes are placed on the print bed.
-The glass DXFs describe the stock protector sizes. Copy the original
-one-piece wrap unchanged and leave the 26.3 mm bridge unbonded.
+The glass DXFs describe the stock protector sizes. The one-piece wrap is a
+fixed pattern, checked against the model by tests/test_leatherette_wrap.py;
+leave its 26.3 mm bridge unbonded.
 """
 
 import shutil
@@ -128,21 +129,24 @@ def rim_piece(half):
     return on_bed(rim)
 
 
+def print_pieces():
+    """Every printed piece as it goes on the bed, by its file's stem."""
+    pieces = {f"{name}-{half.lower()}": print_piece(half, name) for half in "AB" for name in ("tray", "bezel", "frame")}
+    pieces["frame-front"] = front_frame_piece()
+    pieces |= {kind: plunger_piece(kind) for kind in PLUNGER_KINDS}
+    pieces["jig-5-display"] = display_jig_piece()
+    pieces |= {f"rim-{half.lower()}-wrap": rim_piece(half) for half in "AB"}
+    return pieces
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for half in ("A", "B"):
-        for name in ("tray", "bezel", "frame"):
-            write_print(print_piece(half, name), f"{name}-{half.lower()}")
-    write_print(front_frame_piece(), "frame-front")
+    for stem, shape in print_pieces().items():
+        write_print(shape, stem)
     export_step(closed_book(), OUT / "case-closed.step", timestamp=STEP_TIMESTAMP)
-    for kind in PLUNGER_KINDS:
-        write_print(plunger_piece(kind), kind)
-    write_print(display_jig_piece(), "jig-5-display")
     write_dxf(case.cover_outline(), OUT / "inner-cover.dxf")
     write_dxf(case.window_outline(), OUT / "cover-window.dxf")
     shutil.copyfile(Path(__file__).parent / "patterns/leatherette-wrap.dxf", OUT / "leatherette-wrap.dxf")
-    for half in ("A", "B"):
-        write_print(rim_piece(half), f"rim-{half.lower()}-wrap")
     print(f"wrote {sorted(f.name for f in OUT.iterdir())}")
 
 
