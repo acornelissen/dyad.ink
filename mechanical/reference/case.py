@@ -1522,14 +1522,19 @@ def front_frame_window():
     return bb.min.X - r, bb.max.X + r, bb.min.Y - r, bb.max.Y + r
 
 
+def front_screw_points():
+    """(x, y) of all five of the front frame's screws."""
+    return [*p.FRONT_FRAME_SCREWS, p.FRONT_FRAME_BOTTOM_SCREW]
+
+
 def front_frame_outline():
     """In plan: FRONT_FRAME_MARGIN past the window glass, and out far enough
     to keep MEC-07's wall round each countersink inside the edge's chamfer."""
     bb = window_outline().bounding_box()
     m = p.FRONT_FRAME_MARGIN
     reach = p.FRAME_COUNTERSINK / 2 + W + p.FRONT_FRAME_CHAMFER
-    xs = [x for x, _ in p.FRONT_FRAME_SCREWS]
-    ys = [y for _, y in p.FRONT_FRAME_SCREWS]
+    xs = [x for x, _ in front_screw_points()]
+    ys = [y for _, y in front_screw_points()]
     x0, x1 = min(bb.min.X - m, min(xs) - reach), max(bb.max.X + m, max(xs) + reach)
     y0, y1 = min(bb.min.Y - m, min(ys) - reach), max(bb.max.Y + m, max(ys) + reach)
     return fillet(rect(x0, x1, y0, y1).vertices(), p.FRONT_FRAME_CORNER)
@@ -1552,7 +1557,7 @@ def front_frame():
     shape += extrude(outline.moved(Location((0, 0, z0 + c))), c, dir=(0, 0, -1), taper=45)
     shape -= slab(rect(*front_frame_window()), z0 - 1.0, Z_FACE + 1.0)
     shape -= opening_chamfer(front_frame_window(), z0, -1)
-    for x, y in p.FRONT_FRAME_SCREWS:
+    for x, y in front_screw_points():
         shape -= countersink(x, y, z0, p.FRONT_FRAME_THICKNESS, -1)
     shape.label = "frame front"
     return shape
@@ -1562,6 +1567,12 @@ def front_boss_top():
     return Z_PCB_F - p.FRONT_BOSS_BOARD_GAP
 
 
+def front_bottom_boss_top():
+    """The bottom screw's boss: only FLOOR_MIN past its pilot, so it passes
+    under the parts over it."""
+    return front_pilot_top(p.FRAME_SCREW_LENGTH) + p.FLOOR_MIN
+
+
 def front_boss_radius():
     """MEC-07's wall round the pilot."""
     return p.FRAME_SCREW_PILOT / 2 + W
@@ -1569,19 +1580,26 @@ def front_boss_radius():
 
 def front_bosses():
     """Half A's bosses for the front frame's screws, from the floor
-    to FRONT_BOSS_BOARD_GAP under the board, where it has no part."""
+    to FRONT_BOSS_BOARD_GAP under the board, where it has no part, and the
+    bottom screw's short one."""
     r = front_boss_radius()
-    return [magnet_solid(x, y, Z_FLOOR - 0.01, 2 * r, front_boss_top() - Z_FLOOR + 0.01) for x, y in p.FRONT_FRAME_SCREWS]
+    tops = [(xy, front_boss_top()) for xy in p.FRONT_FRAME_SCREWS]
+    tops.append((p.FRONT_FRAME_BOTTOM_SCREW, front_bottom_boss_top()))
+    return [magnet_solid(x, y, Z_FLOOR - 0.01, 2 * r, top - Z_FLOOR + 0.01) for (x, y), top in tops]
 
 
-def front_pilot_top():
-    """FRAME_SCREW_TIP past the front screw's tip."""
-    return Z_FACE + p.FRONT_SCREW_LENGTH - p.FRONT_FRAME_THICKNESS + p.FRAME_SCREW_TIP
+def front_pilot_top(length=p.FRONT_SCREW_LENGTH):
+    """FRAME_SCREW_TIP past the tip of a front screw of this length."""
+    return Z_FACE + length - p.FRONT_FRAME_THICKNESS + p.FRAME_SCREW_TIP
 
 
 def front_pilots():
-    top = front_pilot_top()
-    return [magnet_solid(x, y, Z_FACE - 1.0, p.FRAME_SCREW_PILOT, top - Z_FACE + 1.0) for x, y in p.FRONT_FRAME_SCREWS]
+    lengths = [(xy, p.FRONT_SCREW_LENGTH) for xy in p.FRONT_FRAME_SCREWS]
+    lengths.append((p.FRONT_FRAME_BOTTOM_SCREW, p.FRAME_SCREW_LENGTH))
+    return [
+        magnet_solid(x, y, Z_FACE - 1.0, p.FRAME_SCREW_PILOT, front_pilot_top(length) - Z_FACE + 1.0)
+        for (x, y), length in lengths
+    ]
 
 
 # --------------------------------------------------------------------------

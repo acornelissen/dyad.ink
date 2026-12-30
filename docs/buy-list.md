@@ -95,7 +95,7 @@ Use the [assembly guide](print-case-assembly.md) for the 5.47 mm FDM hinge with 
 |---|---|---|---|
 | Heat-set inserts, M2 × 4 | 3.5 mm OD | 10 | Five per tray, 3.2 mm holes |
 | M2 × 5 screws | Socket or pan head | 10 | Bezels |
-| M2 countersunk self-tappers | 4 mm long for inner frames, 5 mm for front | 20 short, 4 long | No frame inserts |
+| M2 countersunk self-tappers | 4 mm long for inner frames and the bottom of the front, 5 mm for the front's sides | 21 short, 4 long | No frame inserts |
 | Hinge pins | 1.5 mm piano wire | 2 | Cut to 16.5 mm and file ends square |
 | Closure magnets | N52 discs, 5 × 2 mm | 4 | Two per half |
 | Hall trigger magnets | N52 discs, 6 × 2 mm | 2 | Stack in Half B |

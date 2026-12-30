@@ -724,7 +724,14 @@ FRAME_SCREW_CORNERS = ((74.4, 123.72), (74.0, -0.72))
 # as far apart as both sides allow with 0.3 mm to spare: the spine side is
 # clear from y 51 to 104.5, the fore side 48 to 66.5 and 73.5 to 110.
 FRONT_FRAME_SCREWS = ((9.5, 53.0), (9.5, 100.0), (65.5, 53.0), (65.5, 100.0))
-FRONT_BOSS_BOARD_GAP = 0.3  # print: a boss's top to the board's component face
+# print: a fifth, at the middle of the bottom, where the frame lifted and the
+# glass slid out under it: the lowest two stand 21.5 mm above its edge
+# (Albert, 2026-12-30, dip-3jm.59). As far below the glass as the top two are
+# in from its top. Parts stand over it, so it is an inner frame's shorter
+# screw (FRAME_SCREW_LENGTH) in a boss that passes under them; any higher and
+# the boss meets the display FPC's fold. The CNC frame is stiff and has none.
+FRONT_FRAME_BOTTOM_SCREW = (37.5, 25.0)
+FRONT_BOSS_BOARD_GAP = 0.3  # print: a boss's top to the board's component face, or to a part over it
 # print: the front frame's edge, past the window glass, and its corners.
 FRONT_FRAME_MARGIN = 3.0
 FRONT_FRAME_CORNER = 2.0

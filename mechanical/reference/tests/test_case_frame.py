@@ -432,6 +432,59 @@ def test_front_pilots_are_blind_in_their_bosses():
         assert inside(tray, x, y, top + 0.1)
 
 
+def test_front_frame_is_screwed_near_both_ends_of_the_glass():
+    # dip-3jm.59: with its lowest screws 21.5 mm above the glass's bottom edge
+    # the frame lifted there and the glass slid out. Centred, so it pulls the
+    # bar down evenly.
+    glass = bounds(case.window_outline())
+    x, y = p.FRONT_FRAME_BOTTOM_SCREW
+    assert x == pytest.approx((glass[0] + glass[1]) / 2)
+    top = glass[3] - max(y for _, y in p.FRONT_FRAME_SCREWS)
+    assert 0.0 < glass[2] - y <= top + 1e-6
+
+
+def test_front_bottom_screw_sits_flush():
+    frame = case.front_frame()
+    x, y = p.FRONT_FRAME_BOTTOM_SCREW
+    z0 = case.front_frame_face_z()
+    r_head = p.FRAME_SCREW_HEAD / 2
+    assert not inside(frame, x + r_head - 0.05, y, z0 + 0.05)
+    assert inside(frame, x + p.SCREW_CLEARANCE / 2 + 0.1, y, case.Z_FACE - 0.05)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        r = r_head + p.MIN_WALL - 0.05
+        assert inside(frame, x + dx * r, y + dy * r, z0 + p.FRONT_FRAME_CHAMFER + 0.05), (dx, dy)
+
+
+def test_front_bottom_boss_passes_under_the_board():
+    # It stands under parts, not between them as the other four do: every part
+    # over it keeps FRONT_BOSS_BOARD_GAP, seated and swinging in.
+    x, y = p.FRONT_FRAME_BOTTOM_SCREW
+    disc = shapely.Point(x, y).buffer(case.front_boss_radius(), 64)
+    top, c = case.front_bottom_boss_top(), p.PART_CLEARANCE
+    for x0, x1, y0, y1, h in case.part_boxes("A"):
+        if case.Z_PCB_F - h - top < p.FRONT_BOSS_BOARD_GAP - 1e-6:
+            swept = shapely.box(x0 - c, y0 - c, x1 + c + case.swing_shift(x1, h), y1 + c)
+            assert disc.intersection(swept).area == pytest.approx(0.0, abs=1e-4), (x0, y0, h)
+    others = case.keepouts("A")[len(case.part_boxes("A")) + 1 :] + case.antenna_cable_faces()
+    for face in others + [case.display_cutout(), case.window_pocket(), case.display_fpc_pocket()]:
+        assert disc.intersection(plan(face)).area == pytest.approx(0.0, abs=1e-4)
+
+
+def test_front_bottom_pilot_is_blind_in_its_boss():
+    tray = case.tray("A")
+    x, y = p.FRONT_FRAME_BOTTOM_SCREW
+    top = case.front_pilot_top(p.FRAME_SCREW_LENGTH)
+    r = p.FRAME_SCREW_PILOT / 2
+    assert p.FRAME_SCREW_LENGTH - p.FRONT_FRAME_THICKNESS >= 2.5
+    assert case.front_bottom_boss_top() - top >= p.FLOOR_MIN - 1e-9
+    ring = case.magnet_solid(x, y, case.Z_FACE, 2 * (r + p.MIN_WALL), top - case.Z_FACE)
+    ring -= case.magnet_solid(x, y, case.Z_FACE - 1.0, 2 * r, 20.0)
+    assert (ring - tray).volume == pytest.approx(0.0, abs=1e-3)
+    assert not inside(tray, x, y, top - 0.1)
+    assert inside(tray, x, y, top + 0.1)
+    assert not inside(tray, x, y, case.front_bottom_boss_top() + 0.05)
+
+
 # --------------------------------------------------------------------------
 # Printing
 # --------------------------------------------------------------------------

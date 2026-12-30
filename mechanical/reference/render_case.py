@@ -45,7 +45,7 @@ def parts(out):
             save(
                 "fast",
                 *heads(
-                    p.FRONT_FRAME_SCREWS,
+                    case.front_screw_points(),
                     case.front_frame_face_z(),
                     True,
                     p.FRAME_SCREW_HEAD,

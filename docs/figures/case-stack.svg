@@ -84,7 +84,7 @@
 <path d="M550.0,721.1 L564.1,611.3" class="lead" marker-end="url(#dot)"/>
 <text x="20.0" y="845.1" class="head">B  The panel&#x27;s tails fold under the board</text>
 <text x="20.0" y="863.1" class="small">Half A cut from the bottom edge up, through the panel FPC (x = 39); heights 2.5 times widths</text>
-<path d="M30.0,1335.6 L30.0,1093.3 L58.9,1093.3 L58.9,1263.3 L480.5,1263.3 L480.5,1335.6 L30.0,1335.6 Z" class="tray" fill-rule="evenodd"/>
+<path d="M30.0,1335.6 L30.0,1093.3 L58.9,1093.3 L58.9,1263.3 L441.0,1263.3 L441.0,1199.6 L480.5,1199.6 L480.5,1335.6 L30.0,1335.6 Z" class="tray" fill-rule="evenodd"/>
 <path d="M30.0,1093.3 L30.0,1076.3 L35.5,1076.3 L35.5,936.1 L90.3,936.1 L90.3,953.1 L141.1,953.1 L141.1,974.3 L115.6,974.3 L115.6,1093.3 L30.0,1093.3 Z M154.7,1093.3 L154.7,1050.8 L480.5,1050.8 L480.5,1093.3 L154.7,1093.3 Z" class="bezel" fill-rule="evenodd"/>
 <path d="M154.7,1127.3 L154.7,1093.3 L480.5,1093.3 L480.5,1127.3 L154.7,1127.3 Z" class="board" fill-rule="evenodd"/>
 <path d="M444.0,1161.3 L444.0,1127.3 L471.1,1127.3 L471.1,1161.3 L444.0,1161.3 Z M365.1,1169.8 L365.1,1127.3 L429.7,1127.3 L429.7,1169.8 L365.1,1169.8 Z" class="parts" fill-rule="evenodd"/>
