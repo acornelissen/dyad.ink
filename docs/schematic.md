@@ -20,7 +20,7 @@ This document defines Rev B’s parts and connections. The [board review](rev-b-
 | USB-C J1 to SHOU HAN TYPE-C 16PFS 2JCB0.8-H7.45, with a 2.65 mm projection that needs a relieved case wall | §3.1 | dip-lly.8 |
 | No RTC backup, as on Rev A: R32 stays. The land for a supercap, C38, is there but not fitted | §3.6 | dip-60s |
 | R16 (DISP pull-down) to 470 kΩ | §3.5 | dip-lly.10 |
-| Bring-up provisions go: R26 to R30 become copper, TP4 and J7 go, Q1 takes one footprint. TP5 and TP6 stay until dip-7t5 closes. A never-fitted pogo pad row J8 (GND, 3V3, TXD0, RXD0, EN, IO0) replaces TP1 to TP3 | §3.2, §3.8 | dip-3oz |
+| Bring-up provisions go: R26 to R30 become copper, TP4 and J7 go, Q1 takes one footprint. TP5 and TP6 stay for debugging (Albert, 2026-12-30). A never-fitted pogo pad row J8 (GND, 3V3, TXD0, RXD0, EN, IO0) replaces TP1 to TP3 | §3.2, §3.8 | dip-3oz |
 | Vias 0.45/0.3 mm everywhere, fiducials, an edge keep-out and the plane layers declared (layout, not schematic) | §5 | dip-lly.16 |
 
 Not changed by Rev B: the 300 mA charge limit is lifted only by firmware once the NTC has its own contact (spec PWR-02, about 500 mA, dip-lly.15); the battery path's copper is sized last, from Rev A's measurements (dip-lly.14, dip-clc).
@@ -348,7 +348,7 @@ Rev A notes:
 
 Rev A is also the bench (spec §9), so each subsystem the bench would have proven can be powered on its own, measured and probed. **Rev A only.** Rev B drops these parts, replacing each link with copper.
 
-**Rev B** (Albert, 2026-12-11, dip-3oz): R26 to R30 become copper, so `3V3_SRC`, `3V3_BST_A`/`_B`, `5V_LCD_SRC` and `SD_VDD_SRC` join the rails they fed (`3V3`, `3V3`, `5V_LCD`, `SD_VDD`), and `3V3_EPD_A_SRC`/`_B_SRC` become `3V3` at FB1's input. FB1 stays: it is DSP-14's filter, not a provision, and the booster and VCI branches still leave the rail separately (DSP-18). TP4 and J7 go. TP5 and TP6 stay until dip-7t5 (panel B dirtier than A) closes. Q1 takes the SC-70 land only. U6's QOD stays on U6's VOUT, now `SD_VDD`. The tables below are Rev A's.
+**Rev B** (Albert, 2026-12-11, dip-3oz): R26 to R30 become copper, so `3V3_SRC`, `3V3_BST_A`/`_B`, `5V_LCD_SRC` and `SD_VDD_SRC` join the rails they fed (`3V3`, `3V3`, `5V_LCD`, `SD_VDD`), and `3V3_EPD_A_SRC`/`_B_SRC` become `3V3` at FB1's input. FB1 stays: it is DSP-14's filter, not a provision, and the booster and VCI branches still leave the rail separately (DSP-18). TP4 and J7 go. TP5 and TP6 stay for debugging (Albert, 2026-12-30): dip-7t5 closed with a damaged panel as the cause. Q1 takes the SC-70 land only. U6's QOD stays on U6's VOUT, now `SD_VDD`. The tables below are Rev A's.
 
 **Net naming.** Where a link splits a rail, the load side keeps the spec's name and the side between the regulator and the link takes `_SRC`. Loads, pull-ups and load decoupling stay on the named rail. Each regulator's own output capacitor and feedback divider stay on the `_SRC` side, so lifting a link never leaves a regulator without its capacitor or opens its control loop. A divider sensing the far side of a lifted link would see 0 V and drive the output to its limit. The same rule applies to R30 on 3V3 (§3.1).
 

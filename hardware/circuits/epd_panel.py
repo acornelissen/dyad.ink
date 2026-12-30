@@ -94,6 +94,6 @@ def epd_panel(v_bst, v_epd, gnd, sclk, mosi, dc, rst, cs, busy, *, conn_ref):
     sw += flying[1]
     cp += flying[2]
 
-    # Booster rail pads, kept until dip-7t5 closes; Rev B drops TP4 (schematic.md 3.8).
+    # Booster rail pads, kept for debugging; Rev B drops TP4 (schematic.md 3.8).
     for ref, net in (("TP5", vgh), ("TP6", vgl)):
         net += test_pad(ref=ref)[1]
