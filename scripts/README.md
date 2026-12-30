@@ -12,6 +12,6 @@ Run commands from the repository root after [setup](../README.md#rebuild-from-so
 
 ## Refresh case downloads
 
-Build all three [cases](../mechanical/) with `mise run case`, `mise run cnc:order` and `mise run case:revb`. Check the outputs before running `mise exec -- uv run --only-group mechanical python scripts/publish-cad.py`.
+Build all three [cases](../mechanical/) with `mise run case`, `mise run cnc:order` and `mise run case:revb`. Check the outputs before running `mise exec -- uv run --only-group mechanical python scripts/publish-cad.py`. Add `--reva-only`, `--revb-only` or `--cnc-only` to refresh one case. The Rev A H2D project is not rebuilt: replace its changed parts too.
 
 The script copies selected parts, adds individual Rev A STEP solids and creates Rev B geometry-only 3MFs. Review changed and retired filenames before committing. Update the Rev A H2D project separately if the meshes change. Verify placement, settings and purge volumes, then remove machine data, local paths and sliced toolpaths before publishing.

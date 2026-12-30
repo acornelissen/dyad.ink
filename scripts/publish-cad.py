@@ -18,6 +18,12 @@ def copy(source, dest, *files):
 
 
 def publish():
+    publish_reva()
+    publish_revb()
+    publish_cnc()
+
+
+def publish_reva():
     a = ROOT / "rev-a" / "fdm"
     copy("case", a, "case-closed.step", "cover-window.dxf", "inner-cover.dxf", "leatherette-wrap.dxf")
     parts = {"frame-front": case.front_frame_piece(), "jig-5-display": case.display_jig_piece()}
@@ -31,9 +37,6 @@ def publish():
         copy("case", a, stem + ".3mf", stem + ".stl")
         if not export_step(shape, a / (stem + ".step"), timestamp=case.STEP_TIMESTAMP):
             raise RuntimeError(stem)
-
-    publish_revb()
-    publish_cnc()
 
 
 def publish_revb():
@@ -59,9 +62,11 @@ def publish_cnc():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--cnc-only"]:
         publish_cnc()
+    elif sys.argv[1:] == ["--reva-only"]:
+        publish_reva()
     elif sys.argv[1:] == ["--revb-only"]:
         publish_revb()
     elif not sys.argv[1:]:
         publish()
     else:
-        raise SystemExit("Usage: publish-cad.py [--cnc-only | --revb-only]")
+        raise SystemExit("Usage: publish-cad.py [--cnc-only | --reva-only | --revb-only]")
