@@ -107,6 +107,13 @@ img { max-width: 100%; display: block; }
 .wire-hero, .repos { max-width: 520px; margin-inline: auto; }
 .wire-hero, .photo-hero { margin-top: 2.5rem; }
 
+/* Photos and renders sit in a thin mat, like a mounted print. */
+.photo-hero img, .case-views img {
+  padding: clamp(0.4rem, 1vw, 0.6rem);
+  border: 1px solid var(--rule);
+  background: var(--lit);
+}
+
 .repos {
   display: flex;
   flex-wrap: wrap;
