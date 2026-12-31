@@ -92,6 +92,11 @@ class RevisionViews(unittest.TestCase):
                         self.assertEqual(item in page, name == rev, item)
                 for image in re.findall(r'<img src="([^"]+)"', page):
                     self.assertTrue((BUILD / image).is_file(), image)
+                # Pictures open in the lightbox, with the file link as the fallback.
+                self.assertIn("showModal()", page)
+                gallery = re.findall(r'<a href="(img/[^"]+)"><img src="([^"]+)"', page)
+                self.assertEqual(len(gallery), 5 if rev == "A" else 4)
+                self.assertTrue(all(full == thumb for full, thumb in gallery))
                 for asset in re.findall(r'href="(img/[^"]+)"', page):
                     self.assertTrue((BUILD / asset).is_file(), asset)
                 self.assertNotIn("case design is still open", page)

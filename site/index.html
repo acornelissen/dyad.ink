@@ -28,7 +28,7 @@
 <!-- REV A -->
     <p class="hero-sub">You can print the case on any old FDM 3D printer. No touch screen, because I wanted tactile buttons like the 1st generation Kindle. After countless iterations I've got one of these I carry every day and I am really enjoying it.</p>
     <figure class="wire photo-hero">
-      <img src="img/rev-a-open.jpg" alt="The finished Rev A reader lying open on a workbench, with a page of The Count of Monte Cristo on each panel" width="1800" height="1200">
+      <a href="img/rev-a-open.jpg"><img src="img/rev-a-open.jpg" alt="The finished Rev A reader lying open on a workbench, with a page of The Count of Monte Cristo on each panel" width="1800" height="1200"></a>
     </figure>
 <!-- END REV -->
 <!-- REV B -->
@@ -550,6 +550,58 @@
   </footer>
 
 </div>
+
+<!-- Lightbox: without JavaScript the picture links still open the full-size files. -->
+<script>
+(() => {
+  const links = [...document.querySelectorAll(".photo-hero a, .case-views a")];
+  if (!links.length || !window.HTMLDialogElement) return;
+
+  const box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.setAttribute("aria-label", "Picture viewer");
+  box.innerHTML = `
+    <button type="button" data-do="close" aria-label="Close">&times;</button>
+    <img alt="">
+    <div class="lightbox-bar">
+      <button type="button" data-do="-1" aria-label="Previous picture">&larr;</button>
+      <p aria-live="polite"></p>
+      <button type="button" data-do="1" aria-label="Next picture">&rarr;</button>
+    </div>`;
+  document.body.append(box);
+  const picture = box.querySelector("img");
+  const caption = box.querySelector("p");
+  let current = 0;
+
+  function show(index) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    const text = link.closest("figure").querySelector("figcaption");
+    picture.src = link.href;
+    picture.alt = link.querySelector("img").alt;
+    caption.textContent = `${text ? text.textContent + " · " : ""}${current + 1} of ${links.length}`;
+  }
+
+  links.forEach((link, index) => link.addEventListener("click", (event) => {
+    // Leave "open in a new tab" clicks to the browser.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    show(index);
+    box.showModal();
+  }));
+
+  box.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button && button.dataset.do !== "close") show(current + Number(button.dataset.do));
+    else if (button || !event.target.closest("img, .lightbox-bar")) box.close();
+  });
+
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(current - 1);
+    if (event.key === "ArrowRight") show(current + 1);
+  });
+})();
+</script>
 
 </body>
 </html>
