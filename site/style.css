@@ -4,6 +4,7 @@
 :root {
   --paper: #e6e7e3;
   --lit: #f7f7f5;
+  --mat: #f1efe8;
   --ink: #000;
   --soft: #4d4e4a;
   --rule: #a9aaa5;
@@ -111,7 +112,7 @@ img { max-width: 100%; display: block; }
 .photo-hero img, .case-views img {
   padding: clamp(0.4rem, 1vw, 0.6rem);
   border: 1px solid var(--rule);
-  background: var(--lit);
+  background: var(--mat);
 }
 
 .repos {
