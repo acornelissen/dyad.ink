@@ -6,6 +6,12 @@
 
 A dual-panel e-ink reader: two 4.26" frontlit e-paper displays facing each other across a 180-degree hinge, a 3.16" memory LCD on the front cover, button navigation only. ESP32-S3 inside, USB-C, microSD, 1,200 mAh cell.
 
+![A finished Rev A reader lying open, with a page of The Count of Monte Cristo on each panel](site/img/rev-a-open.jpg)
+
+| ![Closed Rev A reader in tan leatherette, with the time and book cover on the cover display](site/img/rev-a-closed.jpg) | ![The same reader standing half open](site/img/rev-a-half-open.jpg) |
+| --- | --- |
+| Rev A in the printed case, closed | Half open |
+
 Project site: [dyad.ink](https://dyad.ink). The same reader also runs on jailbroken Kindles: [dyad.ink for Kindle](https://kindle.dyad.ink).
 
 Open hardware under [CERN-OHL-P-2.0](LICENSE). The firmware is a [separate repository](https://github.com/acornelissen/dyad.ink-firmware) (fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader), MIT).

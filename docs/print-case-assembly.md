@@ -14,6 +14,12 @@ The tray has a channel and gutter for the antenna cable. Tape and a guide groove
 
 ![Sections through the case: one half's stack and what holds each layer, the panel tails folding under the board, the hinge flex in the closed book, and a button and a screw in detail](figures/case-stack.svg)
 
+The finished reader, front and back:
+
+| ![Front of the closed reader, with the cover display behind its screwed front frame](../site/img/rev-a-closed.jpg) | ![Back of the closed reader, with the dyad.ink mark in a window in the wrap](../site/img/rev-a-back.jpg) |
+| --- | --- |
+| Half A, with the front frame over the cover window | Half B, with the debossed mark |
+
 ## 1. What you need
 
 **H2D settings.** Use PETG-CF with a hardened 0.4 mm nozzle and 0.2 mm layers. Use PLA only for support interfaces. Set both PETG-CF to PLA and PLA to PETG-CF flushing volumes to 900 mm³. Keep purge material out of the parts and their infill.

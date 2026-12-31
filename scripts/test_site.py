@@ -52,6 +52,15 @@ class RevisionViews(unittest.TestCase):
                         self.assertIn("leatherette-wrap.dxf" if rev == "a" else "one-piece.dxf", files)
                         self.assertEqual("Dyad-Rev-A-H2D-PETG-CF-PLA.3mf" in files, rev == "a")
 
+    def test_photos_carry_no_metadata(self):
+        """Phone photos record where they were taken. Publish pixels only."""
+        photos = list((BUILD / "img").glob("rev-a-*.jpg"))  # the rev-b JPEGs are renders
+        self.assertTrue(photos)
+        for photo in photos:
+            data = photo.read_bytes()
+            for tag in (b"Exif\0", b"http://ns.adobe.com/xap/", b"Photoshop 3.0"):
+                self.assertFalse(tag in data, f"{photo.name} contains {tag}")
+
     def test_stylesheet_cache_key(self):
         version = hashlib.sha256((BUILD / "style.css").read_bytes()).hexdigest()[:12]
         for file in ("index.html", "rev-b.html"):
@@ -61,7 +70,8 @@ class RevisionViews(unittest.TestCase):
 
     def test_views(self):
         markers = {
-            "A": ("wire-open.svg", "A-06", "24-way", "fw-home-a.png", "NextPCB"),
+            "A": ("rev-a-open.jpg", "rev-a-closed.jpg", "rev-a-back.jpg",
+                  "rev-a-half-open.jpg", "rev-a-home.jpg", "wire-open.svg", "A-06", "24-way", "fw-home-a.png", "NextPCB"),
             "B": ("rev-b-main.svg", "rev-b-half-b.svg", "little hooks in the flex cable",
                   "Support will come as soon as it exists.", "JLCPCB",
                   "rev-b-closed.jpg", "rev-b-half-open.jpg", "rev-b-open.jpg",
